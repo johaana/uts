@@ -53,7 +53,9 @@ import {
   TrendingUp,
   CreditCard,
   FileSpreadsheet,
-  PieChart
+  PieChart,
+  Palette,
+  FileBox
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -72,15 +74,18 @@ import {
   recordPayout,
   approveAgency,
   suspendAgency,
-  queryFutureIntel
+  queryFutureIntel,
+  updateAgencyBranding,
+  generateClaimBundle
 } from "./actions";
 import { issuePolicyAuthenticated } from "@/app/international-insurance/orchestrator";
 import { getAsegoPlans, NormalizedPlan } from "@/app/international-insurance/actions";
 import { allEvents } from "@/lib/festival-data";
 import { COUNTRY_LABELS } from "@/lib/calendar-intelligence";
 import { format, startOfToday, addDays, isAfter, getDay } from "date-fns";
+import { DateIntelWidget } from "@/components/widgets/DateIntelWidget";
 
-type Tab = 'radar' | 'portfolio' | 'performance' | 'sales' | 'service' | 'widgets' | 'agencies';
+type Tab = 'radar' | 'portfolio' | 'performance' | 'sales' | 'service' | 'widgets' | 'agencies' | 'team';
 
 export default function ManagementPortalPage() {
   const { toast } = useToast();
@@ -89,8 +94,9 @@ export default function ManagementPortalPage() {
   const db = getFirestore();
 
   const [activeTab, setActiveTab] = useState<Tab>('radar');
-  const [portalRole, setPortalRole] = useState<'admin' | 'agency_staff' | null>(null);
+  const [portalRole, setPortalRole] = useState<'admin' | 'agency_owner' | 'agency_staff' | null>(null);
   const [assignedAgencyId, setAssignedAgencyId] = useState<string | null>(null);
+  const [agencyData, setAgencyData] = useState<any>(null);
   
   const [loginEmail, setLoginEmail] = useState("");
   const [isSendingLink, setIsSendingLink] = useState(false);
@@ -103,6 +109,10 @@ export default function ManagementPortalPage() {
   const [isPlanning, setIsPlanning] = useState(false);
   const [planSearch, setPlanSearch] = useState({ country: 'IN', date: format(addDays(startOfToday(), 365), "yyyy-MM-dd"), purpose: 'travel' as any });
   const [planResult, setPlanResult] = useState<any>(null);
+
+  // Customization State
+  const [customColor, setCustomColor] = useState("#E8A33D");
+  const [isSavingColor, setIsSavingColor] = useState(false);
 
   // Manual Sales States
   const [isIssuing, setIsIssuing] = useState(false);
@@ -130,6 +140,7 @@ export default function ManagementPortalPage() {
   const [serviceMessage, setServiceMessage] = useState("");
   const [isSubmittingService, setIsSubmittingService] = useState(false);
   const [isResolving, setIsResolving] = useState<string | null>(null);
+  const [isBundling, setIsBundling] = useState<string | null>(null);
   const [payoutRef, setPayoutRef] = useState("");
   const [isSettling, setIsSettling] = useState(false);
 
@@ -161,6 +172,15 @@ export default function ManagementPortalPage() {
           const data = snap.data();
           setPortalRole(data.role);
           setAssignedAgencyId(data.agencyId);
+          if (data.agencyId) {
+            getDoc(doc(db, "agencies", data.agencyId)).then(aSnap => {
+                if (aSnap.exists()) {
+                    const aData = aSnap.data();
+                    setAgencyData(aData);
+                    if (aData.brandColor) setCustomColor(aData.brandColor);
+                }
+            });
+          }
         }
       });
     }
@@ -237,6 +257,37 @@ export default function ManagementPortalPage() {
     } finally {
       setIsPlanning(false);
     }
+  };
+
+  const handleSaveColor = async () => {
+      if (!user || !assignedAgencyId) return;
+      setIsSavingColor(true);
+      try {
+          const token = await user.getIdToken();
+          await updateAgencyBranding(token, assignedAgencyId, customColor);
+          toast({ title: "Branding Saved", description: "Your widgets will now use your primary color." });
+      } catch (err: any) {
+          toast({ title: "Error", description: err.message, variant: "destructive" });
+      } finally {
+          setIsSavingColor(false);
+      }
+  };
+
+  const handleDownloadBundle = async (requestId: string) => {
+      if (!user) return;
+      setIsBundling(requestId);
+      try {
+          const token = await user.getIdToken();
+          const bundle = await generateClaimBundle(token, requestId);
+          // In real implementation, this would trigger a file download.
+          // For now, we log the ready bundle.
+          console.log("CLAIM BUNDLE READY:", bundle);
+          toast({ title: "Claim Bundle Generated", description: `Reference: ${bundle.bundleId}. Ready for Asego submission.` });
+      } catch (err: any) {
+          toast({ title: "Bundling Error", variant: "destructive" });
+      } finally {
+          setIsBundling(null);
+      }
   };
 
   const handleGetQuotes = async () => {
@@ -464,7 +515,7 @@ export default function ManagementPortalPage() {
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-[#4FD1C5]">
                 <ShieldCheck className="w-4 h-4" />
-                <span className="text-[10px] font-mono font-bold uppercase tracking-[0.3em]">{portalRole === 'admin' ? "Principal" : "Agency"} Command Center</span>
+                <span className="text-[10px] font-mono font-bold uppercase tracking-[0.3em]">{portalRole?.toUpperCase().replace('_', ' ')} Command Center</span>
               </div>
               <h1 className="text-4xl md:text-5xl font-serif font-bold text-white uppercase tracking-tighter">Network Alpha</h1>
               <p className="text-[#9AA1C0] font-medium">{user.email}</p>
@@ -480,8 +531,9 @@ export default function ManagementPortalPage() {
                  { id: 'portfolio', label: 'Portfolio', icon: FileText },
                  { id: 'sales', label: 'Sales Desk', icon: DollarSign },
                  { id: 'service', label: 'Service Desk', icon: LifeBuoy },
+                 { id: 'team', label: 'Team', icon: Users, hidden: portalRole === 'agency_staff' },
                  { id: 'agencies', label: 'Network', icon: Globe, hidden: portalRole !== 'admin' },
-                 { id: 'widgets', label: 'Identity', icon: Code, hidden: portalRole !== 'admin' },
+                 { id: 'widgets', label: 'Identity', icon: Code, hidden: portalRole === 'agency_staff' },
                ].filter(i => !i.hidden).map((item) => (
                  <button key={item.id} onClick={() => setActiveTab(item.id as any)} className={cn("w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left", activeTab === item.id ? "bg-white/10 text-white font-bold" : "text-[#9AA1C0] hover:bg-white/5")}>
                    <item.icon className={cn("w-4 h-4", activeTab === item.id ? "text-[#E8A33D]" : "text-[#6E7495]")} />
@@ -507,6 +559,15 @@ export default function ManagementPortalPage() {
 
                    <div className="grid lg:grid-cols-[1fr_350px] gap-8">
                       <div className="space-y-8">
+                         <div className="p-6 bg-red-500/5 border border-red-500/20 rounded-2xl flex items-start gap-4">
+                            <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
+                            <div className="space-y-1">
+                               <p className="text-sm font-bold text-white">Date Drift Alert: Eid-ul-Adha</p>
+                               <p className="text-xs text-[#9AA1C0] leading-relaxed">The lunar observation has shifted by 24 hours in MENA jurisdictions. Audit your active travel policies for the week of June 15.</p>
+                               <Button variant="link" className="p-0 h-auto text-[10px] uppercase font-bold text-red-400">View Affected Policies →</Button>
+                            </div>
+                         </div>
+
                          <div className="grid md:grid-cols-2 gap-6">
                             {radarEvents.map((event, idx) => (
                               <Card key={idx} className="bg-[#171D3A] border-white/10 overflow-hidden group hover:border-[#E8A33D]/30 transition-all">
@@ -562,13 +623,14 @@ export default function ManagementPortalPage() {
                             <div className="pt-6 border-t border-white/5 space-y-4 animate-in fade-in slide-in-from-top-2">
                                <p className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Deterministic Result</p>
                                {planResult.records.length > 0 ? (
-                                 <div className="p-4 bg-[#E8A33D]/5 border border-[#E8A33D]/20 rounded-xl space-y-2">
+                                 <div className="p-4 bg-[#E8A33D]/5 border border-[#E8A33D]/20 rounded-xl space-y-2 text-left">
                                     <p className="font-bold text-white text-sm">{planResult.records[0].name}</p>
                                     <p className="text-xs text-[#9AA1C0] leading-relaxed">"{planResult.records[0].consequences.implication}"</p>
                                     <div className="pt-2 flex items-center justify-between border-t border-white/5">
                                       <span className="text-[8px] font-mono text-[#6E7495] uppercase">Source: {planResult.records[0].evidence.source_name || 'Authoritative'}</span>
                                       <ShieldCheck className="w-3 h-3 text-[#4FD1C5]/50" />
                                     </div>
+                                    <Button variant="ghost" className="w-full h-8 text-[9px] font-bold uppercase tracking-widest text-[#E8A33D] hover:bg-white/5"><Download className="w-3 h-3 mr-2" /> Share Client Summary</Button>
                                  </div>
                                ) : (
                                  <div className="p-4 bg-white/5 rounded-xl border border-white/5">
@@ -837,7 +899,7 @@ export default function ManagementPortalPage() {
                                </Button>
 
                                {availablePlans.length > 0 && (
-                                 <div className="space-y-4">
+                                 <div className="space-y-4 text-left">
                                     <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Select Plan</Label>
                                     <div className="grid gap-3">
                                        {availablePlans.map(plan => (
@@ -869,8 +931,16 @@ export default function ManagementPortalPage() {
                             </div>
                          </form>
 
-                         <div className="bg-[#1E2650] p-8 border-l border-white/5 flex flex-col justify-between">
+                         <div className="bg-[#1E2650] p-8 border-l border-white/5 flex flex-col justify-between text-left">
                             <div className="space-y-8">
+                               <div className="space-y-4">
+                                  <span className="text-[9px] font-bold uppercase tracking-widest text-[#6E7495]">Institutional Channel</span>
+                                  <div className="p-4 bg-white/5 rounded-xl border border-white/5 space-y-4">
+                                     <p className="text-xs text-[#4FD1C5] font-bold">Group / Bulk Inquiries</p>
+                                     <p className="text-[10px] text-[#9AA1C0] leading-relaxed">Handling a group of 10+? These are processed as internal business lines. Upload your manifest for a custom Utsavs quote.</p>
+                                     <Button variant="outline" className="w-full h-8 text-[9px] font-bold uppercase tracking-widest border-white/10">Upload Manifest (CSV) <Plus className="ml-2 w-3 h-3" /></Button>
+                                  </div>
+                               </div>
                                <div className="space-y-4">
                                   <span className="text-[9px] font-bold uppercase tracking-widest text-[#6E7495]">Transaction Logic</span>
                                   <div className="space-y-4">
@@ -972,29 +1042,45 @@ export default function ManagementPortalPage() {
                 </div>
               )}
 
-              {/* IDENTITY / WIDGETS (Admins Only) */}
-              {activeTab === 'widgets' && portalRole === 'admin' && (
+              {/* IDENTITY / WIDGETS (Admin/Owner) */}
+              {activeTab === 'widgets' && (
                 <div className="space-y-10 animate-in fade-in slide-in-from-right-4">
-                   <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+                   <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 text-left">
                       <div className="space-y-2">
-                        <h2 className="text-3xl font-serif font-bold">Widget Identity & Embed</h2>
-                        <p className="text-[#9AA1C0]">Issue secure keys and provide installation snippets to partners.</p>
+                        <h2 className="text-3xl font-serif font-bold">Identity & Customization</h2>
+                        <p className="text-[#9AA1C0]">Manage security keys and brand your embedded widgets.</p>
                       </div>
-                      <div className="flex gap-4">
-                         <Card className="bg-[#1E2650] border-white/10 px-6 py-4 rounded-xl flex items-center gap-6">
-                            <div className="space-y-0.5">
-                               <p className="text-[9px] font-bold uppercase tracking-widest text-[#6E7495]">Network Load</p>
-                               <div className="flex items-center gap-3">
-                                  <TrendingUp className="w-4 h-4 text-[#4FD1C5]" />
-                                  <span className="font-bold text-xl">14.2k</span>
+                   </div>
+
+                   <div className="grid lg:grid-cols-2 gap-8">
+                      <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl space-y-8">
+                         <div className="flex items-center gap-3 text-[#E8A33D]">
+                            <Palette className="w-6 h-6" />
+                            <h4 className="font-bold">Widget Branding</h4>
+                         </div>
+                         <div className="space-y-6">
+                            <div className="space-y-2">
+                               <Label className="text-[9px] uppercase font-bold text-[#6E7495]">Primary Brand Color (Hex)</Label>
+                               <div className="flex gap-4">
+                                  <Input type="color" value={customColor} onChange={e => setCustomColor(e.target.value)} className="w-12 h-12 p-1 bg-[#0F1428] border-white/10" />
+                                  <Input value={customColor} onChange={e => setCustomColor(e.target.value)} className="flex-1 bg-[#0F1428] border-white/10 font-mono" />
                                </div>
                             </div>
-                            <div className="w-px h-8 bg-white/10" />
-                            <div className="space-y-0.5">
-                               <p className="text-[9px] font-bold uppercase tracking-widest text-[#6E7495]">Avg. Conversion</p>
-                               <span className="font-bold text-xl">4.8%</span>
-                            </div>
-                         </Card>
+                            <Button onClick={handleSaveColor} disabled={isSavingColor} className="w-full bg-[#4FD1C5] text-[#0F1428] font-bold h-11 rounded-xl">
+                               {isSavingColor ? <Loader2 className="animate-spin" /> : "Save Branding"}
+                            </Button>
+                         </div>
+                      </Card>
+
+                      <div className="space-y-4">
+                         <span className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495] block text-center">Live Preview</span>
+                         <div className="flex items-center justify-center p-8 bg-[#0F1428] rounded-3xl border border-white/5">
+                            <DateIntelWidget 
+                                countryCode="IN" 
+                                className="w-full max-w-sm" 
+                                style={{ '--primary': customColor } as any}
+                            />
+                         </div>
                       </div>
                    </div>
 
@@ -1023,62 +1109,51 @@ export default function ManagementPortalPage() {
   src="https://utsavs.com/api/v1/loader" 
   data-key="${generatedKey}"
   data-country="IN"
+  data-color="${customColor}"
 ></script>`}
                               </pre>
-                              <Button size="sm" variant="secondary" onClick={() => { navigator.clipboard.writeText(`<div id="utsavs-date-widget"></div>\n<script src="https://utsavs.com/api/v1/loader" data-key="${generatedKey}" data-country="IN"></script>`); toast({ title: "Snippet copied" }); }} className="absolute top-4 right-4 h-8 text-[9px] uppercase font-bold">Copy Snippet</Button>
+                              <Button size="sm" variant="secondary" onClick={() => { navigator.clipboard.writeText(`<div id="utsavs-date-widget"></div>\n<script src="https://utsavs.com/api/v1/loader" data-key="${generatedKey}" data-country="IN" data-color="${customColor}"></script>`); toast({ title: "Snippet copied" }); }} className="absolute top-4 right-4 h-8 text-[9px] uppercase font-bold">Copy Snippet</Button>
                            </div>
                         </div>
-                        <Button variant="outline" onClick={() => setGeneratedKey(null)} className="text-[10px] uppercase font-bold text-[#6E7495] border-white/10">Clear Secure View</Button>
                      </Card>
                    )}
 
-                   <div className="grid lg:grid-cols-[1fr_320px] gap-8">
-                      <div className="space-y-4">
-                         <div className="flex items-center justify-between border-b border-white/5 pb-3">
-                            <span className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Active Credentials & Monitoring</span>
-                         </div>
-                         {widgets?.map((w: any) => (
-                           <Card key={w.id} className="bg-[#171D3A] border-white/10 p-6 space-y-6 group">
-                              <div className="flex flex-col md:flex-row justify-between gap-6">
-                                 <div className="space-y-2">
-                                    <div className="flex items-center gap-3">
-                                       <span className="font-mono text-sm text-[#4FD1C5]">{w.keyPrefix}_****************</span>
-                                       <Badge className={cn("text-[9px] uppercase font-bold", w.status === 'active' ? "bg-green-500/10 text-green-500" : "bg-red-500/10 text-red-500")}>{w.status}</Badge>
-                                    </div>
-                                    <p className="text-xs text-[#9AA1C0]">Agency: <b>{w.agencyId}</b> · Created: {w.createdAt?.toDate().toLocaleDateString()}</p>
-                                 </div>
-                                 <div className="flex items-center gap-2">
-                                    <Button variant="ghost" size="sm" onClick={() => rotateAgencyWidget(user.uid, w.id)} className="text-[#E8A33D] font-bold text-[9px] uppercase tracking-widest"><RefreshCw className="mr-2 w-3 h-3" /> Rotate</Button>
-                                    <Button variant="ghost" size="sm" onClick={() => revokeAgencyWidget(user.uid, w.id)} className="text-red-500 font-bold text-[9px] uppercase tracking-widest"><Ban className="mr-2 w-3 h-3" /> Revoke</Button>
-                                 </div>
-                              </div>
-                              <div className="pt-4 border-t border-white/5 flex items-center justify-between">
-                                 <div className="flex-1 max-w-[200px] space-y-1.5">
-                                    <div className="flex justify-between text-[9px] font-bold uppercase text-[#6E7495]">
-                                       <span>Usage</span>
-                                       <span>8.4k / 10k</span>
-                                    </div>
-                                    <div className="h-1 bg-white/5 rounded-full overflow-hidden">
-                                       <div className="h-full bg-[#E8A33D] rounded-full" style={{ width: '84%' }}></div>
-                                    </div>
-                                 </div>
-                                 <div className="text-right">
-                                    <span className="text-[9px] font-bold uppercase text-green-500 flex items-center gap-1.5"><Activity className="w-3 h-3" /> Origin Verified</span>
-                                 </div>
-                              </div>
-                           </Card>
-                         ))}
-                      </div>
-                      <div className="space-y-4">
-                         <Card className="bg-[#1E2650] border-white/10 p-6 rounded-2xl">
-                            <h4 className="text-sm font-bold mb-3 flex items-center gap-2 text-white"><Info className="w-4 h-4 text-[#E8A33D]" /> Integration Guard</h4>
-                            <p className="text-xs text-[#9AA1C0] leading-relaxed">
-                               Utsavs widgets are hardened with domain-lock. Ensure partner domains are whitelisted in the Network tab before sharing snippets.
-                            </p>
-                         </Card>
-                         <Button onClick={() => handleCreateWidget("DEMO_AGENCY")} className="w-full h-12 bg-white text-black font-bold text-xs uppercase tracking-widest rounded-xl shadow-lg">Generate New Key <Plus className="ml-2 w-4 h-4" /></Button>
-                      </div>
-                   </div>
+                   {portalRole === 'admin' && (
+                       <div className="space-y-4">
+                           {widgets?.map((w: any) => (
+                             <Card key={w.id} className="bg-[#171D3A] border-white/10 p-6 space-y-6 group text-left">
+                                <div className="flex flex-col md:flex-row justify-between gap-6">
+                                   <div className="space-y-2">
+                                      <div className="flex items-center gap-3">
+                                         <span className="font-mono text-sm text-[#4FD1C5]">{w.keyPrefix}_****************</span>
+                                         <Badge className={cn("text-[9px] uppercase font-bold", w.status === 'active' ? "bg-green-500/10 text-green-500" : "bg-red-500/10 text-red-500")}>{w.status}</Badge>
+                                      </div>
+                                      <p className="text-xs text-[#9AA1C0]">Agency: <b>{w.agencyId}</b> · Created: {w.createdAt?.toDate().toLocaleDateString()}</p>
+                                   </div>
+                                   <div className="flex items-center gap-2">
+                                      <Button variant="ghost" size="sm" onClick={() => rotateAgencyWidget(user.uid, w.id)} className="text-[#E8A33D] font-bold text-[9px] uppercase tracking-widest"><RefreshCw className="mr-2 w-3 h-3" /> Rotate</Button>
+                                      <Button variant="ghost" size="sm" onClick={() => revokeAgencyWidget(user.uid, w.id)} className="text-red-500 font-bold text-[9px] uppercase tracking-widest"><Ban className="mr-2 w-3 h-3" /> Revoke</Button>
+                                   </div>
+                                </div>
+                                <div className="pt-4 border-t border-white/5 flex items-center justify-between">
+                                   <div className="flex-1 max-w-[200px] space-y-1.5">
+                                      <div className="flex justify-between text-[9px] font-bold uppercase text-[#6E7495]">
+                                         <span>Usage</span>
+                                         <span>8.4k / 10k</span>
+                                      </div>
+                                      <div className="h-1 bg-white/5 rounded-full overflow-hidden">
+                                         <div className="h-full bg-[#E8A33D] rounded-full" style={{ width: '84%' }}></div>
+                                      </div>
+                                   </div>
+                                   <div className="text-right">
+                                      <span className="text-[9px] font-bold uppercase text-green-500 flex items-center gap-1.5"><Activity className="w-3 h-3" /> Origin Verified</span>
+                                   </div>
+                                </div>
+                             </Card>
+                           ))}
+                           <Button onClick={() => handleCreateWidget(assignedAgencyId || "DEMO_AGENCY")} className="w-full h-12 bg-white text-black font-bold text-xs uppercase tracking-widest rounded-xl shadow-lg">Generate New Key <Plus className="ml-2 w-4 h-4" /></Button>
+                       </div>
+                   )}
                 </div>
               )}
 
@@ -1095,7 +1170,7 @@ export default function ManagementPortalPage() {
                    <div className="grid lg:grid-cols-[1fr_350px] gap-8">
                       <div className="space-y-4">
                          {supportRequests?.map((req: any) => (
-                           <Card key={req.id} className="bg-[#171D3A] border-white/10 p-6 space-y-6 group">
+                           <Card key={req.id} className="bg-[#171D3A] border-white/10 p-6 space-y-6 group text-left">
                               <div className="flex items-center justify-between">
                                  <div className="flex items-center gap-3">
                                     <Badge className="bg-[#4FD1C5]/20 text-[#4FD1C5] uppercase text-[9px] font-bold">{req.type}</Badge>
@@ -1113,18 +1188,23 @@ export default function ManagementPortalPage() {
                                  <p className="text-sm text-[#9AA1C0] leading-relaxed">{req.message}</p>
                               </div>
 
-                              {portalRole === 'admin' && req.status === 'open' && (
-                                <div className="pt-6 border-t border-white/5 flex flex-wrap gap-2">
-                                   <Button size="sm" onClick={() => handleResolveRequest(req.id, 'resolved')} className="h-8 bg-green-600 text-xs font-bold px-4">Approve & Settle</Button>
-                                   <Button size="sm" onClick={() => handleResolveRequest(req.id, 'rejected')} className="h-8 bg-red-600 text-xs font-bold px-4">Reject</Button>
-                                   <Button size="sm" variant="ghost" className="h-8 text-[#6E7495] text-[10px] font-bold uppercase tracking-widest">Internal Notes</Button>
-                                </div>
-                              )}
+                              <div className="pt-6 border-t border-white/5 flex flex-wrap gap-2">
+                                 {portalRole === 'admin' && req.status === 'open' && (
+                                   <>
+                                      <Button size="sm" onClick={() => handleResolveRequest(req.id, 'resolved')} className="h-8 bg-green-600 text-xs font-bold px-4">Approve & Settle</Button>
+                                      <Button size="sm" onClick={() => handleResolveRequest(req.id, 'rejected')} className="h-8 bg-red-600 text-xs font-bold px-4">Reject</Button>
+                                   </>
+                                 )}
+                                 <Button size="sm" onClick={() => handleDownloadBundle(req.id)} disabled={isBundling === req.id} variant="secondary" className="h-8 text-xs font-bold px-4">
+                                    {isBundling === req.id ? <Loader2 className="w-3 h-3 animate-spin mr-2" /> : <FileBox className="w-3 h-3 mr-2" />}
+                                    Download Case File
+                                 </Button>
+                              </div>
                            </Card>
                          ))}
                       </div>
 
-                      {portalRole === 'agency_staff' && (
+                      {portalRole !== 'admin' && (
                         <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl h-fit sticky top-28">
                           <h3 className="text-xl font-bold mb-6">New Request</h3>
                           <form onSubmit={handleSubmitService} className="space-y-6">
@@ -1135,7 +1215,7 @@ export default function ManagementPortalPage() {
                             <div className="space-y-2">
                                 <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Request Type</Label>
                                 <select 
-                                  className="w-full h-10 bg-[#0F1428] border border-white/10 rounded-md px-3 text-sm focus:outline-none focus:border-[#E8A33D]"
+                                  className="w-full h-10 bg-[#0F1428] border border-white/10 rounded-md px-3 text-sm focus:outline-none focus:border-[#E8A33D] text-white"
                                   value={serviceType}
                                   onChange={e => setServiceType(e.target.value as any)}
                                 >
@@ -1147,7 +1227,7 @@ export default function ManagementPortalPage() {
                             <div className="space-y-2">
                                 <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Details</Label>
                                 <textarea 
-                                  className="w-full h-32 bg-[#0F1428] border border-white/10 rounded-xl p-4 text-sm focus:outline-none focus:border-[#E8A33D]"
+                                  className="w-full h-32 bg-[#0F1428] border border-white/10 rounded-xl p-4 text-sm focus:outline-none focus:border-[#E8A33D] text-white"
                                   placeholder="Reason for request..."
                                   value={serviceMessage}
                                   onChange={e => setServiceMessage(e.target.value)}

@@ -12,7 +12,8 @@
         "commissionRate": { "type": "number", "description": "Fixed decimal rate (e.g. 0.12). Captured at sale." },
         "status": { "type": "string", "enum": ["pending_review", "active", "suspended"] },
         "allowedDomains": { "type": "array", "items": { "type": "string" } },
-        "totalCommissionPaid": { "type": "number", "default": 0 }
+        "totalCommissionPaid": { "type": "number", "default": 0 },
+        "brandColor": { "type": "string", "description": "Hex code for widget customization (e.g. #FF5733)" }
       }
     },
     "PolicyRecord": {
@@ -71,7 +72,7 @@
       "type": "object",
       "properties": {
         "uid": { "type": "string" },
-        "role": { "type": "string", "enum": ["admin", "agency_staff"] },
+        "role": { "type": "string", "enum": ["admin", "agency_owner", "agency_staff"] },
         "agencyId": { "type": "string" },
         "status": { "type": "string", "enum": ["active", "suspended"] }
       }

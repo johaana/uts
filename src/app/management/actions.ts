@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -198,10 +199,31 @@ export async function updateSupportRequestStatus(sessionToken: string, requestId
   }
 }
 
+/**
+ * Enterprise: Generates a claim package summary for one-click download.
+ */
+export async function generateClaimBundle(sessionToken: string, requestId: string) {
+    await verifySession(sessionToken);
+    const requestRef = adminDb.collection('support_requests').doc(requestId);
+    const snap = await requestRef.get();
+    if (!snap.exists) throw new Error("Request not found.");
+    
+    const data = snap.data()!;
+    const policySnap = await adminDb.collection('policy_ledger').where('policyNumber', '==', data.policyNumber).limit(1).get();
+    const policy = policySnap.empty ? null : policySnap.docs[0].data();
+
+    // In a real app, this might generate a PDF or Zip.
+    // For the prototype, we return a structured bundle for the UI to display.
+    return {
+        bundleId: `BUNDLE-${requestId.substring(0,6).toUpperCase()}`,
+        request: data,
+        policy,
+        generatedAt: new Date().toISOString()
+    };
+}
+
 export async function requestAgencyOnboarding(sessionToken: string, payload: { name: string, email: string }) {
   try {
-    // If not authenticated, we handle as a public lead. 
-    // In a real app, this would use a separate 'leads' collection.
     const agencyRef = adminDb.collection('agencies').doc();
     await agencyRef.set({
       id: agencyRef.id,
@@ -219,6 +241,15 @@ export async function requestAgencyOnboarding(sessionToken: string, payload: { n
   } catch (error: any) {
     return { success: false, error: error.message };
   }
+}
+
+export async function updateAgencyBranding(sessionToken: string, agencyId: string, hexColor: string) {
+    await verifySession(sessionToken);
+    await adminDb.collection('agencies').doc(agencyId).update({
+        brandColor: hexColor,
+        updatedAt: FieldValue.serverTimestamp()
+    });
+    return { success: true };
 }
 
 export async function updateAgencyDomains(sessionToken: string, agencyId: string, domains: string[]) {
@@ -280,11 +311,11 @@ export async function suspendAgency(sessionToken: string, agencyId: string) {
   }
 }
 
-export async function createAgencyUser(sessionToken: string, payload: { email: string, agencyId: string, role: 'agency_staff' | 'admin' }) {
+export async function createAgencyUser(sessionToken: string, payload: { email: string, agencyId: string, role: 'agency_staff' | 'agency_owner' | 'admin' }) {
   try {
     const decoded = await verifySession(sessionToken);
     const adminUser = await getAuthoritativeUser(decoded.uid);
-    if (adminUser.role !== 'admin') throw new Error("UNAUTHORIZED");
+    if (adminUser.role !== 'admin' && adminUser.role !== 'agency_owner') throw new Error("UNAUTHORIZED");
 
     const normalizedEmail = String(payload.email || "").trim().toLowerCase();
 
