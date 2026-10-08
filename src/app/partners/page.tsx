@@ -127,7 +127,7 @@ export default function PartnersPage() {
                  <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">THE REVENUE BRIDGE</div>
                  <h2 className="text-3xl md:text-5xl font-headline font-bold">From searches to sales.</h2>
                  <p className="text-lg text-[#9AA1C0] leading-relaxed font-medium">
-                   Turn your website from an information desk into a high-conversion profit center. 
+                   Turn your website from an information desk into a profit center. 
                    Every date lookup is an opportunity for a trust-based policy sale.
                  </p>
               </div>
@@ -250,21 +250,21 @@ export default function PartnersPage() {
                            <div className="space-y-1 text-left">
                               <p className="text-[10px] text-[#6E7495] uppercase font-bold tracking-widest">Date Lookups</p>
                               <div className="flex items-center gap-2">
-                                 <p className="text-3xl font-bold font-serif text-white">2,842</p>
+                                 <p className="text-3xl font-bold font-serif text-white">890</p>
                                  <span className="text-[10px] text-green-500 font-bold flex items-center gap-0.5 bg-green-500/10 px-1 rounded"><TrendingUp className="w-2.5 h-2.5" /> 18%</span>
                               </div>
                            </div>
                            <div className="space-y-1 text-center">
                               <p className="text-[10px] text-[#6E7495] uppercase font-bold tracking-widest">Ancillary Growth</p>
                               <div className="flex items-center justify-center gap-2">
-                                 <p className="text-3xl font-bold font-serif text-white">+24%</p>
+                                 <p className="text-3xl font-bold font-serif text-white">+19%</p>
                                  <span className="text-[10px] text-green-500 font-bold flex items-center gap-0.5 bg-green-500/10 px-1 rounded"><TrendingUp className="w-2.5 h-2.5" /> 12%</span>
                               </div>
                            </div>
                            <div className="space-y-1 text-right">
                               <p className="text-[10px] text-[#6E7495] uppercase font-bold tracking-widest">Managed Volume</p>
                               <div className="flex items-center justify-end gap-2">
-                                 <p className="text-3xl font-bold font-serif text-[#4FD1C5]">$14,200</p>
+                                 <p className="text-3xl font-bold font-serif text-[#4FD1C5]">$3,200</p>
                                  <span className="text-[10px] text-green-500 font-bold flex items-center gap-0.5 bg-green-500/10 px-1 rounded"><TrendingUp className="w-2.5 h-2.5" /> 4%</span>
                               </div>
                            </div>
