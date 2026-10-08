@@ -41,6 +41,29 @@ export async function requestAgencyOnboarding(sessionToken: string, payload: { n
 }
 
 /**
+ * Admin: Updates the allowed domains for an agency.
+ */
+export async function updateAgencyDomains(sessionToken: string, agencyId: string, domains: string[]) {
+  try {
+    const decoded = await verifySession(sessionToken);
+    const adminUser = await getAuthoritativeUser(decoded.uid);
+    if (adminUser.role !== 'admin') throw new Error("UNAUTHORIZED");
+
+    // Normalize: lowercase and trim
+    const cleanDomains = domains.map(d => d.trim().toLowerCase()).filter(Boolean);
+
+    await adminDb.collection('agencies').doc(agencyId).update({
+      allowedDomains: cleanDomains,
+      updatedAt: FieldValue.serverTimestamp()
+    });
+
+    return { success: true };
+  } catch (error: any) {
+    return { success: false, error: error.message };
+  }
+}
+
+/**
  * Admin: Approves a pending agency.
  */
 export async function approveAgency(sessionToken: string, agencyId: string, commissionRate: number) {
@@ -170,6 +193,37 @@ export async function createAgencyWidget(sessionToken: string, agencyId: string)
       createdBy: decoded.uid,
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp()
+    });
+
+    return { success: true, rawKey };
+  } catch (error: any) {
+    return { success: false, error: error.message };
+  }
+}
+
+/**
+ * Admin: Rotates a widget key.
+ */
+export async function rotateAgencyWidget(sessionToken: string, widgetId: string) {
+  try {
+    const decoded = await verifySession(sessionToken);
+    const adminUser = await getAuthoritativeUser(decoded.uid);
+    if (adminUser.role !== 'admin') throw new Error("UNAUTHORIZED");
+
+    const widgetRef = adminDb.collection('agencyWidgets').doc(widgetId);
+    const snap = await widgetRef.get();
+    if (!snap.exists) throw new Error("Widget not found.");
+
+    const { agencyId } = snap.data()!;
+    const { rawKey, keyPrefix, keyHash } = generateWidgetKey(agencyId);
+
+    await widgetRef.update({
+      keyPrefix,
+      keyHash,
+      status: 'active',
+      updatedAt: FieldValue.serverTimestamp(),
+      rotatedAt: FieldValue.serverTimestamp(),
+      rotatedBy: decoded.uid
     });
 
     return { success: true, rawKey };

@@ -23,7 +23,8 @@ import {
   Globe,
   Trash2,
   RefreshCw,
-  Copy
+  Copy,
+  Settings
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -31,7 +32,13 @@ import { Badge } from "@/components/ui/badge";
 import { getFirestore, useCollection, useUser, getAuth } from "@/firebase";
 import { collection, doc, getDoc, query, where, orderBy, limit } from "firebase/firestore";
 import { sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, signOut } from "firebase/auth";
-import { requestAgencyOnboarding, createAgencyWidget, revokeAgencyWidget } from "./actions";
+import { 
+  requestAgencyOnboarding, 
+  createAgencyWidget, 
+  revokeAgencyWidget, 
+  rotateAgencyWidget, 
+  updateAgencyDomains 
+} from "./actions";
 
 export default function ManagementPortalPage() {
   const { toast } = useToast();
@@ -39,7 +46,7 @@ export default function ManagementPortalPage() {
   const auth = getAuth();
   const db = getFirestore();
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'widgets' | 'ledger'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'widgets' | 'ledger' | 'agencies'>('overview');
   const [portalRole, setPortalRole] = useState<'admin' | 'agency_staff' | null>(null);
   const [assignedAgencyId, setAssignedAgencyId] = useState<string | null>(null);
   
@@ -49,6 +56,7 @@ export default function ManagementPortalPage() {
 
   const [generatedKey, setGeneratedKey] = useState<string | null>(null);
   const [isCreatingWidget, setIsCreatingWidget] = useState(false);
+  const [isRotatingWidget, setIsRotatingWidget] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && isSignInWithEmailLink(auth, window.location.href)) {
@@ -94,6 +102,13 @@ export default function ManagementPortalPage() {
 
   const { data: widgets } = useCollection(widgetQuery);
 
+  const agencyQuery = useMemo(() => {
+    if (!db || portalRole !== 'admin') return null;
+    return query(collection(db, "agencies"), orderBy("createdAt", "desc"));
+  }, [db, portalRole]);
+
+  const { data: allAgencies } = useCollection(agencyQuery);
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSendingLink(true);
@@ -123,12 +138,38 @@ export default function ManagementPortalPage() {
     }
   };
 
+  const handleRotateWidget = async (widgetId: string) => {
+    if (!user) return;
+    setIsRotatingWidget(widgetId);
+    const token = await user.getIdToken();
+    const res = await rotateAgencyWidget(token, widgetId);
+    setIsRotatingWidget(null);
+    if (res.success) {
+      setGeneratedKey(res.rawKey);
+      toast({ title: "Widget Key Rotated", description: "The old secret is now invalid." });
+    } else {
+      toast({ title: "Failed", description: res.error, variant: "destructive" });
+    }
+  };
+
   const handleRevokeWidget = async (widgetId: string) => {
     if (!user) return;
     const token = await user.getIdToken();
     const res = await revokeAgencyWidget(token, widgetId);
     if (res.success) {
       toast({ title: "Widget Revoked" });
+    } else {
+      toast({ title: "Failed", description: res.error, variant: "destructive" });
+    }
+  };
+
+  const handleUpdateDomains = async (agencyId: string, domainsRaw: string) => {
+    if (!user) return;
+    const domains = domainsRaw.split('\n').map(d => d.trim()).filter(Boolean);
+    const token = await user.getIdToken();
+    const res = await updateAgencyDomains(token, agencyId, domains);
+    if (res.success) {
+      toast({ title: "Domains Updated", description: "Changes may take a few minutes to propagate." });
     } else {
       toast({ title: "Failed", description: res.error, variant: "destructive" });
     }
@@ -194,6 +235,7 @@ export default function ManagementPortalPage() {
             <aside className="space-y-1">
                {[
                  { id: 'overview', label: 'Overview', icon: Activity },
+                 { id: 'agencies', label: 'Agencies', icon: Globe, hidden: portalRole !== 'admin' },
                  { id: 'widgets', label: 'Widgets', icon: Code, hidden: portalRole !== 'admin' },
                  { id: 'ledger', label: 'Shadow Ledger', icon: FileText },
                ].filter(i => !i.hidden).map((item) => (
@@ -215,6 +257,40 @@ export default function ManagementPortalPage() {
                     <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Policies</CardTitle>
                     <span className="text-4xl font-bold font-serif text-white">{realPolicies?.length || 0}</span>
                   </Card>
+                </div>
+              )}
+
+              {activeTab === 'agencies' && portalRole === 'admin' && (
+                <div className="space-y-6">
+                  <h2 className="text-2xl font-serif font-bold">Distribution Partners</h2>
+                  <div className="space-y-4">
+                    {allAgencies?.map((agency: any) => (
+                      <Card key={agency.id} className="bg-[#171D3A] border-white/10 p-8 rounded-3xl">
+                         <div className="flex flex-col md:flex-row justify-between gap-8">
+                            <div className="space-y-4 flex-1">
+                               <div className="flex items-center gap-3">
+                                  <h3 className="text-xl font-bold text-white">{agency.name}</h3>
+                                  <Badge variant={agency.status === 'active' ? 'default' : 'destructive'} className="text-[9px] uppercase">{agency.status}</Badge>
+                               </div>
+                               <div className="space-y-1">
+                                  <p className="text-xs text-[#9AA1C0]">ID: {agency.id}</p>
+                                  <p className="text-xs text-[#9AA1C0]">Contact: {agency.contactEmail}</p>
+                               </div>
+                            </div>
+                            <div className="w-full md:w-80 space-y-3">
+                               <Label className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Authorized Domains (one per line)</Label>
+                               <textarea 
+                                 defaultValue={agency.allowedDomains?.join('\n')}
+                                 placeholder="example.com"
+                                 className="w-full h-24 bg-[#0F1428] border border-white/10 rounded-xl p-3 text-sm font-mono text-white focus:outline-none focus:border-[#E8A33D]"
+                                 onBlur={(e) => handleUpdateDomains(agency.id, e.target.value)}
+                               />
+                               <p className="text-[9px] text-[#6E7495] italic">Hostname only. No protocol or paths.</p>
+                            </div>
+                         </div>
+                      </Card>
+                    ))}
+                  </div>
                 </div>
               )}
 
@@ -250,9 +326,19 @@ export default function ManagementPortalPage() {
                          </div>
                          <div className="flex items-center gap-3">
                             {w.status === 'active' && (
-                              <Button variant="ghost" onClick={() => handleRevokeWidget(w.id)} className="text-red-500/60 hover:text-red-500 hover:bg-red-500/10 h-10 w-10 p-0 rounded-full">
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
+                              <>
+                                <Button 
+                                  variant="ghost" 
+                                  onClick={() => handleRotateWidget(w.id)} 
+                                  disabled={isRotatingWidget === w.id}
+                                  className="text-[#6E7495] hover:text-[#E8A33D] h-10 w-10 p-0 rounded-full"
+                                >
+                                  {isRotatingWidget === w.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
+                                </Button>
+                                <Button variant="ghost" onClick={() => handleRevokeWidget(w.id)} className="text-red-500/60 hover:text-red-500 hover:bg-red-500/10 h-10 w-10 p-0 rounded-full">
+                                  <Trash2 className="w-4 h-4" />
+                                </Button>
+                              </>
                             )}
                          </div>
                       </Card>
@@ -303,3 +389,4 @@ export default function ManagementPortalPage() {
     </div>
   );
 }
+
