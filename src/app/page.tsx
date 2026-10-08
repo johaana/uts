@@ -169,14 +169,14 @@ export default function HomePage() {
       <Header />
       <main>
         <section className="hero !py-4 md:!py-8 relative overflow-hidden" id="explore">
-          {/* Background Layer - Cinematic Option 2 (Corporate Hero) */}
-          <div className="absolute inset-0 z-0 opacity-20 grayscale pointer-events-none">
+          {/* Background Layer - Cinematic Airplane Runway (Night) */}
+          <div className="absolute inset-0 z-0 opacity-20 grayscale-[40%] pointer-events-none">
             <Image 
-              src={placeholderImages.corporateHero.url} 
+              src={placeholderImages.airplaneRunway.url} 
               fill 
-              style={{ objectFit: 'cover', objectPosition: 'center 40%' }} 
+              style={{ objectFit: 'cover', objectPosition: 'center 60%' }} 
               alt="Global Planning Environment" 
-              data-ai-hint={placeholderImages.corporateHero.hint}
+              data-ai-hint={placeholderImages.airplaneRunway.hint}
               priority
             />
             {/* Multi-stage gradient for cinematic depth */}

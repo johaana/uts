@@ -1,3 +1,4 @@
+
 {
   "defaultOG": {
     "url": "https://i.postimg.cc/bwJWCywk/Accessories-for-Airport-Travel.jpg",
@@ -52,5 +53,17 @@
     "width": 1200,
     "height": 800,
     "hint": "solo traveler"
+  },
+  "airplaneRunway": {
+    "url": "https://i.postimg.cc/4xdRzKfN/chas-artist-airplane-10381742-1920.jpg",
+    "width": 1920,
+    "height": 1080,
+    "hint": "airplane runway"
+  },
+  "airplaneSunset": {
+    "url": "https://i.postimg.cc/K8zhnKGQ/passenger-airplane-taking-off-dusk-sky-generated-by-ai.jpg",
+    "width": 1920,
+    "height": 1080,
+    "hint": "airplane sunset"
   }
 }
