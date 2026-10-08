@@ -55,7 +55,8 @@ import {
   FileSpreadsheet,
   PieChart,
   Palette,
-  FileBox
+  FileBox,
+  HelpCircle
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -559,12 +560,20 @@ export default function ManagementPortalPage() {
 
                    <div className="grid lg:grid-cols-[1fr_350px] gap-8">
                       <div className="space-y-8">
-                         <div className="p-6 bg-red-500/5 border border-red-500/20 rounded-2xl flex items-start gap-4">
-                            <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
-                            <div className="space-y-1">
-                               <p className="text-sm font-bold text-white">Date Drift Alert: Eid-ul-Adha</p>
-                               <p className="text-xs text-[#9AA1C0] leading-relaxed">The lunar observation has shifted by 24 hours in MENA jurisdictions. Audit your active travel policies for the week of June 15.</p>
-                               <Button variant="link" className="p-0 h-auto text-[10px] uppercase font-bold text-red-400">View Affected Policies →</Button>
+                         <div className="space-y-4">
+                            <div className="p-6 bg-red-500/5 border border-red-500/20 rounded-2xl flex items-start gap-4">
+                               <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
+                               <div className="space-y-1">
+                                  <p className="text-sm font-bold text-white">Date Drift Alert: Eid-ul-Adha</p>
+                                  <p className="text-xs text-[#9AA1C0] leading-relaxed">The lunar observation has shifted by 24 hours in MENA jurisdictions. Audit your active travel policies for the week of June 15.</p>
+                               </div>
+                            </div>
+                            <div className="p-6 bg-blue-500/5 border border-blue-500/20 rounded-2xl flex items-start gap-4">
+                               <Activity className="w-5 h-5 text-blue-400 shrink-0 mt-0.5" />
+                               <div className="space-y-1">
+                                  <p className="text-sm font-bold text-white">Urban Density Warning: Mumbai</p>
+                                  <p className="text-xs text-[#9AA1C0] leading-relaxed">Dahi Handi processions will cause extreme surface traffic friction. Advise clients to add 60-min buffer for airport departures.</p>
+                               </div>
                             </div>
                          </div>
 
@@ -796,9 +805,9 @@ export default function ManagementPortalPage() {
                                         )}
                                       </td>
                                       <td className="px-8 py-6">
-                                         <Button variant="ghost" size="sm" onClick={() => setExpandedPolicyId(expandedPolicyId === p.id ? null : p.id)} className="text-[#6E7495] font-bold text-[9px] uppercase tracking-widest px-0">
-                                            {expandedPolicyId === p.id ? "Hide History" : "Audit Trail"}
-                                         </Button>
+                                         <button onClick={() => setExpandedPolicyId(expandedPolicyId === p.id ? null : p.id)} className="text-[#6E7495] font-bold text-[9px] uppercase tracking-widest hover:text-white transition-colors">
+                                            {expandedPolicyId === p.id ? "Hide Trail" : "Audit Trail"}
+                                         </button>
                                       </td>
                                    </tr>
                                    {expandedPolicyId === p.id && (
@@ -861,7 +870,7 @@ export default function ManagementPortalPage() {
               {activeTab === 'sales' && (
                 <div className="max-w-4xl space-y-8 animate-in fade-in slide-in-from-right-4">
                    <div className="space-y-2">
-                      <h2 className="text-3xl font-serif font-bold">Manual Issuance Desk</h2>
+                      <h2 className="text-3xl font-serif font-bold">Sales Desk</h2>
                       <p className="text-[#9AA1C0]">Issue professional-grade protection for clients over the phone.</p>
                    </div>
 
@@ -934,44 +943,23 @@ export default function ManagementPortalPage() {
                          <div className="bg-[#1E2650] p-8 border-l border-white/5 flex flex-col justify-between text-left">
                             <div className="space-y-8">
                                <div className="space-y-4">
-                                  <span className="text-[9px] font-bold uppercase tracking-widest text-[#6E7495]">Institutional Channel</span>
+                                  <span className="text-[9px] font-bold uppercase tracking-widest text-[#6E7495]">Institutional Bulk Channel</span>
                                   <div className="p-4 bg-white/5 rounded-xl border border-white/5 space-y-4">
-                                     <p className="text-xs text-[#4FD1C5] font-bold">Group / Bulk Inquiries</p>
-                                     <p className="text-[10px] text-[#9AA1C0] leading-relaxed">Handling a group of 10+? These are processed as internal business lines. Upload your manifest for a custom Utsavs quote.</p>
+                                     <p className="text-xs text-[#4FD1C5] font-bold">Group Manifest Upload</p>
+                                     <p className="text-[10px] text-[#9AA1C0] leading-relaxed">Handling a cohort of 10+? Upload your manifest to our managed desk. We protect customer privacy and handle group pricing manually to ensure optimal rates.</p>
                                      <Button variant="outline" className="w-full h-8 text-[9px] font-bold uppercase tracking-widest border-white/10">Upload Manifest (CSV) <Plus className="ml-2 w-3 h-3" /></Button>
                                   </div>
                                </div>
                                <div className="space-y-4">
-                                  <span className="text-[9px] font-bold uppercase tracking-widest text-[#6E7495]">Transaction Logic</span>
+                                  <span className="text-[9px] font-bold uppercase tracking-widest text-[#6E7495]">Managed Service Promise</span>
                                   <div className="space-y-4">
                                      <div className="flex items-start gap-3">
                                         <ShieldCheck className="w-4 h-4 text-[#4FD1C5] shrink-0" />
-                                        <p className="text-[11px] text-[#9AA1C0] leading-relaxed">Hardened Asego issuance with source attribution.</p>
-                                     </div>
-                                     <div className="flex items-start gap-3">
-                                        <CheckCircle2 className="w-4 h-4 text-[#4FD1C5] shrink-0" />
-                                        <p className="text-[11px] text-[#9AA1C0] leading-relaxed">Instant policy delivery via digital vault.</p>
+                                        <p className="text-[11px] text-[#9AA1C0] leading-relaxed">Personalized group logic. Details stay strictly within the Utsavs network.</p>
                                      </div>
                                   </div>
                                </div>
                             </div>
-                            
-                            {selectedPlan && (
-                              <div className="space-y-4 pt-8 border-t border-white/5">
-                                 <div className="flex justify-between text-xs">
-                                    <span className="text-[#6E7495]">Net Premium</span>
-                                    <span className="text-white font-mono">₹{(selectedPlan.premium / 1.18).toFixed(2)}</span>
-                                 </div>
-                                 <div className="flex justify-between text-xs">
-                                    <span className="text-[#6E7495]">GST (18%)</span>
-                                    <span className="text-white font-mono">₹{(selectedPlan.premium - (selectedPlan.premium / 1.18)).toFixed(2)}</span>
-                                 </div>
-                                 <div className="flex justify-between text-sm font-bold border-t border-white/10 pt-4">
-                                    <span className="text-[#4FD1C5]">Gross Total</span>
-                                    <span className="text-white">₹{selectedPlan.premium.toLocaleString()}</span>
-                                 </div>
-                              </div>
-                            )}
                          </div>
                       </div>
                    </Card>
@@ -1056,11 +1044,11 @@ export default function ManagementPortalPage() {
                       <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl space-y-8">
                          <div className="flex items-center gap-3 text-[#E8A33D]">
                             <Palette className="w-6 h-6" />
-                            <h4 className="font-bold">Widget Branding</h4>
+                            <h4 className="font-bold text-xl font-serif">Widget Branding</h4>
                          </div>
                          <div className="space-y-6">
                             <div className="space-y-2">
-                               <Label className="text-[9px] uppercase font-bold text-[#6E7495]">Primary Brand Color (Hex)</Label>
+                               <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Primary Brand Color (Hex)</Label>
                                <div className="flex gap-4">
                                   <Input type="color" value={customColor} onChange={e => setCustomColor(e.target.value)} className="w-12 h-12 p-1 bg-[#0F1428] border-white/10" />
                                   <Input value={customColor} onChange={e => setCustomColor(e.target.value)} className="flex-1 bg-[#0F1428] border-white/10 font-mono" />
@@ -1072,15 +1060,30 @@ export default function ManagementPortalPage() {
                          </div>
                       </Card>
 
-                      <div className="space-y-4">
-                         <span className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495] block text-center">Live Preview</span>
-                         <div className="flex items-center justify-center p-8 bg-[#0F1428] rounded-3xl border border-white/5">
-                            <DateIntelWidget 
-                                countryCode="IN" 
-                                className="w-full max-w-sm" 
-                                style={{ '--primary': customColor } as any}
-                            />
+                      <Card className="bg-white/5 border border-white/10 p-8 rounded-3xl space-y-6">
+                         <div className="flex items-center gap-3 text-white/60">
+                            <HelpCircle className="w-5 h-5" />
+                            <h4 className="font-bold text-sm uppercase tracking-widest">Branding Instructions</h4>
                          </div>
+                         <div className="space-y-4 text-xs text-[#9AA1C0] leading-relaxed">
+                            <p>To apply your brand identity, set your primary hex color. This will affect icons and interactive elements within the widget.</p>
+                            <ul className="list-disc pl-5 space-y-2">
+                               <li><b>Theme:</b> Set <code className="text-white">data-theme="light"</code> for white backgrounds.</li>
+                               <li><b>Color:</b> The <code className="text-white">data-color</code> attribute will be automatically added to your snippet below.</li>
+                               <li><b>Placement:</b> Ensure the container ID matches <code className="text-white">utsavs-date-widget</code>.</li>
+                            </ul>
+                         </div>
+                      </Card>
+                   </div>
+
+                   <div className="space-y-4">
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495] block text-center">Live Preview</span>
+                      <div className="flex items-center justify-center p-8 bg-[#0F1428] rounded-3xl border border-white/5">
+                         <DateIntelWidget 
+                             countryCode="IN" 
+                             className="w-full max-w-sm" 
+                             style={{ '--primary': customColor } as any}
+                         />
                       </div>
                    </div>
 

@@ -19,7 +19,8 @@ import {
   MousePointerClick,
   BarChart3,
   Loader2,
-  CheckCircle
+  CheckCircle,
+  Palette
 } from "lucide-react";
 import { DateIntelWidget } from "@/components/widgets/DateIntelWidget";
 import { InsuranceExpressWidget } from "@/components/widgets/InsuranceExpressWidget";
@@ -39,9 +40,6 @@ export default function PartnersPage() {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      // For anonymous lead intake, we use a public wrapper or simulate
-      // In this prototype, we'll call the onboarding action directly 
-      // (Normally this would be a public-facing lead-gen action)
       const res = await requestAgencyOnboarding("PUBLIC_LEAD", formData);
       if (res.success) {
         setSubmitted(true);
@@ -218,11 +216,11 @@ export default function PartnersPage() {
                  <div className="space-y-6">
                     <div className="flex items-start gap-4">
                        <CheckCircle2 className="w-5 h-5 text-[#4FD1C5] mt-1" />
-                       <p className="text-sm text-[#F4F1E8] font-medium leading-relaxed"><span className="font-bold">Instant Deployment:</span> Copy-paste an embed snippet to go live after approval.</p>
+                       <p className="text-sm text-[#F4F1E8] font-medium leading-relaxed"><span className="font-bold">Fully Branded:</span> Customize the primary color and theme to match your existing website design perfectly.</p>
                     </div>
                     <div className="flex items-start gap-4">
                        <CheckCircle2 className="w-5 h-5 text-[#4FD1C5] mt-1" />
-                       <p className="text-sm text-[#F4F1E8] font-medium leading-relaxed"><span className="font-bold">Conversion Optimized:</span> Minimalist design that builds trust and drives client engagement.</p>
+                       <p className="text-sm text-[#F4F1E8] font-medium leading-relaxed"><span className="font-bold">Instant Deployment:</span> Copy-paste an embed snippet to go live after approval.</p>
                     </div>
                     <div className="flex items-start gap-4">
                        <CheckCircle2 className="w-5 h-5 text-[#4FD1C5] mt-1" />

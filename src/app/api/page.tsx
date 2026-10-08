@@ -19,9 +19,11 @@ import {
   ArrowRight,
   Database,
   Lock,
-  Layers
+  Layers,
+  Palette
 } from "lucide-react";
 import { Card, CardContent } from '@/components/ui/card';
+import Link from 'next/link';
 
 export default function ApiPage() {
   const jsonCode = `{
@@ -249,6 +251,26 @@ export default function ApiPage() {
                     <p className="text-lg text-[#9AA1C0] leading-relaxed font-medium">
                        Deploy the Utsavs experience on your site with a single script tag. The loader handles secure authentication, cross-domain iframes, and responsive layouts automatically.
                     </p>
+                    
+                    <div className="space-y-6 pt-4">
+                       <h4 className="text-xl font-bold font-headline flex items-center gap-3">
+                          <Palette className="w-5 h-5 text-[#E8A33D]" /> Custom Styling
+                       </h4>
+                       <p className="text-sm text-[#9AA1C0] leading-relaxed">
+                          The loader supports two optional attributes for seamless integration:
+                       </p>
+                       <ul className="space-y-3">
+                          <li className="flex gap-4 items-start">
+                             <code className="text-[#4FD1C5] font-bold min-w-[120px]">data-theme</code>
+                             <p className="text-xs text-[#9AA1C0] font-medium">Set to <code className="text-white">light</code> or <code className="text-white">dark</code>. Default is dark.</p>
+                          </li>
+                          <li className="flex gap-4 items-start">
+                             <code className="text-[#4FD1C5] font-bold min-w-[120px]">data-color</code>
+                             <p className="text-xs text-[#9AA1C0] font-medium">Any valid Hex color (e.g., <code className="text-white">#FF5733</code>) to brand the primary elements.</p>
+                          </li>
+                       </ul>
+                    </div>
+
                     <div className="pt-4">
                        <Button asChild variant="outline" className="border-white/10 hover:bg-white/5 font-bold uppercase tracking-widest text-xs h-12 px-8 rounded-full">
                           <Link href="/partners">See Widgets in Action</Link>
@@ -260,12 +282,14 @@ export default function ApiPage() {
                     <div className="px-6 py-4 bg-white/5 border-b border-white/5 text-left">
                        <span className="text-[10px] font-mono font-bold text-[#6E7495] uppercase">Embed Snippet</span>
                     </div>
-                    <div className="p-8 font-mono text-[12px] text-zinc-400 bg-black/40 text-left">
+                    <div className="p-8 font-mono text-[12px] text-zinc-400 bg-black/40 text-left leading-relaxed">
 {`<div id="utsavs-date-widget"></div>
 <script 
   src="https://utsavs.com/api/v1/loader" 
   data-key="YOUR_WIDGET_KEY"
   data-country="IN"
+  data-theme="dark"
+  data-color="#E8A33D"
 ></script>`}
                     </div>
                  </Card>

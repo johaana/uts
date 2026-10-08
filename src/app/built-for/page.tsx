@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from 'react';
@@ -13,7 +14,8 @@ import {
   ShieldCheck,
   Zap,
   Building2,
-  GraduationCap
+  GraduationCap,
+  Users
 } from "lucide-react";
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
@@ -127,6 +129,38 @@ export default function BuiltForPage() {
                    ))}
                 </div>
             </div>
+
+            {/* BULK BUSINESS SECTION */}
+            <section className="py-24 bg-[#171D3A] rounded-[48px] p-12 md:p-20 border border-white/5 relative overflow-hidden">
+               <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-[#4FD1C5]/10 blur-[120px]"></div>
+               <div className="grid lg:grid-cols-[1fr_400px] gap-12 items-center relative z-10">
+                  <div className="space-y-8 text-left">
+                     <div className="flex items-center gap-3 text-[#4FD1C5]">
+                        <Users className="w-5 h-5" />
+                        <span className="text-[12px] font-mono font-bold uppercase tracking-[0.4em]">Managed Accounts</span>
+                     </div>
+                     <h2 className="text-4xl md:text-7xl font-headline font-medium tracking-tight leading-none text-white">
+                        Custom Group <br /> Protection.
+                     </h2>
+                     <p className="text-lg text-[#9AA1C0] leading-relaxed max-w-2xl font-medium">
+                        For student cohorts, corporate retreats, and large travel groups, we provide a managed service pathway. We protect traveler privacy and handle your manifests internally to ensure the most competitive institutional rates.
+                     </p>
+                     <Button onClick={openChat} className="bg-[#4FD1C5] text-[#0F1428] font-bold px-10 h-14 rounded-2xl shadow-xl uppercase tracking-widest text-xs">
+                        Request Group Quote
+                     </Button>
+                  </div>
+                  <div className="space-y-4">
+                     <div className="p-6 bg-[#0F1428] rounded-2xl border border-white/10 space-y-4">
+                        <div className="flex justify-between items-center text-[10px] font-bold uppercase text-[#6E7495]">
+                           <span>Processing Mode</span>
+                           <span className="text-green-500">Internal Desk</span>
+                        </div>
+                        <div className="h-px bg-white/5" />
+                        <p className="text-xs text-[#9AA1C0]">Group manifests are manually reviewed by our distribution team. No customer data is shared with 3rd-party real-time APIs.</p>
+                     </div>
+                  </div>
+               </div>
+            </section>
 
             {/* FINAL CTA */}
             <section className="py-24 border-t border-white/10 text-center space-y-12">
