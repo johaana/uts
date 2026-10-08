@@ -236,11 +236,6 @@ export default function PartnersPage() {
           <div className="container mx-auto px-6">
             <div className="flex flex-col lg:flex-row items-center gap-16 lg:gap-24">
                <div className="flex-1 w-full order-2 lg:order-1 relative group">
-                  {/* Sample Data Watermark - Refined */}
-                  <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none opacity-[0.04]">
-                     <span className="text-[80px] md:text-[100px] font-bold border-[12px] border-white px-12 py-6 rotate-[-12deg] whitespace-nowrap">SAMPLE DATA</span>
-                  </div>
-                  
                   <Card className="bg-[#0B0F22] border-white/10 rounded-[32px] overflow-hidden shadow-2xl scale-110 md:scale-100 origin-left relative z-10 transition-transform duration-700 group-hover:translate-y-[-8px]">
                      <div className="p-8 border-b border-white/5 flex items-center justify-between bg-white/[0.02]">
                         <div className="flex gap-1.5">
@@ -260,16 +255,16 @@ export default function PartnersPage() {
                               </div>
                            </div>
                            <div className="space-y-1 text-center">
-                              <p className="text-[10px] text-[#6E7495] uppercase font-bold tracking-widest">Quotes Viewed</p>
+                              <p className="text-[10px] text-[#6E7495] uppercase font-bold tracking-widest">Ancillary Growth</p>
                               <div className="flex items-center justify-center gap-2">
-                                 <p className="text-3xl font-bold font-serif text-white">142</p>
+                                 <p className="text-3xl font-bold font-serif text-white">+24%</p>
                                  <span className="text-[10px] text-green-500 font-bold flex items-center gap-0.5 bg-green-500/10 px-1 rounded"><TrendingUp className="w-2.5 h-2.5" /> 12%</span>
                               </div>
                            </div>
                            <div className="space-y-1 text-right">
-                              <p className="text-[10px] text-[#6E7495] uppercase font-bold tracking-widest">Policies Issued</p>
+                              <p className="text-[10px] text-[#6E7495] uppercase font-bold tracking-widest">Managed Volume</p>
                               <div className="flex items-center justify-end gap-2">
-                                 <p className="text-3xl font-bold font-serif text-[#4FD1C5]">42</p>
+                                 <p className="text-3xl font-bold font-serif text-[#4FD1C5]">$14,200</p>
                                  <span className="text-[10px] text-green-500 font-bold flex items-center gap-0.5 bg-green-500/10 px-1 rounded"><TrendingUp className="w-2.5 h-2.5" /> 4%</span>
                               </div>
                            </div>
