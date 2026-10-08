@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -168,14 +169,14 @@ export default function HomePage() {
       <Header />
       <main>
         <section className="hero !py-4 md:!py-8 relative overflow-hidden" id="explore">
-          {/* Background Layer - Swapped to worldToday for higher cultural impact and distinctive brand feel */}
+          {/* Background Layer - Swapped to lifestyle1 for a broader, less zoomed perspective */}
           <div className="absolute inset-0 z-0 opacity-25 grayscale-[50%] pointer-events-none">
             <Image 
-              src={placeholderImages.worldToday.url} 
+              src={placeholderImages.lifestyle1.url} 
               fill 
-              style={{ objectFit: 'cover' }} 
-              alt="Global Celebration Scene" 
-              data-ai-hint={placeholderImages.worldToday.hint}
+              style={{ objectFit: 'cover', objectPosition: 'center 30%' }} 
+              alt="Global Discovery Scene" 
+              data-ai-hint={placeholderImages.lifestyle1.hint}
             />
             <div className="absolute inset-0 bg-gradient-to-b from-[#0F1428]/95 via-[#0F1428]/40 to-[#0F1428]" />
           </div>
@@ -289,7 +290,7 @@ export default function HomePage() {
                   <div className="marquee">
                     <div className="marquee-track">
                       {localSignalsFeed.concat(localSignalsFeed).map((item, i) => (
-                        <span key={i} className="chip flex items-center gap-3 !border-white/5 bg-white/[0.02]">
+                        <span className="chip flex items-center gap-3 !border-white/5 bg-white/[0.02]" key={i}>
                           <span className="relative flex h-1.5 w-1.5 shrink-0">
                             {item.isLive && (
                               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-500 opacity-75"></span>
