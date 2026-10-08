@@ -168,14 +168,14 @@ export default function HomePage() {
       <Header />
       <main>
         <section className="hero !py-4 md:!py-8 relative overflow-hidden" id="explore">
-          {/* Background Layer - Swapped to wider airport terminal shot for better legibility */}
+          {/* Background Layer - Swapped to worldToday for higher cultural impact and distinctive brand feel */}
           <div className="absolute inset-0 z-0 opacity-25 grayscale-[50%] pointer-events-none">
             <Image 
-              src={placeholderImages.lifestyle2.url} 
+              src={placeholderImages.worldToday.url} 
               fill 
               style={{ objectFit: 'cover' }} 
-              alt="International Airport Terminal" 
-              data-ai-hint={placeholderImages.lifestyle2.hint}
+              alt="Global Celebration Scene" 
+              data-ai-hint={placeholderImages.worldToday.hint}
             />
             <div className="absolute inset-0 bg-gradient-to-b from-[#0F1428]/95 via-[#0F1428]/40 to-[#0F1428]" />
           </div>
