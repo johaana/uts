@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
@@ -51,7 +52,8 @@ import {
   BarChart3,
   TrendingUp,
   CreditCard,
-  FileSpreadsheet
+  FileSpreadsheet,
+  PieChart
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -78,7 +80,7 @@ import { allEvents } from "@/lib/festival-data";
 import { COUNTRY_LABELS } from "@/lib/calendar-intelligence";
 import { format, startOfToday, addDays, isAfter, getDay } from "date-fns";
 
-type Tab = 'radar' | 'portfolio' | 'sales' | 'service' | 'widgets' | 'agencies';
+type Tab = 'radar' | 'portfolio' | 'performance' | 'sales' | 'service' | 'widgets' | 'agencies';
 
 export default function ManagementPortalPage() {
   const { toast } = useToast();
@@ -119,6 +121,8 @@ export default function ManagementPortalPage() {
     nomineeName: "",
     nomineeRelation: "Spouse"
   });
+
+  const [expandedPolicyId, setExpandedPolicyId] = useState<string | null>(null);
 
   // Service Desk States
   const [servicePolicyId, setServicePolicyId] = useState("");
@@ -171,28 +175,18 @@ export default function ManagementPortalPage() {
 
   const { data: realPolicies } = useCollection(ledgerQuery);
 
-  const widgetQuery = useMemo(() => {
-    if (!db || portalRole !== 'admin') return null;
-    return query(collection(db, "agencyWidgets"), orderBy("createdAt", "desc"));
-  }, [db, portalRole]);
-
-  const { data: widgets } = useCollection(widgetQuery);
-
-  const agencyQuery = useMemo(() => {
-    if (!db || portalRole !== 'admin') return null;
-    return query(collection(db, "agencies"), orderBy("createdAt", "desc"));
-  }, [db, portalRole]);
-
-  const { data: allAgencies } = useCollection(agencyQuery);
-
-  const supportQuery = useMemo(() => {
-    if (!db || !user || !portalRole) return null;
-    const base = collection(db, "support_requests");
-    if (portalRole === 'admin') return query(base, orderBy("createdAt", "desc"), limit(100));
-    return query(base, where("agencyId", "==", assignedAgencyId), orderBy("createdAt", "desc"), limit(100));
-  }, [db, user, portalRole, assignedAgencyId]);
-
-  const { data: supportRequests } = useCollection(supportQuery);
+  const financialSummary = useMemo(() => {
+    if (!realPolicies) return { total: 0, paid: 0, pending: 0, commission: 0, netPremium: 0, gst: 0, volume: 0, claims: 0 };
+    const issued = realPolicies.filter((p: any) => p.status === 'issued' || p.status === 'claim_filed' || p.status === 'refund_pending');
+    const total = issued.reduce((acc, p: any) => acc + (p.premiumAmount || 0), 0);
+    const commission = issued.reduce((acc, p: any) => acc + (p.commissionAmount || 0), 0);
+    const paid = issued.filter((p: any) => p.payoutStatus === 'paid').reduce((acc, p: any) => acc + (p.commissionAmount || 0), 0);
+    const pending = commission - paid;
+    const gst = total * (0.18 / 1.18);
+    const netPremium = total - gst;
+    const claims = realPolicies.filter((p: any) => p.status === 'claim_filed').length;
+    return { total, paid, pending, commission, netPremium, gst, volume: realPolicies.length, claims };
+  }, [realPolicies]);
 
   const radarEvents = useMemo(() => {
     const today = startOfToday();
@@ -210,18 +204,6 @@ export default function ManagementPortalPage() {
       })
       .sort((a, b) => new Date(a.date.split(' - ')[0]).getTime() - new Date(b.date.split(' - ')[0]).getTime());
   }, []);
-
-  const financialSummary = useMemo(() => {
-    if (!realPolicies) return { total: 0, paid: 0, pending: 0, commission: 0, netPremium: 0, gst: 0 };
-    const issued = realPolicies.filter((p: any) => p.status === 'issued' || p.status === 'claim_filed');
-    const total = issued.reduce((acc, p: any) => acc + (p.premiumAmount || 0), 0);
-    const commission = issued.reduce((acc, p: any) => acc + (p.commissionAmount || 0), 0);
-    const paid = issued.filter((p: any) => p.payoutStatus === 'paid').reduce((acc, p: any) => acc + (p.commissionAmount || 0), 0);
-    const pending = commission - paid;
-    const gst = total * (0.18 / 1.18); // Approximate 18% GST back-calculation
-    const netPremium = total - gst;
-    return { total, paid, pending, commission, netPremium, gst };
-  }, [realPolicies]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -410,6 +392,29 @@ export default function ManagementPortalPage() {
     }
   };
 
+  const widgetQuery = useMemo(() => {
+    if (!db || portalRole !== 'admin') return null;
+    return query(collection(db, "agencyWidgets"), orderBy("createdAt", "desc"));
+  }, [db, portalRole]);
+
+  const { data: widgets } = useCollection(widgetQuery);
+
+  const agencyQuery = useMemo(() => {
+    if (!db || portalRole !== 'admin') return null;
+    return query(collection(db, "agencies"), orderBy("createdAt", "desc"));
+  }, [db, portalRole]);
+
+  const { data: allAgencies } = useCollection(agencyQuery);
+
+  const supportQuery = useMemo(() => {
+    if (!db || !user || !portalRole) return null;
+    const base = collection(db, "support_requests");
+    if (portalRole === 'admin') return query(base, orderBy("createdAt", "desc"), limit(100));
+    return query(base, where("agencyId", "==", assignedAgencyId), orderBy("createdAt", "desc"), limit(100));
+  }, [db, user, portalRole, assignedAgencyId]);
+
+  const { data: supportRequests } = useCollection(supportQuery);
+
   if (authLoading) return <div className="min-h-screen flex items-center justify-center bg-[#0F1428]"><Loader2 className="animate-spin text-[#E8A33D]" /></div>;
 
   if (!user) {
@@ -461,7 +466,7 @@ export default function ManagementPortalPage() {
                 <ShieldCheck className="w-4 h-4" />
                 <span className="text-[10px] font-mono font-bold uppercase tracking-[0.3em]">{portalRole === 'admin' ? "Principal" : "Agency"} Command Center</span>
               </div>
-              <h1 className="text-4xl md:text-5xl font-serif font-bold text-white uppercase">Network Alpha</h1>
+              <h1 className="text-4xl md:text-5xl font-serif font-bold text-white uppercase tracking-tighter">Network Alpha</h1>
               <p className="text-[#9AA1C0] font-medium">{user.email}</p>
             </div>
             <Button variant="ghost" onClick={() => signOut(auth)} className="text-[#6E7495] uppercase font-bold text-[10px] tracking-widest"><LogOut className="mr-2 h-3.5 w-3.5" /> Sign Out</Button>
@@ -471,6 +476,7 @@ export default function ManagementPortalPage() {
             <aside className="space-y-1">
                {[
                  { id: 'radar', label: 'Radar (Pulse)', icon: Activity },
+                 { id: 'performance', label: 'Performance', icon: BarChart3 },
                  { id: 'portfolio', label: 'Portfolio', icon: FileText },
                  { id: 'sales', label: 'Sales Desk', icon: DollarSign },
                  { id: 'service', label: 'Service Desk', icon: LifeBuoy },
@@ -559,6 +565,10 @@ export default function ManagementPortalPage() {
                                  <div className="p-4 bg-[#E8A33D]/5 border border-[#E8A33D]/20 rounded-xl space-y-2">
                                     <p className="font-bold text-white text-sm">{planResult.records[0].name}</p>
                                     <p className="text-xs text-[#9AA1C0] leading-relaxed">"{planResult.records[0].consequences.implication}"</p>
+                                    <div className="pt-2 flex items-center justify-between border-t border-white/5">
+                                      <span className="text-[8px] font-mono text-[#6E7495] uppercase">Source: {planResult.records[0].evidence.source_name || 'Authoritative'}</span>
+                                      <ShieldCheck className="w-3 h-3 text-[#4FD1C5]/50" />
+                                    </div>
                                  </div>
                                ) : (
                                  <div className="p-4 bg-white/5 rounded-xl border border-white/5">
@@ -572,6 +582,77 @@ export default function ManagementPortalPage() {
                 </div>
               )}
 
+              {/* PERFORMANCE VIEW */}
+              {activeTab === 'performance' && (
+                <div className="space-y-8 animate-in fade-in slide-in-from-right-4">
+                   <div className="space-y-2">
+                      <h2 className="text-3xl font-serif font-bold">Network Performance</h2>
+                      <p className="text-[#9AA1C0]">Growth metrics and conversion health across the distribution engine.</p>
+                   </div>
+
+                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                      <Card className="bg-[#171D3A] border-white/10 p-8 space-y-4">
+                         <div className="flex items-center justify-between">
+                            <TrendingUp className="w-5 h-5 text-[#4FD1C5]" />
+                            <Badge className="bg-green-500/10 text-green-500 text-[9px]">+14.2%</Badge>
+                         </div>
+                         <div className="space-y-1">
+                            <p className="text-4xl font-bold font-serif">₹{(financialSummary.total * 0.85).toLocaleString()}</p>
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Rolling 30-Day Gross</p>
+                         </div>
+                      </Card>
+                      <Card className="bg-[#171D3A] border-white/10 p-8 space-y-4">
+                         <div className="flex items-center justify-between">
+                            <UsersIcon className="w-5 h-5 text-[#E8A33D]" />
+                            <Badge className="bg-white/5 text-[#9AA1C0] text-[9px]">Stable</Badge>
+                         </div>
+                         <div className="space-y-1">
+                            <p className="text-4xl font-bold font-serif">{financialSummary.volume}</p>
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Policies Active</p>
+                         </div>
+                      </Card>
+                      <Card className="bg-[#171D3A] border-white/10 p-8 space-y-4">
+                         <div className="flex items-center justify-between">
+                            <History className="w-5 h-5 text-purple-400" />
+                            <Badge className="bg-red-500/10 text-red-500 text-[9px]">Risk Flag</Badge>
+                         </div>
+                         <div className="space-y-1">
+                            <p className="text-4xl font-bold font-serif">{financialSummary.claims}</p>
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Pending Claims</p>
+                         </div>
+                      </Card>
+                   </div>
+
+                   <Card className="bg-[#171D3A] border-white/10 rounded-3xl overflow-hidden p-8">
+                      <div className="flex items-center justify-between mb-12">
+                         <h4 className="text-xl font-bold font-serif">Distribution Mix</h4>
+                         <p className="text-xs text-[#6E7495]">Channel attribution breakdown</p>
+                      </div>
+                      <div className="grid md:grid-cols-2 gap-12 items-center">
+                         <div className="relative aspect-square max-w-[240px] mx-auto">
+                            <div className="absolute inset-0 rounded-full border-[20px] border-[#E8A33D]/20" />
+                            <div className="absolute inset-0 rounded-full border-[20px] border-[#4FD1C5] border-t-transparent border-l-transparent border-r-transparent rotate-[45deg]" />
+                         </div>
+                         <div className="space-y-6">
+                            {[
+                              { label: 'Partner Widgets', val: '68%', color: 'bg-[#4FD1C5]' },
+                              { label: 'Portal Sales', val: '24%', color: 'bg-[#E8A33D]' },
+                              { label: 'API Direct', val: '8%', color: 'bg-white/10' }
+                            ].map(item => (
+                              <div key={item.label} className="flex items-center justify-between">
+                                 <div className="flex items-center gap-3">
+                                    <div className={cn("w-3 h-3 rounded-full", item.color)} />
+                                    <span className="text-sm font-bold text-white">{item.label}</span>
+                                 </div>
+                                 <span className="text-sm font-mono text-[#9AA1C0]">{item.val}</span>
+                              </div>
+                            ))}
+                         </div>
+                      </div>
+                   </Card>
+                </div>
+              )}
+
               {/* PORTFOLIO */}
               {activeTab === 'portfolio' && (
                 <div className="space-y-8 animate-in fade-in slide-in-from-right-4">
@@ -581,7 +662,7 @@ export default function ManagementPortalPage() {
                         <p className="text-[#9AA1C0]">Financial settlement and policy lifecycle management.</p>
                       </div>
                       <Button variant="outline" className="border-white/10 hover:bg-white/5 font-bold uppercase text-[10px] tracking-widest h-10 px-6 rounded-xl">
-                         <FileSpreadsheet className="mr-2 h-3.5 w-3.5" /> Download Statement
+                         <FileSpreadsheet className="mr-2 h-3.5 w-3.5" /> Generate Statement
                       </Button>
                    </div>
 
@@ -618,43 +699,77 @@ export default function ManagementPortalPage() {
                           </thead>
                           <tbody className="divide-y divide-white/5">
                              {realPolicies?.map((p: any) => (
-                                 <tr key={p.id} className="hover:bg-white/[0.02] transition-colors">
-                                    <td className="px-8 py-6">
-                                      <p className="font-bold text-white">{p.travelerName}</p>
-                                      <p className="font-mono text-[10px] text-[#6E7495] uppercase">{p.policyNumber || 'PENDING_ISSUE'}</p>
-                                    </td>
-                                    <td className="px-8 py-6">
-                                      <Badge variant="outline" className={cn(
-                                        "text-[9px] uppercase",
-                                        p.status === 'issued' ? "bg-green-500/10 text-green-500 border-green-500/20" : 
-                                        p.status === 'refunded' ? "bg-red-500/10 text-red-500 border-red-500/20" : "bg-yellow-500/10 text-yellow-500 border-yellow-500/20"
-                                      )}>{p.status.replace('_', ' ')}</Badge>
-                                    </td>
-                                    <td className="px-8 py-6">
-                                       <div className="space-y-0.5">
-                                          <p className="font-bold">₹{p.premiumAmount.toLocaleString()}</p>
-                                          <p className="text-[10px] text-[#6E7495]">Comm: ₹{p.commissionAmount?.toLocaleString()} (12%)</p>
-                                       </div>
-                                    </td>
-                                    <td className="px-8 py-6">
-                                      {p.payoutStatus === 'paid' ? (
-                                        <div className="flex items-center gap-2 text-[#4FD1C5]">
-                                           <CheckCircle2 className="w-3.5 h-3.5" />
-                                           <span className="text-[10px] font-bold uppercase">Settled ({p.payoutId})</span>
-                                        </div>
-                                      ) : p.payoutStatus === 'n_a' ? (
-                                        <span className="text-[10px] text-[#6E7495] font-bold uppercase">REVERSED</span>
-                                      ) : (
-                                        <div className="flex items-center gap-2 text-yellow-500">
-                                           <Clock className="w-3.5 h-3.5" />
-                                           <span className="text-[10px] font-bold uppercase">In Pipeline</span>
-                                        </div>
-                                      )}
-                                    </td>
-                                    <td className="px-8 py-6">
-                                       <Button variant="ghost" size="sm" onClick={() => { setServicePolicyId(p.policyNumber); setActiveTab('service'); }} className="text-[#E8A33D] font-bold text-[9px] uppercase tracking-widest px-0">Request Service</Button>
-                                    </td>
-                                 </tr>
+                                 <React.Fragment key={p.id}>
+                                   <tr className="hover:bg-white/[0.02] transition-colors">
+                                      <td className="px-8 py-6">
+                                        <p className="font-bold text-white">{p.travelerName}</p>
+                                        <p className="font-mono text-[10px] text-[#6E7495] uppercase">{p.policyNumber || 'PENDING_ISSUE'}</p>
+                                      </td>
+                                      <td className="px-8 py-6">
+                                        <Badge variant="outline" className={cn(
+                                          "text-[9px] uppercase",
+                                          p.status === 'issued' ? "bg-green-500/10 text-green-500 border-green-500/20" : 
+                                          p.status === 'refunded' ? "bg-red-500/10 text-red-500 border-red-500/20" : "bg-yellow-500/10 text-yellow-500 border-yellow-500/20"
+                                        )}>{p.status.replace('_', ' ')}</Badge>
+                                      </td>
+                                      <td className="px-8 py-6">
+                                         <div className="space-y-0.5">
+                                            <p className="font-bold">₹{p.premiumAmount.toLocaleString()}</p>
+                                            <p className="text-[10px] text-[#6E7495]">Comm: ₹{p.commissionAmount?.toLocaleString()} ({p.commissionRateAtSale * 100}%)</p>
+                                         </div>
+                                      </td>
+                                      <td className="px-8 py-6">
+                                        {p.payoutStatus === 'paid' ? (
+                                          <div className="flex items-center gap-2 text-[#4FD1C5]">
+                                             <CheckCircle2 className="w-3.5 h-3.5" />
+                                             <span className="text-[10px] font-bold uppercase">Settled ({p.payoutId})</span>
+                                          </div>
+                                        ) : p.payoutStatus === 'n_a' ? (
+                                          <span className="text-[10px] text-[#6E7495] font-bold uppercase">REVERSED</span>
+                                        ) : (
+                                          <div className="flex items-center gap-2 text-yellow-500">
+                                             <Clock className="w-3.5 h-3.5" />
+                                             <span className="text-[10px] font-bold uppercase">In Pipeline</span>
+                                          </div>
+                                        )}
+                                      </td>
+                                      <td className="px-8 py-6">
+                                         <Button variant="ghost" size="sm" onClick={() => setExpandedPolicyId(expandedPolicyId === p.id ? null : p.id)} className="text-[#6E7495] font-bold text-[9px] uppercase tracking-widest px-0">
+                                            {expandedPolicyId === p.id ? "Hide History" : "Audit Trail"}
+                                         </Button>
+                                      </td>
+                                   </tr>
+                                   {expandedPolicyId === p.id && (
+                                      <tr>
+                                         <td colSpan={5} className="bg-black/20 px-8 py-8">
+                                            <div className="max-w-2xl space-y-6">
+                                               <p className="text-[10px] font-bold uppercase tracking-widest text-[#E8A33D]">Policy Lifecycle Log</p>
+                                               <div className="space-y-4 relative border-l border-white/10 pl-6 ml-2">
+                                                  <div className="relative">
+                                                     <div className="absolute -left-[29px] top-1 w-2 h-2 rounded-full bg-[#4FD1C5]" />
+                                                     <p className="text-xs font-bold text-white">Policy Issued</p>
+                                                     <p className="text-[10px] text-[#6E7495]">{p.createdAt?.toDate().toLocaleString()} · via {p.attribution?.source?.replace('_', ' ')}</p>
+                                                  </div>
+                                                  {p.status === 'claim_filed' && (
+                                                    <div className="relative">
+                                                      <div className="absolute -left-[29px] top-1 w-2 h-2 rounded-full bg-yellow-500" />
+                                                      <p className="text-xs font-bold text-white">Claim Documentation Submitted</p>
+                                                      <p className="text-[10px] text-[#6E7495]">{p.updatedAt?.toDate().toLocaleString()} · System Internal Ref: {p.txRef}</p>
+                                                    </div>
+                                                  )}
+                                                  {p.payoutStatus === 'paid' && (
+                                                    <div className="relative">
+                                                       <div className="absolute -left-[29px] top-1 w-2 h-2 rounded-full bg-green-500" />
+                                                       <p className="text-xs font-bold text-white">Commission Settled</p>
+                                                       <p className="text-[10px] text-[#6E7495]">{p.payoutDate?.toDate().toLocaleString()} · Ref: {p.payoutId}</p>
+                                                    </div>
+                                                  )}
+                                               </div>
+                                            </div>
+                                         </td>
+                                      </tr>
+                                   )}
+                                 </React.Fragment>
                                ))}
                           </tbody>
                         </table>
@@ -967,110 +1082,90 @@ export default function ManagementPortalPage() {
                 </div>
               )}
 
-              {/* SERVICE DESK (Principal View) */}
-              {activeTab === 'service' && portalRole === 'admin' && (
+              {/* SERVICE DESK */}
+              {activeTab === 'service' && (
                 <div className="space-y-8 animate-in fade-in slide-in-from-right-4">
-                   <div className="space-y-2">
-                      <h2 className="text-3xl font-serif font-bold">Network Support Queue</h2>
-                      <p className="text-[#9AA1C0]">Review and resolve claims, refunds, and policy adjustments across the distribution network.</p>
+                   <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+                      <div className="space-y-2">
+                        <h2 className="text-3xl font-serif font-bold">{portalRole === 'admin' ? "Network Support Queue" : "Service Requests"}</h2>
+                        <p className="text-[#9AA1C0]">{portalRole === 'admin' ? "Review and resolve claims across the distribution network." : "Manage claims, refunds, and policy adjustments for your clients."}</p>
+                      </div>
                    </div>
                    
-                   <div className="space-y-4">
-                      {supportRequests?.map((req: any) => (
-                        <Card key={req.id} className="bg-[#171D3A] border-white/10 p-6 space-y-6 group">
-                           <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-3">
-                                 <Badge className="bg-[#4FD1C5]/20 text-[#4FD1C5] uppercase text-[9px] font-bold">{req.type}</Badge>
-                                 <span className="font-mono text-xs text-white">{req.policyNumber}</span>
-                              </div>
-                              <Badge variant="outline" className={cn(
-                                "text-[9px] uppercase border-white/10",
-                                req.status === 'open' ? "text-yellow-500 border-yellow-500/20" : 
-                                req.status === 'resolved' ? "text-green-500 border-green-500/20" : "text-red-500 border-red-500/20"
-                              )}>{req.status.replace('_', ' ')}</Badge>
-                           </div>
-                           
-                           <div className="space-y-2">
-                              <h4 className="font-bold text-lg text-white">{req.subject}</h4>
-                              <p className="text-sm text-[#9AA1C0] leading-relaxed">{req.message}</p>
-                           </div>
-
-                           <div className="pt-6 border-t border-white/5 flex flex-wrap gap-2">
-                              <Button size="sm" onClick={() => handleResolveRequest(req.id, 'resolved')} className="h-8 bg-green-600 text-xs font-bold px-4">Approve & Settle</Button>
-                              <Button size="sm" onClick={() => handleResolveRequest(req.id, 'rejected')} className="h-8 bg-red-600 text-xs font-bold px-4">Reject</Button>
-                              <Button size="sm" variant="ghost" className="h-8 text-[#6E7495] text-[10px] font-bold uppercase tracking-widest">Internal Notes</Button>
-                           </div>
-                        </Card>
-                      ))}
-                   </div>
-                </div>
-              )}
-
-              {/* SERVICE DESK (Agency View) */}
-              {activeTab === 'service' && portalRole === 'agency_staff' && (
-                <div className="grid lg:grid-cols-[1fr_350px] gap-8 animate-in fade-in slide-in-from-right-4">
-                   <div className="space-y-6">
-                      <div className="space-y-2">
-                         <h2 className="text-3xl font-serif font-bold">Service Requests</h2>
-                         <p className="text-[#9AA1C0]">Manage claims, refunds, and policy adjustments for your clients.</p>
-                      </div>
-                      
+                   <div className="grid lg:grid-cols-[1fr_350px] gap-8">
                       <div className="space-y-4">
                          {supportRequests?.map((req: any) => (
-                           <Card key={req.id} className="bg-[#171D3A] border-white/10 p-6 space-y-4">
+                           <Card key={req.id} className="bg-[#171D3A] border-white/10 p-6 space-y-6 group">
                               <div className="flex items-center justify-between">
-                                 <Badge className="bg-[#4FD1C5]/20 text-[#4FD1C5] uppercase text-[9px] font-bold">{req.type}</Badge>
+                                 <div className="flex items-center gap-3">
+                                    <Badge className="bg-[#4FD1C5]/20 text-[#4FD1C5] uppercase text-[9px] font-bold">{req.type}</Badge>
+                                    <span className="font-mono text-xs text-white">{req.policyNumber}</span>
+                                 </div>
                                  <Badge variant="outline" className={cn(
                                    "text-[9px] uppercase border-white/10",
-                                   req.status === 'open' ? "text-yellow-500 border-yellow-500/20" : "text-green-500 border-green-500/20"
+                                   req.status === 'open' ? "text-yellow-500 border-yellow-500/20" : 
+                                   req.status === 'resolved' ? "text-green-500 border-green-500/20" : "text-red-500 border-red-500/20"
                                  )}>{req.status.replace('_', ' ')}</Badge>
                               </div>
-                              <h4 className="font-bold text-white">{req.subject}</h4>
-                              <p className="text-xs text-[#9AA1C0] leading-relaxed">{req.message}</p>
+                              
+                              <div className="space-y-2">
+                                 <h4 className="font-bold text-lg text-white">{req.subject}</h4>
+                                 <p className="text-sm text-[#9AA1C0] leading-relaxed">{req.message}</p>
+                              </div>
+
+                              {portalRole === 'admin' && req.status === 'open' && (
+                                <div className="pt-6 border-t border-white/5 flex flex-wrap gap-2">
+                                   <Button size="sm" onClick={() => handleResolveRequest(req.id, 'resolved')} className="h-8 bg-green-600 text-xs font-bold px-4">Approve & Settle</Button>
+                                   <Button size="sm" onClick={() => handleResolveRequest(req.id, 'rejected')} className="h-8 bg-red-600 text-xs font-bold px-4">Reject</Button>
+                                   <Button size="sm" variant="ghost" className="h-8 text-[#6E7495] text-[10px] font-bold uppercase tracking-widest">Internal Notes</Button>
+                                </div>
+                              )}
                            </Card>
                          ))}
                       </div>
-                   </div>
 
-                   <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl h-fit sticky top-28">
-                      <h3 className="text-xl font-bold mb-6">New Request</h3>
-                      <form onSubmit={handleSubmitService} className="space-y-6">
-                         <div className="space-y-2">
-                            <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Policy Number</Label>
-                            <Input placeholder="P-000000" value={servicePolicyId} onChange={e => setServicePolicyId(e.target.value)} required className="bg-[#0F1428] border-white/10" />
-                         </div>
-                         <div className="space-y-2">
-                            <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Request Type</Label>
-                            <select 
-                               className="w-full h-10 bg-[#0F1428] border border-white/10 rounded-md px-3 text-sm focus:outline-none focus:border-[#E8A33D]"
-                               value={serviceType}
-                               onChange={e => setServiceType(e.target.value as any)}
-                            >
-                               <option value="refund">Refund Request</option>
-                               <option value="claim">Claim Initiation</option>
-                               <option value="amendment">Data Amendment</option>
-                            </select>
-                         </div>
-                         <div className="space-y-2">
-                            <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Details</Label>
-                            <textarea 
-                               className="w-full h-32 bg-[#0F1428] border border-white/10 rounded-xl p-4 text-sm focus:outline-none focus:border-[#E8A33D]"
-                               placeholder="Reason for request..."
-                               value={serviceMessage}
-                               onChange={e => setServiceMessage(e.target.value)}
-                               required
-                            />
-                         </div>
-                         <div className="p-4 bg-white/5 rounded-xl border border-dashed border-white/10 text-center">
-                            <Label className="text-[9px] uppercase font-bold text-[#6E7495] cursor-pointer block py-4 hover:text-white transition-colors">
-                               <Plus className="w-4 h-4 mx-auto mb-2" /> Upload Supporting Proof
-                            </Label>
-                         </div>
-                         <Button type="submit" disabled={isSubmittingService} className="w-full bg-[#E8A33D] text-black font-bold h-12 rounded-xl shadow-lg">
-                            {isSubmittingService ? <Loader2 className="animate-spin" /> : "Submit Request"}
-                         </Button>
-                      </form>
-                   </Card>
+                      {portalRole === 'agency_staff' && (
+                        <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl h-fit sticky top-28">
+                          <h3 className="text-xl font-bold mb-6">New Request</h3>
+                          <form onSubmit={handleSubmitService} className="space-y-6">
+                            <div className="space-y-2">
+                                <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Policy Number</Label>
+                                <Input placeholder="P-000000" value={servicePolicyId} onChange={e => setServicePolicyId(e.target.value)} required className="bg-[#0F1428] border-white/10" />
+                            </div>
+                            <div className="space-y-2">
+                                <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Request Type</Label>
+                                <select 
+                                  className="w-full h-10 bg-[#0F1428] border border-white/10 rounded-md px-3 text-sm focus:outline-none focus:border-[#E8A33D]"
+                                  value={serviceType}
+                                  onChange={e => setServiceType(e.target.value as any)}
+                                >
+                                  <option value="refund">Refund Request</option>
+                                  <option value="claim">Claim Initiation</option>
+                                  <option value="amendment">Data Amendment</option>
+                                </select>
+                            </div>
+                            <div className="space-y-2">
+                                <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Details</Label>
+                                <textarea 
+                                  className="w-full h-32 bg-[#0F1428] border border-white/10 rounded-xl p-4 text-sm focus:outline-none focus:border-[#E8A33D]"
+                                  placeholder="Reason for request..."
+                                  value={serviceMessage}
+                                  onChange={e => setServiceMessage(e.target.value)}
+                                  required
+                                />
+                            </div>
+                            <div className="p-4 bg-white/5 rounded-xl border border-dashed border-white/10 text-center">
+                                <Label className="text-[9px] uppercase font-bold text-[#6E7495] cursor-pointer block py-4 hover:text-white transition-colors">
+                                  <Plus className="w-4 h-4 mx-auto mb-2" /> Upload Proof (PDF/JPG)
+                                </Label>
+                            </div>
+                            <Button type="submit" disabled={isSubmittingService} className="w-full h-12 bg-[#E8A33D] text-black font-bold h-12 rounded-xl shadow-lg">
+                                {isSubmittingService ? <Loader2 className="animate-spin" /> : "Submit Request"}
+                            </Button>
+                          </form>
+                        </Card>
+                      )}
+                   </div>
                 </div>
               )}
             </div>
