@@ -168,22 +168,7 @@ export default function HomePage() {
     <div className="bg-ink text-paper min-h-screen font-sans">
       <Header />
       <main>
-        <section className="hero !py-4 md:!py-8 relative overflow-hidden" id="explore">
-          {/* Background Layer - Cinematic Airplane Runway (Night) */}
-          <div className="absolute inset-0 z-0 opacity-20 grayscale-[40%] pointer-events-none">
-            <Image 
-              src={placeholderImages.airplaneRunway.url} 
-              fill 
-              style={{ objectFit: 'cover', objectPosition: 'center 60%' }} 
-              alt="Global Planning Environment" 
-              data-ai-hint={placeholderImages.airplaneRunway.hint}
-              priority
-            />
-            {/* Multi-stage gradient for cinematic depth */}
-            <div className="absolute inset-0 bg-gradient-to-b from-[#0F1428]/95 via-[#0F1428]/40 to-[#0F1428]" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0F1428]/90 via-transparent to-[#0F1428]/90 md:block hidden" />
-          </div>
-
+        <section className="hero !py-4 md:!py-12 relative overflow-hidden" id="explore" style={{ background: 'radial-gradient(circle at 70% 30%, #1E2650 0%, #0F1428 70%)' }}>
           <div className="wrap hero-grid !gap-4 md:!gap-12 relative z-10">
             <div className="hero-copy text-left">
               <h1 className="headline md:max-w-none max-w-[320px] !mb-4">
@@ -192,7 +177,7 @@ export default function HomePage() {
               </h1>
               <p className="sub !mb-4">A holiday for one traveler is a closed office for another. Know which one you are. Same date. Different plans. Different consequences.</p>
 
-              <aside className="hero-tracker md:order-last !my-0" id="world">
+              <aside className="hero-tracker md:order-last !mt-4 md:!mt-8" id="world">
                 <div className="hero-tracker-head py-3 md:py-2.5">
                   <div>
                     <span className="hero-tracker-kicker uppercase tracking-[0.25em] text-[#4FD1C5] font-mono text-[10px] font-bold">LIVE UPDATES</span>
@@ -312,7 +297,7 @@ export default function HomePage() {
               </aside>
             </div>
 
-            <div className="checker text-left order-1 !p-5 md:!p-7">
+            <div className="checker text-left order-1 !p-5 md:!p-7 shadow-2xl">
               <div className="checker-top">
                 <h3 className="font-serif">Trip impact checker</h3>
                 <button 
