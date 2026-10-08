@@ -21,7 +21,9 @@ import {
   FileText,
   UserCheck,
   MousePointerClick,
-  BarChart3
+  BarChart3,
+  TrendingDown,
+  Activity
 } from "lucide-react";
 import { DateIntelWidget } from "@/components/widgets/DateIntelWidget";
 import { InsuranceExpressWidget } from "@/components/widgets/InsuranceExpressWidget";
@@ -233,41 +235,50 @@ export default function PartnersPage() {
         <section className="py-24 bg-[#171D3A] border-y border-white/5 overflow-hidden">
           <div className="container mx-auto px-6">
             <div className="flex flex-col lg:flex-row items-center gap-16 lg:gap-24">
-               <div className="flex-1 w-full order-2 lg:order-1 relative">
-                  {/* Sample Data Watermark */}
-                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rotate-12 z-20 pointer-events-none opacity-10">
-                     <span className="text-[120px] font-bold border-8 border-white p-10 whitespace-nowrap">SAMPLE DATA</span>
+               <div className="flex-1 w-full order-2 lg:order-1 relative group">
+                  {/* Sample Data Watermark - Refined */}
+                  <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none opacity-[0.04]">
+                     <span className="text-[80px] md:text-[100px] font-bold border-[12px] border-white px-12 py-6 rotate-[-12deg] whitespace-nowrap">SAMPLE DATA</span>
                   </div>
                   
-                  <Card className="bg-[#0B0F22] border-white/10 rounded-[32px] overflow-hidden shadow-2xl scale-110 md:scale-100 origin-left relative z-10">
+                  <Card className="bg-[#0B0F22] border-white/10 rounded-[32px] overflow-hidden shadow-2xl scale-110 md:scale-100 origin-left relative z-10 transition-transform duration-700 group-hover:translate-y-[-8px]">
                      <div className="p-8 border-b border-white/5 flex items-center justify-between bg-white/[0.02]">
                         <div className="flex gap-1.5">
                            <div className="w-2.5 h-2.5 rounded-full bg-red-500/50"></div>
                            <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/50"></div>
                            <div className="w-2.5 h-2.5 rounded-full bg-green-500/50"></div>
                         </div>
-                        <span className="text-[9px] font-mono font-bold text-[#6E7495] uppercase tracking-widest">partner_dashboard_v2.1</span>
+                        <span className="text-[9px] font-mono font-bold text-[#6E7495] uppercase tracking-widest">partner_dashboard_v2.5</span>
                      </div>
                      <div className="p-10 space-y-12">
                         <div className="grid grid-cols-3 gap-8">
                            <div className="space-y-1 text-left">
-                              <p className="text-[10px] text-[#6E7495] uppercase font-bold tracking-widest">Policies (Month)</p>
-                              <p className="text-3xl font-bold font-serif text-white">42</p>
+                              <p className="text-[10px] text-[#6E7495] uppercase font-bold tracking-widest">Date Lookups</p>
+                              <div className="flex items-center gap-2">
+                                 <p className="text-3xl font-bold font-serif text-white">2,842</p>
+                                 <span className="text-[10px] text-green-500 font-bold flex items-center gap-0.5 bg-green-500/10 px-1 rounded"><TrendingUp className="w-2.5 h-2.5" /> 18%</span>
+                              </div>
                            </div>
                            <div className="space-y-1 text-center">
-                              <p className="text-[10px] text-[#6E7495] uppercase font-bold tracking-widest">Travellers</p>
-                              <p className="text-3xl font-bold font-serif text-white">128</p>
+                              <p className="text-[10px] text-[#6E7495] uppercase font-bold tracking-widest">Quotes Viewed</p>
+                              <div className="flex items-center justify-center gap-2">
+                                 <p className="text-3xl font-bold font-serif text-white">142</p>
+                                 <span className="text-[10px] text-green-500 font-bold flex items-center gap-0.5 bg-green-500/10 px-1 rounded"><TrendingUp className="w-2.5 h-2.5" /> 12%</span>
+                              </div>
                            </div>
                            <div className="space-y-1 text-right">
-                              <p className="text-[10px] text-[#6E7495] uppercase font-bold tracking-widest">Docs Ready</p>
-                              <p className="text-3xl font-bold font-serif text-[#4FD1C5]">42</p>
+                              <p className="text-[10px] text-[#6E7495] uppercase font-bold tracking-widest">Policies Issued</p>
+                              <div className="flex items-center justify-end gap-2">
+                                 <p className="text-3xl font-bold font-serif text-[#4FD1C5]">42</p>
+                                 <span className="text-[10px] text-green-500 font-bold flex items-center gap-0.5 bg-green-500/10 px-1 rounded"><TrendingUp className="w-2.5 h-2.5" /> 4%</span>
+                              </div>
                            </div>
                         </div>
                         <div className="h-px bg-white/5 w-full"></div>
                         <div className="space-y-4">
                            <div className="flex items-center justify-between text-[11px] font-bold text-[#6E7495] uppercase tracking-widest">
-                              <span>Recent Activity</span>
-                              <span className="text-[#4FD1C5] flex items-center gap-1.5"><TrendingUp className="w-3 h-3" /> Live Feed</span>
+                              <span>Recent Distribution Activity</span>
+                              <span className="text-[#4FD1C5] flex items-center gap-1.5"><Activity className="w-3 h-3" /> Live Feed</span>
                            </div>
                            
                            <div className="flex items-center justify-between p-4 bg-white/5 rounded-xl border border-white/5">
@@ -276,11 +287,11 @@ export default function PartnersPage() {
                            </div>
                            <div className="flex items-center justify-between p-4 bg-white/5 rounded-xl border border-white/5">
                               <div className="text-left"><p className="font-bold text-xs">P002492</p><p className="text-[10px] text-[#9AA1C0]">Corporate Premium · Europe</p></div>
-                              <div className="text-right"><p className="font-bold text-xs text-green-500">ISSUED</p><p className="text-[10px] text-[#9AA1C0]">21 Oct 2026</p></div>
+                              <div className="text-right"><p className="font-bold text-xs text-blue-400">DOCS SENT</p><p className="text-[10px] text-[#9AA1C0]">21 Oct 2026</p></div>
                            </div>
                            <div className="flex items-center justify-between p-4 bg-white/5 rounded-xl border border-white/5 opacity-60">
                               <div className="text-left"><p className="font-bold text-xs">P002493</p><p className="text-[10px] text-[#9AA1C0]">Leisure Group · Americas</p></div>
-                              <div className="text-right"><p className="font-bold text-xs text-yellow-500">PENDING</p><p className="text-[10px] text-[#9AA1C0]">22 Oct 2026</p></div>
+                              <div className="text-right"><p className="font-bold text-xs text-yellow-500">IN PROGRESS</p><p className="text-[10px] text-[#9AA1C0]">22 Oct 2026</p></div>
                            </div>
                         </div>
                      </div>
