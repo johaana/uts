@@ -48,10 +48,12 @@
         "id": { "type": "string" },
         "policyNumber": { "type": "string" },
         "agencyId": { "type": "string" },
+        "requestedBy": { "type": "string", "description": "UID of the user who initiated the request." },
         "type": { "type": "string", "enum": ["refund", "claim", "amendment"] },
         "status": { "type": "string", "enum": ["open", "in_review", "resolved", "rejected"] },
         "subject": { "type": "string" },
         "message": { "type": "string" },
+        "resolutionNotes": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" }
       }
     },

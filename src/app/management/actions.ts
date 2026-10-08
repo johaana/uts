@@ -29,7 +29,8 @@ export async function createSupportRequest(sessionToken: string, payload: {
       .get();
     
     if (policySnap.empty) throw new Error("Policy not found.");
-    const policyData = policySnap.docs[0].data();
+    const policyDoc = policySnap.docs[0];
+    const policyData = policyDoc.data();
     
     if (user.role !== 'admin' && policyData.agencyId !== user.agencyId) {
       throw new Error("UNAUTHORIZED: You can only request service for your own policies.");
@@ -49,14 +50,58 @@ export async function createSupportRequest(sessionToken: string, payload: {
       updatedAt: FieldValue.serverTimestamp()
     });
 
-    // Update policy status if it's a critical lifecycle change
-    if (payload.type === 'refund') {
-      await policySnap.docs[0].ref.update({ status: 'refund_pending' });
-    } else if (payload.type === 'claim') {
-      await policySnap.docs[0].ref.update({ status: 'claim_filed' });
-    }
+    // Update policy status to reflect the active request
+    const statusMap: Record<string, string> = {
+      'refund': 'refund_pending',
+      'claim': 'claim_filed',
+      'amendment': 'amendment_requested'
+    };
+    
+    await policyDoc.ref.update({ 
+      status: statusMap[payload.type] || policyData.status,
+      updatedAt: FieldValue.serverTimestamp()
+    });
 
     return { success: true, requestId: requestRef.id };
+  } catch (error: any) {
+    return { success: false, error: error.message };
+  }
+}
+
+/**
+ * Admin: Resolves or Rejects a support request.
+ */
+export async function updateSupportRequestStatus(sessionToken: string, requestId: string, newStatus: 'resolved' | 'rejected', notes: string) {
+  try {
+    const decoded = await verifySession(sessionToken);
+    const adminUser = await getAuthoritativeUser(decoded.uid);
+    if (adminUser.role !== 'admin') throw new Error("UNAUTHORIZED");
+
+    const requestRef = adminDb.collection('support_requests').doc(requestId);
+    const snap = await requestRef.get();
+    if (!snap.exists) throw new Error("Request not found.");
+    
+    const requestData = snap.data()!;
+
+    await requestRef.update({
+      status: newStatus,
+      resolutionNotes: notes,
+      resolvedBy: decoded.uid,
+      updatedAt: FieldValue.serverTimestamp()
+    });
+
+    // If it was a refund and was resolved, finalize the policy status
+    if (requestData.type === 'refund' && newStatus === 'resolved') {
+      const policySnap = await adminDb.collection('policy_ledger')
+        .where('policyNumber', '==', requestData.policyNumber)
+        .limit(1)
+        .get();
+      if (!policySnap.empty) {
+        await policySnap.docs[0].ref.update({ status: 'refunded' });
+      }
+    }
+
+    return { success: true };
   } catch (error: any) {
     return { success: false, error: error.message };
   }

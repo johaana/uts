@@ -34,7 +34,9 @@ import {
   Zap,
   Handshake,
   DollarSign,
-  LifeBuoy
+  LifeBuoy,
+  XCircle,
+  Clock
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -48,7 +50,8 @@ import {
   revokeAgencyWidget, 
   rotateAgencyWidget, 
   updateAgencyDomains,
-  createSupportRequest
+  createSupportRequest,
+  updateSupportRequestStatus
 } from "./actions";
 import { allEvents } from "@/lib/festival-data";
 import { format, startOfToday, addDays, isAfter } from "date-fns";
@@ -78,6 +81,7 @@ export default function ManagementPortalPage() {
   const [serviceType, setServiceType] = useState<'refund' | 'claim' | 'amendment'>('refund');
   const [serviceMessage, setServiceMessage] = useState("");
   const [isSubmittingService, setIsSubmittingService] = useState(false);
+  const [isResolving, setIsResolving] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && isSignInWithEmailLink(auth, window.location.href)) {
@@ -188,6 +192,24 @@ export default function ManagementPortalPage() {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     } finally {
       setIsSubmittingService(false);
+    }
+  };
+
+  const handleResolveRequest = async (requestId: string, status: 'resolved' | 'rejected') => {
+    if (!user) return;
+    setIsResolving(requestId);
+    try {
+      const token = await user.getIdToken();
+      const res = await updateSupportRequestStatus(token, requestId, status, "Processed by Principal Admin.");
+      if (res.success) {
+        toast({ title: `Request ${status === 'resolved' ? 'Approved' : 'Rejected'}` });
+      } else {
+        toast({ title: "Error", description: res.error, variant: "destructive" });
+      }
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } finally {
+      setIsResolving(null);
     }
   };
 
@@ -339,9 +361,7 @@ export default function ManagementPortalPage() {
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-white/5">
-                             {realPolicies?.map((p: any) => {
-                               const finance = calculateFinance(p.premiumAmount, p.commissionRateAtSale);
-                               return (
+                             {realPolicies?.map((p: any) => (
                                  <tr key={p.id} className="hover:bg-white/[0.02] transition-colors">
                                     <td className="px-8 py-6">
                                       <p className="font-bold text-white">{p.travelerName}</p>
@@ -357,8 +377,7 @@ export default function ManagementPortalPage() {
                                     <td className="px-8 py-6 text-[#4FD1C5] font-bold">₹{p.commissionAmount?.toLocaleString() || '0'}</td>
                                     <td className="px-8 py-6 text-[#6E7495]">{p.createdAt?.toDate().toLocaleDateString() || '—'}</td>
                                  </tr>
-                               );
-                             })}
+                               ))}
                           </tbody>
                         </table>
                       </div>
@@ -398,24 +417,67 @@ export default function ManagementPortalPage() {
                 <div className="grid lg:grid-cols-[1fr_350px] gap-8 animate-in fade-in slide-in-from-right-4">
                    <div className="space-y-6">
                       <div className="space-y-2">
-                         <h2 className="text-3xl font-serif font-bold">Service Requests</h2>
-                         <p className="text-[#9AA1C0]">Track and manage claims, refunds, and policy amendments.</p>
+                         <h2 className="text-3xl font-serif font-bold">{portalRole === 'admin' ? "Network Support Queue" : "Service Requests"}</h2>
+                         <p className="text-[#9AA1C0]">
+                           {portalRole === 'admin' 
+                             ? "Manage and resolve claims and refund requests from across the distribution network." 
+                             : "Track and manage your agency's claims, refunds, and policy amendments."}
+                         </p>
                       </div>
                       
                       <div className="space-y-4">
                          {supportRequests?.length ? supportRequests.map((req: any) => (
-                           <Card key={req.id} className="bg-[#171D3A] border-white/10 p-6 space-y-4">
-                              <div className="flex items-center justify-between">
+                           <Card key={req.id} className="bg-[#171D3A] border-white/10 p-6 space-y-6 relative group overflow-hidden">
+                              <div className="flex items-center justify-between relative z-10">
                                  <div className="flex items-center gap-3">
                                     <Badge className="bg-[#4FD1C5]/20 text-[#4FD1C5] uppercase text-[9px] font-bold">{req.type}</Badge>
                                     <span className="font-mono text-xs text-white">{req.policyNumber}</span>
                                  </div>
-                                 <Badge variant="outline" className="text-[9px] uppercase border-white/10">{req.status}</Badge>
+                                 <Badge variant="outline" className={cn(
+                                   "text-[9px] uppercase border-white/10",
+                                   req.status === 'open' ? "text-yellow-500 border-yellow-500/20" : 
+                                   req.status === 'resolved' ? "text-green-500 border-green-500/20" : "text-red-500 border-red-500/20"
+                                 )}>{req.status}</Badge>
                               </div>
-                              <h4 className="font-bold text-white">{req.subject}</h4>
-                              <p className="text-xs text-[#9AA1C0] line-clamp-2">{req.message}</p>
-                              <div className="pt-4 border-t border-white/5 text-[9px] text-[#6E7495] uppercase font-bold">
-                                 Submitted: {req.createdAt?.toDate().toLocaleString()}
+                              
+                              <div className="space-y-2 relative z-10">
+                                 <h4 className="font-bold text-lg text-white">{req.subject}</h4>
+                                 <p className="text-sm text-[#9AA1C0] leading-relaxed">{req.message}</p>
+                                 {req.resolutionNotes && (
+                                   <div className="mt-4 p-4 bg-[#0F1428]/60 border-l-2 border-[#4FD1C5] rounded-r-lg">
+                                      <p className="text-[10px] font-bold text-[#4FD1C5] uppercase mb-1">Resolution Note</p>
+                                      <p className="text-xs text-[#F4F1E8] italic">"{req.resolutionNotes}"</p>
+                                   </div>
+                                 )}
+                              </div>
+
+                              <div className="pt-4 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 relative z-10">
+                                 <div className="flex items-center gap-6 text-[9px] text-[#6E7495] uppercase font-bold">
+                                    <span className="flex items-center gap-1.5"><Calendar className="w-3 h-3" /> {req.createdAt?.toDate().toLocaleDateString()}</span>
+                                    {portalRole === 'admin' && <span className="flex items-center gap-1.5 text-[#E8A33D]"><Globe className="w-3 h-3" /> {req.agencyId}</span>}
+                                 </div>
+
+                                 {portalRole === 'admin' && req.status === 'open' && (
+                                   <div className="flex items-center gap-2">
+                                      <Button 
+                                        size="sm" 
+                                        variant="ghost" 
+                                        onClick={() => handleResolveRequest(req.id, 'rejected')}
+                                        disabled={isResolving === req.id}
+                                        className="h-8 text-red-500 hover:bg-red-500/10 text-[9px] font-bold uppercase tracking-widest"
+                                      >
+                                         Reject
+                                      </Button>
+                                      <Button 
+                                        size="sm" 
+                                        onClick={() => handleResolveRequest(req.id, 'resolved')}
+                                        disabled={isResolving === req.id}
+                                        className="h-8 bg-green-600 text-white hover:bg-green-500 text-[9px] font-bold uppercase tracking-widest px-4"
+                                      >
+                                         {isResolving === req.id ? <Loader2 className="w-3 h-3 animate-spin" /> : "Approve & Resolve"}
+                                      </Button>
+                                   </div>
+                                 )}
                               </div>
                            </Card>
                          )) : (
@@ -427,40 +489,42 @@ export default function ManagementPortalPage() {
                       </div>
                    </div>
 
-                   <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl h-fit sticky top-28">
-                      <h3 className="text-xl font-bold mb-6">New Request</h3>
-                      <form onSubmit={handleSubmitService} className="space-y-6">
-                         <div className="space-y-2">
-                            <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Policy Number</Label>
-                            <Input placeholder="P-000000" value={servicePolicyId} onChange={e => setServicePolicyId(e.target.value)} required className="bg-[#0F1428] border-white/10" />
-                         </div>
-                         <div className="space-y-2">
-                            <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Request Type</Label>
-                            <select 
-                               className="w-full h-10 bg-[#0F1428] border border-white/10 rounded-md px-3 text-sm focus:outline-none focus:border-[#E8A33D]"
-                               value={serviceType}
-                               onChange={e => setServiceType(e.target.value as any)}
-                            >
-                               <option value="refund">Refund Request</option>
-                               <option value="claim">Claim Initiation</option>
-                               <option value="amendment">Data Amendment</option>
-                            </select>
-                         </div>
-                         <div className="space-y-2">
-                            <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Detailed Message</Label>
-                            <textarea 
-                               className="w-full h-32 bg-[#0F1428] border border-white/10 rounded-xl p-4 text-sm focus:outline-none focus:border-[#E8A33D]"
-                               placeholder="Please provide reason for request..."
-                               value={serviceMessage}
-                               onChange={e => setServiceMessage(e.target.value)}
-                               required
-                            />
-                         </div>
-                         <Button type="submit" disabled={isSubmittingService} className="w-full bg-white text-black font-bold h-12 rounded-xl">
-                            {isSubmittingService ? <Loader2 className="animate-spin" /> : "Submit Request"}
-                         </Button>
-                      </form>
-                   </Card>
+                   {portalRole !== 'admin' && (
+                     <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl h-fit sticky top-28">
+                        <h3 className="text-xl font-bold mb-6">New Request</h3>
+                        <form onSubmit={handleSubmitService} className="space-y-6">
+                           <div className="space-y-2">
+                              <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Policy Number</Label>
+                              <Input placeholder="P-000000" value={servicePolicyId} onChange={e => setServicePolicyId(e.target.value)} required className="bg-[#0F1428] border-white/10" />
+                           </div>
+                           <div className="space-y-2">
+                              <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Request Type</Label>
+                              <select 
+                                 className="w-full h-10 bg-[#0F1428] border border-white/10 rounded-md px-3 text-sm focus:outline-none focus:border-[#E8A33D]"
+                                 value={serviceType}
+                                 onChange={e => setServiceType(e.target.value as any)}
+                              >
+                                 <option value="refund">Refund Request</option>
+                                 <option value="claim">Claim Initiation</option>
+                                 <option value="amendment">Data Amendment</option>
+                              </select>
+                           </div>
+                           <div className="space-y-2">
+                              <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Detailed Message</Label>
+                              <textarea 
+                                 className="w-full h-32 bg-[#0F1428] border border-white/10 rounded-xl p-4 text-sm focus:outline-none focus:border-[#E8A33D]"
+                                 placeholder="Please provide reason for request..."
+                                 value={serviceMessage}
+                                 onChange={e => setServiceMessage(e.target.value)}
+                                 required
+                              />
+                           </div>
+                           <Button type="submit" disabled={isSubmittingService} className="w-full bg-white text-black font-bold h-12 rounded-xl">
+                              {isSubmittingService ? <Loader2 className="animate-spin" /> : "Submit Request"}
+                           </Button>
+                        </form>
+                     </Card>
+                   )}
                 </div>
               )}
 
@@ -488,7 +552,7 @@ export default function ManagementPortalPage() {
                                  defaultValue={agency.allowedDomains?.join('\n')}
                                  placeholder="example.com"
                                  className="w-full h-24 bg-[#0F1428] border border-white/10 rounded-xl p-3 text-sm font-mono text-white focus:outline-none focus:border-[#E8A33D]"
-                                 onBlur={(e) => handleUpdateDomains(agency.id, e.target.value)}
+                                 onBlur={(e) => updateAgencyDomains(user.getIdToken(), agency.id, e.target.value.split('\n'))}
                                />
                                <p className="text-[9px] text-[#6E7495] italic">Hostname only. No protocol.</p>
                             </div>
@@ -504,7 +568,14 @@ export default function ManagementPortalPage() {
                 <div className="space-y-6 animate-in fade-in slide-in-from-right-4">
                   <div className="flex items-center justify-between">
                     <h2 className="text-2xl font-serif font-bold">Widget Identity Matrix</h2>
-                    <Button onClick={() => handleCreateWidget(assignedAgencyId || 'ADMIN')} disabled={isCreatingWidget} size="sm" className="bg-[#E8A33D] text-black font-bold">
+                    <Button onClick={() => {
+                        user.getIdToken().then(token => {
+                           setIsCreatingWidget(true);
+                           createAgencyWidget(token, assignedAgencyId || 'ADMIN')
+                             .then(res => { if(res.success) setGeneratedKey(res.rawKey!); })
+                             .finally(() => setIsCreatingWidget(false));
+                        });
+                    }} disabled={isCreatingWidget} size="sm" className="bg-[#E8A33D] text-black font-bold">
                        <Plus className="w-4 h-4 mr-2" /> New Widget Key
                     </Button>
                   </div>
@@ -535,12 +606,16 @@ export default function ManagementPortalPage() {
                               <>
                                 <Button 
                                   variant="ghost" 
-                                  onClick={() => handleRotateWidget(w.id)} 
+                                  onClick={() => {
+                                    user.getIdToken().then(token => rotateAgencyWidget(token, w.id).then(res => { if(res.success) setGeneratedKey(res.rawKey!); }));
+                                  }} 
                                   className="text-[#6E7495] hover:text-[#E8A33D] h-10 w-10 p-0 rounded-full"
                                 >
                                    <RefreshCw className="w-4 h-4" />
                                 </Button>
-                                <Button variant="ghost" onClick={() => handleRevokeWidget(w.id)} className="text-red-500/60 hover:text-red-500 hover:bg-red-500/10 h-10 w-10 p-0 rounded-full">
+                                <Button variant="ghost" onClick={() => {
+                                  user.getIdToken().then(token => revokeAgencyWidget(token, w.id));
+                                }} className="text-red-500/60 hover:text-red-500 hover:bg-red-500/10 h-10 w-10 p-0 rounded-full">
                                   <Trash2 className="w-4 h-4" />
                                 </Button>
                               </>
