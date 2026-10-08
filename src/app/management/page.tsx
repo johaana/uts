@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
@@ -19,7 +18,12 @@ import {
   Lock,
   ArrowRight,
   LogOut,
-  AlertCircle
+  AlertCircle,
+  Code,
+  Globe,
+  Trash2,
+  RefreshCw,
+  Copy
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -27,7 +31,7 @@ import { Badge } from "@/components/ui/badge";
 import { getFirestore, useCollection, useUser, getAuth } from "@/firebase";
 import { collection, doc, getDoc, query, where, orderBy, limit } from "firebase/firestore";
 import { sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, signOut } from "firebase/auth";
-import { requestAgencyOnboarding } from "./actions";
+import { requestAgencyOnboarding, createAgencyWidget, revokeAgencyWidget } from "./actions";
 
 export default function ManagementPortalPage() {
   const { toast } = useToast();
@@ -35,9 +39,7 @@ export default function ManagementPortalPage() {
   const auth = getAuth();
   const db = getFirestore();
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'agencies' | 'ledger'>('overview');
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [onboardState, setOnboardState] = useState<'form' | 'success'>('form');
+  const [activeTab, setActiveTab] = useState<'overview' | 'widgets' | 'ledger'>('overview');
   const [portalRole, setPortalRole] = useState<'admin' | 'agency_staff' | null>(null);
   const [assignedAgencyId, setAssignedAgencyId] = useState<string | null>(null);
   
@@ -45,7 +47,8 @@ export default function ManagementPortalPage() {
   const [isSendingLink, setIsSendingLink] = useState(false);
   const [linkSent, setIsLinkSent] = useState(false);
 
-  const [newAgency, setNewAgency] = useState({ name: "", email: "" });
+  const [generatedKey, setGeneratedKey] = useState<string | null>(null);
+  const [isCreatingWidget, setIsCreatingWidget] = useState(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && isSignInWithEmailLink(auth, window.location.href)) {
@@ -84,6 +87,13 @@ export default function ManagementPortalPage() {
 
   const { data: realPolicies } = useCollection(ledgerQuery);
 
+  const widgetQuery = useMemo(() => {
+    if (!db || portalRole !== 'admin') return null;
+    return query(collection(db, "agencyWidgets"), orderBy("createdAt", "desc"));
+  }, [db, portalRole]);
+
+  const { data: widgets } = useCollection(widgetQuery);
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSendingLink(true);
@@ -99,13 +109,29 @@ export default function ManagementPortalPage() {
     }
   };
 
-  const handleOnboardSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleCreateWidget = async (agencyId: string) => {
+    if (!user) return;
+    setIsCreatingWidget(true);
+    const token = await user.getIdToken();
+    const res = await createAgencyWidget(token, agencyId);
+    setIsCreatingWidget(false);
+    if (res.success) {
+      setGeneratedKey(res.rawKey);
+      toast({ title: "Widget Key Generated", description: "Copy it now. It won't be shown again." });
+    } else {
+      toast({ title: "Failed", description: res.error, variant: "destructive" });
+    }
+  };
+
+  const handleRevokeWidget = async (widgetId: string) => {
     if (!user) return;
     const token = await user.getIdToken();
-    const res = await requestAgencyOnboarding(token, newAgency);
-    if (res.success) setOnboardState('success');
-    else toast({ title: "Failed", description: res.error, variant: "destructive" });
+    const res = await revokeAgencyWidget(token, widgetId);
+    if (res.success) {
+      toast({ title: "Widget Revoked" });
+    } else {
+      toast({ title: "Failed", description: res.error, variant: "destructive" });
+    }
   };
 
   if (authLoading) return <div className="min-h-screen flex items-center justify-center"><Loader2 className="animate-spin text-[#E8A33D]" /></div>;
@@ -168,8 +194,9 @@ export default function ManagementPortalPage() {
             <aside className="space-y-1">
                {[
                  { id: 'overview', label: 'Overview', icon: Activity },
+                 { id: 'widgets', label: 'Widgets', icon: Code, hidden: portalRole !== 'admin' },
                  { id: 'ledger', label: 'Shadow Ledger', icon: FileText },
-               ].map((item) => (
+               ].filter(i => !i.hidden).map((item) => (
                  <button key={item.id} onClick={() => setActiveTab(item.id as any)} className={cn("w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left", activeTab === item.id ? "bg-white/10 text-white font-bold" : "text-[#9AA1C0] hover:bg-white/5")}>
                    <item.icon className={cn("w-4 h-4", activeTab === item.id ? "text-[#E8A33D]" : "text-[#6E7495]")} />
                    <span className="text-sm">{item.label}</span>
@@ -188,6 +215,49 @@ export default function ManagementPortalPage() {
                     <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Policies</CardTitle>
                     <span className="text-4xl font-bold font-serif text-white">{realPolicies?.length || 0}</span>
                   </Card>
+                </div>
+              )}
+
+              {activeTab === 'widgets' && portalRole === 'admin' && (
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-2xl font-serif font-bold">Widget Identity Management</h2>
+                    <Button onClick={() => handleCreateWidget(assignedAgencyId || 'ADMIN')} disabled={isCreatingWidget} size="sm" className="bg-[#E8A33D] text-black font-bold">
+                       <Plus className="w-4 h-4 mr-2" /> New Widget Key
+                    </Button>
+                  </div>
+
+                  {generatedKey && (
+                    <Card className="bg-green-500/10 border-green-500/20 p-6 space-y-3">
+                       <p className="text-xs font-bold text-green-500 uppercase tracking-widest">Secret Key Generated</p>
+                       <p className="text-[10px] text-[#9AA1C0]">This is the only time this secret will be shown. Copy it securely.</p>
+                       <div className="flex gap-2">
+                          <code className="bg-black/40 p-3 rounded-lg flex-1 font-mono text-sm break-all">{generatedKey}</code>
+                          <Button size="icon" variant="secondary" onClick={() => { navigator.clipboard.writeText(generatedKey); toast({ title: "Copied" }); }}><Copy className="w-4 h-4" /></Button>
+                       </div>
+                    </Card>
+                  )}
+
+                  <div className="space-y-4">
+                    {widgets?.map((w: any) => (
+                      <Card key={w.id} className="bg-[#171D3A] border-white/10 p-6 flex items-center justify-between group">
+                         <div className="space-y-1">
+                            <div className="flex items-center gap-3">
+                               <span className="font-mono text-xs font-bold text-white">ID: {w.id}</span>
+                               <Badge variant={w.status === 'active' ? 'default' : 'destructive'} className="text-[9px] uppercase">{w.status}</Badge>
+                            </div>
+                            <p className="text-[10px] text-[#6E7495]">Prefix: {w.keyPrefix} · Agency: {w.agencyId}</p>
+                         </div>
+                         <div className="flex items-center gap-3">
+                            {w.status === 'active' && (
+                              <Button variant="ghost" onClick={() => handleRevokeWidget(w.id)} className="text-red-500/60 hover:text-red-500 hover:bg-red-500/10 h-10 w-10 p-0 rounded-full">
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            )}
+                         </div>
+                      </Card>
+                    ))}
+                  </div>
                 </div>
               )}
 

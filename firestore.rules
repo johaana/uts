@@ -18,6 +18,11 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Widget Credentials: No client access. Authenticated server-side.
+    match /agencyWidgets/{widgetId} {
+      allow read, write: if false;
+    }
+
     // Ledger: tenant-isolated reads; no client writes.
     match /policy_ledger/{transactionId} {
       allow read: if isAdmin() || (myAgency() != null && resource.data.agencyId == myAgency());

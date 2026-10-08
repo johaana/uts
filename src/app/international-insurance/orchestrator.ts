@@ -1,13 +1,16 @@
 'use server';
 
 /**
- * @fileOverview Utsavs Transaction Orchestrator v5.4
- * Implements fault-tolerant ledger writes, payload pinning, and sanitized errors.
+ * @fileOverview Utsavs Transaction Orchestrator v5.5
+ * Implements fault-tolerant ledger writes with explicit Trusted Context resolution.
  */
 
 import { adminDb, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
 import { getAsegoPlans, createAsegoPolicy, AsegoCredentials } from './actions';
 import { FieldValue } from 'firebase-admin/firestore';
+import { TrustedAgencyContext } from '@/lib/server/widget-auth';
+import { headers } from 'next/headers';
+import { authenticateWidgetRequest } from '@/lib/server/widget-auth';
 
 /**
  * Strict Environment Assertion - Fail Closed
@@ -32,22 +35,49 @@ function assertEnvironmentSafety() {
   return env;
 }
 
-async function requireUser(token: string) {
+/**
+ * Resolves context for an authenticated agency user.
+ */
+async function resolveAuthContext(token: string): Promise<TrustedAgencyContext> {
   const decoded = await verifySession(token);
   const user = await getAuthoritativeUser(decoded.uid);
   if (user.status !== 'active') throw new Error("UNAUTHORIZED");
-  return { ...user, uid: decoded.uid };
+  if (!user.agencyId) throw new Error("UNAUTHORIZED: No agency assigned.");
+  
+  return {
+    agencyId: user.agencyId,
+    source: 'authenticated_session'
+  };
 }
 
-export async function orchestrateIssuance(payload: any, sessionToken: string, idempotencyKey: string) {
+/**
+ * Entry Point: Authenticated Session Issuance
+ */
+export async function issuePolicyAuthenticated(payload: any, sessionToken: string, idempotencyKey: string) {
+  const context = await resolveAuthContext(sessionToken);
+  return orchestrateIssuance(payload, context, idempotencyKey);
+}
+
+/**
+ * Entry Point: Anonymous Widget Issuance (Server-Verified Key + Origin)
+ */
+export async function issuePolicyFromWidget(payload: any, widgetKey: string, idempotencyKey: string) {
+  const origin = (await headers()).get('origin');
+  const context = await authenticateWidgetRequest(origin, widgetKey);
+  return orchestrateIssuance(payload, context, idempotencyKey);
+}
+
+/**
+ * Core Orchestrator: Trusts ONLY the server-resolved context.
+ */
+export async function orchestrateIssuance(payload: any, context: TrustedAgencyContext, idempotencyKey: string) {
   const txRef = `TX-${Math.random().toString(36).substring(7).toUpperCase()}`;
   
   try {
     const validatedEnv = assertEnvironmentSafety();
 
-    // 1. Authenticate & Resolve Authority
-    const userData = await requireUser(sessionToken);
-    const agencyId = userData.agencyId;
+    // 1. Resolve Authority from Context (Browser agencyId is ignored)
+    const agencyId = context.agencyId;
     if (!agencyId) throw new Error("UNAUTHORIZED");
 
     // Resolve Agency Commercials
@@ -94,16 +124,20 @@ export async function orchestrateIssuance(payload: any, sessionToken: string, id
     const cleanKey = String(idempotencyKey || "").replace(/[^a-zA-Z0-9]/g, '');
     if (!cleanKey) throw new Error("VALIDATION_ERROR: Idempotency key required.");
     
-    const namespacedId = `${agencyId}_${userData.uid}_${cleanKey}`;
+    const namespacedId = `${agencyId}_${cleanKey}`;
     const ledgerRef = adminDb.collection('policy_ledger').doc(namespacedId);
 
-    // 4. Create PENDING Record
+    // 4. Create PENDING Record with Attribution metadata
     try {
       await ledgerRef.create({
         transactionId: namespacedId,
         txRef,
         agencyId,
-        agencyUserId: userData.uid,
+        attribution: {
+          source: context.source,
+          widgetId: context.widgetId || null,
+          origin: context.origin || null
+        },
         status: 'pending',
         travelerName: payload.name,
         premiumAmount: authoritativePremium,

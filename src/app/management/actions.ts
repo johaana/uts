@@ -6,6 +6,7 @@
 
 import { adminDb, verifySession, getAuthoritativeUser, adminAuth } from '@/lib/server/admin';
 import { FieldValue } from 'firebase-admin/firestore';
+import { generateWidgetKey } from '@/lib/server/widget-auth';
 
 /**
  * Authenticated user initiates onboarding request.
@@ -143,6 +144,56 @@ export async function createAgencyUser(sessionToken: string, payload: { email: s
     }, { merge: true });
 
     return { success: true, uid: authUser.uid };
+  } catch (error: any) {
+    return { success: false, error: error.message };
+  }
+}
+
+/**
+ * Admin: Creates a new widget credential for an agency.
+ */
+export async function createAgencyWidget(sessionToken: string, agencyId: string) {
+  try {
+    const decoded = await verifySession(sessionToken);
+    const adminUser = await getAuthoritativeUser(decoded.uid);
+    if (adminUser.role !== 'admin') throw new Error("UNAUTHORIZED");
+
+    const { rawKey, keyPrefix, keyHash } = generateWidgetKey(agencyId);
+    
+    const widgetRef = adminDb.collection('agencyWidgets').doc();
+    await widgetRef.set({
+      id: widgetRef.id,
+      agencyId,
+      status: 'active',
+      keyPrefix,
+      keyHash,
+      createdBy: decoded.uid,
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp()
+    });
+
+    return { success: true, rawKey };
+  } catch (error: any) {
+    return { success: false, error: error.message };
+  }
+}
+
+/**
+ * Admin: Revokes a widget credential.
+ */
+export async function revokeAgencyWidget(sessionToken: string, widgetId: string) {
+  try {
+    const decoded = await verifySession(sessionToken);
+    const adminUser = await getAuthoritativeUser(decoded.uid);
+    if (adminUser.role !== 'admin') throw new Error("UNAUTHORIZED");
+
+    await adminDb.collection('agencyWidgets').doc(widgetId).update({
+      status: 'revoked',
+      revokedAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp()
+    });
+
+    return { success: true };
   } catch (error: any) {
     return { success: false, error: error.message };
   }
