@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "Agency": {
@@ -21,14 +22,37 @@
         "transactionId": { "type": "string" },
         "agencyId": { "type": "string" },
         "agencyUserId": { "type": "string" },
-        "status": { "type": "string", "enum": ["pending", "issued", "failed", "reconciliation_required"] },
+        "status": { "type": "string", "enum": ["pending", "issued", "failed", "reconciliation_required", "cancelled", "refund_pending", "refunded", "amendment_requested", "claim_filed"] },
         "premiumAmount": { "type": "number" },
         "commissionRateAtSale": { "type": "number" },
         "commissionAmount": { "type": "number" },
         "utsavsShareAmount": { "type": "number" },
         "policyNumber": { "type": "string" },
         "documentUrl": { "type": "string" },
-        "environment": { "type": "string", "enum": ["uat", "production"] }
+        "environment": { "type": "string", "enum": ["uat", "production"] },
+        "attribution": {
+          "type": "object",
+          "properties": {
+            "source": { "type": "string", "enum": ["authenticated_session", "partner_widget", "partner_desk"] },
+            "widgetId": { "type": "string" },
+            "origin": { "type": "string" }
+          }
+        }
+      }
+    },
+    "SupportRequest": {
+      "title": "Support Request",
+      "description": "Tracks lifecycle events for policies (Claims, Refunds, Changes).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "policyNumber": { "type": "string" },
+        "agencyId": { "type": "string" },
+        "type": { "type": "string", "enum": ["refund", "claim", "amendment"] },
+        "status": { "type": "string", "enum": ["open", "in_review", "resolved", "rejected"] },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
       }
     },
     "PortalUser": {
@@ -50,6 +74,7 @@
   "firestore": {
     "/users/{uid}": { "schema": { "$ref": "#/backend/entities/PortalUser" }, "description": "Identity vault." },
     "/agencies/{agencyId}": { "schema": { "$ref": "#/backend/entities/Agency" }, "description": "Partner registry." },
-    "/policy_ledger/{txId}": { "schema": { "$ref": "#/backend/entities/PolicyRecord" }, "description": "Shadow financial ledger." }
+    "/policy_ledger/{txId}": { "schema": { "$ref": "#/backend/entities/PolicyRecord" }, "description": "Shadow financial ledger." },
+    "/support_requests/{id}": { "schema": { "$ref": "#/backend/entities/SupportRequest" }, "description": "Customer service and claims tracking." }
   }
 }

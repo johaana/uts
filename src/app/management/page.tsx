@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
@@ -24,7 +25,16 @@ import {
   Trash2,
   RefreshCw,
   Copy,
-  Settings
+  Settings,
+  MessageSquare,
+  Search,
+  ChevronDown,
+  Info,
+  Calendar,
+  Zap,
+  Handshake,
+  DollarSign,
+  LifeBuoy
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -37,8 +47,13 @@ import {
   createAgencyWidget, 
   revokeAgencyWidget, 
   rotateAgencyWidget, 
-  updateAgencyDomains 
+  updateAgencyDomains,
+  createSupportRequest
 } from "./actions";
+import { allEvents } from "@/lib/festival-data";
+import { format, startOfToday, addDays, isAfter } from "date-fns";
+
+type Tab = 'radar' | 'portfolio' | 'sales' | 'service' | 'widgets' | 'agencies';
 
 export default function ManagementPortalPage() {
   const { toast } = useToast();
@@ -46,7 +61,7 @@ export default function ManagementPortalPage() {
   const auth = getAuth();
   const db = getFirestore();
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'widgets' | 'ledger' | 'agencies'>('overview');
+  const [activeTab, setActiveTab] = useState<Tab>('radar');
   const [portalRole, setPortalRole] = useState<'admin' | 'agency_staff' | null>(null);
   const [assignedAgencyId, setAssignedAgencyId] = useState<string | null>(null);
   
@@ -57,6 +72,12 @@ export default function ManagementPortalPage() {
   const [generatedKey, setGeneratedKey] = useState<string | null>(null);
   const [isCreatingWidget, setIsCreatingWidget] = useState(false);
   const [isRotatingWidget, setIsRotatingWidget] = useState<string | null>(null);
+
+  // Service Desk States
+  const [servicePolicyId, setServicePolicyId] = useState("");
+  const [serviceType, setServiceType] = useState<'refund' | 'claim' | 'amendment'>('refund');
+  const [serviceMessage, setServiceMessage] = useState("");
+  const [isSubmittingService, setIsSubmittingService] = useState(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && isSignInWithEmailLink(auth, window.location.href)) {
@@ -109,6 +130,26 @@ export default function ManagementPortalPage() {
 
   const { data: allAgencies } = useCollection(agencyQuery);
 
+  const supportQuery = useMemo(() => {
+    if (!db || !user || !portalRole) return null;
+    const base = collection(db, "support_requests");
+    if (portalRole === 'admin') return query(base, orderBy("createdAt", "desc"), limit(50));
+    return query(base, where("agencyId", "==", assignedAgencyId), orderBy("createdAt", "desc"), limit(50));
+  }, [db, user, portalRole, assignedAgencyId]);
+
+  const { data: supportRequests } = useCollection(supportQuery);
+
+  const radarEvents = useMemo(() => {
+    const today = startOfToday();
+    const limit = addDays(today, 30);
+    return allEvents
+      .filter(e => {
+        const d = new Date(e.date.split(' - ')[0]);
+        return isAfter(d, today) && d <= limit;
+      })
+      .sort((a, b) => new Date(a.date.split(' - ')[0]).getTime() - new Date(b.date.split(' - ')[0]).getTime());
+  }, []);
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSendingLink(true);
@@ -124,58 +165,40 @@ export default function ManagementPortalPage() {
     }
   };
 
-  const handleCreateWidget = async (agencyId: string) => {
+  const handleSubmitService = async (e: React.FormEvent) => {
+    e.preventDefault();
     if (!user) return;
-    setIsCreatingWidget(true);
-    const token = await user.getIdToken();
-    const res = await createAgencyWidget(token, agencyId);
-    setIsCreatingWidget(false);
-    if (res.success) {
-      setGeneratedKey(res.rawKey);
-      toast({ title: "Widget Key Generated", description: "Copy it now. It won't be shown again." });
-    } else {
-      toast({ title: "Failed", description: res.error, variant: "destructive" });
+    setIsSubmittingService(true);
+    try {
+      const token = await user.getIdToken();
+      const res = await createSupportRequest(token, {
+        policyNumber: servicePolicyId,
+        type: serviceType,
+        subject: `${serviceType.toUpperCase()} Request for ${servicePolicyId}`,
+        message: serviceMessage
+      });
+      if (res.success) {
+        toast({ title: "Request Submitted", description: "Our team will review this shortly." });
+        setServicePolicyId("");
+        setServiceMessage("");
+      } else {
+        toast({ title: "Submission Failed", description: res.error, variant: "destructive" });
+      }
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } finally {
+      setIsSubmittingService(false);
     }
   };
 
-  const handleRotateWidget = async (widgetId: string) => {
-    if (!user) return;
-    setIsRotatingWidget(widgetId);
-    const token = await user.getIdToken();
-    const res = await rotateAgencyWidget(token, widgetId);
-    setIsRotatingWidget(null);
-    if (res.success) {
-      setGeneratedKey(res.rawKey);
-      toast({ title: "Widget Key Rotated", description: "The old secret is now invalid." });
-    } else {
-      toast({ title: "Failed", description: res.error, variant: "destructive" });
-    }
+  const calculateFinance = (premium: number, rate: number) => {
+    const net = premium / 1.18; // Assuming 18% GST inclusive
+    const gst = premium - net;
+    const commission = net * (rate || 0);
+    return { net, gst, commission };
   };
 
-  const handleRevokeWidget = async (widgetId: string) => {
-    if (!user) return;
-    const token = await user.getIdToken();
-    const res = await revokeAgencyWidget(token, widgetId);
-    if (res.success) {
-      toast({ title: "Widget Revoked" });
-    } else {
-      toast({ title: "Failed", description: res.error, variant: "destructive" });
-    }
-  };
-
-  const handleUpdateDomains = async (agencyId: string, domainsRaw: string) => {
-    if (!user) return;
-    const domains = domainsRaw.split('\n').map(d => d.trim()).filter(Boolean);
-    const token = await user.getIdToken();
-    const res = await updateAgencyDomains(token, agencyId, domains);
-    if (res.success) {
-      toast({ title: "Domains Updated", description: "Changes may take a few minutes to propagate." });
-    } else {
-      toast({ title: "Failed", description: res.error, variant: "destructive" });
-    }
-  };
-
-  if (authLoading) return <div className="min-h-screen flex items-center justify-center"><Loader2 className="animate-spin text-[#E8A33D]" /></div>;
+  if (authLoading) return <div className="min-h-screen flex items-center justify-center bg-[#0F1428]"><Loader2 className="animate-spin text-[#E8A33D]" /></div>;
 
   if (!user) {
     return (
@@ -219,13 +242,14 @@ export default function ManagementPortalPage() {
       <Header />
       <main className="flex-1 py-12">
         <div className="container mx-auto px-6 max-w-7xl space-y-10">
+          
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b border-white/5 pb-8 text-left">
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-[#4FD1C5]">
                 <ShieldCheck className="w-4 h-4" />
-                <span className="text-[10px] font-mono font-bold uppercase tracking-[0.3em]">{portalRole === 'admin' ? "Principal" : "Agency"} Dashboard</span>
+                <span className="text-[10px] font-mono font-bold uppercase tracking-[0.3em]">{portalRole === 'admin' ? "Principal" : "Agency"} Command Center</span>
               </div>
-              <h1 className="text-4xl md:text-5xl font-serif font-bold text-white uppercase">{portalRole === 'admin' ? "Network" : "Portfolio"}</h1>
+              <h1 className="text-4xl md:text-5xl font-serif font-bold text-white uppercase">Network Alpha</h1>
               <p className="text-[#9AA1C0] font-medium">{user.email}</p>
             </div>
             <Button variant="ghost" onClick={() => signOut(auth)} className="text-[#6E7495] uppercase font-bold text-[10px] tracking-widest"><LogOut className="mr-2 h-3.5 w-3.5" /> Sign Out</Button>
@@ -234,10 +258,12 @@ export default function ManagementPortalPage() {
           <div className="grid lg:grid-cols-[240px_1fr] gap-12">
             <aside className="space-y-1">
                {[
-                 { id: 'overview', label: 'Overview', icon: Activity },
-                 { id: 'agencies', label: 'Agencies', icon: Globe, hidden: portalRole !== 'admin' },
-                 { id: 'widgets', label: 'Widgets', icon: Code, hidden: portalRole !== 'admin' },
-                 { id: 'ledger', label: 'Shadow Ledger', icon: FileText },
+                 { id: 'radar', label: 'Radar (Pulse)', icon: Activity },
+                 { id: 'portfolio', label: 'Portfolio', icon: FileText },
+                 { id: 'sales', label: 'Sales Desk', icon: DollarSign },
+                 { id: 'service', label: 'Service Desk', icon: LifeBuoy },
+                 { id: 'agencies', label: 'Network', icon: Globe, hidden: portalRole !== 'admin' },
+                 { id: 'widgets', label: 'Identity', icon: Code, hidden: portalRole !== 'admin' },
                ].filter(i => !i.hidden).map((item) => (
                  <button key={item.id} onClick={() => setActiveTab(item.id as any)} className={cn("w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left", activeTab === item.id ? "bg-white/10 text-white font-bold" : "text-[#9AA1C0] hover:bg-white/5")}>
                    <item.icon className={cn("w-4 h-4", activeTab === item.id ? "text-[#E8A33D]" : "text-[#6E7495]")} />
@@ -247,21 +273,200 @@ export default function ManagementPortalPage() {
             </aside>
 
             <div className="space-y-8 text-left">
-              {activeTab === 'overview' && (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl space-y-4 shadow-xl">
-                    <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Volume</CardTitle>
-                    <span className="text-4xl font-bold font-serif text-white">₹{realPolicies?.reduce((acc, p: any) => acc + (p.premiumAmount || 0), 0).toLocaleString() || 0}</span>
-                  </Card>
-                  <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl space-y-4 shadow-xl">
-                    <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Policies</CardTitle>
-                    <span className="text-4xl font-bold font-serif text-white">{realPolicies?.length || 0}</span>
-                  </Card>
+              
+              {/* RADAR VIEW (Sitata inspired) */}
+              {activeTab === 'radar' && (
+                <div className="space-y-8 animate-in fade-in slide-in-from-right-4">
+                   <div className="space-y-2">
+                      <h2 className="text-3xl font-serif font-bold">Operational Radar</h2>
+                      <p className="text-[#9AA1C0]">High-impact calendar events in the next 30 days.</p>
+                   </div>
+                   
+                   <div className="grid md:grid-cols-2 gap-6">
+                      {radarEvents.map((event, idx) => (
+                        <Card key={idx} className="bg-[#171D3A] border-white/10 overflow-hidden group hover:border-[#E8A33D]/30 transition-all">
+                           <div className="p-6 space-y-4">
+                              <div className="flex items-center justify-between">
+                                 <Badge variant="outline" className="bg-[#E8A33D]/10 text-[#E8A33D] border-[#E8A33D]/20 text-[9px] uppercase font-bold tracking-widest">
+                                    {event.type}
+                                 </Badge>
+                                 <span className="text-[10px] font-mono text-[#6E7495]">{event.date}</span>
+                              </div>
+                              <div className="space-y-1">
+                                 <h3 className="text-xl font-bold text-white">{event.name}</h3>
+                                 <p className="text-xs text-[#9AA1C0] uppercase font-bold tracking-widest">{event.region}</p>
+                              </div>
+                              <div className="p-4 bg-white/5 rounded-xl border border-white/5">
+                                 <p className="text-xs text-[#9AA1C0] leading-relaxed italic">
+                                    "Advisory: {event.description.split('.')[0]}. Expect local office closures and logistical modifications."
+                                 </p>
+                              </div>
+                           </div>
+                        </Card>
+                      ))}
+                   </div>
                 </div>
               )}
 
+              {/* PORTFOLIO (Upgraded Ledger) */}
+              {activeTab === 'portfolio' && (
+                <div className="space-y-8 animate-in fade-in slide-in-from-right-4">
+                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                      <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl space-y-2">
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Gross Premium</p>
+                        <p className="text-4xl font-bold font-serif text-white">₹{realPolicies?.reduce((acc, p: any) => acc + (p.premiumAmount || 0), 0).toLocaleString() || 0}</p>
+                      </Card>
+                      <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl space-y-2">
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Agency Commission</p>
+                        <p className="text-4xl font-bold font-serif text-[#4FD1C5]">₹{realPolicies?.reduce((acc, p: any) => acc + (p.commissionAmount || 0), 0).toLocaleString() || 0}</p>
+                      </Card>
+                      <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl space-y-2">
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Active Policies</p>
+                        <p className="text-4xl font-bold font-serif text-white">{realPolicies?.filter((p:any) => p.status === 'issued').length || 0}</p>
+                      </Card>
+                   </div>
+
+                   <Card className="bg-[#171D3A] border-white/10 rounded-3xl overflow-hidden shadow-2xl text-white">
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left text-sm">
+                          <thead className="bg-white/5 text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">
+                            <tr>
+                              <th className="px-8 py-5">Traveler</th>
+                              <th className="px-8 py-5">Status</th>
+                              <th className="px-8 py-5">Gross (Inc. Tax)</th>
+                              <th className="px-8 py-5">Your Comm</th>
+                              <th className="px-8 py-5">Date</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-white/5">
+                             {realPolicies?.map((p: any) => {
+                               const finance = calculateFinance(p.premiumAmount, p.commissionRateAtSale);
+                               return (
+                                 <tr key={p.id} className="hover:bg-white/[0.02] transition-colors">
+                                    <td className="px-8 py-6">
+                                      <p className="font-bold text-white">{p.travelerName}</p>
+                                      <p className="font-mono text-[10px] text-[#4FD1C5] uppercase">{p.policyNumber || 'PENDING'}</p>
+                                    </td>
+                                    <td className="px-8 py-6">
+                                      <Badge variant="outline" className={cn(
+                                        "text-[9px] uppercase",
+                                        p.status === 'issued' ? "bg-green-500/10 text-green-500 border-green-500/20" : "bg-yellow-500/10 text-yellow-500 border-yellow-500/20"
+                                      )}>{p.status.replace('_', ' ')}</Badge>
+                                    </td>
+                                    <td className="px-8 py-6 font-bold">₹{p.premiumAmount.toLocaleString()}</td>
+                                    <td className="px-8 py-6 text-[#4FD1C5] font-bold">₹{p.commissionAmount?.toLocaleString() || '0'}</td>
+                                    <td className="px-8 py-6 text-[#6E7495]">{p.createdAt?.toDate().toLocaleDateString() || '—'}</td>
+                                 </tr>
+                               );
+                             })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </Card>
+                </div>
+              )}
+
+              {/* SALES DESK (Manual Issuance) */}
+              {activeTab === 'sales' && (
+                <div className="max-w-3xl space-y-8 animate-in fade-in slide-in-from-right-4">
+                   <div className="space-y-2">
+                      <h2 className="text-3xl font-serif font-bold">Sales Desk</h2>
+                      <p className="text-[#9AA1C0]">Issue international protection policies directly over the phone.</p>
+                   </div>
+                   <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl">
+                      <div className="flex flex-col items-center justify-center py-20 space-y-6 text-center">
+                         <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center border border-white/10">
+                            <DollarSign className="w-8 h-8 text-[#E8A33D]" />
+                         </div>
+                         <div className="space-y-2">
+                            <h3 className="text-xl font-bold">New Policy Issuance</h3>
+                            <p className="text-sm text-[#9AA1C0] max-w-sm">
+                               Connect directly to the Asego engine to issue a new policy. 
+                               All sales from this desk are attributed to <b>{assignedAgencyId || 'ADMIN'}</b>.
+                            </p>
+                         </div>
+                         <Button className="bg-[#E8A33D] text-black font-bold h-12 px-8 rounded-xl shadow-xl">
+                            Launch Issue Form <Plus className="ml-2 w-4 h-4" />
+                         </Button>
+                      </div>
+                   </Card>
+                </div>
+              )}
+
+              {/* SERVICE DESK (Claims/Refunds) */}
+              {activeTab === 'service' && (
+                <div className="grid lg:grid-cols-[1fr_350px] gap-8 animate-in fade-in slide-in-from-right-4">
+                   <div className="space-y-6">
+                      <div className="space-y-2">
+                         <h2 className="text-3xl font-serif font-bold">Service Requests</h2>
+                         <p className="text-[#9AA1C0]">Track and manage claims, refunds, and policy amendments.</p>
+                      </div>
+                      
+                      <div className="space-y-4">
+                         {supportRequests?.length ? supportRequests.map((req: any) => (
+                           <Card key={req.id} className="bg-[#171D3A] border-white/10 p-6 space-y-4">
+                              <div className="flex items-center justify-between">
+                                 <div className="flex items-center gap-3">
+                                    <Badge className="bg-[#4FD1C5]/20 text-[#4FD1C5] uppercase text-[9px] font-bold">{req.type}</Badge>
+                                    <span className="font-mono text-xs text-white">{req.policyNumber}</span>
+                                 </div>
+                                 <Badge variant="outline" className="text-[9px] uppercase border-white/10">{req.status}</Badge>
+                              </div>
+                              <h4 className="font-bold text-white">{req.subject}</h4>
+                              <p className="text-xs text-[#9AA1C0] line-clamp-2">{req.message}</p>
+                              <div className="pt-4 border-t border-white/5 text-[9px] text-[#6E7495] uppercase font-bold">
+                                 Submitted: {req.createdAt?.toDate().toLocaleString()}
+                              </div>
+                           </Card>
+                         )) : (
+                           <div className="py-20 text-center border-2 border-dashed border-white/5 rounded-3xl opacity-40">
+                              <LifeBuoy className="w-12 h-12 mx-auto mb-4" />
+                              <p className="text-sm">No active support requests.</p>
+                           </div>
+                         )}
+                      </div>
+                   </div>
+
+                   <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl h-fit sticky top-28">
+                      <h3 className="text-xl font-bold mb-6">New Request</h3>
+                      <form onSubmit={handleSubmitService} className="space-y-6">
+                         <div className="space-y-2">
+                            <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Policy Number</Label>
+                            <Input placeholder="P-000000" value={servicePolicyId} onChange={e => setServicePolicyId(e.target.value)} required className="bg-[#0F1428] border-white/10" />
+                         </div>
+                         <div className="space-y-2">
+                            <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Request Type</Label>
+                            <select 
+                               className="w-full h-10 bg-[#0F1428] border border-white/10 rounded-md px-3 text-sm focus:outline-none focus:border-[#E8A33D]"
+                               value={serviceType}
+                               onChange={e => setServiceType(e.target.value as any)}
+                            >
+                               <option value="refund">Refund Request</option>
+                               <option value="claim">Claim Initiation</option>
+                               <option value="amendment">Data Amendment</option>
+                            </select>
+                         </div>
+                         <div className="space-y-2">
+                            <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Detailed Message</Label>
+                            <textarea 
+                               className="w-full h-32 bg-[#0F1428] border border-white/10 rounded-xl p-4 text-sm focus:outline-none focus:border-[#E8A33D]"
+                               placeholder="Please provide reason for request..."
+                               value={serviceMessage}
+                               onChange={e => setServiceMessage(e.target.value)}
+                               required
+                            />
+                         </div>
+                         <Button type="submit" disabled={isSubmittingService} className="w-full bg-white text-black font-bold h-12 rounded-xl">
+                            {isSubmittingService ? <Loader2 className="animate-spin" /> : "Submit Request"}
+                         </Button>
+                      </form>
+                   </Card>
+                </div>
+              )}
+
+              {/* NETWORK (Admin Only) */}
               {activeTab === 'agencies' && portalRole === 'admin' && (
-                <div className="space-y-6">
+                <div className="space-y-6 animate-in fade-in slide-in-from-right-4">
                   <h2 className="text-2xl font-serif font-bold">Distribution Partners</h2>
                   <div className="space-y-4">
                     {allAgencies?.map((agency: any) => (
@@ -270,22 +475,22 @@ export default function ManagementPortalPage() {
                             <div className="space-y-4 flex-1">
                                <div className="flex items-center gap-3">
                                   <h3 className="text-xl font-bold text-white">{agency.name}</h3>
-                                  <Badge variant={agency.status === 'active' ? 'default' : 'destructive'} className="text-[9px] uppercase">{agency.status}</Badge>
+                                  <Badge variant={agency.status === 'active' ? 'default' : 'destructive'} className="text-[9px] uppercase font-bold">{agency.status}</Badge>
                                </div>
                                <div className="space-y-1">
                                   <p className="text-xs text-[#9AA1C0]">ID: {agency.id}</p>
-                                  <p className="text-xs text-[#9AA1C0]">Contact: {agency.contactEmail}</p>
+                                  <p className="text-xs text-[#9AA1C0]">Rate: {(agency.commissionRate * 100).toFixed(1)}% Net</p>
                                </div>
                             </div>
                             <div className="w-full md:w-80 space-y-3">
-                               <Label className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Authorized Domains (one per line)</Label>
+                               <Label className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Authorized Domains</Label>
                                <textarea 
                                  defaultValue={agency.allowedDomains?.join('\n')}
                                  placeholder="example.com"
                                  className="w-full h-24 bg-[#0F1428] border border-white/10 rounded-xl p-3 text-sm font-mono text-white focus:outline-none focus:border-[#E8A33D]"
                                  onBlur={(e) => handleUpdateDomains(agency.id, e.target.value)}
                                />
-                               <p className="text-[9px] text-[#6E7495] italic">Hostname only. No protocol or paths.</p>
+                               <p className="text-[9px] text-[#6E7495] italic">Hostname only. No protocol.</p>
                             </div>
                          </div>
                       </Card>
@@ -294,10 +499,11 @@ export default function ManagementPortalPage() {
                 </div>
               )}
 
+              {/* IDENTITY (Admin Only) */}
               {activeTab === 'widgets' && portalRole === 'admin' && (
-                <div className="space-y-6">
+                <div className="space-y-6 animate-in fade-in slide-in-from-right-4">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-2xl font-serif font-bold">Widget Identity Management</h2>
+                    <h2 className="text-2xl font-serif font-bold">Widget Identity Matrix</h2>
                     <Button onClick={() => handleCreateWidget(assignedAgencyId || 'ADMIN')} disabled={isCreatingWidget} size="sm" className="bg-[#E8A33D] text-black font-bold">
                        <Plus className="w-4 h-4 mr-2" /> New Widget Key
                     </Button>
@@ -320,7 +526,7 @@ export default function ManagementPortalPage() {
                          <div className="space-y-1">
                             <div className="flex items-center gap-3">
                                <span className="font-mono text-xs font-bold text-white">ID: {w.id}</span>
-                               <Badge variant={w.status === 'active' ? 'default' : 'destructive'} className="text-[9px] uppercase">{w.status}</Badge>
+                               <Badge variant={w.status === 'active' ? 'default' : 'destructive'} className="text-[9px] uppercase font-bold">{w.status}</Badge>
                             </div>
                             <p className="text-[10px] text-[#6E7495]">Prefix: {w.keyPrefix} · Agency: {w.agencyId}</p>
                          </div>
@@ -330,10 +536,9 @@ export default function ManagementPortalPage() {
                                 <Button 
                                   variant="ghost" 
                                   onClick={() => handleRotateWidget(w.id)} 
-                                  disabled={isRotatingWidget === w.id}
                                   className="text-[#6E7495] hover:text-[#E8A33D] h-10 w-10 p-0 rounded-full"
                                 >
-                                  {isRotatingWidget === w.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
+                                   <RefreshCw className="w-4 h-4" />
                                 </Button>
                                 <Button variant="ghost" onClick={() => handleRevokeWidget(w.id)} className="text-red-500/60 hover:text-red-500 hover:bg-red-500/10 h-10 w-10 p-0 rounded-full">
                                   <Trash2 className="w-4 h-4" />
@@ -346,41 +551,6 @@ export default function ManagementPortalPage() {
                   </div>
                 </div>
               )}
-
-              {activeTab === 'ledger' && (
-                <Card className="bg-[#171D3A] border-white/10 rounded-3xl overflow-hidden shadow-2xl text-white">
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm">
-                      <thead className="bg-white/5 text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">
-                        <tr>
-                          <th className="px-8 py-5">Transaction</th>
-                          <th className="px-8 py-5">Status</th>
-                          <th className="px-8 py-5">Premium</th>
-                          <th className="px-8 py-5">Date</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-white/5">
-                         {realPolicies?.map((p: any) => (
-                           <tr key={p.id} className="hover:bg-white/[0.02]">
-                              <td className="px-8 py-6">
-                                <p className="font-bold">{p.travelerName}</p>
-                                <p className="font-mono text-[10px] text-[#4FD1C5]">{p.policyNumber || p.transactionId}</p>
-                              </td>
-                              <td className="px-8 py-6">
-                                <Badge variant="outline" className={cn(
-                                  "text-[9px] uppercase",
-                                  p.status === 'issued' ? "bg-green-500/10 text-green-500" : "bg-yellow-500/10 text-yellow-500"
-                                )}>{p.status}</Badge>
-                              </td>
-                              <td className="px-8 py-6 font-bold">₹{p.premiumAmount}</td>
-                              <td className="px-8 py-6 text-[#6E7495]">{p.createdAt?.toDate().toLocaleDateString() || '—'}</td>
-                           </tr>
-                         ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </Card>
-              )}
             </div>
           </div>
         </div>
@@ -389,4 +559,3 @@ export default function ManagementPortalPage() {
     </div>
   );
 }
-

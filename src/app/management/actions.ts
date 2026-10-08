@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -7,6 +8,59 @@
 import { adminDb, verifySession, getAuthoritativeUser, adminAuth } from '@/lib/server/admin';
 import { FieldValue } from 'firebase-admin/firestore';
 import { generateWidgetKey } from '@/lib/server/widget-auth';
+
+/**
+ * Creates a support request (Claim, Refund, or Amendment)
+ */
+export async function createSupportRequest(sessionToken: string, payload: { 
+  policyNumber: string, 
+  type: 'refund' | 'claim' | 'amendment',
+  subject: string,
+  message: string
+}) {
+  try {
+    const decoded = await verifySession(sessionToken);
+    const user = await getAuthoritativeUser(decoded.uid);
+    
+    // Verify policy belongs to agency
+    const policySnap = await adminDb.collection('policy_ledger')
+      .where('policyNumber', '==', payload.policyNumber)
+      .limit(1)
+      .get();
+    
+    if (policySnap.empty) throw new Error("Policy not found.");
+    const policyData = policySnap.docs[0].data();
+    
+    if (user.role !== 'admin' && policyData.agencyId !== user.agencyId) {
+      throw new Error("UNAUTHORIZED: You can only request service for your own policies.");
+    }
+
+    const requestRef = adminDb.collection('support_requests').doc();
+    await requestRef.set({
+      id: requestRef.id,
+      policyNumber: payload.policyNumber,
+      agencyId: policyData.agencyId,
+      requestedBy: decoded.uid,
+      type: payload.type,
+      status: 'open',
+      subject: payload.subject,
+      message: payload.message,
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp()
+    });
+
+    // Update policy status if it's a critical lifecycle change
+    if (payload.type === 'refund') {
+      await policySnap.docs[0].ref.update({ status: 'refund_pending' });
+    } else if (payload.type === 'claim') {
+      await policySnap.docs[0].ref.update({ status: 'claim_filed' });
+    }
+
+    return { success: true, requestId: requestRef.id };
+  } catch (error: any) {
+    return { success: false, error: error.message };
+  }
+}
 
 /**
  * Authenticated user initiates onboarding request.
