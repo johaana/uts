@@ -169,16 +169,19 @@ export default function HomePage() {
       <Header />
       <main>
         <section className="hero !py-4 md:!py-8 relative overflow-hidden" id="explore">
-          {/* Background Layer - Swapped to lifestyle1 for a broader, less zoomed perspective */}
-          <div className="absolute inset-0 z-0 opacity-25 grayscale-[50%] pointer-events-none">
+          {/* Background Layer - Cinematic Option 2 (Corporate Hero) */}
+          <div className="absolute inset-0 z-0 opacity-20 grayscale pointer-events-none">
             <Image 
-              src={placeholderImages.lifestyle1.url} 
+              src={placeholderImages.corporateHero.url} 
               fill 
-              style={{ objectFit: 'cover', objectPosition: 'center 30%' }} 
-              alt="Global Discovery Scene" 
-              data-ai-hint={placeholderImages.lifestyle1.hint}
+              style={{ objectFit: 'cover', objectPosition: 'center 40%' }} 
+              alt="Global Planning Environment" 
+              data-ai-hint={placeholderImages.corporateHero.hint}
+              priority
             />
+            {/* Multi-stage gradient for cinematic depth */}
             <div className="absolute inset-0 bg-gradient-to-b from-[#0F1428]/95 via-[#0F1428]/40 to-[#0F1428]" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0F1428]/90 via-transparent to-[#0F1428]/90 md:block hidden" />
           </div>
 
           <div className="wrap hero-grid !gap-4 md:!gap-12 relative z-10">
