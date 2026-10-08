@@ -167,8 +167,20 @@ export default function HomePage() {
     <div className="bg-ink text-paper min-h-screen font-sans">
       <Header />
       <main>
-        <section className="hero !py-4 md:!py-8" id="explore">
-          <div className="wrap hero-grid !gap-4 md:!gap-12">
+        <section className="hero !py-4 md:!py-8 relative overflow-hidden" id="explore">
+          {/* Background Layer (Option 2: Traveler) */}
+          <div className="absolute inset-0 z-0 opacity-25 grayscale-[50%] pointer-events-none">
+            <Image 
+              src={placeholderImages.travelerHero.url} 
+              fill 
+              style={{ objectFit: 'cover' }} 
+              alt="Travel Planning" 
+              data-ai-hint={placeholderImages.travelerHero.hint}
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#0F1428]/95 via-[#0F1428]/40 to-[#0F1428]" />
+          </div>
+
+          <div className="wrap hero-grid !gap-4 md:!gap-12 relative z-10">
             <div className="hero-copy text-left">
               <h1 className="headline md:max-w-none max-w-[320px] !mb-4">
                 Know before you fly. <br className="md:hidden" />
