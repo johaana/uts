@@ -14,11 +14,13 @@ import {
   MessageSquare, 
   TrendingUp, 
   ArrowRight,
-  Code,
-  Smartphone,
+  Search,
   CheckCircle2,
   Lock,
-  FileText
+  FileText,
+  UserCheck,
+  MousePointerClick,
+  BarChart3
 } from "lucide-react";
 import { DateIntelWidget } from "@/components/widgets/DateIntelWidget";
 import { InsuranceExpressWidget } from "@/components/widgets/InsuranceExpressWidget";
@@ -33,30 +35,42 @@ export default function PartnersPage() {
     }
   };
 
-  const benefits = [
+  const funnelSteps = [
     {
-      title: "Date Intelligence",
-      desc: "Verified date intelligence for your clients: the 'why' behind every date.",
-      icon: Globe,
-      color: "text-[#4FD1C5]"
+      step: "01",
+      title: "Attract",
+      label: "The Magnet",
+      desc: "Draw visitors with the world's most accurate holiday data. Users search for festival dates long before they book travel.",
+      icon: Search,
+      color: "text-blue-400",
+      bg: "bg-blue-400/10"
     },
     {
-      title: "Managed Insurance",
-      desc: "Offer international travel insurance through one managed engine. Available to approved partners.",
-      icon: ShieldCheck,
-      color: "text-[#E8A33D]"
+      step: "02",
+      title: "Build Trust",
+      label: "The Expert",
+      desc: "Our verified, source-aware data makes you the authority. Clients who trust your information, book your services.",
+      icon: UserCheck,
+      color: "text-purple-400",
+      bg: "bg-purple-400/10"
     },
     {
-      title: "Distribution Widgets",
-      desc: "Embed our tools on your site with a copy-and-paste snippet. No custom dev required.",
-      icon: Layout,
-      color: "text-purple-400"
+      step: "03",
+      title: "Meet Intent",
+      label: "The Offer",
+      desc: "Place travel protection exactly where the journey is planned. Meet the moment of highest intent with a single button.",
+      icon: MousePointerClick,
+      color: "text-[#E8A33D]",
+      bg: "bg-[#E8A33D]/10"
     },
     {
-      title: "Onboarding Support",
-      desc: "Support from the Utsavs team for onboarding, domain verification, and integration.",
-      icon: MessageSquare,
-      color: "text-blue-400"
+      step: "04",
+      title: "Grow Revenue",
+      label: "The Result",
+      desc: "Turn passive website traffic into a high-conversion profit center. Earn on every policy without managing the paperwork.",
+      icon: BarChart3,
+      color: "text-[#4FD1C5]",
+      bg: "bg-[#4FD1C5]/10"
     }
   ];
 
@@ -84,13 +98,13 @@ export default function PartnersPage() {
                   <div className="flex flex-col items-center space-y-4 text-center">
                     <div className="flex items-center gap-3 text-[#E8A33D]">
                       <Zap className="w-5 h-5 fill-current" />
-                      <span className="text-[12px] font-mono font-bold uppercase tracking-[0.4em]">Ecosystem Expansion</span>
+                      <span className="text-[12px] font-mono font-bold uppercase tracking-[0.4em]">Ancillary Distribution</span>
                     </div>
                     <h1 className="text-5xl md:text-8xl font-headline font-medium tracking-tighter leading-[0.95] text-white">
-                      One engine. <br />Many ways to distribute.
+                      One engine. <br />Many ways to earn.
                     </h1>
                     <p className="text-xl text-[#9AA1C0] leading-relaxed max-w-2xl mx-auto font-medium">
-                      Join the Utsavs partner network. Add verified holiday intelligence and, for approved partners, travel insurance to your workflow.
+                      Join the Utsavs partner network. Add verified holiday intelligence and travel insurance to your website to capture intent and drive revenue.
                     </p>
                   </div>
                   <div className="pt-6">
@@ -103,27 +117,76 @@ export default function PartnersPage() {
           </div>
         </section>
 
-        {/* BENEFITS GRID */}
-        <section className="py-24 bg-white/[0.01]">
-          <div className="container mx-auto px-6">
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-12">
-              {benefits.map((b, i) => (
-                <div key={i} className="space-y-6 group text-left">
-                  <div className={cn("w-14 h-14 bg-white/5 rounded-2xl flex items-center justify-center transition-all group-hover:scale-110", b.color)}>
-                    <b.icon className="w-7 h-7" />
-                  </div>
-                  <div className="space-y-3">
-                    <h3 className="text-2xl font-headline font-bold text-white">{b.title}</h3>
-                    <p className="text-sm text-[#9AA1C0] leading-relaxed font-medium">{b.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+        {/* HOW INTELLIGENCE DRIVES REVENUE */}
+        <section className="py-24 border-b border-white/5">
+           <div className="container mx-auto px-6">
+              <div className="max-w-3xl mb-16 space-y-4 text-left">
+                 <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">THE REVENUE BRIDGE</div>
+                 <h2 className="text-3xl md:text-5xl font-headline font-bold">From searches to sales.</h2>
+                 <p className="text-lg text-[#9AA1C0] leading-relaxed font-medium">
+                   Turn your website from an information desk into a high-conversion profit center. 
+                   Every date lookup is an opportunity for a trust-based policy sale.
+                 </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-24">
+                 {funnelSteps.map((s) => (
+                   <div key={s.step} className="p-8 bg-white/5 border border-white/10 rounded-3xl space-y-6 group hover:border-[#E8A33D]/30 transition-all text-left">
+                      <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110", s.bg)}>
+                         <s.icon className={cn("w-6 h-6", s.color)} />
+                      </div>
+                      <div className="space-y-2">
+                        <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-[#6E7495]">{s.step} · {s.label}</span>
+                        <h4 className="text-xl font-bold text-white">{s.title}</h4>
+                        <p className="text-sm text-[#9AA1C0] leading-relaxed font-medium">{s.desc}</p>
+                      </div>
+                   </div>
+                 ))}
+              </div>
+
+              {/* NARRATIVE CASE STUDY */}
+              <Card className="bg-gradient-to-br from-[#1E2650] to-[#171D3A] border-white/10 rounded-[32px] overflow-hidden">
+                 <CardContent className="p-10 md:p-16 grid lg:grid-cols-[1fr_1.5fr] gap-12 items-center">
+                    <div className="space-y-6 text-left">
+                       <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] font-mono font-bold uppercase tracking-widest text-[10px]">
+                          Partner Spotlight
+                       </Badge>
+                       <h3 className="text-3xl md:text-4xl font-headline font-bold text-white leading-tight">Sarah's Story: Turning Trust into Growth</h3>
+                       <p className="text-[#9AA1C0] font-medium leading-relaxed italic">
+                          "Sarah runs a boutique agency in Pune. Her website is her digital office. She needed a way to provide more than just flight quotes."
+                       </p>
+                    </div>
+                    <div className="bg-[#0F1428]/60 p-8 md:p-12 rounded-[24px] border border-white/5 space-y-8 text-left">
+                       <div className="space-y-6">
+                          <div className="flex gap-4">
+                             <div className="w-8 h-8 rounded-full bg-[#E8A33D]/10 flex items-center justify-center text-[#E8A33D] font-bold text-xs shrink-0">1</div>
+                             <p className="text-sm font-medium text-white/90">A traveller searches for <span className="text-[#E8A33D]">"Diwali 2027 school breaks"</span>. They land on Sarah's site because Utsavs provides the most accurate answer.</p>
+                          </div>
+                          <div className="flex gap-4">
+                             <div className="w-8 h-8 rounded-full bg-[#E8A33D]/10 flex items-center justify-center text-[#E8A33D] font-bold text-xs shrink-0">2</div>
+                             <p className="text-sm font-medium text-white/90">Sarah isn't just an agent anymore; she's the verified source of truth. The traveller uses her site to map their journey.</p>
+                          </div>
+                          <div className="flex gap-4">
+                             <div className="w-8 h-8 rounded-full bg-[#E8A33D]/10 flex items-center justify-center text-[#E8A33D] font-bold text-xs shrink-0">3</div>
+                             <p className="text-sm font-medium text-white/90">While they plan, the Utsavs widget offers a choice: <span className="italic text-[#4FD1C5]">"Protect this Diwali journey."</span></p>
+                          </div>
+                          <div className="flex gap-4">
+                             <div className="w-8 h-8 rounded-full bg-[#E8A33D]/10 flex items-center justify-center text-[#E8A33D] font-bold text-xs shrink-0">4</div>
+                             <p className="text-sm font-medium text-white/90">The traveller proceeds through the managed flow. Sarah earns a commission for providing the right advice at the right moment.</p>
+                          </div>
+                       </div>
+                       <div className="pt-6 border-t border-white/5 flex items-center justify-between">
+                          <span className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Case Study: Agency Distribution</span>
+                          <span className="text-[10px] font-bold uppercase tracking-widest text-[#4FD1C5]">Revenue Funnel Realized</span>
+                       </div>
+                    </div>
+                 </CardContent>
+              </Card>
+           </div>
         </section>
 
         {/* WIDGET PREVIEW SECTION */}
-        <section className="py-24 border-t border-white/5">
+        <section className="py-24 bg-white/[0.01]">
           <div className="container mx-auto px-6">
             <div className="grid lg:grid-cols-2 gap-20 items-center">
               <div className="space-y-10 text-left">
@@ -145,7 +208,7 @@ export default function PartnersPage() {
                     </div>
                     <div className="flex items-start gap-4">
                        <CheckCircle2 className="w-5 h-5 text-[#4FD1C5] mt-1" />
-                       <p className="text-sm text-[#F4F1E8] font-medium leading-relaxed"><span className="font-bold">Managed Records:</span> Sales are recorded against your agency in your private partner portal.</p>
+                       <p className="text-sm text-[#F4F1E8] font-medium leading-relaxed"><span className="font-bold">Managed Attribution:</span> Sales from your widget are recorded against your agency in your partner portal.</p>
                     </div>
                  </div>
               </div>
@@ -226,19 +289,19 @@ export default function PartnersPage() {
                   <div className="space-y-4">
                      <h2 className="text-3xl md:text-5xl font-headline font-medium tracking-tight leading-tight">One Dashboard. <br/>Complete Visibility.</h2>
                      <p className="text-lg text-[#9AA1C0] leading-relaxed font-medium">
-                        Every approved partner gets a private portal to issue policies, see their own sales, and download policy documents in real-time.
+                        Every approved partner gets a private portal to issue policies, see their own sales, and download policy documents.
                      </p>
                   </div>
                   <div className="grid grid-cols-2 gap-8">
                      <div className="space-y-2">
                         <Lock className="w-6 h-6 text-[#E8A33D]" />
                         <h4 className="font-bold text-white uppercase text-[10px] tracking-widest">Private by Design</h4>
-                        <p className="text-xs text-[#9AA1C0] leading-relaxed">Each agency sees only its own policies and records via secure authentication.</p>
+                        <p className="text-xs text-[#9AA1C0] leading-relaxed">Each agency sees only its own records via secure authentication.</p>
                      </div>
                      <div className="space-y-2">
                         <FileText className="w-6 h-6 text-[#4FD1C5]" />
                         <h4 className="font-bold text-white uppercase text-[10px] tracking-widest">One Record, One Place</h4>
-                        <p className="text-xs text-[#9AA1C0] leading-relaxed">Search and download policies and documents directly from your integrated list.</p>
+                        <p className="text-xs text-[#9AA1C0] leading-relaxed">Search and download policies and documents in one centralized list.</p>
                      </div>
                   </div>
                </div>
