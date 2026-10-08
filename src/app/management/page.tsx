@@ -43,7 +43,9 @@ import {
   ExternalLink,
   Shield,
   Terminal,
-  MousePointerClick
+  MousePointerClick,
+  ChevronRight,
+  Plane
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -64,6 +66,7 @@ import {
   suspendAgency
 } from "./actions";
 import { issuePolicyAuthenticated } from "@/app/international-insurance/orchestrator";
+import { getAsegoPlans, NormalizedPlan } from "@/app/international-insurance/actions";
 import { allEvents } from "@/lib/festival-data";
 import { format, startOfToday, addDays, isAfter } from "date-fns";
 
@@ -88,6 +91,9 @@ export default function ManagementPortalPage() {
 
   // Manual Sales States
   const [isIssuing, setIsIssuing] = useState(false);
+  const [isFetchingQuotes, setIsFetchingQuotes] = useState(false);
+  const [availablePlans, setAvailablePlans] = useState<NormalizedPlan[]>([]);
+  const [selectedPlan, setSelectedPlan] = useState<NormalizedPlan | null>(null);
   const [salesFormData, setSalesFormData] = useState({
     name: "",
     email: "",
@@ -98,10 +104,7 @@ export default function ManagementPortalPage() {
     startDate: format(addDays(startOfToday(), 7), "yyyy-MM-dd"),
     duration: "15",
     nomineeName: "",
-    nomineeRelation: "Spouse",
-    planId: "PLAN_DEMO",
-    premium: 1250,
-    insurerId: "INS_01"
+    nomineeRelation: "Spouse"
   });
 
   // Service Desk States
@@ -214,17 +217,48 @@ export default function ManagementPortalPage() {
     }
   };
 
+  const handleGetQuotes = async () => {
+    setIsFetchingQuotes(true);
+    try {
+      // In a real scenario, we'd pass agency credentials here
+      const res = await getAsegoPlans({
+        age: salesFormData.age,
+        duration: salesFormData.duration,
+        categoryId: salesFormData.categoryId
+      }, { partnerId: '', sign: 'PROTOTYPE', reference: 'PROTOTYPE' });
+      
+      if (res.success) {
+        setAvailablePlans(res.data);
+        if (res.data.length > 0) setSelectedPlan(res.data[0]);
+        toast({ title: "Quotes Updated" });
+      }
+    } catch (err: any) {
+      toast({ title: "Quote Error", description: err.message, variant: "destructive" });
+    } finally {
+      setIsFetchingQuotes(false);
+    }
+  };
+
   const handleManualSale = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) return;
+    if (!user || !selectedPlan) return;
     setIsIssuing(true);
     const idempotencyKey = `PS_${Date.now()}`;
+    const payload = { 
+      ...salesFormData, 
+      planId: selectedPlan.planId, 
+      premium: selectedPlan.premium,
+      insurerId: selectedPlan.insurerId 
+    };
+
     try {
       const token = await user.getIdToken();
-      const res = await issuePolicyAuthenticated(salesFormData, token, idempotencyKey);
+      const res = await issuePolicyAuthenticated(payload, token, idempotencyKey);
       if (res.success) {
         toast({ title: "Policy Issued Successfully", description: `Ref: ${res.policyNumber}` });
         setActiveTab('portfolio');
+        setSelectedPlan(null);
+        setAvailablePlans([]);
       } else {
         toast({ title: "Issuance Failed", description: res.msg || res.error, variant: "destructive" });
       }
@@ -539,6 +573,119 @@ export default function ManagementPortalPage() {
                 </div>
               )}
 
+              {/* SALES DESK */}
+              {activeTab === 'sales' && (
+                <div className="max-w-4xl space-y-8 animate-in fade-in slide-in-from-right-4">
+                   <div className="space-y-2">
+                      <h2 className="text-3xl font-serif font-bold">Manual Issuance Desk</h2>
+                      <p className="text-[#9AA1C0]">Issue professional-grade protection for clients over the phone.</p>
+                   </div>
+
+                   <Card className="bg-[#171D3A] border-white/10 rounded-3xl overflow-hidden shadow-2xl">
+                      <div className="grid md:grid-cols-[1fr_320px]">
+                         <form onSubmit={handleManualSale} className="p-8 md:p-10 space-y-8">
+                            <div className="grid md:grid-cols-2 gap-6">
+                               <div className="space-y-2">
+                                  <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Traveler Name</Label>
+                                  <Input placeholder="John Doe" value={salesFormData.name} onChange={e => setSalesFormData({...salesFormData, name: e.target.value})} required className="bg-[#0F1428] border-white/10" />
+                               </div>
+                               <div className="space-y-2">
+                                  <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Passport Number</Label>
+                                  <Input placeholder="Z1234567" value={salesFormData.passport} onChange={e => setSalesFormData({...salesFormData, passport: e.target.value})} required className="bg-[#0F1428] border-white/10" />
+                               </div>
+                               <div className="space-y-2">
+                                  <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Departure Date</Label>
+                                  <Input type="date" value={salesFormData.startDate} onChange={e => setSalesFormData({...salesFormData, startDate: e.target.value})} required className="bg-[#0F1428] border-white/10" />
+                               </div>
+                               <div className="space-y-2">
+                                  <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Duration (Days)</Label>
+                                  <Input type="number" value={salesFormData.duration} onChange={e => setSalesFormData({...salesFormData, duration: e.target.value})} required className="bg-[#0F1428] border-white/10" />
+                               </div>
+                            </div>
+
+                            <div className="pt-6 border-t border-white/5 space-y-6">
+                               <Button 
+                                 type="button" 
+                                 onClick={handleGetQuotes} 
+                                 disabled={isFetchingQuotes || !salesFormData.startDate || !salesFormData.duration}
+                                 className="w-full h-12 bg-[#4FD1C5]/10 text-[#4FD1C5] border border-[#4FD1C5]/30 font-bold text-xs uppercase tracking-widest"
+                               >
+                                  {isFetchingQuotes ? <Loader2 className="animate-spin w-4 h-4 mr-2" /> : <Search className="w-4 h-4 mr-2" />}
+                                  Calculate Premium
+                               </Button>
+
+                               {availablePlans.length > 0 && (
+                                 <div className="space-y-4">
+                                    <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Select Plan</Label>
+                                    <div className="grid gap-3">
+                                       {availablePlans.map(plan => (
+                                         <button 
+                                           key={plan.planId} 
+                                           type="button"
+                                           onClick={() => setSelectedPlan(plan)}
+                                           className={cn(
+                                             "flex items-center justify-between p-4 rounded-xl border transition-all text-left",
+                                             selectedPlan?.planId === plan.planId ? "bg-[#E8A33D]/10 border-[#E8A33D] ring-1 ring-[#E8A33D]" : "bg-white/5 border-white/10 hover:border-white/20"
+                                           )}
+                                         >
+                                            <div className="space-y-0.5">
+                                               <p className="font-bold text-sm text-white">{plan.name}</p>
+                                               <p className="text-[10px] text-[#6E7495] uppercase">{plan.insurer}</p>
+                                            </div>
+                                            <div className="text-right">
+                                               <p className="font-bold text-lg">₹{plan.premium.toLocaleString()}</p>
+                                            </div>
+                                         </button>
+                                       ))}
+                                    </div>
+
+                                    <Button type="submit" disabled={isIssuing || !selectedPlan} className="w-full h-14 bg-[#E8A33D] text-black font-bold text-lg rounded-2xl shadow-xl active:scale-[0.98] transition-all">
+                                      {isIssuing ? <Loader2 className="animate-spin" /> : "Authorize & Issue Policy"}
+                                    </Button>
+                                 </div>
+                               )}
+                            </div>
+                         </form>
+
+                         <div className="bg-[#1E2650] p-8 border-l border-white/5 flex flex-col justify-between">
+                            <div className="space-y-8">
+                               <div className="space-y-4">
+                                  <span className="text-[9px] font-bold uppercase tracking-widest text-[#6E7495]">Transaction Logic</span>
+                                  <div className="space-y-4">
+                                     <div className="flex items-start gap-3">
+                                        <ShieldCheck className="w-4 h-4 text-[#4FD1C5] shrink-0" />
+                                        <p className="text-[11px] text-[#9AA1C0] leading-relaxed">Hardened Asego issuance with source attribution.</p>
+                                     </div>
+                                     <div className="flex items-start gap-3">
+                                        <CheckCircle2 className="w-4 h-4 text-[#4FD1C5] shrink-0" />
+                                        <p className="text-[11px] text-[#9AA1C0] leading-relaxed">Instant policy delivery via digital vault.</p>
+                                     </div>
+                                  </div>
+                               </div>
+                            </div>
+                            
+                            {selectedPlan && (
+                              <div className="space-y-4 pt-8 border-t border-white/5">
+                                 <div className="flex justify-between text-xs">
+                                    <span className="text-[#6E7495]">Net Premium</span>
+                                    <span className="text-white font-mono">₹{(selectedPlan.premium / 1.18).toFixed(2)}</span>
+                                 </div>
+                                 <div className="flex justify-between text-xs">
+                                    <span className="text-[#6E7495]">GST (18%)</span>
+                                    <span className="text-white font-mono">₹{(selectedPlan.premium - (selectedPlan.premium / 1.18)).toFixed(2)}</span>
+                                 </div>
+                                 <div className="flex justify-between text-sm font-bold border-t border-white/10 pt-4">
+                                    <span className="text-[#4FD1C5]">Gross Total</span>
+                                    <span className="text-white">₹{selectedPlan.premium.toLocaleString()}</span>
+                                 </div>
+                              </div>
+                            )}
+                         </div>
+                      </div>
+                   </Card>
+                </div>
+              )}
+
               {/* NETWORK (Admins Only) */}
               {activeTab === 'agencies' && portalRole === 'admin' && (
                 <div className="space-y-8 animate-in fade-in slide-in-from-right-4">
@@ -682,74 +829,6 @@ export default function ManagementPortalPage() {
                          <Button onClick={() => handleCreateWidget("DEMO_AGENCY")} className="w-full h-12 bg-white text-black font-bold text-xs uppercase tracking-widest rounded-xl shadow-lg">Generate New Key <Plus className="ml-2 w-4 h-4" /></Button>
                       </div>
                    </div>
-                </div>
-              )}
-
-              {/* SALES DESK (Manual Issuance Form) */}
-              {activeTab === 'sales' && (
-                <div className="max-w-4xl space-y-8 animate-in fade-in slide-in-from-right-4">
-                   <div className="space-y-2">
-                      <h2 className="text-3xl font-serif font-bold">Manual Issuance Desk</h2>
-                      <p className="text-[#9AA1C0]">Issue professional-grade protection for clients over the phone.</p>
-                   </div>
-
-                   <Card className="bg-[#171D3A] border-white/10 rounded-3xl overflow-hidden shadow-2xl">
-                      <div className="grid md:grid-cols-[1fr_300px]">
-                         <form onSubmit={handleManualSale} className="p-8 md:p-10 space-y-8">
-                            <div className="grid md:grid-cols-2 gap-6">
-                               <div className="space-y-2">
-                                  <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Traveler Name</Label>
-                                  <Input placeholder="John Doe" value={salesFormData.name} onChange={e => setSalesFormData({...salesFormData, name: e.target.value})} required className="bg-[#0F1428] border-white/10" />
-                               </div>
-                               <div className="space-y-2">
-                                  <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Passport Number</Label>
-                                  <Input placeholder="Z1234567" value={salesFormData.passport} onChange={e => setSalesFormData({...salesFormData, passport: e.target.value})} required className="bg-[#0F1428] border-white/10" />
-                               </div>
-                               <div className="space-y-2">
-                                  <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Date of Birth</Label>
-                                  <Input type="date" value={salesFormData.dob} onChange={e => setSalesFormData({...salesFormData, dob: e.target.value})} required className="bg-[#0F1428] border-white/10" />
-                               </div>
-                               <div className="space-y-2">
-                                  <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Departure Date</Label>
-                                  <Input type="date" value={salesFormData.startDate} onChange={e => setSalesFormData({...salesFormData, startDate: e.target.value})} required className="bg-[#0F1428] border-white/10" />
-                               </div>
-                            </div>
-
-                            <div className="pt-6 border-t border-white/5">
-                               <Button type="submit" disabled={isIssuing} className="w-full h-14 bg-[#E8A33D] text-black font-bold text-lg rounded-2xl shadow-xl active:scale-[0.98] transition-all">
-                                  {isIssuing ? <Loader2 className="animate-spin" /> : "Authorize & Issue Policy"}
-                               </Button>
-                               <p className="mt-4 text-center text-[10px] text-[#6E7495] uppercase font-bold tracking-widest flex items-center justify-center gap-2">
-                                  <ShieldCheck className="w-3 h-3 text-[#4FD1C5]" /> Authenticated via {portalRole === 'admin' ? "Principal" : "Agency Staff"}
-                               </p>
-                            </div>
-                         </form>
-
-                         <div className="bg-[#1E2650] p-8 border-l border-white/5 space-y-8">
-                            <div className="space-y-4">
-                               <span className="text-[9px] font-bold uppercase tracking-widest text-[#6E7495]">Selected Quote</span>
-                               <div className="space-y-1">
-                                  <h4 className="text-xl font-bold">Comprehensive Global</h4>
-                                  <p className="text-xs text-[#9AA1C0]">Managed via Asego Engine</p>
-                               </div>
-                               <div className="p-4 bg-white/5 rounded-xl text-center space-y-1">
-                                  <span className="text-[10px] font-bold text-[#4FD1C5] uppercase">Total Premium</span>
-                                  <p className="text-3xl font-bold font-serif text-white">₹{salesFormData.premium.toLocaleString()}</p>
-                               </div>
-                            </div>
-                            <div className="space-y-4 pt-6 border-t border-white/5">
-                               <div className="flex items-start gap-3">
-                                  <CheckCircle2 className="w-4 h-4 text-[#4FD1C5] shrink-0" />
-                                  <p className="text-[11px] text-[#9AA1C0]">Medical, Delay, and Lost Baggage protection active.</p>
-                               </div>
-                               <div className="flex items-start gap-3">
-                                  <CheckCircle2 className="w-4 h-4 text-[#4FD1C5] shrink-0" />
-                                  <p className="text-[11px] text-[#9AA1C0]">Digital document delivery to client email instantly.</p>
-                               </div>
-                            </div>
-                         </div>
-                      </div>
-                   </Card>
                 </div>
               )}
 
