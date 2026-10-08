@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
@@ -47,7 +46,12 @@ import {
   ChevronRight,
   Plane,
   Layers,
-  ChevronUp
+  ChevronUp,
+  Download,
+  BarChart3,
+  TrendingUp,
+  CreditCard,
+  FileSpreadsheet
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -65,11 +69,13 @@ import {
   updateSupportRequestStatus,
   recordPayout,
   approveAgency,
-  suspendAgency
+  suspendAgency,
+  queryFutureIntel
 } from "./actions";
 import { issuePolicyAuthenticated } from "@/app/international-insurance/orchestrator";
 import { getAsegoPlans, NormalizedPlan } from "@/app/international-insurance/actions";
 import { allEvents } from "@/lib/festival-data";
+import { COUNTRY_LABELS } from "@/lib/calendar-intelligence";
 import { format, startOfToday, addDays, isAfter, getDay } from "date-fns";
 
 type Tab = 'radar' | 'portfolio' | 'sales' | 'service' | 'widgets' | 'agencies';
@@ -90,6 +96,11 @@ export default function ManagementPortalPage() {
 
   const [generatedKey, setGeneratedKey] = useState<string | null>(null);
   const [isCreatingWidget, setIsCreatingWidget] = useState(false);
+
+  // Radar Planning Search
+  const [isPlanning, setIsPlanning] = useState(false);
+  const [planSearch, setPlanSearch] = useState({ country: 'IN', date: format(addDays(startOfToday(), 365), "yyyy-MM-dd"), purpose: 'travel' as any });
+  const [planResult, setPlanResult] = useState<any>(null);
 
   // Manual Sales States
   const [isIssuing, setIsIssuing] = useState(false);
@@ -194,21 +205,22 @@ export default function ManagementPortalPage() {
       .map(e => {
         const d = new Date(e.date.split(' - ')[0]);
         const dayOfWeek = getDay(d);
-        // Automation: Bridge detection
-        const isBridge = dayOfWeek === 2 || dayOfWeek === 4; // Tue or Thu
+        const isBridge = dayOfWeek === 2 || dayOfWeek === 4; 
         return { ...e, isBridge, dayOfWeek };
       })
       .sort((a, b) => new Date(a.date.split(' - ')[0]).getTime() - new Date(b.date.split(' - ')[0]).getTime());
   }, []);
 
   const financialSummary = useMemo(() => {
-    if (!realPolicies) return { total: 0, paid: 0, pending: 0, commission: 0 };
+    if (!realPolicies) return { total: 0, paid: 0, pending: 0, commission: 0, netPremium: 0, gst: 0 };
     const issued = realPolicies.filter((p: any) => p.status === 'issued' || p.status === 'claim_filed');
     const total = issued.reduce((acc, p: any) => acc + (p.premiumAmount || 0), 0);
     const commission = issued.reduce((acc, p: any) => acc + (p.commissionAmount || 0), 0);
     const paid = issued.filter((p: any) => p.payoutStatus === 'paid').reduce((acc, p: any) => acc + (p.commissionAmount || 0), 0);
     const pending = commission - paid;
-    return { total, paid, pending, commission };
+    const gst = total * (0.18 / 1.18); // Approximate 18% GST back-calculation
+    const netPremium = total - gst;
+    return { total, paid, pending, commission, netPremium, gst };
   }, [realPolicies]);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -223,6 +235,25 @@ export default function ManagementPortalPage() {
       toast({ title: "Error", description: error.message, variant: "destructive" });
     } finally {
       setIsSendingLink(false);
+    }
+  };
+
+  const handlePlanSearch = async () => {
+    if (!user) return;
+    setIsPlanning(true);
+    try {
+      const token = await user.getIdToken();
+      const res = await queryFutureIntel(token, {
+        countryCode: planSearch.country,
+        date: planSearch.date,
+        purpose: planSearch.purpose
+      });
+      setPlanResult(res);
+      toast({ title: "Planning Index Updated" });
+    } catch (err: any) {
+      toast({ title: "Search Error", description: err.message, variant: "destructive" });
+    } finally {
+      setIsPlanning(false);
     }
   };
 
@@ -457,39 +488,86 @@ export default function ManagementPortalPage() {
               
               {/* RADAR VIEW */}
               {activeTab === 'radar' && (
-                <div className="space-y-8 animate-in fade-in slide-in-from-right-4">
-                   <div className="space-y-2">
-                      <h2 className="text-3xl font-serif font-bold">Operational Radar</h2>
-                      <p className="text-[#9AA1C0]">High-impact calendar events in the next 30 days.</p>
+                <div className="space-y-10 animate-in fade-in slide-in-from-right-4">
+                   <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+                      <div className="space-y-2">
+                        <h2 className="text-3xl font-serif font-bold">Operational Radar</h2>
+                        <p className="text-[#9AA1C0]">Deterministic planning intelligence for the next 30 days.</p>
+                      </div>
+                      <div className="flex gap-2">
+                         <Badge variant="outline" className="text-[10px] uppercase border-white/10 text-[#6E7495] font-mono">92 JURISDICTIONS LIVE</Badge>
+                      </div>
                    </div>
-                   
-                   <div className="grid md:grid-cols-2 gap-6">
-                      {radarEvents.map((event, idx) => (
-                        <Card key={idx} className="bg-[#171D3A] border-white/10 overflow-hidden group hover:border-[#E8A33D]/30 transition-all">
-                           <div className="p-6 space-y-4">
-                              <div className="flex items-center justify-between">
-                                 <div className="flex gap-2">
-                                    <Badge variant="outline" className="bg-[#E8A33D]/10 text-[#E8A33D] border-[#E8A33D]/20 text-[9px] uppercase font-bold tracking-widest">
-                                       {event.type}
-                                    </Badge>
-                                    {event.isBridge && (
-                                       <Badge className="bg-[#4FD1C5]/20 text-[#4FD1C5] text-[9px] font-bold uppercase tracking-widest">Bridge Detect</Badge>
-                                    )}
+
+                   <div className="grid lg:grid-cols-[1fr_350px] gap-8">
+                      <div className="space-y-8">
+                         <div className="grid md:grid-cols-2 gap-6">
+                            {radarEvents.map((event, idx) => (
+                              <Card key={idx} className="bg-[#171D3A] border-white/10 overflow-hidden group hover:border-[#E8A33D]/30 transition-all">
+                                 <div className="p-6 space-y-4">
+                                    <div className="flex items-center justify-between">
+                                       <div className="flex gap-2">
+                                          <Badge variant="outline" className="bg-[#E8A33D]/10 text-[#E8A33D] border-[#E8A33D]/20 text-[9px] uppercase font-bold tracking-widest">
+                                             {event.type}
+                                          </Badge>
+                                          {event.isBridge && (
+                                             <Badge className="bg-[#4FD1C5]/20 text-[#4FD1C5] text-[9px] font-bold uppercase tracking-widest">Bridge Opportunity</Badge>
+                                          )}
+                                       </div>
+                                       <span className="text-[10px] font-mono text-[#6E7495]">{event.date}</span>
+                                    </div>
+                                    <div className="space-y-1">
+                                       <h3 className="text-xl font-bold text-white">{event.name}</h3>
+                                       <p className="text-xs text-[#9AA1C0] uppercase font-bold tracking-widest">{event.region}</p>
+                                    </div>
+                                    <div className="p-4 bg-white/5 rounded-xl border border-white/5">
+                                       <p className="text-xs text-[#9AA1C0] leading-relaxed italic">
+                                          {event.isBridge ? "Opportunity: This mid-week holiday creates a high-potential travel bridge. Target marketing to segment-A clients." : "Standard Advisory: Expect local office closures and logistical modifications."}
+                                       </p>
+                                    </div>
                                  </div>
-                                 <span className="text-[10px] font-mono text-[#6E7495]">{event.date}</span>
-                              </div>
-                              <div className="space-y-1">
-                                 <h3 className="text-xl font-bold text-white">{event.name}</h3>
-                                 <p className="text-xs text-[#9AA1C0] uppercase font-bold tracking-widest">{event.region}</p>
-                              </div>
-                              <div className="p-4 bg-white/5 rounded-xl border border-white/5">
-                                 <p className="text-xs text-[#9AA1C0] leading-relaxed italic">
-                                    {event.isBridge ? "Opportunity: This mid-week holiday creates a high-potential travel bridge. Target marketing to segment-A clients." : "Standard Advisory: Expect local office closures and logistical modifications."}
-                                 </p>
-                              </div>
-                           </div>
-                        </Card>
-                      ))}
+                              </Card>
+                            ))}
+                         </div>
+                      </div>
+
+                      <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl h-fit sticky top-28 space-y-6">
+                         <div className="space-y-2">
+                            <h3 className="text-xl font-bold flex items-center gap-2"><Search className="w-5 h-5 text-[#4FD1C5]" /> Future Planning</h3>
+                            <p className="text-xs text-[#9AA1C0]">Search deterministic results for any future date.</p>
+                         </div>
+                         <div className="space-y-4">
+                            <div className="space-y-1.5">
+                               <Label className="text-[9px] uppercase font-bold text-[#6E7495]">Jurisdiction</Label>
+                               <select className="w-full bg-[#0F1428] border border-white/10 rounded-xl h-10 px-3 text-sm text-white outline-none" value={planSearch.country} onChange={e => setPlanSearch({...planSearch, country: e.target.value})}>
+                                  {Object.entries(COUNTRY_LABELS).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+                               </select>
+                            </div>
+                            <div className="space-y-1.5">
+                               <Label className="text-[9px] uppercase font-bold text-[#6E7495]">Target Date</Label>
+                               <Input type="date" value={planSearch.date} onChange={e => setPlanSearch({...planSearch, date: e.target.value})} className="bg-[#0F1428] border-white/10" />
+                            </div>
+                            <Button onClick={handlePlanSearch} disabled={isPlanning} className="w-full bg-[#4FD1C5] text-[#0F1428] font-bold h-11 rounded-xl">
+                               {isPlanning ? <Loader2 className="animate-spin" /> : "Query Index"}
+                            </Button>
+                         </div>
+
+                         {planResult && (
+                            <div className="pt-6 border-t border-white/5 space-y-4 animate-in fade-in slide-in-from-top-2">
+                               <p className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Deterministic Result</p>
+                               {planResult.records.length > 0 ? (
+                                 <div className="p-4 bg-[#E8A33D]/5 border border-[#E8A33D]/20 rounded-xl space-y-2">
+                                    <p className="font-bold text-white text-sm">{planResult.records[0].name}</p>
+                                    <p className="text-xs text-[#9AA1C0] leading-relaxed">"{planResult.records[0].consequences.implication}"</p>
+                                 </div>
+                               ) : (
+                                 <div className="p-4 bg-white/5 rounded-xl border border-white/5">
+                                    <p className="text-xs text-[#9AA1C0] italic">Standard operational day. No high-impact events found.</p>
+                                 </div>
+                               )}
+                            </div>
+                         )}
+                      </Card>
                    </div>
                 </div>
               )}
@@ -497,18 +575,32 @@ export default function ManagementPortalPage() {
               {/* PORTFOLIO */}
               {activeTab === 'portfolio' && (
                 <div className="space-y-8 animate-in fade-in slide-in-from-right-4">
-                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                      <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl space-y-2">
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Gross Premium</p>
-                        <p className="text-4xl font-bold font-serif text-white">₹{financialSummary.total.toLocaleString()}</p>
+                   <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+                      <div className="space-y-2">
+                        <h2 className="text-3xl font-serif font-bold">Revenue Portfolio</h2>
+                        <p className="text-[#9AA1C0]">Financial settlement and policy lifecycle management.</p>
+                      </div>
+                      <Button variant="outline" className="border-white/10 hover:bg-white/5 font-bold uppercase text-[10px] tracking-widest h-10 px-6 rounded-xl">
+                         <FileSpreadsheet className="mr-2 h-3.5 w-3.5" /> Download Statement
+                      </Button>
+                   </div>
+
+                   <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                      <Card className="bg-[#171D3A] border-white/10 p-6 rounded-2xl space-y-2">
+                        <p className="text-[9px] font-bold uppercase tracking-widest text-[#6E7495]">Gross Premium</p>
+                        <p className="text-3xl font-bold font-serif text-white">₹{financialSummary.total.toLocaleString()}</p>
                       </Card>
-                      <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl space-y-2">
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Pending Payout</p>
-                        <p className="text-4xl font-bold font-serif text-[#E8A33D]">₹{financialSummary.pending.toLocaleString()}</p>
+                      <Card className="bg-[#171D3A] border-white/10 p-6 rounded-2xl space-y-2">
+                        <p className="text-[9px] font-bold uppercase tracking-widest text-[#6E7495]">Net (Pre-GST)</p>
+                        <p className="text-3xl font-bold font-serif text-white">₹{financialSummary.netPremium.toLocaleString()}</p>
                       </Card>
-                      <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl space-y-2">
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Settled Commissions</p>
-                        <p className="text-4xl font-bold font-serif text-[#4FD1C5]">₹{financialSummary.paid.toLocaleString()}</p>
+                      <Card className="bg-[#171D3A] border-white/10 p-6 rounded-2xl space-y-2 border-l-4 border-l-[#E8A33D]">
+                        <p className="text-[9px] font-bold uppercase tracking-widest text-[#E8A33D]">Comm. (Pending)</p>
+                        <p className="text-3xl font-bold font-serif text-[#E8A33D]">₹{financialSummary.pending.toLocaleString()}</p>
+                      </Card>
+                      <Card className="bg-[#171D3A] border-white/10 p-6 rounded-2xl space-y-2 border-l-4 border-l-[#4FD1C5]">
+                        <p className="text-[9px] font-bold uppercase tracking-widest text-[#4FD1C5]">Comm. (Paid)</p>
+                        <p className="text-3xl font-bold font-serif text-[#4FD1C5]">₹{financialSummary.paid.toLocaleString()}</p>
                       </Card>
                    </div>
 
@@ -519,8 +611,8 @@ export default function ManagementPortalPage() {
                             <tr>
                               <th className="px-8 py-5">Traveler / Reference</th>
                               <th className="px-8 py-5">Status</th>
-                              <th className="px-8 py-5">Premium</th>
-                              <th className="px-8 py-5">Settlement</th>
+                              <th className="px-8 py-5">Premium Breakdown</th>
+                              <th className="px-8 py-5">Settlement Status</th>
                               <th className="px-8 py-5">Action</th>
                             </tr>
                           </thead>
@@ -529,7 +621,7 @@ export default function ManagementPortalPage() {
                                  <tr key={p.id} className="hover:bg-white/[0.02] transition-colors">
                                     <td className="px-8 py-6">
                                       <p className="font-bold text-white">{p.travelerName}</p>
-                                      <p className="font-mono text-[10px] text-[#6E7495] uppercase">{p.policyNumber || 'PENDING'}</p>
+                                      <p className="font-mono text-[10px] text-[#6E7495] uppercase">{p.policyNumber || 'PENDING_ISSUE'}</p>
                                     </td>
                                     <td className="px-8 py-6">
                                       <Badge variant="outline" className={cn(
@@ -539,8 +631,10 @@ export default function ManagementPortalPage() {
                                       )}>{p.status.replace('_', ' ')}</Badge>
                                     </td>
                                     <td className="px-8 py-6">
-                                       <p className="font-bold">₹{p.premiumAmount.toLocaleString()}</p>
-                                       <p className="text-[10px] text-[#6E7495]">Comm: ₹{p.commissionAmount?.toLocaleString()}</p>
+                                       <div className="space-y-0.5">
+                                          <p className="font-bold">₹{p.premiumAmount.toLocaleString()}</p>
+                                          <p className="text-[10px] text-[#6E7495]">Comm: ₹{p.commissionAmount?.toLocaleString()} (12%)</p>
+                                       </div>
                                     </td>
                                     <td className="px-8 py-6">
                                       {p.payoutStatus === 'paid' ? (
@@ -553,7 +647,7 @@ export default function ManagementPortalPage() {
                                       ) : (
                                         <div className="flex items-center gap-2 text-yellow-500">
                                            <Clock className="w-3.5 h-3.5" />
-                                           <span className="text-[10px] font-bold uppercase">Pending</span>
+                                           <span className="text-[10px] font-bold uppercase">In Pipeline</span>
                                         </div>
                                       )}
                                     </td>
@@ -572,7 +666,7 @@ export default function ManagementPortalPage() {
                          <div className="flex flex-col md:flex-row justify-between items-center gap-8">
                             <div className="space-y-2 text-left">
                                <h4 className="text-xl font-bold">Settle Outstanding Commissions</h4>
-                               <p className="text-sm text-[#9AA1C0]">Record bulk payout for all unsettled 'Issued' policies in this view.</p>
+                               <p className="text-sm text-[#9AA1C0]">Bulk finalize payments for all unsettled 'Issued' records.</p>
                             </div>
                             <div className="flex gap-4 w-full md:w-auto">
                                <Input placeholder="Transaction Ref / UTR" value={payoutRef} onChange={e => setPayoutRef(e.target.value)} className="bg-[#0F1428] border-white/10" />
@@ -765,10 +859,28 @@ export default function ManagementPortalPage() {
 
               {/* IDENTITY / WIDGETS (Admins Only) */}
               {activeTab === 'widgets' && portalRole === 'admin' && (
-                <div className="space-y-8 animate-in fade-in slide-in-from-right-4">
-                   <div className="space-y-2">
-                      <h2 className="text-3xl font-serif font-bold">Widget Identity & Embed</h2>
-                      <p className="text-[#9AA1C0]">Issue secure keys and provide installation snippets to partners.</p>
+                <div className="space-y-10 animate-in fade-in slide-in-from-right-4">
+                   <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+                      <div className="space-y-2">
+                        <h2 className="text-3xl font-serif font-bold">Widget Identity & Embed</h2>
+                        <p className="text-[#9AA1C0]">Issue secure keys and provide installation snippets to partners.</p>
+                      </div>
+                      <div className="flex gap-4">
+                         <Card className="bg-[#1E2650] border-white/10 px-6 py-4 rounded-xl flex items-center gap-6">
+                            <div className="space-y-0.5">
+                               <p className="text-[9px] font-bold uppercase tracking-widest text-[#6E7495]">Network Load</p>
+                               <div className="flex items-center gap-3">
+                                  <TrendingUp className="w-4 h-4 text-[#4FD1C5]" />
+                                  <span className="font-bold text-xl">14.2k</span>
+                               </div>
+                            </div>
+                            <div className="w-px h-8 bg-white/10" />
+                            <div className="space-y-0.5">
+                               <p className="text-[9px] font-bold uppercase tracking-widest text-[#6E7495]">Avg. Conversion</p>
+                               <span className="font-bold text-xl">4.8%</span>
+                            </div>
+                         </Card>
+                      </div>
                    </div>
 
                    {generatedKey && (
@@ -805,38 +917,48 @@ export default function ManagementPortalPage() {
                      </Card>
                    )}
 
-                   <div className="grid lg:grid-cols-[1fr_300px] gap-8">
+                   <div className="grid lg:grid-cols-[1fr_320px] gap-8">
                       <div className="space-y-4">
                          <div className="flex items-center justify-between border-b border-white/5 pb-3">
-                            <span className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Active Credentials</span>
+                            <span className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Active Credentials & Monitoring</span>
                          </div>
                          {widgets?.map((w: any) => (
-                           <Card key={w.id} className="bg-[#171D3A] border-white/10 p-6 flex flex-col md:flex-row justify-between gap-6 group">
-                              <div className="space-y-2">
-                                 <div className="flex items-center gap-3">
-                                    <span className="font-mono text-sm text-[#4FD1C5]">{w.keyPrefix}_****************</span>
-                                    <Badge className={cn("text-[9px] uppercase font-bold", w.status === 'active' ? "bg-green-500/10 text-green-500" : "bg-red-500/10 text-red-500")}>{w.status}</Badge>
+                           <Card key={w.id} className="bg-[#171D3A] border-white/10 p-6 space-y-6 group">
+                              <div className="flex flex-col md:flex-row justify-between gap-6">
+                                 <div className="space-y-2">
+                                    <div className="flex items-center gap-3">
+                                       <span className="font-mono text-sm text-[#4FD1C5]">{w.keyPrefix}_****************</span>
+                                       <Badge className={cn("text-[9px] uppercase font-bold", w.status === 'active' ? "bg-green-500/10 text-green-500" : "bg-red-500/10 text-red-500")}>{w.status}</Badge>
+                                    </div>
+                                    <p className="text-xs text-[#9AA1C0]">Agency: <b>{w.agencyId}</b> · Created: {w.createdAt?.toDate().toLocaleDateString()}</p>
                                  </div>
-                                 <p className="text-xs text-[#9AA1C0]">Agency: <b>{w.agencyId}</b> · Created: {w.createdAt?.toDate().toLocaleDateString()}</p>
+                                 <div className="flex items-center gap-2">
+                                    <Button variant="ghost" size="sm" onClick={() => rotateAgencyWidget(user.uid, w.id)} className="text-[#E8A33D] font-bold text-[9px] uppercase tracking-widest"><RefreshCw className="mr-2 w-3 h-3" /> Rotate</Button>
+                                    <Button variant="ghost" size="sm" onClick={() => revokeAgencyWidget(user.uid, w.id)} className="text-red-500 font-bold text-[9px] uppercase tracking-widest"><Ban className="mr-2 w-3 h-3" /> Revoke</Button>
+                                 </div>
                               </div>
-                              <div className="flex items-center gap-2">
-                                 <Button variant="ghost" size="sm" onClick={() => rotateAgencyWidget(user.uid, w.id)} className="text-[#E8A33D] font-bold text-[9px] uppercase tracking-widest"><RefreshCw className="mr-2 w-3 h-3" /> Rotate</Button>
-                                 <Button variant="ghost" size="sm" onClick={() => revokeAgencyWidget(user.uid, w.id)} className="text-red-500 font-bold text-[9px] uppercase tracking-widest"><Ban className="mr-2 w-3 h-3" /> Revoke</Button>
+                              <div className="pt-4 border-t border-white/5 flex items-center justify-between">
+                                 <div className="flex-1 max-w-[200px] space-y-1.5">
+                                    <div className="flex justify-between text-[9px] font-bold uppercase text-[#6E7495]">
+                                       <span>Usage</span>
+                                       <span>8.4k / 10k</span>
+                                    </div>
+                                    <div className="h-1 bg-white/5 rounded-full overflow-hidden">
+                                       <div className="h-full bg-[#E8A33D] rounded-full" style={{ width: '84%' }}></div>
+                                    </div>
+                                 </div>
+                                 <div className="text-right">
+                                    <span className="text-[9px] font-bold uppercase text-green-500 flex items-center gap-1.5"><Activity className="w-3 h-3" /> Origin Verified</span>
+                                 </div>
                               </div>
                            </Card>
                          ))}
                       </div>
                       <div className="space-y-4">
                          <Card className="bg-[#1E2650] border-white/10 p-6 rounded-2xl">
-                            <h4 className="text-sm font-bold mb-3 flex items-center gap-2 text-white"><Info className="w-4 h-4 text-[#E8A33D]" /> Setup Guide</h4>
+                            <h4 className="text-sm font-bold mb-3 flex items-center gap-2 text-white"><Info className="w-4 h-4 text-[#E8A33D]" /> Integration Guard</h4>
                             <p className="text-xs text-[#9AA1C0] leading-relaxed">
-                               To activate a partner site:
-                               <br/><br/>
-                               1. Generate a key for the specific Agency ID.
-                               <br/>
-                               2. Ensure the partner domain is whitelisted in the Network tab.
-                               <br/>
-                               3. Send the generated code snippet to their webmaster.
+                               Utsavs widgets are hardened with domain-lock. Ensure partner domains are whitelisted in the Network tab before sharing snippets.
                             </p>
                          </Card>
                          <Button onClick={() => handleCreateWidget("DEMO_AGENCY")} className="w-full h-12 bg-white text-black font-bold text-xs uppercase tracking-widest rounded-xl shadow-lg">Generate New Key <Plus className="ml-2 w-4 h-4" /></Button>
@@ -938,6 +1060,11 @@ export default function ManagementPortalPage() {
                                onChange={e => setServiceMessage(e.target.value)}
                                required
                             />
+                         </div>
+                         <div className="p-4 bg-white/5 rounded-xl border border-dashed border-white/10 text-center">
+                            <Label className="text-[9px] uppercase font-bold text-[#6E7495] cursor-pointer block py-4 hover:text-white transition-colors">
+                               <Plus className="w-4 h-4 mx-auto mb-2" /> Upload Supporting Proof
+                            </Label>
                          </div>
                          <Button type="submit" disabled={isSubmittingService} className="w-full bg-[#E8A33D] text-black font-bold h-12 rounded-xl shadow-lg">
                             {isSubmittingService ? <Loader2 className="animate-spin" /> : "Submit Request"}

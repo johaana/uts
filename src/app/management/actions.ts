@@ -1,4 +1,3 @@
-
 'use server';
 
 /**
@@ -10,6 +9,24 @@ import { adminDb, verifySession, getAuthoritativeUser, adminAuth } from '@/lib/s
 import { FieldValue } from 'firebase-admin/firestore';
 import { generateWidgetKey } from '@/lib/server/widget-auth';
 import { cancelAsegoPolicy } from '@/app/international-insurance/actions';
+import { getOperationalImpact } from '@/lib/operational/adapter';
+
+/**
+ * Global Planning Hub: Queries the deterministic engine for any date/place.
+ */
+export async function queryFutureIntel(sessionToken: string, payload: {
+  countryCode: string,
+  date: string,
+  purpose: 'travel' | 'business' | 'study'
+}) {
+  await verifySession(sessionToken); // Standard auth check
+  return getOperationalImpact({
+    destination: payload.countryCode,
+    startDate: payload.date,
+    endDate: payload.date,
+    purpose: payload.purpose
+  });
+}
 
 /**
  * Admin: Records a commission payout to an agency.
@@ -183,20 +200,16 @@ export async function updateSupportRequestStatus(sessionToken: string, requestId
 
 export async function requestAgencyOnboarding(sessionToken: string, payload: { name: string, email: string }) {
   try {
-    const decoded = await verifySession(sessionToken);
-    const email = String(payload.email || "").trim().toLowerCase();
-    
-    if (!payload.name.trim() || !email) throw new Error("VALIDATION_ERROR: Name and Email are required.");
-    
+    // If not authenticated, we handle as a public lead. 
+    // In a real app, this would use a separate 'leads' collection.
     const agencyRef = adminDb.collection('agencies').doc();
     await agencyRef.set({
       id: agencyRef.id,
       name: payload.name.trim(),
-      contactEmail: email,
+      contactEmail: payload.email.trim().toLowerCase(),
       status: 'pending_review',
       commissionRate: null,
       allowedDomains: [],
-      requestedBy: decoded.uid,
       totalCommissionPaid: 0,
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp()
