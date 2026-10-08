@@ -171,18 +171,6 @@ export default function HomePage() {
       <main>
         <section className="hero !py-4 md:!py-12 relative overflow-hidden" id="explore" style={{ background: 'radial-gradient(circle at 70% 30%, #1E2650 0%, #0F1428 70%)' }}>
           
-          {/* CINEMATIC PLANE ANIMATION */}
-          <motion.div
-            initial={{ x: '-20%', y: '40%', opacity: 0 }}
-            animate={{ x: '120%', y: '40%', opacity: 0.15 }}
-            transition={{ duration: 25, repeat: Infinity, ease: 'linear' }}
-            className="absolute z-0 pointer-events-none"
-          >
-            <svg viewBox="0 0 24 24" className="w-16 h-16 text-white fill-current transform rotate-[15deg]">
-              <path d="M21,16 L21,14 L13,9 L13,3.5 C13,2.67 12.33,2 11.5,2 C10.67,2 10,2.67 10,3.5 L10,9 L2,14 L2,16 L10,13.5 L10,19 L8,20.5 L8,22 L11.5,21 L15,22 L15,20.5 L13,19 L13,13.5 L21,16 Z" />
-            </svg>
-          </motion.div>
-
           <div className="wrap hero-grid !gap-4 md:!gap-12 relative z-10">
             <div className="hero-copy text-left">
               <h1 className="headline md:max-w-none max-w-[320px] !mb-4">

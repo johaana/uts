@@ -45,7 +45,9 @@ import {
   Terminal,
   MousePointerClick,
   ChevronRight,
-  Plane
+  Plane,
+  Layers,
+  ChevronUp
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -68,7 +70,7 @@ import {
 import { issuePolicyAuthenticated } from "@/app/international-insurance/orchestrator";
 import { getAsegoPlans, NormalizedPlan } from "@/app/international-insurance/actions";
 import { allEvents } from "@/lib/festival-data";
-import { format, startOfToday, addDays, isAfter } from "date-fns";
+import { format, startOfToday, addDays, isAfter, getDay } from "date-fns";
 
 type Tab = 'radar' | 'portfolio' | 'sales' | 'service' | 'widgets' | 'agencies';
 
@@ -189,6 +191,13 @@ export default function ManagementPortalPage() {
         const d = new Date(e.date.split(' - ')[0]);
         return isAfter(d, today) && d <= limitDate;
       })
+      .map(e => {
+        const d = new Date(e.date.split(' - ')[0]);
+        const dayOfWeek = getDay(d);
+        // Automation: Bridge detection
+        const isBridge = dayOfWeek === 2 || dayOfWeek === 4; // Tue or Thu
+        return { ...e, isBridge, dayOfWeek };
+      })
       .sort((a, b) => new Date(a.date.split(' - ')[0]).getTime() - new Date(b.date.split(' - ')[0]).getTime());
   }, []);
 
@@ -220,7 +229,6 @@ export default function ManagementPortalPage() {
   const handleGetQuotes = async () => {
     setIsFetchingQuotes(true);
     try {
-      // In a real scenario, we'd pass agency credentials here
       const res = await getAsegoPlans({
         age: salesFormData.age,
         duration: salesFormData.duration,
@@ -460,9 +468,14 @@ export default function ManagementPortalPage() {
                         <Card key={idx} className="bg-[#171D3A] border-white/10 overflow-hidden group hover:border-[#E8A33D]/30 transition-all">
                            <div className="p-6 space-y-4">
                               <div className="flex items-center justify-between">
-                                 <Badge variant="outline" className="bg-[#E8A33D]/10 text-[#E8A33D] border-[#E8A33D]/20 text-[9px] uppercase font-bold tracking-widest">
-                                    {event.type}
-                                 </Badge>
+                                 <div className="flex gap-2">
+                                    <Badge variant="outline" className="bg-[#E8A33D]/10 text-[#E8A33D] border-[#E8A33D]/20 text-[9px] uppercase font-bold tracking-widest">
+                                       {event.type}
+                                    </Badge>
+                                    {event.isBridge && (
+                                       <Badge className="bg-[#4FD1C5]/20 text-[#4FD1C5] text-[9px] font-bold uppercase tracking-widest">Bridge Detect</Badge>
+                                    )}
+                                 </div>
                                  <span className="text-[10px] font-mono text-[#6E7495]">{event.date}</span>
                               </div>
                               <div className="space-y-1">
@@ -471,7 +484,7 @@ export default function ManagementPortalPage() {
                               </div>
                               <div className="p-4 bg-white/5 rounded-xl border border-white/5">
                                  <p className="text-xs text-[#9AA1C0] leading-relaxed italic">
-                                    "Advisory: {event.description.split('.')[0]}. Expect local office closures and logistical modifications."
+                                    {event.isBridge ? "Opportunity: This mid-week holiday creates a high-potential travel bridge. Target marketing to segment-A clients." : "Standard Advisory: Expect local office closures and logistical modifications."}
                                  </p>
                               </div>
                            </div>
@@ -780,12 +793,12 @@ export default function ManagementPortalPage() {
                               <pre className="p-5 bg-black rounded-xl border border-white/5 font-mono text-[10px] text-zinc-400 overflow-x-auto leading-relaxed">
 {`<div id="utsavs-date-widget"></div>
 <script 
-  src="https://utsavs.com/widgets/loader.js" 
+  src="https://utsavs.com/api/v1/loader" 
   data-key="${generatedKey}"
   data-country="IN"
 ></script>`}
                               </pre>
-                              <Button size="sm" variant="secondary" onClick={() => { navigator.clipboard.writeText(`<div id="utsavs-date-widget"></div>\n<script src="https://utsavs.com/widgets/loader.js" data-key="${generatedKey}" data-country="IN"></script>`); toast({ title: "Snippet copied" }); }} className="absolute top-4 right-4 h-8 text-[9px] uppercase font-bold">Copy Snippet</Button>
+                              <Button size="sm" variant="secondary" onClick={() => { navigator.clipboard.writeText(`<div id="utsavs-date-widget"></div>\n<script src="https://utsavs.com/api/v1/loader" data-key="${generatedKey}" data-country="IN"></script>`); toast({ title: "Snippet copied" }); }} className="absolute top-4 right-4 h-8 text-[9px] uppercase font-bold">Copy Snippet</Button>
                            </div>
                         </div>
                         <Button variant="outline" onClick={() => setGeneratedKey(null)} className="text-[10px] uppercase font-bold text-[#6E7495] border-white/10">Clear Secure View</Button>

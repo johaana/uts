@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -15,8 +16,12 @@ import {
   Info,
   Key,
   CheckCircle2,
-  ArrowRight
+  ArrowRight,
+  Database,
+  Lock,
+  Layers
 } from "lucide-react";
+import { Card, CardContent } from '@/components/ui/card';
 
 export default function ApiPage() {
   const jsonCode = `{
@@ -75,30 +80,34 @@ export default function ApiPage() {
       
       <main className="relative">
         {/* HERO */}
-        <section className="py-12 md:py-24 border-b border-white/5 relative overflow-hidden">
+        <section className="py-20 md:py-32 border-b border-white/5 relative overflow-hidden bg-[#0F1428]">
           <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(#F4F1E8 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
           <div className="container mx-auto px-6 relative z-10">
             <div className="max-w-6xl mx-auto grid lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-24 items-center">
                <div className="space-y-8 text-left">
-                  <h1 className="text-4xl md:text-7xl font-headline font-medium leading-[1.05] tracking-tighter text-left">
-                    Data you <br/>can trace.
+                  <div className="inline-flex items-center gap-3 px-3 py-1 bg-[#4FD1C5]/10 border border-[#4FD1C5]/20 rounded-full">
+                     <Terminal className="w-3 h-3 text-[#4FD1C5]" />
+                     <span className="text-[10px] font-bold uppercase tracking-widest text-[#4FD1C5]">Utsavs Core API v1.0</span>
+                  </div>
+                  <h1 className="text-5xl md:text-8xl font-headline font-medium leading-[0.95] tracking-tighter text-left">
+                    Temporal data <br/>with integrity.
                   </h1>
-                  <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium text-left">
-                    The Utsavs API reconciles public calendars with institutional closures and regional rules. Built for technical systems that require high-stakes date precision.
+                  <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium text-left max-w-xl">
+                    The Utsavs API provides high-precision, source-aware holiday and institutional closures. Build with a deterministic engine, not probabilistic guesses.
                   </p>
-                  <div className="pt-4 flex flex-col sm:flex-row gap-4">
+                  <div className="pt-4 flex flex-col sm:row gap-4">
                     <Button 
                       onClick={openChat}
-                      className="bg-[#E8A33D] text-[#0F1428] hover:bg-[#F0C888] font-bold px-10 h-14 rounded-full shadow-2xl uppercase tracking-widest text-xs transition-all active:scale-95"
+                      className="bg-[#E8A33D] text-[#0F1428] hover:bg-[#F0C888] font-bold px-12 h-16 rounded-full shadow-2xl uppercase tracking-widest text-xs transition-all active:scale-95"
                     >
                       Request API Access
                     </Button>
                     <Button 
                       variant="ghost" 
                       onClick={scrollToDocs}
-                      className="h-14 px-8 border border-white/10 rounded-full text-sm font-bold hover:bg-white/5 uppercase tracking-widest text-xs"
+                      className="h-16 px-10 border border-white/10 rounded-full text-sm font-bold hover:bg-white/5 uppercase tracking-widest text-xs"
                     >
-                      View Documentation
+                      View API Reference
                     </Button>
                   </div>
                </div>
@@ -113,13 +122,13 @@ export default function ApiPage() {
                         <div className="w-2.5 h-2.5 rounded-full bg-green-500/50"></div>
                       </div>
                       <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#4FD1C5]/40 flex items-center gap-2">
-                        <Terminal className="w-3 h-3" /> response_example.json
+                        <Terminal className="w-3 h-3" /> response_materialized.json
                       </div>
                     </div>
                     <div className="space-y-4">
                       <div className="flex items-center gap-3 text-[#4FD1C5] font-bold">
                         <span className="bg-[#4FD1C5]/10 px-2 py-0.5 rounded text-[10px]">GET</span>
-                        <span>/api/v1/intelligence?jurisdiction=IN&date=2026-11-08</span>
+                        <span>/api/v1/intelligence?cc=IN&date=2026-11-08</span>
                       </div>
                       <pre className="whitespace-pre-wrap leading-relaxed overflow-x-auto text-left border-l border-white/5 pl-4 py-2">
                         <code className="text-[#F4F1E8]">{jsonCode}</code>
@@ -131,13 +140,42 @@ export default function ApiPage() {
           </div>
         </section>
 
+        {/* CORE CONCEPTS */}
+        <section className="py-24 bg-[#0B0F22]" id="concepts">
+           <div className="container mx-auto px-6">
+              <div className="grid md:grid-cols-3 gap-12 max-w-6xl mx-auto">
+                 <div className="space-y-6 text-left">
+                    <div className="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center text-[#4FD1C5]">
+                       <Database className="w-6 h-6" />
+                    </div>
+                    <h3 className="text-xl font-bold font-headline">Deterministic</h3>
+                    <p className="text-sm text-[#9AA1C0] leading-relaxed">Unlike AI guesses, our engine uses codified jurisdictional rules verified against primary source gazettes.</p>
+                 </div>
+                 <div className="space-y-6 text-left">
+                    <div className="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center text-[#E8A33D]">
+                       <Layers className="w-6 h-6" />
+                    </div>
+                    <h3 className="text-xl font-bold font-headline">Purpose-Aware</h3>
+                    <p className="text-sm text-[#9AA1C0] leading-relaxed">A holiday can affect a student, a bank, and a port differently. Our schema maps impacts to specific operational intents.</p>
+                 </div>
+                 <div className="space-y-6 text-left">
+                    <div className="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center text-purple-400">
+                       <Lock className="w-6 h-6" />
+                    </div>
+                    <h3 className="text-xl font-bold font-headline">Traceable</h3>
+                    <p className="text-sm text-[#9AA1C0] leading-relaxed">Every record exposes its source evidence and verification status, providing an audit trail for your compliance needs.</p>
+                 </div>
+              </div>
+           </div>
+        </section>
+
         {/* DOCUMENTATION */}
-        <section id="docs" className="py-24 bg-[#0B0F22] border-t border-white/5">
+        <section id="docs" className="py-24 bg-[#0F1428] border-t border-white/5">
            <div className="container mx-auto px-6">
               <div className="max-w-6xl mx-auto space-y-16">
                  <div className="text-left space-y-4">
-                    <span className="text-[11px] font-mono text-[#E8A33D] font-bold uppercase tracking-[0.4em]">Documentation</span>
-                    <h2 className="text-3xl md:text-5xl font-headline font-medium">Developer Quickstart</h2>
+                    <span className="text-[11px] font-mono text-[#E8A33D] font-bold uppercase tracking-[0.4em]">Developer Guide</span>
+                    <h2 className="text-3xl md:text-5xl font-headline font-medium">Core API Reference</h2>
                  </div>
 
                  <div className="grid lg:grid-cols-[1fr_1.2fr] gap-12 lg:gap-24">
@@ -147,7 +185,7 @@ export default function ApiPage() {
                              <ShieldCheck className="w-6 h-6 text-[#4FD1C5]" /> 01. Authentication
                           </h3>
                           <p className="text-[#9AA1C0] font-medium leading-relaxed">
-                            Every request must include an <code className="text-[#F4F1E8] bg-white/10 px-1.5 rounded">X-API-KEY</code> header. Access is restricted to authorized partners.
+                            Every request must include an <code className="text-[#F4F1E8] bg-white/10 px-1.5 rounded">X-API-KEY</code> header. Access is restricted to authorized partners and can be managed in the <Link href="/management" className="text-white underline">Command Center</Link>.
                           </p>
                        </div>
 
@@ -161,26 +199,17 @@ export default function ApiPage() {
                                { p: "date", d: "Required. ISO-8601 date string (YYYY-MM-DD)." },
                                { p: "purpose", d: "Optional. Context filter: travel, business, study, workforce, or logistics. Default: travel." }
                              ].map(param => (
-                               <div key={param.p} className="flex gap-4 items-start">
+                               <div key={param.p} className="flex gap-4 items-start border-b border-white/5 pb-4">
                                   <code className="text-[#E8A33D] font-bold min-w-[100px]">{param.p}</code>
                                   <p className="text-sm text-[#9AA1C0] font-medium">{param.d}</p>
                                </div>
                              ))}
                           </div>
                        </div>
-
-                       <div className="space-y-6">
-                          <h3 className="text-2xl font-bold font-headline flex items-center gap-3">
-                             <Zap className="w-6 h-6 text-[#4FD1C5]" /> 03. Response Schema
-                          </h3>
-                          <p className="text-[#9AA1C0] font-medium leading-relaxed">
-                             Our engine returns a <code className="text-[#F4F1E8] bg-white/10 px-1.5 rounded">materialized_record</code>. This is a computed result based on the intersection of the date, jurisdiction-specific rules, and the chosen user purpose.
-                          </p>
-                       </div>
                     </div>
 
                     <div className="space-y-6">
-                       <div className="bg-[#171D3A] rounded-2xl border border-white/10 overflow-hidden shadow-2xl">
+                       <Card className="bg-[#171D3A] border border-white/10 overflow-hidden shadow-2xl rounded-3xl">
                           <div className="px-6 py-4 bg-white/5 border-b border-white/5 flex items-center justify-between">
                              <div className="flex gap-1.5">
                                 <div className="w-2.5 h-2.5 rounded-full bg-white/20"></div>
@@ -198,22 +227,11 @@ export default function ApiPage() {
                                 &nbsp;&nbsp;--data-urlencode <span className="text-white">"date=2026-11-08"</span>
                              </code>
                           </div>
-                       </div>
+                       </Card>
                        
-                       <div 
-                         onClick={openChat}
-                         className="p-6 bg-[#E8A33D]/5 border border-[#E8A33D]/20 rounded-2xl text-left cursor-pointer hover:bg-[#E8A33D]/10 transition-colors"
-                        >
-                          <div className="flex items-center gap-3 mb-3">
-                             <Info className="w-5 h-5 text-[#E8A33D]" />
-                             <h4 className="font-bold text-sm uppercase tracking-widest">Status Codes</h4>
-                          </div>
-                          <div className="space-y-2 text-sm text-[#9AA1C0] font-medium leading-relaxed">
-                             <p><code className="text-white">200</code> — Successful query</p>
-                             <p><code className="text-white">400</code> — Invalid request parameters (Date/Jurisdiction/Purpose)</p>
-                             <p><code className="text-white">401</code> — Missing or invalid API key</p>
-                             <p><code className="text-white">500</code> — Server configuration failure</p>
-                          </div>
+                       <div className="p-8 border border-white/10 rounded-3xl bg-white/[0.01] space-y-4">
+                          <h4 className="text-xs font-bold uppercase tracking-widest text-[#E8A33D]">Rate Limiting</h4>
+                          <p className="text-sm text-[#9AA1C0] leading-relaxed">Standard Partner Tier: 5,000 requests per month. Enterprise tiers available for high-volume platforms.</p>
                        </div>
                     </div>
                  </div>
@@ -221,45 +239,36 @@ export default function ApiPage() {
            </div>
         </section>
 
-        {/* INTEGRATION ROADMAP */}
-        <section className="py-24 bg-[#0F1428] border-t border-white/5">
+        {/* WIDGET DOCS */}
+        <section id="widgets" className="py-24 bg-[#0B0F22] border-t border-white/5">
            <div className="container mx-auto px-6">
-              <div className="max-w-4xl mx-auto space-y-16">
-                 <div className="text-center space-y-4">
-                    <h2 className="text-3xl md:text-5xl font-headline font-medium">Integration Roadmap</h2>
-                    <p className="text-lg text-[#9AA1C0] font-medium">Four steps to production-grade intelligence.</p>
+              <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-20 items-center">
+                 <div className="space-y-8 text-left">
+                    <span className="text-[11px] font-mono text-[#4FD1C5] font-bold uppercase tracking-[0.4em]">No-Code Integration</span>
+                    <h2 className="text-3xl md:text-6xl font-headline font-medium tracking-tight">The Widget Loader</h2>
+                    <p className="text-lg text-[#9AA1C0] leading-relaxed font-medium">
+                       Deploy the Utsavs experience on your site with a single script tag. The loader handles secure authentication, cross-domain iframes, and responsive layouts automatically.
+                    </p>
+                    <div className="pt-4">
+                       <Button asChild variant="outline" className="border-white/10 hover:bg-white/5 font-bold uppercase tracking-widest text-xs h-12 px-8 rounded-full">
+                          <Link href="/partners">See Widgets in Action</Link>
+                       </Button>
+                    </div>
                  </div>
-
-                 <div className="grid md:grid-cols-2 gap-8">
-                    {[
-                      { step: "01", t: "Partner Request", d: "Initiate contact via the support chat. Our team evaluates jurisdiction requirements and volume tiers.", icon: Key },
-                      { step: "02", t: "Sandbox Token", d: "Receive a restricted key for local development and schema validation in your testing environment.", icon: Activity },
-                      { step: "03", t: "Schema Alignment", d: "Map your application purpose (travel/study/biz) to our deterministic record logic.", icon: Code },
-                      { step: "04", t: "Production Key", d: "Rotate to a production-grade X-API-KEY with SLA-backed uptime and verified data refreshes.", icon: CheckCircle2 }
-                    ].map((item) => (
-                      <div key={item.step} className="p-8 bg-[#171D3A] rounded-[32px] border border-white/10 space-y-6 text-left group hover:border-[#E8A33D] transition-all">
-                         <div className="flex items-center justify-between">
-                            <div className="w-10 h-10 bg-white/5 rounded-xl flex items-center justify-center text-[#E8A33D] group-hover:bg-[#E8A33D]/10 transition-colors">
-                               <item.icon className="w-5 h-5" />
-                            </div>
-                            <span className="text-3xl font-headline font-bold text-white/10">{item.step}</span>
-                         </div>
-                         <div className="space-y-2">
-                            <h4 className="text-xl font-bold text-white">{item.t}</h4>
-                            <p className="text-sm text-[#9AA1C0] leading-relaxed font-medium">{item.d}</p>
-                         </div>
-                      </div>
-                    ))}
-                 </div>
-
-                 <div className="pt-12 text-center">
-                    <Button 
-                      onClick={openChat}
-                      className="bg-[#E8A33D] text-[#0F1428] hover:bg-[#F0C888] font-bold px-12 h-16 rounded-full shadow-2xl uppercase tracking-widest text-xs transition-all active:scale-95"
-                    >
-                      Start Partner Request <ArrowRight className="ml-2 w-5 h-5" />
-                    </Button>
-                 </div>
+                 
+                 <Card className="bg-[#171D3A] border border-white/10 rounded-3xl overflow-hidden shadow-2xl">
+                    <div className="px-6 py-4 bg-white/5 border-b border-white/5 text-left">
+                       <span className="text-[10px] font-mono font-bold text-[#6E7495] uppercase">Embed Snippet</span>
+                    </div>
+                    <div className="p-8 font-mono text-[12px] text-zinc-400 bg-black/40 text-left">
+{`<div id="utsavs-date-widget"></div>
+<script 
+  src="https://utsavs.com/api/v1/loader" 
+  data-key="YOUR_WIDGET_KEY"
+  data-country="IN"
+></script>`}
+                    </div>
+                 </Card>
               </div>
            </div>
         </section>
