@@ -39,7 +39,9 @@ import {
   Clock,
   History,
   Check,
-  Ban
+  Ban,
+  ExternalLink,
+  Shield
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -55,7 +57,9 @@ import {
   updateAgencyDomains,
   createSupportRequest,
   updateSupportRequestStatus,
-  recordPayout
+  recordPayout,
+  approveAgency,
+  suspendAgency
 } from "./actions";
 import { allEvents } from "@/lib/festival-data";
 import { format, startOfToday, addDays, isAfter } from "date-fns";
@@ -87,6 +91,11 @@ export default function ManagementPortalPage() {
   const [isResolving, setIsResolving] = useState<string | null>(null);
   const [payoutRef, setPayoutRef] = useState("");
   const [isSettling, setIsSettling] = useState(false);
+
+  // Onboarding States
+  const [newAgencyName, setNewAgencyName] = useState("");
+  const [newAgencyEmail, setNewAgencyEmail] = useState("");
+  const [isOnboarding, setIsOnboarding] = useState(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && isSignInWithEmailLink(auth, window.location.href)) {
@@ -232,6 +241,42 @@ export default function ManagementPortalPage() {
     }
   };
 
+  const handleCreateAgency = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    setIsOnboarding(true);
+    try {
+      const token = await user.getIdToken();
+      const res = await requestAgencyOnboarding(token, { name: newAgencyName, email: newAgencyEmail });
+      if (res.success) {
+        toast({ title: "Agency Registered", description: "Awaiting commission configuration." });
+        setNewAgencyName("");
+        setNewAgencyEmail("");
+      }
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } finally {
+      setIsOnboarding(false);
+    }
+  };
+
+  const handleCreateWidget = async (agencyId: string) => {
+    if (!user) return;
+    setIsCreatingWidget(true);
+    try {
+      const token = await user.getIdToken();
+      const res = await createAgencyWidget(token, agencyId);
+      if (res.success) {
+        setGeneratedKey(res.rawKey);
+        toast({ title: "Widget Identity Created" });
+      }
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } finally {
+      setIsCreatingWidget(false);
+    }
+  };
+
   const handleResolveRequest = async (requestId: string, status: 'resolved' | 'rejected' | 'in_review' | 'action_required') => {
     if (!user) return;
     setIsResolving(requestId);
@@ -360,7 +405,7 @@ export default function ManagementPortalPage() {
                 </div>
               )}
 
-              {/* PORTFOLIO (Upgraded with Settlement Logic) */}
+              {/* PORTFOLIO */}
               {activeTab === 'portfolio' && (
                 <div className="space-y-8 animate-in fade-in slide-in-from-right-4">
                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -452,108 +497,114 @@ export default function ManagementPortalPage() {
                 </div>
               )}
 
-              {/* SERVICE DESK (Enhanced Workflow) */}
-              {activeTab === 'service' && (
-                <div className="grid lg:grid-cols-[1fr_350px] gap-8 animate-in fade-in slide-in-from-right-4">
-                   <div className="space-y-6">
+              {/* NETWORK (Admins Only) */}
+              {activeTab === 'agencies' && portalRole === 'admin' && (
+                <div className="space-y-8 animate-in fade-in slide-in-from-right-4">
+                   <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
                       <div className="space-y-2">
-                         <h2 className="text-3xl font-serif font-bold">{portalRole === 'admin' ? "Network Support Queue" : "Service Requests"}</h2>
-                         <p className="text-[#9AA1C0]">Manage claims, refunds, and policy adjustments with full audit history.</p>
-                      </div>
-                      
-                      <div className="space-y-4">
-                         {supportRequests?.length ? supportRequests.map((req: any) => (
-                           <Card key={req.id} className="bg-[#171D3A] border-white/10 p-6 space-y-6 group">
-                              <div className="flex items-center justify-between">
-                                 <div className="flex items-center gap-3">
-                                    <Badge className="bg-[#4FD1C5]/20 text-[#4FD1C5] uppercase text-[9px] font-bold">{req.type}</Badge>
-                                    <span className="font-mono text-xs text-white">{req.policyNumber}</span>
-                                 </div>
-                                 <Badge variant="outline" className={cn(
-                                   "text-[9px] uppercase border-white/10",
-                                   req.status === 'open' ? "text-yellow-500 border-yellow-500/20" : 
-                                   req.status === 'resolved' ? "text-green-500 border-green-500/20" : 
-                                   req.status === 'action_required' ? "bg-red-500 text-white" : "text-red-500 border-red-500/20"
-                                 )}>{req.status.replace('_', ' ')}</Badge>
-                              </div>
-                              
-                              <div className="space-y-4">
-                                 <h4 className="font-bold text-lg text-white">{req.subject}</h4>
-                                 <p className="text-sm text-[#9AA1C0] leading-relaxed">{req.message}</p>
-                                 
-                                 {req.attachments?.length > 0 && (
-                                   <div className="space-y-2">
-                                      <p className="text-[9px] font-bold text-[#6E7495] uppercase">Evidence Files</p>
-                                      <div className="flex gap-2">
-                                         {req.attachments.map((file: string, idx: number) => (
-                                           <div key={idx} className="flex items-center gap-2 px-3 py-1.5 bg-white/5 rounded-lg text-[10px] text-[#4FD1C5] border border-white/5">
-                                              <FileText className="w-3 h-3" /> Document_{idx + 1}
-                                           </div>
-                                         ))}
-                                      </div>
-                                   </div>
-                                 )}
-                              </div>
-
-                              {portalRole === 'admin' && (req.status === 'open' || req.status === 'in_review') && (
-                                <div className="pt-6 border-t border-white/5 flex flex-wrap gap-2">
-                                   <Button size="sm" onClick={() => handleResolveRequest(req.id, 'in_review')} className="h-8 bg-blue-600 text-xs font-bold px-4">Move to Review</Button>
-                                   <Button size="sm" onClick={() => handleResolveRequest(req.id, 'action_required')} className="h-8 bg-orange-600 text-xs font-bold px-4">Request Documents</Button>
-                                   <Button size="sm" onClick={() => handleResolveRequest(req.id, 'resolved')} className="h-8 bg-green-600 text-xs font-bold px-4">Approve & Settle</Button>
-                                   <Button size="sm" variant="ghost" onClick={() => handleResolveRequest(req.id, 'rejected')} className="h-8 text-red-500 text-[10px] font-bold uppercase tracking-widest">Reject</Button>
-                                </div>
-                              )}
-                           </Card>
-                         )) : (
-                           <div className="py-20 text-center border-2 border-dashed border-white/5 rounded-3xl opacity-40">
-                              <LifeBuoy className="w-12 h-12 mx-auto mb-4" />
-                              <p className="text-sm">No active support requests.</p>
-                           </div>
-                         )}
+                         <h2 className="text-3xl font-serif font-bold">Partner Network</h2>
+                         <p className="text-[#9AA1C0]">Onboard and manage travel agency distribution partners.</p>
                       </div>
                    </div>
 
-                   {portalRole !== 'admin' && (
-                     <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl h-fit sticky top-28">
-                        <h3 className="text-xl font-bold mb-6">New Service Request</h3>
-                        <form onSubmit={handleSubmitService} className="space-y-6">
-                           <div className="space-y-2">
-                              <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Policy Number</Label>
-                              <Input placeholder="P-000000" value={servicePolicyId} onChange={e => setServicePolicyId(e.target.value)} required className="bg-[#0F1428] border-white/10" />
-                           </div>
-                           <div className="space-y-2">
-                              <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Request Type</Label>
-                              <select 
-                                 className="w-full h-10 bg-[#0F1428] border border-white/10 rounded-md px-3 text-sm focus:outline-none focus:border-[#E8A33D]"
-                                 value={serviceType}
-                                 onChange={e => setServiceType(e.target.value as any)}
-                              >
-                                 <option value="refund">Refund Request</option>
-                                 <option value="claim">Claim Initiation</option>
-                                 <option value="amendment">Data Amendment</option>
-                              </select>
-                           </div>
-                           <div className="space-y-2">
-                              <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Message to Principal</Label>
-                              <textarea 
-                                 className="w-full h-32 bg-[#0F1428] border border-white/10 rounded-xl p-4 text-sm focus:outline-none focus:border-[#E8A33D]"
-                                 placeholder="Please provide details for the claim/refund..."
-                                 value={serviceMessage}
-                                 onChange={e => setServiceMessage(e.target.value)}
-                                 required
-                              />
-                           </div>
-                           <Button type="submit" disabled={isSubmittingService} className="w-full bg-[#E8A33D] text-black font-bold h-12 rounded-xl shadow-lg">
-                              {isSubmittingService ? <Loader2 className="animate-spin" /> : "Submit Request"}
-                           </Button>
-                        </form>
-                     </Card>
-                   )}
+                   <div className="grid lg:grid-cols-[1fr_350px] gap-8">
+                      <div className="space-y-4">
+                         {allAgencies?.map((agency: any) => (
+                           <Card key={agency.id} className="bg-[#171D3A] border-white/10 p-6 flex flex-col md:flex-row justify-between gap-6 group">
+                              <div className="space-y-3">
+                                 <div className="flex items-center gap-3">
+                                    <h4 className="text-xl font-bold text-white">{agency.name}</h4>
+                                    <Badge className={cn(
+                                      "text-[9px] uppercase font-bold",
+                                      agency.status === 'active' ? "bg-green-500/10 text-green-500" : "bg-yellow-500/10 text-yellow-500"
+                                    )}>{agency.status.replace('_', ' ')}</Badge>
+                                 </div>
+                                 <div className="flex flex-wrap gap-4 text-xs text-[#9AA1C0]">
+                                    <span className="flex items-center gap-1.5"><Handshake className="w-3.5 h-3.5" /> Comm: {agency.commissionRate ? (agency.commissionRate * 100).toFixed(1) + '%' : 'PENDING'}</span>
+                                    <span className="flex items-center gap-1.5"><DollarSign className="w-3.5 h-3.5" /> Total Paid: ₹{agency.totalCommissionPaid?.toLocaleString()}</span>
+                                 </div>
+                                 <div className="flex flex-wrap gap-2 pt-2">
+                                    {agency.allowedDomains?.map((d: string) => (
+                                      <Badge key={d} variant="outline" className="text-[9px] border-white/10 text-[#6E7495]">{d}</Badge>
+                                    ))}
+                                 </div>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                 <Button variant="ghost" size="sm" onClick={() => handleCreateWidget(agency.id)} className="text-[#4FD1C5] font-bold text-[9px] uppercase tracking-widest">Manage ID</Button>
+                                 {agency.status === 'pending_review' ? (
+                                   <Button size="sm" onClick={() => approveAgency(user.uid, agency.id, 0.12)} className="bg-white text-black font-bold h-8 text-[9px] uppercase tracking-widest px-4">Approve (12%)</Button>
+                                 ) : (
+                                   <Button variant="ghost" size="sm" onClick={() => suspendAgency(user.uid, agency.id)} className="text-red-500 font-bold text-[9px] uppercase tracking-widest">Suspend</Button>
+                                 )}
+                              </div>
+                           </Card>
+                         ))}
+                      </div>
+
+                      <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl h-fit sticky top-28">
+                         <h3 className="text-xl font-bold mb-6">Onboard New Partner</h3>
+                         <form onSubmit={handleCreateAgency} className="space-y-6">
+                            <div className="space-y-2">
+                               <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Agency Name</Label>
+                               <Input placeholder="X-Stream Travel" value={newAgencyName} onChange={e => setNewAgencyName(e.target.value)} required className="bg-[#0F1428] border-white/10" />
+                            </div>
+                            <div className="space-y-2">
+                               <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Lead Email</Label>
+                               <Input type="email" placeholder="admin@partner.com" value={newAgencyEmail} onChange={e => setNewAgencyEmail(e.target.value)} required className="bg-[#0F1428] border-white/10" />
+                            </div>
+                            <Button type="submit" disabled={isOnboarding} className="w-full bg-[#E8A33D] text-black font-bold h-12 rounded-xl shadow-lg">
+                               {isOnboarding ? <Loader2 className="animate-spin" /> : "Initiate Onboarding"}
+                            </Button>
+                         </form>
+                      </Card>
+                   </div>
                 </div>
               )}
 
-              {/* RADAR, SALES, NETWORK, IDENTITY remain largely same as before but benefit from the underlying ledger and entity updates */}
-              {activeTab === 'radar' && <div>{/* Radar content as implemented before */}</div>}
+              {/* IDENTITY / WIDGETS (Admins Only) */}
+              {activeTab === 'widgets' && portalRole === 'admin' && (
+                <div className="space-y-8 animate-in fade-in slide-in-from-right-4">
+                   <div className="space-y-2">
+                      <h2 className="text-3xl font-serif font-bold">Widget Identity Management</h2>
+                      <p className="text-[#9AA1C0]">Issue and manage secure keys for partner website integrations.</p>
+                   </div>
+
+                   {generatedKey && (
+                     <Card className="bg-green-500/10 border-green-500/20 p-8 rounded-3xl space-y-4">
+                        <div className="flex items-center gap-3 text-green-500">
+                           <ShieldCheck className="w-6 h-6" />
+                           <h4 className="font-bold">New Identity Key Generated</h4>
+                        </div>
+                        <p className="text-sm text-[#9AA1C0]">This key is only shown once. Provide it to the partner to embed in their application.</p>
+                        <div className="flex items-center gap-2 p-4 bg-[#0F1428] rounded-xl font-mono text-sm border border-white/5 break-all text-[#4FD1C5]">
+                           {generatedKey}
+                           <Button variant="ghost" size="icon" onClick={() => { navigator.clipboard.writeText(generatedKey); toast({ title: "Copied to clipboard" }); }} className="shrink-0"><Copy className="w-4 h-4" /></Button>
+                        </div>
+                        <Button variant="outline" onClick={() => setGeneratedKey(null)} className="text-[10px] uppercase font-bold text-[#6E7495] border-white/10">Clear View</Button>
+                     </Card>
+                   )}
+
+                   <div className="space-y-4">
+                      {widgets?.map((w: any) => (
+                        <Card key={w.id} className="bg-[#171D3A] border-white/10 p-6 flex flex-col md:flex-row justify-between gap-6 group">
+                           <div className="space-y-2">
+                              <div className="flex items-center gap-3">
+                                 <span className="font-mono text-sm text-[#4FD1C5]">{w.keyPrefix}_****************</span>
+                                 <Badge className={cn("text-[9px] uppercase font-bold", w.status === 'active' ? "bg-green-500/10 text-green-500" : "bg-red-500/10 text-red-500")}>{w.status}</Badge>
+                              </div>
+                              <p className="text-xs text-[#9AA1C0]">Agency: <b>{w.agencyId}</b> · Created: {w.createdAt?.toDate().toLocaleDateString()}</p>
+                           </div>
+                           <div className="flex items-center gap-2">
+                              <Button variant="ghost" size="sm" onClick={() => rotateAgencyWidget(user.uid, w.id)} className="text-[#E8A33D] font-bold text-[9px] uppercase tracking-widest"><RefreshCw className="mr-2 w-3 h-3" /> Rotate</Button>
+                              <Button variant="ghost" size="sm" onClick={() => revokeAgencyWidget(user.uid, w.id)} className="text-red-500 font-bold text-[9px] uppercase tracking-widest"><Ban className="mr-2 w-3 h-3" /> Revoke</Button>
+                           </div>
+                        </Card>
+                      ))}
+                   </div>
+                </div>
+              )}
+
+              {/* SALES DESK (Manual Issuance Placeholder) */}
               {activeTab === 'sales' && (
                 <div className="max-w-3xl space-y-8 animate-in fade-in slide-in-from-right-4">
                    <div className="space-y-2">
@@ -576,6 +627,108 @@ export default function ManagementPortalPage() {
                             Launch Issue Form <Plus className="ml-2 w-4 h-4" />
                          </Button>
                       </div>
+                   </Card>
+                </div>
+              )}
+
+              {/* SERVICE DESK (Principal View) */}
+              {activeTab === 'service' && portalRole === 'admin' && (
+                <div className="space-y-8 animate-in fade-in slide-in-from-right-4">
+                   <div className="space-y-2">
+                      <h2 className="text-3xl font-serif font-bold">Network Support Queue</h2>
+                      <p className="text-[#9AA1C0]">Review and resolve claims, refunds, and policy adjustments across the distribution network.</p>
+                   </div>
+                   
+                   <div className="space-y-4">
+                      {supportRequests?.map((req: any) => (
+                        <Card key={req.id} className="bg-[#171D3A] border-white/10 p-6 space-y-6 group">
+                           <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-3">
+                                 <Badge className="bg-[#4FD1C5]/20 text-[#4FD1C5] uppercase text-[9px] font-bold">{req.type}</Badge>
+                                 <span className="font-mono text-xs text-white">{req.policyNumber}</span>
+                              </div>
+                              <Badge variant="outline" className={cn(
+                                "text-[9px] uppercase border-white/10",
+                                req.status === 'open' ? "text-yellow-500 border-yellow-500/20" : 
+                                req.status === 'resolved' ? "text-green-500 border-green-500/20" : "text-red-500 border-red-500/20"
+                              )}>{req.status.replace('_', ' ')}</Badge>
+                           </div>
+                           
+                           <div className="space-y-2">
+                              <h4 className="font-bold text-lg text-white">{req.subject}</h4>
+                              <p className="text-sm text-[#9AA1C0] leading-relaxed">{req.message}</p>
+                           </div>
+
+                           <div className="pt-6 border-t border-white/5 flex flex-wrap gap-2">
+                              <Button size="sm" onClick={() => handleResolveRequest(req.id, 'resolved')} className="h-8 bg-green-600 text-xs font-bold px-4">Approve & Settle</Button>
+                              <Button size="sm" onClick={() => handleResolveRequest(req.id, 'rejected')} className="h-8 bg-red-600 text-xs font-bold px-4">Reject</Button>
+                              <Button size="sm" variant="ghost" className="h-8 text-[#6E7495] text-[10px] font-bold uppercase tracking-widest">Internal Notes</Button>
+                           </div>
+                        </Card>
+                      ))}
+                   </div>
+                </div>
+              )}
+
+              {/* SERVICE DESK (Agency View) */}
+              {activeTab === 'service' && portalRole === 'agency_staff' && (
+                <div className="grid lg:grid-cols-[1fr_350px] gap-8 animate-in fade-in slide-in-from-right-4">
+                   <div className="space-y-6">
+                      <div className="space-y-2">
+                         <h2 className="text-3xl font-serif font-bold">Service Requests</h2>
+                         <p className="text-[#9AA1C0]">Manage claims, refunds, and policy adjustments for your clients.</p>
+                      </div>
+                      
+                      <div className="space-y-4">
+                         {supportRequests?.map((req: any) => (
+                           <Card key={req.id} className="bg-[#171D3A] border-white/10 p-6 space-y-4">
+                              <div className="flex items-center justify-between">
+                                 <Badge className="bg-[#4FD1C5]/20 text-[#4FD1C5] uppercase text-[9px] font-bold">{req.type}</Badge>
+                                 <Badge variant="outline" className={cn(
+                                   "text-[9px] uppercase border-white/10",
+                                   req.status === 'open' ? "text-yellow-500 border-yellow-500/20" : "text-green-500 border-green-500/20"
+                                 )}>{req.status.replace('_', ' ')}</Badge>
+                              </div>
+                              <h4 className="font-bold text-white">{req.subject}</h4>
+                              <p className="text-xs text-[#9AA1C0] leading-relaxed">{req.message}</p>
+                           </Card>
+                         ))}
+                      </div>
+                   </div>
+
+                   <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl h-fit sticky top-28">
+                      <h3 className="text-xl font-bold mb-6">New Request</h3>
+                      <form onSubmit={handleSubmitService} className="space-y-6">
+                         <div className="space-y-2">
+                            <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Policy Number</Label>
+                            <Input placeholder="P-000000" value={servicePolicyId} onChange={e => setServicePolicyId(e.target.value)} required className="bg-[#0F1428] border-white/10" />
+                         </div>
+                         <div className="space-y-2">
+                            <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Request Type</Label>
+                            <select 
+                               className="w-full h-10 bg-[#0F1428] border border-white/10 rounded-md px-3 text-sm focus:outline-none focus:border-[#E8A33D]"
+                               value={serviceType}
+                               onChange={e => setServiceType(e.target.value as any)}
+                            >
+                               <option value="refund">Refund Request</option>
+                               <option value="claim">Claim Initiation</option>
+                               <option value="amendment">Data Amendment</option>
+                            </select>
+                         </div>
+                         <div className="space-y-2">
+                            <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Details</Label>
+                            <textarea 
+                               className="w-full h-32 bg-[#0F1428] border border-white/10 rounded-xl p-4 text-sm focus:outline-none focus:border-[#E8A33D]"
+                               placeholder="Reason for request..."
+                               value={serviceMessage}
+                               onChange={e => setServiceMessage(e.target.value)}
+                               required
+                            />
+                         </div>
+                         <Button type="submit" disabled={isSubmittingService} className="w-full bg-[#E8A33D] text-black font-bold h-12 rounded-xl shadow-lg">
+                            {isSubmittingService ? <Loader2 className="animate-spin" /> : "Submit Request"}
+                         </Button>
+                      </form>
                    </Card>
                 </div>
               )}
