@@ -168,14 +168,14 @@ export default function HomePage() {
       <Header />
       <main>
         <section className="hero !py-4 md:!py-8 relative overflow-hidden" id="explore">
-          {/* Background Layer (Option 2: Traveler) */}
+          {/* Background Layer - Swapped to wider airport terminal shot for better legibility */}
           <div className="absolute inset-0 z-0 opacity-25 grayscale-[50%] pointer-events-none">
             <Image 
-              src={placeholderImages.travelerHero.url} 
+              src={placeholderImages.lifestyle2.url} 
               fill 
               style={{ objectFit: 'cover' }} 
-              alt="Travel Planning" 
-              data-ai-hint={placeholderImages.travelerHero.hint}
+              alt="International Airport Terminal" 
+              data-ai-hint={placeholderImages.lifestyle2.hint}
             />
             <div className="absolute inset-0 bg-gradient-to-b from-[#0F1428]/95 via-[#0F1428]/40 to-[#0F1428]" />
           </div>
