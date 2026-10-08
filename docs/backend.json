@@ -11,7 +11,8 @@
         "contactEmail": { "type": "string", "format": "email" },
         "commissionRate": { "type": "number", "description": "Fixed decimal rate (e.g. 0.12). Captured at sale." },
         "status": { "type": "string", "enum": ["pending_review", "active", "suspended"] },
-        "allowedDomains": { "type": "array", "items": { "type": "string" } }
+        "allowedDomains": { "type": "array", "items": { "type": "string" } },
+        "totalCommissionPaid": { "type": "number", "default": 0 }
       }
     },
     "PolicyRecord": {
@@ -24,9 +25,15 @@
         "agencyUserId": { "type": "string" },
         "status": { "type": "string", "enum": ["pending", "issued", "failed", "reconciliation_required", "cancelled", "refund_pending", "refunded", "amendment_requested", "claim_filed"] },
         "premiumAmount": { "type": "number" },
+        "netPremium": { "type": "number", "description": "Premium before tax." },
+        "gstAmount": { "type": "number" },
         "commissionRateAtSale": { "type": "number" },
         "commissionAmount": { "type": "number" },
         "utsavsShareAmount": { "type": "number" },
+        "payoutStatus": { "type": "string", "enum": ["unsettled", "paid", "n_a"] },
+        "payoutId": { "type": "string", "description": "UTR or internal payment reference." },
+        "payoutDate": { "type": "string", "format": "date-time" },
+        "refundAmount": { "type": "number" },
         "policyNumber": { "type": "string" },
         "documentUrl": { "type": "string" },
         "environment": { "type": "string", "enum": ["uat", "production"] },
@@ -50,10 +57,11 @@
         "agencyId": { "type": "string" },
         "requestedBy": { "type": "string", "description": "UID of the user who initiated the request." },
         "type": { "type": "string", "enum": ["refund", "claim", "amendment"] },
-        "status": { "type": "string", "enum": ["open", "in_review", "resolved", "rejected"] },
+        "status": { "type": "string", "enum": ["open", "in_review", "action_required", "resolved", "rejected"] },
         "subject": { "type": "string" },
         "message": { "type": "string" },
         "resolutionNotes": { "type": "string" },
+        "attachments": { "type": "array", "items": { "type": "string" }, "description": "URLs to uploaded claim documents." },
         "createdAt": { "type": "string", "format": "date-time" }
       }
     },

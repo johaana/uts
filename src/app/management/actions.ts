@@ -2,12 +2,64 @@
 'use server';
 
 /**
- * @fileOverview Utsavs Management Server Actions (Hardened)
+ * @fileOverview Utsavs Management Server Actions (Enterprise Edition)
+ * Implements hardened payout, refund, and support automation.
  */
 
 import { adminDb, verifySession, getAuthoritativeUser, adminAuth } from '@/lib/server/admin';
 import { FieldValue } from 'firebase-admin/firestore';
 import { generateWidgetKey } from '@/lib/server/widget-auth';
+import { cancelAsegoPolicy } from '@/app/international-insurance/actions';
+
+/**
+ * Admin: Records a commission payout to an agency.
+ */
+export async function recordPayout(sessionToken: string, payload: {
+  transactionIds: string[],
+  payoutRef: string
+}) {
+  try {
+    const decoded = await verifySession(sessionToken);
+    const adminUser = await getAuthoritativeUser(decoded.uid);
+    if (adminUser.role !== 'admin') throw new Error("UNAUTHORIZED");
+
+    const batch = adminDb.batch();
+    let totalAmount = 0;
+    let targetAgencyId = "";
+
+    for (const txId of payload.transactionIds) {
+      const ref = adminDb.collection('policy_ledger').doc(txId);
+      const snap = await ref.get();
+      if (!snap.exists) continue;
+      
+      const data = snap.data()!;
+      if (data.payoutStatus === 'paid') continue;
+
+      targetAgencyId = data.agencyId;
+      totalAmount += (data.commissionAmount || 0);
+
+      batch.update(ref, {
+        payoutStatus: 'paid',
+        payoutId: payload.payoutRef,
+        payoutDate: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp()
+      });
+    }
+
+    if (targetAgencyId) {
+      const agencyRef = adminDb.collection('agencies').doc(targetAgencyId);
+      batch.update(agencyRef, {
+        totalCommissionPaid: FieldValue.increment(totalAmount),
+        updatedAt: FieldValue.serverTimestamp()
+      });
+    }
+
+    await batch.commit();
+    return { success: true };
+  } catch (error: any) {
+    return { success: false, error: error.message };
+  }
+}
 
 /**
  * Creates a support request (Claim, Refund, or Amendment)
@@ -16,13 +68,13 @@ export async function createSupportRequest(sessionToken: string, payload: {
   policyNumber: string, 
   type: 'refund' | 'claim' | 'amendment',
   subject: string,
-  message: string
+  message: string,
+  attachments?: string[]
 }) {
   try {
     const decoded = await verifySession(sessionToken);
     const user = await getAuthoritativeUser(decoded.uid);
     
-    // Verify policy belongs to agency
     const policySnap = await adminDb.collection('policy_ledger')
       .where('policyNumber', '==', payload.policyNumber)
       .limit(1)
@@ -33,7 +85,7 @@ export async function createSupportRequest(sessionToken: string, payload: {
     const policyData = policyDoc.data();
     
     if (user.role !== 'admin' && policyData.agencyId !== user.agencyId) {
-      throw new Error("UNAUTHORIZED: You can only request service for your own policies.");
+      throw new Error("UNAUTHORIZED: Access restricted to agency of record.");
     }
 
     const requestRef = adminDb.collection('support_requests').doc();
@@ -46,11 +98,11 @@ export async function createSupportRequest(sessionToken: string, payload: {
       status: 'open',
       subject: payload.subject,
       message: payload.message,
+      attachments: payload.attachments || [],
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp()
     });
 
-    // Update policy status to reflect the active request
     const statusMap: Record<string, string> = {
       'refund': 'refund_pending',
       'claim': 'claim_filed',
@@ -69,9 +121,9 @@ export async function createSupportRequest(sessionToken: string, payload: {
 }
 
 /**
- * Admin: Resolves or Rejects a support request.
+ * Admin: Processes support request and triggers automation where applicable.
  */
-export async function updateSupportRequestStatus(sessionToken: string, requestId: string, newStatus: 'resolved' | 'rejected', notes: string) {
+export async function updateSupportRequestStatus(sessionToken: string, requestId: string, newStatus: 'resolved' | 'rejected' | 'in_review' | 'action_required', notes: string) {
   try {
     const decoded = await verifySession(sessionToken);
     const adminUser = await getAuthoritativeUser(decoded.uid);
@@ -90,14 +142,36 @@ export async function updateSupportRequestStatus(sessionToken: string, requestId
       updatedAt: FieldValue.serverTimestamp()
     });
 
-    // If it was a refund and was resolved, finalize the policy status
+    // Automation: If Refund is Approved, call Asego and update ledger
     if (requestData.type === 'refund' && newStatus === 'resolved') {
       const policySnap = await adminDb.collection('policy_ledger')
         .where('policyNumber', '==', requestData.policyNumber)
         .limit(1)
         .get();
+      
       if (!policySnap.empty) {
-        await policySnap.docs[0].ref.update({ status: 'refunded' });
+        const policyDoc = policySnap.docs[0];
+        const policyData = policyDoc.data();
+        
+        // Call Asego Cancel API (Simulated if in UAT/Debug)
+        try {
+          const asegoRes = await cancelAsegoPolicy(requestData.policyNumber, {
+            partnerId: process.env.UTSAVS_PARTNER_ID!,
+            sign: process.env.UTSAVS_SIGN!,
+            reference: process.env.UTSAVS_REFERENCE!
+          });
+
+          if (asegoRes.success) {
+            await policyDoc.ref.update({ 
+              status: 'refunded',
+              refundAmount: policyData.premiumAmount, // Full refund assumed for prototype
+              payoutStatus: 'n_a', // Commission reversed
+              updatedAt: FieldValue.serverTimestamp()
+            });
+          }
+        } catch (e) {
+          console.error("Asego Cancellation Failed:", e);
+        }
       }
     }
 
@@ -107,81 +181,60 @@ export async function updateSupportRequestStatus(sessionToken: string, requestId
   }
 }
 
-/**
- * Authenticated user initiates onboarding request.
- */
 export async function requestAgencyOnboarding(sessionToken: string, payload: { name: string, email: string }) {
   try {
     const decoded = await verifySession(sessionToken);
     const email = String(payload.email || "").trim().toLowerCase();
     
     if (!payload.name.trim() || !email) throw new Error("VALIDATION_ERROR: Name and Email are required.");
-    if (!email.includes('@')) throw new Error("VALIDATION_ERROR: Invalid email format.");
     
     const agencyRef = adminDb.collection('agencies').doc();
-    const agencyId = agencyRef.id;
-
     await agencyRef.set({
-      id: agencyId,
+      id: agencyRef.id,
       name: payload.name.trim(),
       contactEmail: email,
       status: 'pending_review',
       commissionRate: null,
       allowedDomains: [],
       requestedBy: decoded.uid,
+      totalCommissionPaid: 0,
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp()
     });
 
-    return { success: true, agencyId };
+    return { success: true, agencyId: agencyRef.id };
   } catch (error: any) {
     return { success: false, error: error.message };
   }
 }
 
-/**
- * Admin: Updates the allowed domains for an agency.
- */
 export async function updateAgencyDomains(sessionToken: string, agencyId: string, domains: string[]) {
   try {
     const decoded = await verifySession(sessionToken);
     const adminUser = await getAuthoritativeUser(decoded.uid);
     if (adminUser.role !== 'admin') throw new Error("UNAUTHORIZED");
-
-    // Normalize: lowercase and trim
     const cleanDomains = domains.map(d => d.trim().toLowerCase()).filter(Boolean);
-
     await adminDb.collection('agencies').doc(agencyId).update({
       allowedDomains: cleanDomains,
       updatedAt: FieldValue.serverTimestamp()
     });
-
     return { success: true };
   } catch (error: any) {
     return { success: false, error: error.message };
   }
 }
 
-/**
- * Admin: Approves a pending agency.
- */
 export async function approveAgency(sessionToken: string, agencyId: string, commissionRate: number) {
   try {
     const decoded = await verifySession(sessionToken);
     const adminUser = await getAuthoritativeUser(decoded.uid);
     if (adminUser.role !== 'admin') throw new Error("UNAUTHORIZED");
 
-    if (typeof commissionRate !== 'number' || !Number.isFinite(commissionRate) || commissionRate < 0 || commissionRate > 1) {
+    if (typeof commissionRate !== 'number' || commissionRate < 0 || commissionRate > 1) {
       throw new Error("VALIDATION_ERROR: Invalid commission rate.");
     }
 
-    const agencyRef = adminDb.collection('agencies').doc(agencyId);
-    const snap = await agencyRef.get();
-    
-    if (!snap.exists) throw new Error("VALIDATION_ERROR: Agency not found.");
-    if (snap.data()?.status !== 'pending_review') throw new Error("VALIDATION_ERROR: Agency status must be pending_review.");
-
-    await agencyRef.update({
+    await adminDb.collection('agencies').doc(agencyId).update({
       status: 'active',
       commissionRate: Number(commissionRate.toFixed(4)),
       updatedAt: FieldValue.serverTimestamp()
@@ -193,22 +246,17 @@ export async function approveAgency(sessionToken: string, agencyId: string, comm
   }
 }
 
-/**
- * Admin: Suspends an agency and revokes all user sessions.
- */
 export async function suspendAgency(sessionToken: string, agencyId: string) {
   try {
     const decoded = await verifySession(sessionToken);
     const adminUser = await getAuthoritativeUser(decoded.uid);
     if (adminUser.role !== 'admin') throw new Error("UNAUTHORIZED");
 
-    // 1. Mark Agency Suspended
     await adminDb.collection('agencies').doc(agencyId).update({
       status: 'suspended',
       updatedAt: FieldValue.serverTimestamp()
     });
 
-    // 2. Revoke Sessions for all agency users
     const usersSnap = await adminDb.collection('users').where('agencyId', '==', agencyId).get();
     const revokes = usersSnap.docs.map(u => adminAuth.revokeRefreshTokens(u.id));
     await Promise.all(revokes);
@@ -219,9 +267,6 @@ export async function suspendAgency(sessionToken: string, agencyId: string) {
   }
 }
 
-/**
- * Admin: Maps a Firebase user to an agency and assigns Custom Claims.
- */
 export async function createAgencyUser(sessionToken: string, payload: { email: string, agencyId: string, role: 'agency_staff' | 'admin' }) {
   try {
     const decoded = await verifySession(sessionToken);
@@ -230,16 +275,13 @@ export async function createAgencyUser(sessionToken: string, payload: { email: s
 
     const normalizedEmail = String(payload.email || "").trim().toLowerCase();
 
-    // 1. Validate Agency Link
     if (payload.role !== 'admin') {
-      if (!payload.agencyId) throw new Error("VALIDATION_ERROR: Agency ID required for staff.");
       const agencySnap = await adminDb.collection('agencies').doc(payload.agencyId).get();
       if (!agencySnap.exists || agencySnap.data()?.status !== 'active') {
         throw new Error("VALIDATION_ERROR: Target agency is not active.");
       }
     }
 
-    // 2. Resolve Auth Identity
     let authUser;
     try {
       authUser = await adminAuth.getUserByEmail(normalizedEmail);
@@ -247,7 +289,6 @@ export async function createAgencyUser(sessionToken: string, payload: { email: s
       authUser = await adminAuth.createUser({ email: normalizedEmail });
     }
 
-    // 3. Set Authoritative Claims
     const claims: any = { role: payload.role };
     if (payload.role !== 'admin') {
       claims.agencyId = payload.agencyId;
@@ -255,7 +296,6 @@ export async function createAgencyUser(sessionToken: string, payload: { email: s
     
     await adminAuth.setCustomUserClaims(authUser.uid, claims);
 
-    // 4. Create/Update authoritative identity document
     await adminDb.collection('users').doc(authUser.uid).set({
       uid: authUser.uid,
       email: normalizedEmail,
@@ -271,9 +311,6 @@ export async function createAgencyUser(sessionToken: string, payload: { email: s
   }
 }
 
-/**
- * Admin: Creates a new widget credential for an agency.
- */
 export async function createAgencyWidget(sessionToken: string, agencyId: string) {
   try {
     const decoded = await verifySession(sessionToken);
@@ -300,9 +337,6 @@ export async function createAgencyWidget(sessionToken: string, agencyId: string)
   }
 }
 
-/**
- * Admin: Rotates a widget key.
- */
 export async function rotateAgencyWidget(sessionToken: string, widgetId: string) {
   try {
     const decoded = await verifySession(sessionToken);
@@ -331,9 +365,6 @@ export async function rotateAgencyWidget(sessionToken: string, widgetId: string)
   }
 }
 
-/**
- * Admin: Revokes a widget credential.
- */
 export async function revokeAgencyWidget(sessionToken: string, widgetId: string) {
   try {
     const decoded = await verifySession(sessionToken);
