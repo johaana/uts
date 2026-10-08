@@ -6,6 +6,7 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { 
   Zap, 
   ShieldCheck, 
@@ -67,7 +68,7 @@ export default function PartnersPage() {
       step: "04",
       title: "Grow Revenue",
       label: "The Result",
-      desc: "Turn passive website traffic into a high-conversion profit center. Earn on every policy without managing the paperwork.",
+      desc: "Turn existing traffic into a high-conversion profit center. Earn on policies without managing the paperwork.",
       icon: BarChart3,
       color: "text-[#4FD1C5]",
       bg: "bg-[#4FD1C5]/10"
@@ -101,7 +102,7 @@ export default function PartnersPage() {
                       <span className="text-[12px] font-mono font-bold uppercase tracking-[0.4em]">Ancillary Distribution</span>
                     </div>
                     <h1 className="text-5xl md:text-8xl font-headline font-medium tracking-tighter leading-[0.95] text-white">
-                      One engine. <br />Many ways to earn.
+                      One engine. <br />Many ways to distribute.
                     </h1>
                     <p className="text-xl text-[#9AA1C0] leading-relaxed max-w-2xl mx-auto font-medium">
                       Join the Utsavs partner network. Add verified holiday intelligence and travel insurance to your website to capture intent and drive revenue.
