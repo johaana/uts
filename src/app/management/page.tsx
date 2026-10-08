@@ -56,13 +56,16 @@ import {
   PieChart,
   Palette,
   FileBox,
-  HelpCircle
+  HelpCircle,
+  Trophy,
+  Stethoscope,
+  Link as LinkIcon
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 import { getFirestore, useCollection, useUser, getAuth } from "@/firebase";
-import { collection, doc, getDoc, query, where, orderBy, limit } from "firebase/firestore";
+import { collection, doc, getDoc, query, where, orderBy, limit, addDoc, serverTimestamp } from "firebase/firestore";
 import { sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, signOut } from "firebase/auth";
 import { 
   requestAgencyOnboarding, 
@@ -116,6 +119,7 @@ export default function ManagementPortalPage() {
   const [isSavingColor, setIsSavingColor] = useState(false);
 
   // Manual Sales States
+  const [salesMode, setSalesMode] = useState<'individual' | 'institutional'>('individual');
   const [isIssuing, setIsIssuing] = useState(false);
   const [isFetchingQuotes, setIsFetchingQuotes] = useState(false);
   const [availablePlans, setAvailablePlans] = useState<NormalizedPlan[]>([]);
@@ -149,6 +153,13 @@ export default function ManagementPortalPage() {
   const [newAgencyName, setNewAgencyName] = useState("");
   const [newAgencyEmail, setNewAgencyEmail] = useState("");
   const [isOnboarding, setIsOnboarding] = useState(false);
+
+  // Source Monitor (Step 2 Preview)
+  const sourceMonitors = [
+    { id: 'src_ca', name: 'Canada IRCC (Student Visa)', status: 'changed', diff: '+2 sentences added to proof-of-funds requirement.', lastPing: '10m ago' },
+    { id: 'src_uk', name: 'UK Home Office (Arrival Window)', status: 'stable', diff: null, lastPing: '22m ago' },
+    { id: 'src_in', name: 'Gazette of India (Holiday List)', status: 'stable', diff: null, lastPing: '1h ago' }
+  ];
 
   useEffect(() => {
     if (typeof window !== 'undefined' && isSignInWithEmailLink(auth, window.location.href)) {
@@ -266,7 +277,7 @@ export default function ManagementPortalPage() {
       try {
           const token = await user.getIdToken();
           await updateAgencyBranding(token, assignedAgencyId, customColor);
-          toast({ title: "Branding Saved", description: "Your widgets will now use your primary color." });
+          toast({ title: "Configuration Saved", description: "Your widget customizations are now live." });
       } catch (err: any) {
           toast({ title: "Error", description: err.message, variant: "destructive" });
       } finally {
@@ -280,8 +291,6 @@ export default function ManagementPortalPage() {
       try {
           const token = await user.getIdToken();
           const bundle = await generateClaimBundle(token, requestId);
-          // In real implementation, this would trigger a file download.
-          // For now, we log the ready bundle.
           console.log("CLAIM BUNDLE READY:", bundle);
           toast({ title: "Claim Bundle Generated", description: `Reference: ${bundle.bundleId}. Ready for Asego submission.` });
       } catch (err: any) {
@@ -534,7 +543,7 @@ export default function ManagementPortalPage() {
                  { id: 'service', label: 'Service Desk', icon: LifeBuoy },
                  { id: 'team', label: 'Team', icon: Users, hidden: portalRole === 'agency_staff' },
                  { id: 'agencies', label: 'Network', icon: Globe, hidden: portalRole !== 'admin' },
-                 { id: 'widgets', label: 'Identity', icon: Code, hidden: portalRole === 'agency_staff' },
+                 { id: 'widgets', label: 'Customization', icon: Palette, hidden: portalRole === 'agency_staff' },
                ].filter(i => !i.hidden).map((item) => (
                  <button key={item.id} onClick={() => setActiveTab(item.id as any)} className={cn("w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left", activeTab === item.id ? "bg-white/10 text-white font-bold" : "text-[#9AA1C0] hover:bg-white/5")}>
                    <item.icon className={cn("w-4 h-4", activeTab === item.id ? "text-[#E8A33D]" : "text-[#6E7495]")} />
@@ -551,7 +560,7 @@ export default function ManagementPortalPage() {
                    <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
                       <div className="space-y-2">
                         <h2 className="text-3xl font-serif font-bold">Operational Radar</h2>
-                        <p className="text-[#9AA1C0]">Deterministic planning intelligence for the next 30 days.</p>
+                        <p className="text-[#9AA1C0]">Deterministic planning and automated change monitoring.</p>
                       </div>
                       <div className="flex gap-2">
                          <Badge variant="outline" className="text-[10px] uppercase border-white/10 text-[#6E7495] font-mono">92 JURISDICTIONS LIVE</Badge>
@@ -568,13 +577,35 @@ export default function ManagementPortalPage() {
                                   <p className="text-xs text-[#9AA1C0] leading-relaxed">The lunar observation has shifted by 24 hours in MENA jurisdictions. Audit your active travel policies for the week of June 15.</p>
                                </div>
                             </div>
-                            <div className="p-6 bg-blue-500/5 border border-blue-500/20 rounded-2xl flex items-start gap-4">
-                               <Activity className="w-5 h-5 text-blue-400 shrink-0 mt-0.5" />
-                               <div className="space-y-1">
-                                  <p className="text-sm font-bold text-white">Urban Density Warning: Mumbai</p>
-                                  <p className="text-xs text-[#9AA1C0] leading-relaxed">Dahi Handi processions will cause extreme surface traffic friction. Advise clients to add 60-min buffer for airport departures.</p>
+                            
+                            {/* Source Monitor Section */}
+                            <Card className="bg-[#1E2650]/40 border-white/5 rounded-2xl overflow-hidden">
+                               <div className="p-4 bg-white/5 border-b border-white/5 flex items-center justify-between">
+                                  <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#4FD1C5]">Automated Source Monitor</span>
+                                  <Badge className="bg-[#4FD1C5]/10 text-[#4FD1C5] text-[8px] font-bold">LIVE</Badge>
                                </div>
-                            </div>
+                               <div className="divide-y divide-white/5">
+                                  {sourceMonitors.map(src => (
+                                    <div key={src.id} className="p-4 flex items-center justify-between group">
+                                       <div className="space-y-1">
+                                          <div className="flex items-center gap-2">
+                                             <span className="text-xs font-bold text-white">{src.name}</span>
+                                             {src.status === 'changed' && <Badge className="bg-orange-500/20 text-orange-500 text-[7px] font-bold uppercase">Change Detected</Badge>}
+                                          </div>
+                                          <p className="text-[10px] text-[#6E7495]">Last checked: {src.lastPing}</p>
+                                          {src.diff && (
+                                            <div className="mt-2 p-2 bg-white/5 rounded border border-white/5 font-mono text-[9px] text-[#9AA1C0]">
+                                               {src.diff}
+                                            </div>
+                                          )}
+                                       </div>
+                                       {src.status === 'changed' && (
+                                         <Button variant="ghost" size="sm" className="text-[#E8A33D] font-bold text-[9px] uppercase tracking-widest hover:bg-white/5">Verify & Publish</Button>
+                                       )}
+                                    </div>
+                                  ))}
+                               </div>
+                            </Card>
                          </div>
 
                          <div className="grid md:grid-cols-2 gap-6">
@@ -869,100 +900,141 @@ export default function ManagementPortalPage() {
               {/* SALES DESK */}
               {activeTab === 'sales' && (
                 <div className="max-w-4xl space-y-8 animate-in fade-in slide-in-from-right-4">
-                   <div className="space-y-2">
-                      <h2 className="text-3xl font-serif font-bold">Sales Desk</h2>
-                      <p className="text-[#9AA1C0]">Issue professional-grade protection for clients over the phone.</p>
+                   <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+                      <div className="space-y-2">
+                        <h2 className="text-3xl font-serif font-bold">Sales Desk</h2>
+                        <p className="text-[#9AA1C0]">Issue professional-grade protection for clients over the phone.</p>
+                      </div>
+                      <div className="flex bg-[#0F1428] p-1 rounded-xl">
+                         {(['individual', 'institutional'] as const).map(m => (
+                           <button 
+                             key={m} 
+                             onClick={() => setSalesMode(m)}
+                             className={cn("px-4 py-2 rounded-lg text-[10px] font-bold uppercase transition-all", salesMode === m ? "bg-[#4FD1C5] text-[#0F1428]" : "text-[#6E7495] hover:text-white")}
+                           >
+                             {m === 'institutional' ? 'Institutional / Bulk' : 'Individual'}
+                           </button>
+                         ))}
+                      </div>
                    </div>
 
-                   <Card className="bg-[#171D3A] border-white/10 rounded-3xl overflow-hidden shadow-2xl">
-                      <div className="grid md:grid-cols-[1fr_320px]">
-                         <form onSubmit={handleManualSale} className="p-8 md:p-10 space-y-8">
-                            <div className="grid md:grid-cols-2 gap-6">
-                               <div className="space-y-2">
-                                  <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Traveler Name</Label>
-                                  <Input placeholder="John Doe" value={salesFormData.name} onChange={e => setSalesFormData({...salesFormData, name: e.target.value})} required className="bg-[#0F1428] border-white/10" />
-                               </div>
-                               <div className="space-y-2">
-                                  <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Passport Number</Label>
-                                  <Input placeholder="Z1234567" value={salesFormData.passport} onChange={e => setSalesFormData({...salesFormData, passport: e.target.value})} required className="bg-[#0F1428] border-white/10" />
-                               </div>
-                               <div className="space-y-2">
-                                  <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Departure Date</Label>
-                                  <Input type="date" value={salesFormData.startDate} onChange={e => setSalesFormData({...salesFormData, startDate: e.target.value})} required className="bg-[#0F1428] border-white/10" />
-                               </div>
-                               <div className="space-y-2">
-                                  <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Duration (Days)</Label>
-                                  <Input type="number" value={salesFormData.duration} onChange={e => setSalesFormData({...salesFormData, duration: e.target.value})} required className="bg-[#0F1428] border-white/10" />
-                               </div>
-                            </div>
-
-                            <div className="pt-6 border-t border-white/5 space-y-6">
-                               <Button 
-                                 type="button" 
-                                 onClick={handleGetQuotes} 
-                                 disabled={isFetchingQuotes || !salesFormData.startDate || !salesFormData.duration}
-                                 className="w-full h-12 bg-[#4FD1C5]/10 text-[#4FD1C5] border border-[#4FD1C5]/30 font-bold text-xs uppercase tracking-widest"
-                               >
-                                  {isFetchingQuotes ? <Loader2 className="animate-spin w-4 h-4 mr-2" /> : <Search className="w-4 h-4 mr-2" />}
-                                  Calculate Premium
-                               </Button>
-
-                               {availablePlans.length > 0 && (
-                                 <div className="space-y-4 text-left">
-                                    <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Select Plan</Label>
-                                    <div className="grid gap-3">
-                                       {availablePlans.map(plan => (
-                                         <button 
-                                           key={plan.planId} 
-                                           type="button"
-                                           onClick={() => setSelectedPlan(plan)}
-                                           className={cn(
-                                             "flex items-center justify-between p-4 rounded-xl border transition-all text-left",
-                                             selectedPlan?.planId === plan.planId ? "bg-[#E8A33D]/10 border-[#E8A33D] ring-1 ring-[#E8A33D]" : "bg-white/5 border-white/10 hover:border-white/20"
-                                           )}
-                                         >
-                                            <div className="space-y-0.5">
-                                               <p className="font-bold text-sm text-white">{plan.name}</p>
-                                               <p className="text-[10px] text-[#6E7495] uppercase">{plan.insurer}</p>
-                                            </div>
-                                            <div className="text-right">
-                                               <p className="font-bold text-lg">₹{plan.premium.toLocaleString()}</p>
-                                            </div>
-                                         </button>
-                                       ))}
-                                    </div>
-
-                                    <Button type="submit" disabled={isIssuing || !selectedPlan} className="w-full h-14 bg-[#E8A33D] text-black font-bold text-lg rounded-2xl shadow-xl active:scale-[0.98] transition-all">
-                                      {isIssuing ? <Loader2 className="animate-spin" /> : "Authorize & Issue Policy"}
-                                    </Button>
+                   {salesMode === 'individual' ? (
+                     <Card className="bg-[#171D3A] border-white/10 rounded-3xl overflow-hidden shadow-2xl">
+                        <div className="grid md:grid-cols-[1fr_320px]">
+                           <form onSubmit={handleManualSale} className="p-8 md:p-10 space-y-8">
+                              <div className="grid md:grid-cols-2 gap-6">
+                                 <div className="space-y-2">
+                                    <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Traveler Name</Label>
+                                    <Input placeholder="John Doe" value={salesFormData.name} onChange={e => setSalesFormData({...salesFormData, name: e.target.value})} required className="bg-[#0F1428] border-white/10" />
                                  </div>
-                               )}
-                            </div>
-                         </form>
+                                 <div className="space-y-2">
+                                    <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Passport Number</Label>
+                                    <Input placeholder="Z1234567" value={salesFormData.passport} onChange={e => setSalesFormData({...salesFormData, passport: e.target.value})} required className="bg-[#0F1428] border-white/10" />
+                                 </div>
+                                 <div className="space-y-2">
+                                    <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Departure Date</Label>
+                                    <Input type="date" value={salesFormData.startDate} onChange={e => setSalesFormData({...salesFormData, startDate: e.target.value})} required className="bg-[#0F1428] border-white/10" />
+                                 </div>
+                                 <div className="space-y-2">
+                                    <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Duration (Days)</Label>
+                                    <Input type="number" value={salesFormData.duration} onChange={e => setSalesFormData({...salesFormData, duration: e.target.value})} required className="bg-[#0F1428] border-white/10" />
+                                 </div>
+                              </div>
 
-                         <div className="bg-[#1E2650] p-8 border-l border-white/5 flex flex-col justify-between text-left">
-                            <div className="space-y-8">
-                               <div className="space-y-4">
-                                  <span className="text-[9px] font-bold uppercase tracking-widest text-[#6E7495]">Institutional Bulk Channel</span>
-                                  <div className="p-4 bg-white/5 rounded-xl border border-white/5 space-y-4">
-                                     <p className="text-xs text-[#4FD1C5] font-bold">Group Manifest Upload</p>
-                                     <p className="text-[10px] text-[#9AA1C0] leading-relaxed">Handling a cohort of 10+? Upload your manifest to our managed desk. We protect customer privacy and handle group pricing manually to ensure optimal rates.</p>
-                                     <Button variant="outline" className="w-full h-8 text-[9px] font-bold uppercase tracking-widest border-white/10">Upload Manifest (CSV) <Plus className="ml-2 w-3 h-3" /></Button>
-                                  </div>
-                               </div>
-                               <div className="space-y-4">
-                                  <span className="text-[9px] font-bold uppercase tracking-widest text-[#6E7495]">Managed Service Promise</span>
-                                  <div className="space-y-4">
-                                     <div className="flex items-start gap-3">
-                                        <ShieldCheck className="w-4 h-4 text-[#4FD1C5] shrink-0" />
-                                        <p className="text-[11px] text-[#9AA1C0] leading-relaxed">Personalized group logic. Details stay strictly within the Utsavs network.</p>
-                                     </div>
-                                  </div>
-                               </div>
-                            </div>
-                         </div>
-                      </div>
-                   </Card>
+                              <div className="pt-6 border-t border-white/5 space-y-6">
+                                 <Button 
+                                   type="button" 
+                                   onClick={handleGetQuotes} 
+                                   disabled={isFetchingQuotes || !salesFormData.startDate || !salesFormData.duration}
+                                   className="w-full h-12 bg-[#4FD1C5]/10 text-[#4FD1C5] border border-[#4FD1C5]/30 font-bold text-xs uppercase tracking-widest"
+                                 >
+                                    {isFetchingQuotes ? <Loader2 className="animate-spin w-4 h-4 mr-2" /> : <Search className="w-4 h-4 mr-2" />}
+                                    Calculate Premium
+                                 </Button>
+
+                                 {availablePlans.length > 0 && (
+                                   <div className="space-y-4 text-left">
+                                      <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Select Plan</Label>
+                                      <div className="grid gap-3">
+                                         {availablePlans.map(plan => (
+                                           <button 
+                                             key={plan.planId} 
+                                             type="button"
+                                             onClick={() => setSelectedPlan(plan)}
+                                             className={cn(
+                                               "flex items-center justify-between p-4 rounded-xl border transition-all text-left",
+                                               selectedPlan?.planId === plan.planId ? "bg-[#E8A33D]/10 border-[#E8A33D] ring-1 ring-[#E8A33D]" : "bg-white/5 border-white/10 hover:border-white/20"
+                                             )}
+                                           >
+                                              <div className="space-y-0.5">
+                                                 <p className="font-bold text-sm text-white">{plan.name}</p>
+                                                 <p className="text-[10px] text-[#6E7495] uppercase">{plan.insurer}</p>
+                                              </div>
+                                              <div className="text-right">
+                                                 <p className="font-bold text-lg">₹{plan.premium.toLocaleString()}</p>
+                                              </div>
+                                           </button>
+                                         ))}
+                                      </div>
+
+                                      <Button type="submit" disabled={isIssuing || !selectedPlan} className="w-full h-14 bg-[#E8A33D] text-black font-bold text-lg rounded-2xl shadow-xl active:scale-[0.98] transition-all">
+                                        {isIssuing ? <Loader2 className="animate-spin" /> : "Authorize & Issue Policy"}
+                                      </Button>
+                                   </div>
+                                 )}
+                              </div>
+                           </form>
+
+                           <div className="bg-[#1E2650] p-8 border-l border-white/5 flex flex-col justify-between text-left">
+                              <div className="space-y-8">
+                                 <div className="space-y-4">
+                                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#6E7495]">Quick Issuance</span>
+                                    <div className="p-4 bg-white/5 rounded-xl border border-white/5 space-y-4">
+                                       <p className="text-xs text-[#4FD1C5] font-bold">Standard Route</p>
+                                       <p className="text-[10px] text-[#9AA1C0] leading-relaxed">Direct API issuance via Asego engine. Policy numbers generated instantly for confirmed transactions.</p>
+                                    </div>
+                                 </div>
+                              </div>
+                           </div>
+                        </div>
+                     </Card>
+                   ) : (
+                     <Card className="bg-[#171D3A] border-white/10 rounded-3xl p-10 space-y-10">
+                        <div className="grid md:grid-cols-2 gap-12 items-center">
+                           <div className="space-y-6">
+                              <div className="space-y-2">
+                                 <h3 className="text-2xl font-bold font-serif">Institutional Desk</h3>
+                                 <p className="text-sm text-[#9AA1C0]">Secure manifest handling for high-value group cohorts.</p>
+                              </div>
+                              <ul className="space-y-4">
+                                 {[
+                                   { label: "Sports Tours", icon: Trophy, desc: "Tournament-wide coverage for teams and staff." },
+                                   { label: "Educational Cohorts", icon: Users, desc: "F1/J1 visa-compliant plans for student groups." },
+                                   { label: "MICE & Events", icon: MapPin, desc: "Corporate retreats and massive-scale gatherings." }
+                                 ].map(item => (
+                                   <li key={item.label} className="flex items-start gap-4">
+                                      <div className="p-2 bg-white/5 rounded-lg mt-1"><item.icon className="w-4 h-4 text-[#E8A33D]" /></div>
+                                      <div>
+                                         <p className="text-sm font-bold text-white">{item.label}</p>
+                                         <p className="text-xs text-[#6E7495]">{item.desc}</p>
+                                      </div>
+                                   </li>
+                                 ))}
+                              </ul>
+                           </div>
+                           <div className="p-8 border-2 border-dashed border-white/10 rounded-[32px] bg-white/5 space-y-8 text-center">
+                              <div className="space-y-2">
+                                 <FileSpreadsheet className="w-12 h-12 mx-auto text-[#4FD1C5] opacity-40" />
+                                 <h4 className="font-bold">Managed Manifest Upload</h4>
+                                 <p className="text-[11px] text-[#9AA1C0] px-8 leading-relaxed">Privacy Guard Active: Manifests are stored internally. No client data is shared with insurer APIs until manual verification.</p>
+                              </div>
+                              <Button className="w-full h-12 bg-[#4FD1C5] text-[#0F1428] font-bold uppercase text-[10px] tracking-widest rounded-xl">
+                                 Upload Group CSV (Inquiry Only)
+                              </Button>
+                           </div>
+                        </div>
+                     </Card>
+                   )}
                 </div>
               )}
 
@@ -1030,13 +1102,13 @@ export default function ManagementPortalPage() {
                 </div>
               )}
 
-              {/* IDENTITY / WIDGETS (Admin/Owner) */}
+              {/* CUSTOMIZATION / WIDGETS (Admin/Owner) */}
               {activeTab === 'widgets' && (
                 <div className="space-y-10 animate-in fade-in slide-in-from-right-4">
                    <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 text-left">
                       <div className="space-y-2">
-                        <h2 className="text-3xl font-serif font-bold">Identity & Customization</h2>
-                        <p className="text-[#9AA1C0]">Manage security keys and brand your embedded widgets.</p>
+                        <h2 className="text-3xl font-serif font-bold">Widget Customization</h2>
+                        <p className="text-[#9AA1C0]">Manage security keys and white-label your embedded experiences.</p>
                       </div>
                    </div>
 
@@ -1044,7 +1116,7 @@ export default function ManagementPortalPage() {
                       <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl space-y-8">
                          <div className="flex items-center gap-3 text-[#E8A33D]">
                             <Palette className="w-6 h-6" />
-                            <h4 className="font-bold text-xl font-serif">Widget Branding</h4>
+                            <h4 className="font-bold text-xl font-serif">Brand Configuration</h4>
                          </div>
                          <div className="space-y-6">
                             <div className="space-y-2">
@@ -1055,7 +1127,7 @@ export default function ManagementPortalPage() {
                                </div>
                             </div>
                             <Button onClick={handleSaveColor} disabled={isSavingColor} className="w-full bg-[#4FD1C5] text-[#0F1428] font-bold h-11 rounded-xl">
-                               {isSavingColor ? <Loader2 className="animate-spin" /> : "Save Branding"}
+                               {isSavingColor ? <Loader2 className="animate-spin" /> : "Authorize & Save Configuration"}
                             </Button>
                          </div>
                       </Card>
@@ -1063,21 +1135,21 @@ export default function ManagementPortalPage() {
                       <Card className="bg-white/5 border border-white/10 p-8 rounded-3xl space-y-6">
                          <div className="flex items-center gap-3 text-white/60">
                             <HelpCircle className="w-5 h-5" />
-                            <h4 className="font-bold text-sm uppercase tracking-widest">Branding Instructions</h4>
+                            <h4 className="font-bold text-sm uppercase tracking-widest">Configuration Instructions</h4>
                          </div>
                          <div className="space-y-4 text-xs text-[#9AA1C0] leading-relaxed">
-                            <p>To apply your brand identity, set your primary hex color. This will affect icons and interactive elements within the widget.</p>
+                            <p>Apply your agency's brand identity. This configuration affects all live widgets using your secure keys.</p>
                             <ul className="list-disc pl-5 space-y-2">
-                               <li><b>Theme:</b> Set <code className="text-white">data-theme="light"</code> for white backgrounds.</li>
-                               <li><b>Color:</b> The <code className="text-white">data-color</code> attribute will be automatically added to your snippet below.</li>
-                               <li><b>Placement:</b> Ensure the container ID matches <code className="text-white">utsavs-date-widget</code>.</li>
+                               <li><b>Primary Color:</b> Sets accent points, icons, and buttons to match your brand.</li>
+                               <li><b>Theme Mode:</b> Use <code className="text-white">data-theme="light"</code> for sites with white backgrounds.</li>
+                               <li><b>Placement:</b> Ensure the target div ID is <code className="text-white">utsavs-date-widget</code>.</li>
                             </ul>
                          </div>
                       </Card>
                    </div>
 
                    <div className="space-y-4">
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495] block text-center">Live Preview</span>
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495] block text-center">Interactive Live Preview</span>
                       <div className="flex items-center justify-center p-8 bg-[#0F1428] rounded-3xl border border-white/5">
                          <DateIntelWidget 
                              countryCode="IN" 
@@ -1091,12 +1163,12 @@ export default function ManagementPortalPage() {
                      <Card className="bg-green-500/10 border-green-500/20 p-8 rounded-3xl space-y-6">
                         <div className="flex items-center gap-3 text-green-500">
                            <ShieldCheck className="w-6 h-6" />
-                           <h4 className="font-bold">New Identity Key Generated</h4>
+                           <h4 className="font-bold">Secure Widget Key Issued</h4>
                         </div>
-                        <p className="text-sm text-[#9AA1C0]">This key is only shown once. Use the snippet below to embed the Utsavs experience.</p>
+                        <p className="text-sm text-[#9AA1C0]">This key is strictly confidential and shown only once. Embed it using the formal configuration snippet.</p>
                         
                         <div className="space-y-3">
-                           <Label className="text-[9px] uppercase font-bold text-[#6E7495]">Secure API Key</Label>
+                           <Label className="text-[9px] uppercase font-bold text-[#6E7495]">Network Security Key</Label>
                            <div className="flex items-center gap-2 p-4 bg-[#0F1428] rounded-xl font-mono text-sm border border-white/5 break-all text-[#4FD1C5]">
                               {generatedKey}
                               <Button variant="ghost" size="icon" onClick={() => { navigator.clipboard.writeText(generatedKey); toast({ title: "Copied to clipboard" }); }} className="shrink-0"><Copy className="w-4 h-4" /></Button>

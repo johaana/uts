@@ -20,7 +20,8 @@ import {
   BarChart3,
   Loader2,
   CheckCircle,
-  Palette
+  Palette,
+  ShieldCheck
 } from "lucide-react";
 import { DateIntelWidget } from "@/components/widgets/DateIntelWidget";
 import { InsuranceExpressWidget } from "@/components/widgets/InsuranceExpressWidget";
@@ -40,10 +41,12 @@ export default function PartnersPage() {
     e.preventDefault();
     setIsSubmitting(true);
     try {
+      // In production this would be handled by a dedicated public endpoint
+      // For this build, we use the onboarding action directly for simplicity
       const res = await requestAgencyOnboarding("PUBLIC_LEAD", formData);
       if (res.success) {
         setSubmitted(true);
-        toast({ title: "Application Sent", description: "Our team will review your agency details." });
+        toast({ title: "Application Sent", description: "Our distribution team will review your agency details." });
       }
     } catch (err: any) {
       toast({ title: "Error", description: "Submission failed. Please try again later.", variant: "destructive" });
@@ -172,7 +175,7 @@ export default function PartnersPage() {
           </div>
         </section>
 
-        {/* HOW INTELLIGENCE DRIVES REVENUE */}
+        {/* REVENUE BRIDGE */}
         <section className="py-24 border-b border-white/5">
            <div className="container mx-auto px-6">
               <div className="max-w-3xl mb-16 space-y-4 text-left">
@@ -201,7 +204,7 @@ export default function PartnersPage() {
            </div>
         </section>
 
-        {/* WIDGET PREVIEW SECTION */}
+        {/* WIDGET CUSTOMIZATION ADVANTAGE */}
         <section className="py-24 bg-white/[0.01]">
           <div className="container mx-auto px-6">
             <div className="grid lg:grid-cols-2 gap-20 items-center">
@@ -209,22 +212,22 @@ export default function PartnersPage() {
                  <div className="space-y-4">
                     <h2 className="text-3xl md:text-5xl font-headline font-medium tracking-tight">The "No-Code" Advantage.</h2>
                     <p className="text-lg text-[#9AA1C0] leading-relaxed font-medium">
-                      Deploy our verified engine on your own site. Once approved, your widget goes live in minutes with a simple embed snippet.
+                      Deploy our verified engine on your own site. Once approved, your widget goes live in minutes with a simple embed snippet and full design configuration.
                     </p>
                  </div>
                  
                  <div className="space-y-6">
                     <div className="flex items-start gap-4">
-                       <CheckCircle2 className="w-5 h-5 text-[#4FD1C5] mt-1" />
-                       <p className="text-sm text-[#F4F1E8] font-medium leading-relaxed"><span className="font-bold">Fully Branded:</span> Customize the primary color and theme to match your existing website design perfectly.</p>
+                       <Palette className="w-5 h-5 text-[#4FD1C5] mt-1" />
+                       <p className="text-sm text-[#F4F1E8] font-medium leading-relaxed"><span className="font-bold">Fully Customizable:</span> Configure primary colors and themes in your portal to match your website design perfectly.</p>
                     </div>
                     <div className="flex items-start gap-4">
                        <CheckCircle2 className="w-5 h-5 text-[#4FD1C5] mt-1" />
                        <p className="text-sm text-[#F4F1E8] font-medium leading-relaxed"><span className="font-bold">Instant Deployment:</span> Copy-paste an embed snippet to go live after approval.</p>
                     </div>
                     <div className="flex items-start gap-4">
-                       <CheckCircle2 className="w-5 h-5 text-[#4FD1C5] mt-1" />
-                       <p className="text-sm text-[#F4F1E8] font-medium leading-relaxed"><span className="font-bold">Managed Attribution:</span> Sales from your widget are recorded against your agency in your partner portal.</p>
+                       <ShieldCheck className="w-5 h-5 text-[#4FD1C5] mt-1" />
+                       <p className="text-sm text-[#F4F1E8] font-medium leading-relaxed"><span className="font-bold">Managed Privacy:</span> High-value bulk manifests (Students, Sports) are handled via our Internal Desk to protect customer privacy.</p>
                     </div>
                  </div>
               </div>

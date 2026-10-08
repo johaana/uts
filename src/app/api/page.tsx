@@ -85,7 +85,7 @@ export default function ApiPage() {
         <section className="py-20 md:py-32 border-b border-white/5 relative overflow-hidden bg-[#0F1428]">
           <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(#F4F1E8 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
           <div className="container mx-auto px-6 relative z-10">
-            <div className="max-w-6xl mx-auto grid lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-24 items-center">
+            <div className="max-w-6xl auto grid lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-24 items-center">
                <div className="space-y-8 text-left">
                   <div className="inline-flex items-center gap-3 px-3 py-1 bg-[#4FD1C5]/10 border border-[#4FD1C5]/20 rounded-full">
                      <Terminal className="w-3 h-3 text-[#4FD1C5]" />
@@ -254,10 +254,10 @@ export default function ApiPage() {
                     
                     <div className="space-y-6 pt-4">
                        <h4 className="text-xl font-bold font-headline flex items-center gap-3">
-                          <Palette className="w-5 h-5 text-[#E8A33D]" /> Custom Styling
+                          <Palette className="w-5 h-5 text-[#E8A33D]" /> Widget Customization
                        </h4>
                        <p className="text-sm text-[#9AA1C0] leading-relaxed">
-                          The loader supports two optional attributes for seamless integration:
+                          The loader supports two optional attributes for seamless white-label integration:
                        </p>
                        <ul className="space-y-3">
                           <li className="flex gap-4 items-start">
