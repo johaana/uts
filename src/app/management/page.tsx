@@ -41,7 +41,9 @@ import {
   Check,
   Ban,
   ExternalLink,
-  Shield
+  Shield,
+  Terminal,
+  MousePointerClick
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -61,6 +63,7 @@ import {
   approveAgency,
   suspendAgency
 } from "./actions";
+import { issuePolicyAuthenticated } from "@/app/international-insurance/orchestrator";
 import { allEvents } from "@/lib/festival-data";
 import { format, startOfToday, addDays, isAfter } from "date-fns";
 
@@ -82,6 +85,24 @@ export default function ManagementPortalPage() {
 
   const [generatedKey, setGeneratedKey] = useState<string | null>(null);
   const [isCreatingWidget, setIsCreatingWidget] = useState(false);
+
+  // Manual Sales States
+  const [isIssuing, setIsIssuing] = useState(false);
+  const [salesFormData, setSalesFormData] = useState({
+    name: "",
+    email: "",
+    passport: "",
+    dob: "",
+    age: "25",
+    categoryId: "CT_01",
+    startDate: format(addDays(startOfToday(), 7), "yyyy-MM-dd"),
+    duration: "15",
+    nomineeName: "",
+    nomineeRelation: "Spouse",
+    planId: "PLAN_DEMO",
+    premium: 1250,
+    insurerId: "INS_01"
+  });
 
   // Service Desk States
   const [servicePolicyId, setServicePolicyId] = useState("");
@@ -190,6 +211,27 @@ export default function ManagementPortalPage() {
       toast({ title: "Error", description: error.message, variant: "destructive" });
     } finally {
       setIsSendingLink(false);
+    }
+  };
+
+  const handleManualSale = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    setIsIssuing(true);
+    const idempotencyKey = `PS_${Date.now()}`;
+    try {
+      const token = await user.getIdToken();
+      const res = await issuePolicyAuthenticated(salesFormData, token, idempotencyKey);
+      if (res.success) {
+        toast({ title: "Policy Issued Successfully", description: `Ref: ${res.policyNumber}` });
+        setActiveTab('portfolio');
+      } else {
+        toast({ title: "Issuance Failed", description: res.msg || res.error, variant: "destructive" });
+      }
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } finally {
+      setIsIssuing(false);
     }
   };
 
@@ -530,7 +572,7 @@ export default function ManagementPortalPage() {
                                  </div>
                               </div>
                               <div className="flex items-center gap-2">
-                                 <Button variant="ghost" size="sm" onClick={() => handleCreateWidget(agency.id)} className="text-[#4FD1C5] font-bold text-[9px] uppercase tracking-widest">Manage ID</Button>
+                                 <Button variant="ghost" size="sm" onClick={() => { setActiveTab('widgets'); }} className="text-[#4FD1C5] font-bold text-[9px] uppercase tracking-widest">Setup Widget</Button>
                                  {agency.status === 'pending_review' ? (
                                    <Button size="sm" onClick={() => approveAgency(user.uid, agency.id, 0.12)} className="bg-white text-black font-bold h-8 text-[9px] uppercase tracking-widest px-4">Approve (12%)</Button>
                                  ) : (
@@ -565,67 +607,147 @@ export default function ManagementPortalPage() {
               {activeTab === 'widgets' && portalRole === 'admin' && (
                 <div className="space-y-8 animate-in fade-in slide-in-from-right-4">
                    <div className="space-y-2">
-                      <h2 className="text-3xl font-serif font-bold">Widget Identity Management</h2>
-                      <p className="text-[#9AA1C0]">Issue and manage secure keys for partner website integrations.</p>
+                      <h2 className="text-3xl font-serif font-bold">Widget Identity & Embed</h2>
+                      <p className="text-[#9AA1C0]">Issue secure keys and provide installation snippets to partners.</p>
                    </div>
 
                    {generatedKey && (
-                     <Card className="bg-green-500/10 border-green-500/20 p-8 rounded-3xl space-y-4">
+                     <Card className="bg-green-500/10 border-green-500/20 p-8 rounded-3xl space-y-6">
                         <div className="flex items-center gap-3 text-green-500">
                            <ShieldCheck className="w-6 h-6" />
                            <h4 className="font-bold">New Identity Key Generated</h4>
                         </div>
-                        <p className="text-sm text-[#9AA1C0]">This key is only shown once. Provide it to the partner to embed in their application.</p>
-                        <div className="flex items-center gap-2 p-4 bg-[#0F1428] rounded-xl font-mono text-sm border border-white/5 break-all text-[#4FD1C5]">
-                           {generatedKey}
-                           <Button variant="ghost" size="icon" onClick={() => { navigator.clipboard.writeText(generatedKey); toast({ title: "Copied to clipboard" }); }} className="shrink-0"><Copy className="w-4 h-4" /></Button>
+                        <p className="text-sm text-[#9AA1C0]">This key is only shown once. Use the snippet below to embed the Utsavs experience.</p>
+                        
+                        <div className="space-y-3">
+                           <Label className="text-[9px] uppercase font-bold text-[#6E7495]">Secure API Key</Label>
+                           <div className="flex items-center gap-2 p-4 bg-[#0F1428] rounded-xl font-mono text-sm border border-white/5 break-all text-[#4FD1C5]">
+                              {generatedKey}
+                              <Button variant="ghost" size="icon" onClick={() => { navigator.clipboard.writeText(generatedKey); toast({ title: "Copied to clipboard" }); }} className="shrink-0"><Copy className="w-4 h-4" /></Button>
+                           </div>
                         </div>
-                        <Button variant="outline" onClick={() => setGeneratedKey(null)} className="text-[10px] uppercase font-bold text-[#6E7495] border-white/10">Clear View</Button>
+
+                        <div className="space-y-3">
+                           <Label className="text-[9px] uppercase font-bold text-[#6E7495]">Embed Snippet (Copy-Paste)</Label>
+                           <div className="relative group">
+                              <pre className="p-5 bg-black rounded-xl border border-white/5 font-mono text-[10px] text-zinc-400 overflow-x-auto leading-relaxed">
+{`<div id="utsavs-date-widget"></div>
+<script 
+  src="https://utsavs.com/widgets/loader.js" 
+  data-key="${generatedKey}"
+  data-country="IN"
+></script>`}
+                              </pre>
+                              <Button size="sm" variant="secondary" onClick={() => { navigator.clipboard.writeText(`<div id="utsavs-date-widget"></div>\n<script src="https://utsavs.com/widgets/loader.js" data-key="${generatedKey}" data-country="IN"></script>`); toast({ title: "Snippet copied" }); }} className="absolute top-4 right-4 h-8 text-[9px] uppercase font-bold">Copy Snippet</Button>
+                           </div>
+                        </div>
+                        <Button variant="outline" onClick={() => setGeneratedKey(null)} className="text-[10px] uppercase font-bold text-[#6E7495] border-white/10">Clear Secure View</Button>
                      </Card>
                    )}
 
-                   <div className="space-y-4">
-                      {widgets?.map((w: any) => (
-                        <Card key={w.id} className="bg-[#171D3A] border-white/10 p-6 flex flex-col md:flex-row justify-between gap-6 group">
-                           <div className="space-y-2">
-                              <div className="flex items-center gap-3">
-                                 <span className="font-mono text-sm text-[#4FD1C5]">{w.keyPrefix}_****************</span>
-                                 <Badge className={cn("text-[9px] uppercase font-bold", w.status === 'active' ? "bg-green-500/10 text-green-500" : "bg-red-500/10 text-red-500")}>{w.status}</Badge>
+                   <div className="grid lg:grid-cols-[1fr_300px] gap-8">
+                      <div className="space-y-4">
+                         <div className="flex items-center justify-between border-b border-white/5 pb-3">
+                            <span className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Active Credentials</span>
+                         </div>
+                         {widgets?.map((w: any) => (
+                           <Card key={w.id} className="bg-[#171D3A] border-white/10 p-6 flex flex-col md:flex-row justify-between gap-6 group">
+                              <div className="space-y-2">
+                                 <div className="flex items-center gap-3">
+                                    <span className="font-mono text-sm text-[#4FD1C5]">{w.keyPrefix}_****************</span>
+                                    <Badge className={cn("text-[9px] uppercase font-bold", w.status === 'active' ? "bg-green-500/10 text-green-500" : "bg-red-500/10 text-red-500")}>{w.status}</Badge>
+                                 </div>
+                                 <p className="text-xs text-[#9AA1C0]">Agency: <b>{w.agencyId}</b> · Created: {w.createdAt?.toDate().toLocaleDateString()}</p>
                               </div>
-                              <p className="text-xs text-[#9AA1C0]">Agency: <b>{w.agencyId}</b> · Created: {w.createdAt?.toDate().toLocaleDateString()}</p>
-                           </div>
-                           <div className="flex items-center gap-2">
-                              <Button variant="ghost" size="sm" onClick={() => rotateAgencyWidget(user.uid, w.id)} className="text-[#E8A33D] font-bold text-[9px] uppercase tracking-widest"><RefreshCw className="mr-2 w-3 h-3" /> Rotate</Button>
-                              <Button variant="ghost" size="sm" onClick={() => revokeAgencyWidget(user.uid, w.id)} className="text-red-500 font-bold text-[9px] uppercase tracking-widest"><Ban className="mr-2 w-3 h-3" /> Revoke</Button>
-                           </div>
-                        </Card>
-                      ))}
+                              <div className="flex items-center gap-2">
+                                 <Button variant="ghost" size="sm" onClick={() => rotateAgencyWidget(user.uid, w.id)} className="text-[#E8A33D] font-bold text-[9px] uppercase tracking-widest"><RefreshCw className="mr-2 w-3 h-3" /> Rotate</Button>
+                                 <Button variant="ghost" size="sm" onClick={() => revokeAgencyWidget(user.uid, w.id)} className="text-red-500 font-bold text-[9px] uppercase tracking-widest"><Ban className="mr-2 w-3 h-3" /> Revoke</Button>
+                              </div>
+                           </Card>
+                         ))}
+                      </div>
+                      <div className="space-y-4">
+                         <Card className="bg-[#1E2650] border-white/10 p-6 rounded-2xl">
+                            <h4 className="text-sm font-bold mb-3 flex items-center gap-2 text-white"><Info className="w-4 h-4 text-[#E8A33D]" /> Setup Guide</h4>
+                            <p className="text-xs text-[#9AA1C0] leading-relaxed">
+                               To activate a partner site:
+                               <br/><br/>
+                               1. Generate a key for the specific Agency ID.
+                               <br/>
+                               2. Ensure the partner domain is whitelisted in the Network tab.
+                               <br/>
+                               3. Send the generated code snippet to their webmaster.
+                            </p>
+                         </Card>
+                         <Button onClick={() => handleCreateWidget("DEMO_AGENCY")} className="w-full h-12 bg-white text-black font-bold text-xs uppercase tracking-widest rounded-xl shadow-lg">Generate New Key <Plus className="ml-2 w-4 h-4" /></Button>
+                      </div>
                    </div>
                 </div>
               )}
 
-              {/* SALES DESK (Manual Issuance Placeholder) */}
+              {/* SALES DESK (Manual Issuance Form) */}
               {activeTab === 'sales' && (
-                <div className="max-w-3xl space-y-8 animate-in fade-in slide-in-from-right-4">
+                <div className="max-w-4xl space-y-8 animate-in fade-in slide-in-from-right-4">
                    <div className="space-y-2">
-                      <h2 className="text-3xl font-serif font-bold">Sales Desk</h2>
-                      <p className="text-[#9AA1C0]">Issue international protection policies directly over the phone.</p>
+                      <h2 className="text-3xl font-serif font-bold">Manual Issuance Desk</h2>
+                      <p className="text-[#9AA1C0]">Issue professional-grade protection for clients over the phone.</p>
                    </div>
-                   <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl">
-                      <div className="flex flex-col items-center justify-center py-20 space-y-6 text-center">
-                         <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center border border-white/10">
-                            <DollarSign className="w-8 h-8 text-[#E8A33D]" />
+
+                   <Card className="bg-[#171D3A] border-white/10 rounded-3xl overflow-hidden shadow-2xl">
+                      <div className="grid md:grid-cols-[1fr_300px]">
+                         <form onSubmit={handleManualSale} className="p-8 md:p-10 space-y-8">
+                            <div className="grid md:grid-cols-2 gap-6">
+                               <div className="space-y-2">
+                                  <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Traveler Name</Label>
+                                  <Input placeholder="John Doe" value={salesFormData.name} onChange={e => setSalesFormData({...salesFormData, name: e.target.value})} required className="bg-[#0F1428] border-white/10" />
+                               </div>
+                               <div className="space-y-2">
+                                  <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Passport Number</Label>
+                                  <Input placeholder="Z1234567" value={salesFormData.passport} onChange={e => setSalesFormData({...salesFormData, passport: e.target.value})} required className="bg-[#0F1428] border-white/10" />
+                               </div>
+                               <div className="space-y-2">
+                                  <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Date of Birth</Label>
+                                  <Input type="date" value={salesFormData.dob} onChange={e => setSalesFormData({...salesFormData, dob: e.target.value})} required className="bg-[#0F1428] border-white/10" />
+                               </div>
+                               <div className="space-y-2">
+                                  <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Departure Date</Label>
+                                  <Input type="date" value={salesFormData.startDate} onChange={e => setSalesFormData({...salesFormData, startDate: e.target.value})} required className="bg-[#0F1428] border-white/10" />
+                               </div>
+                            </div>
+
+                            <div className="pt-6 border-t border-white/5">
+                               <Button type="submit" disabled={isIssuing} className="w-full h-14 bg-[#E8A33D] text-black font-bold text-lg rounded-2xl shadow-xl active:scale-[0.98] transition-all">
+                                  {isIssuing ? <Loader2 className="animate-spin" /> : "Authorize & Issue Policy"}
+                               </Button>
+                               <p className="mt-4 text-center text-[10px] text-[#6E7495] uppercase font-bold tracking-widest flex items-center justify-center gap-2">
+                                  <ShieldCheck className="w-3 h-3 text-[#4FD1C5]" /> Authenticated via {portalRole === 'admin' ? "Principal" : "Agency Staff"}
+                               </p>
+                            </div>
+                         </form>
+
+                         <div className="bg-[#1E2650] p-8 border-l border-white/5 space-y-8">
+                            <div className="space-y-4">
+                               <span className="text-[9px] font-bold uppercase tracking-widest text-[#6E7495]">Selected Quote</span>
+                               <div className="space-y-1">
+                                  <h4 className="text-xl font-bold">Comprehensive Global</h4>
+                                  <p className="text-xs text-[#9AA1C0]">Managed via Asego Engine</p>
+                               </div>
+                               <div className="p-4 bg-white/5 rounded-xl text-center space-y-1">
+                                  <span className="text-[10px] font-bold text-[#4FD1C5] uppercase">Total Premium</span>
+                                  <p className="text-3xl font-bold font-serif text-white">₹{salesFormData.premium.toLocaleString()}</p>
+                               </div>
+                            </div>
+                            <div className="space-y-4 pt-6 border-t border-white/5">
+                               <div className="flex items-start gap-3">
+                                  <CheckCircle2 className="w-4 h-4 text-[#4FD1C5] shrink-0" />
+                                  <p className="text-[11px] text-[#9AA1C0]">Medical, Delay, and Lost Baggage protection active.</p>
+                               </div>
+                               <div className="flex items-start gap-3">
+                                  <CheckCircle2 className="w-4 h-4 text-[#4FD1C5] shrink-0" />
+                                  <p className="text-[11px] text-[#9AA1C0]">Digital document delivery to client email instantly.</p>
+                               </div>
+                            </div>
                          </div>
-                         <div className="space-y-2">
-                            <h3 className="text-xl font-bold">New Policy Issuance</h3>
-                            <p className="text-sm text-[#9AA1C0] max-w-sm">
-                               Connect directly to the Asego engine to issue a new policy. 
-                               All sales from this desk are attributed to <b>{assignedAgencyId || 'ADMIN'}</b>.
-                            </p>
-                         </div>
-                         <Button className="bg-[#E8A33D] text-black font-bold h-12 px-8 rounded-xl shadow-xl">
-                            Launch Issue Form <Plus className="ml-2 w-4 h-4" />
-                         </Button>
                       </div>
                    </Card>
                 </div>
