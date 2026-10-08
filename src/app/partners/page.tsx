@@ -1,40 +1,56 @@
+
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { 
   Zap, 
-  ShieldCheck, 
-  Globe, 
-  Layout, 
-  MessageSquare, 
-  TrendingUp, 
   ArrowRight,
   Search,
   CheckCircle2,
-  Lock,
-  FileText,
   UserCheck,
   MousePointerClick,
   BarChart3,
-  TrendingDown,
-  Activity
+  Loader2,
+  CheckCircle
 } from "lucide-react";
 import { DateIntelWidget } from "@/components/widgets/DateIntelWidget";
 import { InsuranceExpressWidget } from "@/components/widgets/InsuranceExpressWidget";
 import { cn } from "@/lib/utils";
 import Image from 'next/image';
 import placeholderImages from '@/app/lib/placeholder-images.json';
+import { requestAgencyOnboarding } from "@/app/management/actions";
+import { useToast } from "@/hooks/use-toast";
 
 export default function PartnersPage() {
-  const openChat = () => {
-    if (typeof window !== 'undefined' && (window as any).$crisp) {
-      (window as any).$crisp.push(['do', 'chat:open']);
+  const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [formData, setFormData] = useState({ name: "", email: "" });
+
+  const handleApply = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    try {
+      // For anonymous lead intake, we use a public wrapper or simulate
+      // In this prototype, we'll call the onboarding action directly 
+      // (Normally this would be a public-facing lead-gen action)
+      const res = await requestAgencyOnboarding("PUBLIC_LEAD", formData);
+      if (res.success) {
+        setSubmitted(true);
+        toast({ title: "Application Sent", description: "Our team will review your agency details." });
+      }
+    } catch (err: any) {
+      toast({ title: "Error", description: "Submission failed. Please try again later.", variant: "destructive" });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -96,27 +112,65 @@ export default function PartnersPage() {
           </div>
 
           <div className="container mx-auto px-6 relative z-10">
-            <Card className="max-w-4xl mx-auto bg-[#171D3A]/80 backdrop-blur-2xl border-white/10 rounded-[48px] overflow-hidden shadow-3xl">
-               <CardContent className="p-10 md:p-20 text-center space-y-8">
-                  <div className="flex flex-col items-center space-y-4 text-center">
-                    <div className="flex items-center gap-3 text-[#E8A33D]">
-                      <Zap className="w-5 h-5 fill-current" />
-                      <span className="text-[12px] font-mono font-bold uppercase tracking-[0.4em]">Ancillary Distribution</span>
+            <div className="grid lg:grid-cols-[1fr_400px] gap-12 items-center">
+              <div className="text-left space-y-8">
+                 <div className="flex items-center gap-3 text-[#E8A33D]">
+                   <Zap className="w-5 h-5 fill-current" />
+                   <span className="text-[12px] font-mono font-bold uppercase tracking-[0.4em]">Ancillary Distribution</span>
+                 </div>
+                 <h1 className="text-5xl md:text-8xl font-headline font-medium tracking-tighter leading-[0.95] text-white">
+                   One engine. <br />Many ways to distribute.
+                 </h1>
+                 <p className="text-xl text-[#9AA1C0] leading-relaxed max-w-2xl font-medium">
+                   Join the Utsavs partner network. Add verified holiday intelligence and travel insurance to your website to capture intent and drive revenue.
+                 </p>
+              </div>
+
+              <Card className="bg-[#171D3A]/80 backdrop-blur-2xl border-white/10 rounded-[40px] shadow-3xl overflow-hidden">
+                <CardContent className="p-10 space-y-8 text-left">
+                  {submitted ? (
+                    <div className="text-center py-12 space-y-6">
+                       <CheckCircle className="w-16 h-16 text-green-500 mx-auto" />
+                       <h3 className="text-2xl font-serif font-bold">Application Received</h3>
+                       <p className="text-sm text-[#9AA1C0]">We've received your request for <b>{formData.name}</b>. Our distribution team will be in touch shortly.</p>
                     </div>
-                    <h1 className="text-5xl md:text-8xl font-headline font-medium tracking-tighter leading-[0.95] text-white">
-                      One engine. <br />Many ways to distribute.
-                    </h1>
-                    <p className="text-xl text-[#9AA1C0] leading-relaxed max-w-2xl mx-auto font-medium">
-                      Join the Utsavs partner network. Add verified holiday intelligence and travel insurance to your website to capture intent and drive revenue.
-                    </p>
-                  </div>
-                  <div className="pt-6">
-                    <Button onClick={openChat} className="bg-[#E8A33D] text-[#0F1428] hover:bg-white font-bold h-16 px-12 rounded-full shadow-2xl text-base transition-all group active:scale-95">
-                      Become a Partner <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                    </Button>
-                  </div>
-               </CardContent>
-            </Card>
+                  ) : (
+                    <>
+                      <div className="space-y-2">
+                        <h3 className="text-2xl font-serif font-bold">Partner with us</h3>
+                        <p className="text-xs text-[#9AA1C0]">Start your onboarding to the distribution network.</p>
+                      </div>
+                      <form onSubmit={handleApply} className="space-y-6">
+                        <div className="space-y-2">
+                          <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Agency Name</Label>
+                          <Input 
+                            placeholder="Global Travels Ltd" 
+                            required 
+                            value={formData.name}
+                            onChange={e => setFormData({...formData, name: e.target.value})}
+                            className="h-14 bg-[#0F1428] border-white/10 rounded-2xl" 
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Lead Professional Email</Label>
+                          <Input 
+                            type="email" 
+                            placeholder="admin@agency.com" 
+                            required 
+                            value={formData.email}
+                            onChange={e => setFormData({...formData, email: e.target.value})}
+                            className="h-14 bg-[#0F1428] border-white/10 rounded-2xl" 
+                          />
+                        </div>
+                        <Button type="submit" disabled={isSubmitting} className="w-full h-14 bg-[#E8A33D] text-[#0F1428] font-bold text-lg rounded-2xl">
+                          {isSubmitting ? <Loader2 className="animate-spin" /> : "Request Access"}
+                        </Button>
+                      </form>
+                    </>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
           </div>
         </section>
 
@@ -146,45 +200,6 @@ export default function PartnersPage() {
                    </div>
                  ))}
               </div>
-
-              {/* NARRATIVE CASE STUDY */}
-              <Card className="bg-gradient-to-br from-[#1E2650] to-[#171D3A] border-white/10 rounded-[32px] overflow-hidden">
-                 <CardContent className="p-10 md:p-16 grid lg:grid-cols-[1fr_1.5fr] gap-12 items-center">
-                    <div className="space-y-6 text-left">
-                       <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] font-mono font-bold uppercase tracking-widest text-[10px]">
-                          Partner Spotlight
-                       </Badge>
-                       <h3 className="text-3xl md:text-4xl font-headline font-bold text-white leading-tight">Sarah's Story: Turning Trust into Growth</h3>
-                       <p className="text-[#9AA1C0] font-medium leading-relaxed italic">
-                          "Sarah runs a boutique agency in Pune. Her website is her digital office. She needed a way to provide more than just flight quotes."
-                       </p>
-                    </div>
-                    <div className="bg-[#0F1428]/60 p-8 md:p-12 rounded-[24px] border border-white/5 space-y-8 text-left">
-                       <div className="space-y-6">
-                          <div className="flex gap-4">
-                             <div className="w-8 h-8 rounded-full bg-[#E8A33D]/10 flex items-center justify-center text-[#E8A33D] font-bold text-xs shrink-0">1</div>
-                             <p className="text-sm font-medium text-white/90">A traveller searches for <span className="text-[#E8A33D]">"Diwali 2027 school breaks"</span>. They land on Sarah's site because Utsavs provides the most accurate answer.</p>
-                          </div>
-                          <div className="flex gap-4">
-                             <div className="w-8 h-8 rounded-full bg-[#E8A33D]/10 flex items-center justify-center text-[#E8A33D] font-bold text-xs shrink-0">2</div>
-                             <p className="text-sm font-medium text-white/90">Sarah isn't just an agent anymore; she's the verified source of truth. The traveller uses her site to map their journey.</p>
-                          </div>
-                          <div className="flex gap-4">
-                             <div className="w-8 h-8 rounded-full bg-[#E8A33D]/10 flex items-center justify-center text-[#E8A33D] font-bold text-xs shrink-0">3</div>
-                             <p className="text-sm font-medium text-white/90">While they plan, the Utsavs widget offers a choice: <span className="italic text-[#4FD1C5]">"Protect this Diwali journey."</span></p>
-                          </div>
-                          <div className="flex gap-4">
-                             <div className="w-8 h-8 rounded-full bg-[#E8A33D]/10 flex items-center justify-center text-[#E8A33D] font-bold text-xs shrink-0">4</div>
-                             <p className="text-sm font-medium text-white/90">The traveller proceeds through the managed flow. Sarah earns a commission for providing the right advice at the right moment.</p>
-                          </div>
-                       </div>
-                       <div className="pt-6 border-t border-white/5 flex items-center justify-between">
-                          <span className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Case Study: Agency Distribution</span>
-                          <span className="text-[10px] font-bold uppercase tracking-widest text-[#4FD1C5]">Revenue Funnel Realized</span>
-                       </div>
-                    </div>
-                 </CardContent>
-              </Card>
            </div>
         </section>
 
@@ -229,109 +244,6 @@ export default function PartnersPage() {
               </div>
             </div>
           </div>
-        </section>
-
-        {/* PORTAL PREVIEW */}
-        <section className="py-24 bg-[#171D3A] border-y border-white/5 overflow-hidden">
-          <div className="container mx-auto px-6">
-            <div className="flex flex-col lg:flex-row items-center gap-16 lg:gap-24">
-               <div className="flex-1 w-full order-2 lg:order-1 relative group">
-                  <Card className="bg-[#0B0F22] border-white/10 rounded-[32px] overflow-hidden shadow-2xl scale-110 md:scale-100 origin-left relative z-10 transition-transform duration-700 group-hover:translate-y-[-8px]">
-                     <div className="p-8 border-b border-white/5 flex items-center justify-between bg-white/[0.02]">
-                        <div className="flex gap-1.5">
-                           <div className="w-2.5 h-2.5 rounded-full bg-red-500/50"></div>
-                           <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/50"></div>
-                           <div className="w-2.5 h-2.5 rounded-full bg-green-500/50"></div>
-                        </div>
-                        <span className="text-[9px] font-mono font-bold text-[#6E7495] uppercase tracking-widest">partner_dashboard_v2.5</span>
-                     </div>
-                     <div className="p-10 space-y-12">
-                        <div className="grid grid-cols-3 gap-8">
-                           <div className="space-y-1 text-left">
-                              <p className="text-[10px] text-[#6E7495] uppercase font-bold tracking-widest">Date Lookups</p>
-                              <div className="flex items-center gap-2">
-                                 <p className="text-3xl font-bold font-serif text-white">890</p>
-                                 <span className="text-[10px] text-green-500 font-bold flex items-center gap-0.5 bg-green-500/10 px-1 rounded"><TrendingUp className="w-2.5 h-2.5" /> 18%</span>
-                              </div>
-                           </div>
-                           <div className="space-y-1 text-center">
-                              <p className="text-[10px] text-[#6E7495] uppercase font-bold tracking-widest">Ancillary Growth</p>
-                              <div className="flex items-center justify-center gap-2">
-                                 <p className="text-3xl font-bold font-serif text-white">+19%</p>
-                                 <span className="text-[10px] text-green-500 font-bold flex items-center gap-0.5 bg-green-500/10 px-1 rounded"><TrendingUp className="w-2.5 h-2.5" /> 12%</span>
-                              </div>
-                           </div>
-                           <div className="space-y-1 text-right">
-                              <p className="text-[10px] text-[#6E7495] uppercase font-bold tracking-widest">Managed Volume</p>
-                              <div className="flex items-center justify-end gap-2">
-                                 <p className="text-3xl font-bold font-serif text-[#4FD1C5]">$3,200</p>
-                                 <span className="text-[10px] text-green-500 font-bold flex items-center gap-0.5 bg-green-500/10 px-1 rounded"><TrendingUp className="w-2.5 h-2.5" /> 4%</span>
-                              </div>
-                           </div>
-                        </div>
-                        <div className="h-px bg-white/5 w-full"></div>
-                        <div className="space-y-4">
-                           <div className="flex items-center justify-between text-[11px] font-bold text-[#6E7495] uppercase tracking-widest">
-                              <span>Recent Distribution Activity</span>
-                              <span className="text-[#4FD1C5] flex items-center gap-1.5"><Activity className="w-3 h-3" /> Live Feed</span>
-                           </div>
-                           
-                           <div className="flex items-center justify-between p-4 bg-white/5 rounded-xl border border-white/5">
-                              <div className="text-left"><p className="font-bold text-xs">P002491</p><p className="text-[10px] text-[#9AA1C0]">Student Essential · Asia Pacific</p></div>
-                              <div className="text-right"><p className="font-bold text-xs text-green-500">ISSUED</p><p className="text-[10px] text-[#9AA1C0]">20 Oct 2026</p></div>
-                           </div>
-                           <div className="flex items-center justify-between p-4 bg-white/5 rounded-xl border border-white/5">
-                              <div className="text-left"><p className="font-bold text-xs">P002492</p><p className="text-[10px] text-[#9AA1C0]">Corporate Premium · Europe</p></div>
-                              <div className="text-right"><p className="font-bold text-xs text-blue-400">DOCS SENT</p><p className="text-[10px] text-[#9AA1C0]">21 Oct 2026</p></div>
-                           </div>
-                           <div className="flex items-center justify-between p-4 bg-white/5 rounded-xl border border-white/5 opacity-60">
-                              <div className="text-left"><p className="font-bold text-xs">P002493</p><p className="text-[10px] text-[#9AA1C0]">Leisure Group · Americas</p></div>
-                              <div className="text-right"><p className="font-bold text-xs text-yellow-500">IN PROGRESS</p><p className="text-[10px] text-[#9AA1C0]">22 Oct 2026</p></div>
-                           </div>
-                        </div>
-                     </div>
-                  </Card>
-               </div>
-               <div className="flex-1 text-left space-y-8 order-1 lg:order-2">
-                  <div className="space-y-4">
-                     <h2 className="text-3xl md:text-5xl font-headline font-medium tracking-tight leading-tight">One Dashboard. <br/>Complete Visibility.</h2>
-                     <p className="text-lg text-[#9AA1C0] leading-relaxed font-medium">
-                        Every approved partner gets a private portal to issue policies, see their own sales, and download policy documents.
-                     </p>
-                  </div>
-                  <div className="grid grid-cols-2 gap-8">
-                     <div className="space-y-2">
-                        <Lock className="w-6 h-6 text-[#E8A33D]" />
-                        <h4 className="font-bold text-white uppercase text-[10px] tracking-widest">Private by Design</h4>
-                        <p className="text-xs text-[#9AA1C0] leading-relaxed">Each agency sees only its own records via secure authentication.</p>
-                     </div>
-                     <div className="space-y-2">
-                        <FileText className="w-6 h-6 text-[#4FD1C5]" />
-                        <h4 className="font-bold text-white uppercase text-[10px] tracking-widest">One Record, One Place</h4>
-                        <p className="text-xs text-[#9AA1C0] leading-relaxed">Search and download policies and documents in one centralized list.</p>
-                     </div>
-                  </div>
-               </div>
-            </div>
-          </div>
-        </section>
-
-        {/* CALL TO ACTION */}
-        <section className="py-32 text-center">
-           <div className="container mx-auto px-6 max-w-4xl space-y-12">
-              <h2 className="text-4xl md:text-7xl font-headline font-medium tracking-tight">Ready to join the network?</h2>
-              <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium">
-                 Speak with our team about partnership terms for your agency. Commission and distribution rights are discussed during onboarding.
-              </p>
-              <div className="flex flex-col sm:flex-row justify-center items-center gap-6">
-                 <Button onClick={openChat} className="bg-[#E8A33D] text-[#0F1428] font-bold h-16 px-12 rounded-full shadow-2xl text-lg hover:scale-105 transition-all">
-                    Start Partner Chat
-                 </Button>
-                 <Button variant="ghost" asChild className="text-[#9AA1C0] hover:text-white uppercase font-bold tracking-[0.2em] text-[10px]">
-                    <Link href="/api">Explore the API Documents →</Link>
-                 </Button>
-              </div>
-           </div>
         </section>
       </main>
 
