@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -15,7 +14,7 @@ import {
   Activity,
   Info,
   Key,
-  CheckCircle2,
+  CheckCircle,
   ArrowRight,
   Database,
   Lock,
@@ -177,14 +176,14 @@ export default function ApiPage() {
               <div className="max-w-6xl mx-auto space-y-16">
                  <div className="text-left space-y-4">
                     <span className="text-[11px] font-mono text-[#E8A33D] font-bold uppercase tracking-[0.4em]">Developer Guide</span>
-                    <h2 className="text-3xl md:text-5xl font-headline font-medium">Core API Reference</h2>
+                    <h2 className="text-3xl font-headline font-medium">Core API Reference</h2>
                  </div>
 
                  <div className="grid lg:grid-cols-[1fr_1.2fr] gap-12 lg:gap-24">
                     <div className="space-y-12 text-left">
                        <div className="space-y-6">
                           <h3 className="text-2xl font-bold font-headline flex items-center gap-3">
-                             <ShieldCheck className="w-6 h-6 text-[#4FD1C5]" /> 01. Authentication
+                             <CheckCircle className="w-6 h-6 text-[#4FD1C5]" /> 01. Authentication
                           </h3>
                           <p className="text-[#9AA1C0] font-medium leading-relaxed">
                             Every request must include an <code className="text-[#F4F1E8] bg-white/10 px-1.5 rounded">X-API-KEY</code> header. Access is restricted to authorized partners and can be managed in the <Link href="/management" className="text-white underline">Command Center</Link>.
