@@ -32,7 +32,10 @@ import {
   Ban,
   Wallet,
   Settings2,
-  Trash2
+  Trash2,
+  Download,
+  FileUp,
+  MapPin
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -42,7 +45,6 @@ import { collection, doc, getDoc, query, where, orderBy, limit } from "firebase/
 import { isSignInWithEmailLink, signInWithEmailLink, sendSignInLinkToEmail, signOut } from "firebase/auth";
 import { 
   requestAgencyOnboarding, 
-  createAgencyWidget, 
   revokeAgencyWidget, 
   rotateAgencyWidget, 
   approveAgency,
@@ -55,9 +57,9 @@ import {
   updateAgencyCommission
 } from "./actions";
 import { issuePolicyAuthenticated, getQuotesAuthenticated } from "@/app/international-insurance/orchestrator";
+import { getSource } from "@/lib/operational/source";
 import type { NormalizedPlan } from "@/app/international-insurance/actions";
 import { COUNTRY_LABELS } from "@/lib/calendar-intelligence";
-import { allEvents } from "@/lib/festival-data";
 import { format, startOfToday, addDays, isAfter, getDay } from "date-fns";
 
 type Tab = 'radar' | 'portfolio' | 'performance' | 'sales' | 'service' | 'widgets' | 'agencies';
@@ -77,10 +79,11 @@ export default function ManagementPortalPage() {
   const [isSendingLink, setIsSendingLink] = useState(false);
   const [linkSent, setIsLinkSent] = useState(false);
 
-  // Radar Planning Search
+  // Radar States
   const [isPlanning, setIsPlanning] = useState(false);
   const [planSearch, setPlanSearch] = useState({ country: 'IN', date: format(addDays(startOfToday(), 365), "yyyy-MM-dd"), purpose: 'travel' as any });
   const [planResult, setPlanResult] = useState<any>(null);
+  const [radarEvents, setRadarEvents] = useState<any[]>([]);
 
   // Customization State
   const [customColor, setCustomColor] = useState("#E8A33D");
@@ -167,6 +170,29 @@ export default function ManagementPortalPage() {
     }
   }, [user, db]);
 
+  // Synchronize Radar with Authoritative Engine
+  useEffect(() => {
+    const fetchRadar = async () => {
+      const source = getSource();
+      const records = await source.getRecords();
+      const today = startOfToday();
+      const limitDate = addDays(today, 30);
+      
+      const filtered = records
+        .filter(r => {
+          const d = new Date(r.date + 'T00:00:00');
+          return isAfter(d, today) && d <= limitDate;
+        })
+        .map(r => ({
+          ...r,
+          isBridge: [2, 4].includes(getDay(new Date(r.date + 'T00:00:00')))
+        }))
+        .sort((a, b) => a.date.localeCompare(b.date));
+      setRadarEvents(filtered);
+    };
+    fetchRadar();
+  }, []);
+
   const ledgerQuery = useMemo(() => {
     if (!db || !user || !portalRole) return null;
     const base = collection(db, "policy_ledger");
@@ -185,18 +211,6 @@ export default function ManagementPortalPage() {
     const pending = commission - paid;
     return { total, paid, pending, commission, netPremium: total * 0.82, volume: issued.length, claims: realPolicies.filter((p: any) => p.status === 'claim_filed').length };
   }, [realPolicies]);
-
-  const radarEvents = useMemo(() => {
-    const today = startOfToday();
-    const limitDate = addDays(today, 30);
-    return allEvents
-      .filter(e => {
-        const d = new Date(e.date.split(' - ')[0]);
-        return isAfter(d, today) && d <= limitDate;
-      })
-      .map(e => ({ ...e, isBridge: [2, 4].includes(getDay(new Date(e.date.split(' - ')[0]))) }))
-      .sort((a, b) => new Date(a.date.split(' - ')[0]).getTime() - new Date(b.date.split(' - ')[0]).getTime());
-  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -473,30 +487,21 @@ export default function ManagementPortalPage() {
                 <div className="space-y-10 animate-in fade-in slide-in-from-right-4">
                    <div className="space-y-2">
                       <h2 className="text-3xl font-serif font-bold">Operational Radar</h2>
-                      <p className="text-[#9AA1C0]">Deterministic planning and automated change monitoring.</p>
+                      <p className="text-[#9AA1C0]">Deterministic planning signals for the next 30 days.</p>
                    </div>
 
                    <div className="grid lg:grid-cols-[1fr_350px] gap-8">
                       <div className="space-y-6">
-                         <Card className="bg-red-500/10 border-red-500/20 p-6 flex items-start gap-4">
-                            <AlertCircle className="w-6 h-6 text-red-500 shrink-0 mt-1" />
-                            <div className="space-y-1">
-                               <p className="text-[10px] font-bold uppercase tracking-widest text-red-500">Date Drift Alert</p>
-                               <h3 className="text-lg font-bold">Inconclusive Moon Sighting: UAE</h3>
-                               <p className="text-sm text-[#9AA1C0]">Official notification delayed. Operational status remains "Estimated".</p>
-                            </div>
-                         </Card>
-
                          <div className="grid md:grid-cols-2 gap-6">
                             {radarEvents.map((event, idx) => (
                               <Card key={idx} className="bg-[#171D3A] border-white/10 p-6 space-y-4">
                                  <div className="flex items-center justify-between">
-                                    <Badge variant="outline" className="text-[9px] uppercase border-white/10 text-[#6E7495]">{event.type}</Badge>
+                                    <Badge variant="outline" className="text-[9px] uppercase border-white/10 text-[#6E7495]">{event.category}</Badge>
                                     <span className="text-[10px] font-mono text-[#6E7495]">{event.date}</span>
                                  </div>
                                  <h3 className="text-xl font-bold text-white">{event.name}</h3>
                                  <p className="text-xs text-[#9AA1C0] leading-relaxed italic">
-                                    {event.isBridge ? "Opportunity: Mid-week bridge. High potential for travel protection upsells." : "Standard Advisory: Local office closures expected."}
+                                    {event.isBridge ? "Opportunity: Bridge day detected. Potential for extended trip protection." : event.consequences.implication}
                                  </p>
                               </Card>
                             ))}
@@ -581,9 +586,6 @@ export default function ManagementPortalPage() {
                             <Clock className="w-8 h-8 text-yellow-500 opacity-20" />
                          </Card>
                       </div>
-                      <Button variant="outline" className="border-white/10 hover:bg-white/5 text-[10px] font-bold uppercase tracking-widest px-8 h-12 rounded-full">
-                         <Wallet className="w-3.5 h-3.5 mr-2" /> Settle Outstanding Commissions
-                      </Button>
                    </div>
                 </div>
               )}
@@ -598,9 +600,6 @@ export default function ManagementPortalPage() {
                       <div className="flex gap-4">
                          <Button variant="outline" className="border-white/10 hover:bg-white/5 text-[10px] font-bold uppercase tracking-widest h-12 px-6 rounded-xl">
                             <Download className="w-3.5 h-3.5 mr-2" /> Export CSV
-                         </Button>
-                         <Button className="bg-white text-black font-bold text-[10px] uppercase tracking-widest h-12 px-6 rounded-xl">
-                            <FileUp className="w-3.5 h-3.5 mr-2" /> Upload Group Manifest
                          </Button>
                       </div>
                    </div>
@@ -691,11 +690,27 @@ export default function ManagementPortalPage() {
                             </div>
                             <div className="space-y-2">
                                <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Mobile Number</Label>
-                               <Input placeholder="9876543210" value={salesFormData.mobileNo} onChange={e => setSalesFormData({...salesFormData, mobileNo: e.target.value})} required className="bg-[#0F1428] border-white/10" />
+                               <Input 
+                                 placeholder="9876543210" 
+                                 value={salesFormData.mobileNo} 
+                                 onChange={e => setSalesFormData({...salesFormData, mobileNo: e.target.value})} 
+                                 required 
+                                 pattern="\d{10}"
+                                 title="Mobile number must be exactly 10 digits."
+                                 className="bg-[#0F1428] border-white/10" 
+                               />
                             </div>
                             <div className="space-y-2">
                                <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Passport Number</Label>
-                               <Input placeholder="Z1234567" value={salesFormData.passport} onChange={e => setSalesFormData({...salesFormData, passport: e.target.value})} required className="bg-[#0F1428] border-white/10" />
+                               <Input 
+                                 placeholder="Z1234567" 
+                                 value={salesFormData.passport} 
+                                 onChange={e => setSalesFormData({...salesFormData, passport: e.target.value.toUpperCase()})} 
+                                 required 
+                                 pattern="[A-Z0-9]{6,12}"
+                                 title="Passport must be 6-12 alphanumeric characters."
+                                 className="bg-[#0F1428] border-white/10" 
+                               />
                             </div>
                             <div className="space-y-2">
                                <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Date of Birth</Label>
@@ -711,7 +726,15 @@ export default function ManagementPortalPage() {
                             </div>
                             <div className="space-y-2">
                                <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Pincode</Label>
-                               <Input placeholder="400001" value={salesFormData.pincode} onChange={e => setSalesFormData({...salesFormData, pincode: e.target.value})} required className="bg-[#0F1428] border-white/10" />
+                               <Input 
+                                 placeholder="400001" 
+                                 value={salesFormData.pincode} 
+                                 onChange={e => setSalesFormData({...salesFormData, pincode: e.target.value})} 
+                                 required 
+                                 pattern="\d{6}"
+                                 title="Pincode must be exactly 6 digits."
+                                 className="bg-[#0F1428] border-white/10" 
+                               />
                             </div>
                             <div className="md:col-span-2 space-y-2">
                                <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Residential Address</Label>
@@ -801,9 +824,6 @@ export default function ManagementPortalPage() {
                                  <p className="text-sm text-[#9AA1C0] leading-relaxed">"{req.message}"</p>
                               </div>
                               <div className="pt-6 border-t border-white/5 flex gap-4">
-                                 <Button variant="ghost" className="text-[#6E7495] font-bold text-[9px] uppercase h-10 px-4 disabled:opacity-30" disabled>
-                                    <Download className="w-3.5 h-3.5 mr-2" /> Download Case File
-                                 </Button>
                                  {portalRole === 'admin' && req.status === 'open' && (
                                    <Button 
                                      onClick={() => handleResolveRequest(req.id, 'resolved')}

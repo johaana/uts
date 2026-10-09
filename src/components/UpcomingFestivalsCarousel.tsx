@@ -9,8 +9,9 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel"
-import { parse, startOfDay, startOfToday } from 'date-fns';
+import { parse, startOfToday } from 'date-fns';
 import { allEvents } from '@/lib/festival-data';
+import placeholderImages from '@/app/lib/placeholder-images.json';
 import Link from 'next/link';
 import { Card, CardContent } from './ui/card';
 import { ArrowRight, Calendar } from 'lucide-react';
@@ -31,7 +32,6 @@ export function UpcomingFestivalsCarousel() {
 
     useEffect(() => {
         setIsClient(true);
-        // Start from actual current day
         const now = startOfToday();
         const eventsWithParsedDates = allEvents
             .map(event => ({ ...event, parsedDate: parseFestivalDate(event.date) }))

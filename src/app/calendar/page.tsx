@@ -4,20 +4,21 @@
 import React from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import placeholderImages from '@/app/lib/placeholder-images.json';
 
 const months = [
-    { name: "January", image: "https://i.postimg.cc/gJrdvSxD/makar-sankranti.jpg", hint: "kites festival" },
-    { name: "February", image: "https://i.postimg.cc/QCVN56qC/Venice-Carnival-Italy.jpg", hint: "venetian masks" },
-    { name: "March", image: "https://i.postimg.cc/0276MjRN/Holi.jpg", hint: "holi celebration" },
-    { name: "April", image: "https://i.postimg.cc/htb3BK98/cherry-blossom-festival.jpg", hint: "cherry blossoms" },
-    { name: "May", image: "https://i.postimg.cc/L438TyHZ/buddha-purnima.webp", hint: "buddha statue" },
-    { name: "June", image: "https://i.postimg.cc/kXC7f44W/rath-yatra.jpg", hint: "chariot festival" },
-    { name: "July", image: "https://i.postimg.cc/N0MM9Q6G/boryeong.avif", hint: "mud festival" },
-    { name: "August", image: "https://i.postimg.cc/0564g0S7/nandu-menon-h-GHldb-Cg-YDA-unsplash.jpg", hint: "onam feast" },
-    { name: "September", image: "https://i.postimg.cc/Zn3Rzsz8/navratri1.jpg", hint: "garba dance" },
-    { name: "October", image: "https://i.postimg.cc/TYs5B2K4/lakshmi_puja.webp", hint: "lakshmi ganesh puja" },
-    { name: "November", image: "https://i.postimg.cc/XJs7rMdt/Yi-Peng-Lantern-Festival-Thailand.webp", hint: "sky lanterns" },
-    { name: "December", image: "https://i.postimg.cc/rpDTKRn2/Christmas.webp", hint: "christmas decor" },
+    { name: "January", img: placeholderImages.makarSankranti },
+    { name: "February", img: placeholderImages.veniceMasks },
+    { name: "March", img: placeholderImages.holi },
+    { name: "April", img: placeholderImages.cherryBlossoms },
+    { name: "May", img: placeholderImages.buddha },
+    { name: "June", img: placeholderImages.rathYatra },
+    { name: "July", img: placeholderImages.mudFestival },
+    { name: "August", img: placeholderImages.onam },
+    { name: "September", img: placeholderImages.navratri },
+    { name: "October", img: placeholderImages.diwali },
+    { name: "November", img: placeholderImages.lanterns },
+    { name: "December", img: placeholderImages.sikhWarriors },
 ];
 
 const containerVariants = {
@@ -69,8 +70,8 @@ export default function CalendarPage() {
                                 >
                                     <motion.div 
                                         className="absolute inset-0 bg-cover bg-center"
-                                        style={{ backgroundImage: `url(${month.image})` }}
-                                        data-ai-hint={month.hint}
+                                        style={{ backgroundImage: `url(${month.img.url})` }}
+                                        data-ai-hint={month.img.hint}
                                         variants={{
                                             initial: { scale: 1 },
                                             hover: { scale: 1.1 }

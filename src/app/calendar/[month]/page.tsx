@@ -3,6 +3,7 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { allEvents, internationalEvents } from '@/lib/festival-data';
+import placeholderImages from '@/app/lib/placeholder-images.json';
 import { useMemo } from 'react';
 import { parse, isValid } from 'date-fns';
 import Image from 'next/image';
@@ -11,19 +12,19 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 
-const monthData: { [key: string]: { image: string; hint: string; tagline: string; next: string; prev: string } } = {
-    january: { image: 'https://i.postimg.cc/gJrdvSxD/makar-sankranti.jpg', hint: 'kites festival', tagline: "The year's hopeful dawn, crisp with tradition and new harvests.", next: 'february', prev: 'december' },
-    february: { image: 'https://i.postimg.cc/QCVN56qC/Venice-Carnival-Italy.jpg', hint: 'venetian masks', tagline: "A world of masks, mystique, and blossoming love.", next: 'march', prev: 'january' },
-    march: { image: 'https://i.postimg.cc/0276MjRN/Holi.jpg', hint: 'holi celebration', tagline: "When the world dissolves into a riot of color and joyous release.", next: 'april', prev: 'february' },
-    april: { image: 'https://i.postimg.cc/htb3BK98/cherry-blossom-festival.jpg', hint: 'cherry blossoms', tagline: "A celebration of renewal, faith, and nature's gentle rebirth.", next: 'may', prev: 'march' },
-    may: { image: 'https://i.postimg.cc/L438TyHZ/buddha-purnima.webp', hint: 'buddha statue', tagline: "A time of serene reflection and spiritual enlightenment.", next: 'june', prev: 'april' },
-    june: { image: 'https://i.postimg.cc/kXC7f44W/rath-yatra.jpg', hint: 'chariot festival', tagline: "When gods journey among mortals under the summer sun.", next: 'july', prev: 'may' },
-    july: { image: 'https://i.postimg.cc/N0MM9Q6G/boryeong.avif', hint: 'mud festival', tagline: "A season of pure, unadulterated, messy fun.", next: 'august', prev: 'june' },
-    august: { image: 'https://i.postimg.cc/0564g0S7/nandu-menon-h-GHldb-Cg-YDA-unsplash.jpg', hint: 'onam feast', tagline: "The homecoming of kings and the bounty of harvest feasts.", next: 'september', prev: 'july' },
-    september: { image: 'https://i.postimg.cc/Zn3Rzsz8/navratri1.jpg', hint: 'garba dance', tagline: "Nine nights of divine feminine energy and electrifying dance.", next: 'october', prev: 'august' },
-    october: { image: 'https://i.postimg.cc/TYs5B2K4/lakshmi_puja.webp', hint: 'lakshmi ganesh puja', tagline: "When a million lamps light up the darkest night of the year.", next: 'november', prev: 'september' },
-    november: { image: 'https://i.postimg.cc/XJs7rMdt/Yi-Peng-Lantern-Festival-Thailand.webp', hint: 'sky lanterns', tagline: "A sky full of wishes, floating towards the heavens.", next: 'december', prev: 'october' },
-    december: { image: 'https://i.postimg.cc/XvpjNQWp/hola-mohalla3.jpg', hint: 'sikh warriors', tagline: "A month of bonfires, valor, and cozy, festive cheer.", next: 'january', prev: 'november' },
+const monthData: { [key: string]: { img: any; tagline: string; next: string; prev: string } } = {
+    january: { img: placeholderImages.makarSankranti, tagline: "The year's hopeful dawn, crisp with tradition and new harvests.", next: 'february', prev: 'december' },
+    february: { img: placeholderImages.veniceMasks, tagline: "A world of masks, mystique, and blossoming love.", next: 'march', prev: 'january' },
+    march: { img: placeholderImages.holi, tagline: "When the world dissolves into a riot of color and joyous release.", next: 'april', prev: 'february' },
+    april: { img: placeholderImages.cherryBlossoms, tagline: "A celebration of renewal, faith, and nature's gentle rebirth.", next: 'may', prev: 'march' },
+    may: { img: placeholderImages.buddha, tagline: "A time of serene reflection and spiritual enlightenment.", next: 'june', prev: 'april' },
+    june: { img: placeholderImages.rathYatra, tagline: "When gods journey among mortals under the summer sun.", next: 'july', prev: 'may' },
+    july: { img: placeholderImages.mudFestival, tagline: "A season of pure, unadulterated, messy fun.", next: 'august', prev: 'june' },
+    august: { img: placeholderImages.onam, tagline: "The homecoming of kings and the bounty of harvest feasts.", next: 'september', prev: 'july' },
+    september: { img: placeholderImages.navratri, tagline: "Nine nights of divine feminine energy and electrifying dance.", next: 'october', prev: 'august' },
+    october: { img: placeholderImages.diwali, tagline: "When a million lamps light up the darkest night of the year.", next: 'november', prev: 'september' },
+    november: { img: placeholderImages.lanterns, tagline: "A sky full of wishes, floating towards the heavens.", next: 'december', prev: 'october' },
+    december: { img: placeholderImages.sikhWarriors, tagline: "A month of bonfires, valor, and cozy, festive cheer.", next: 'january', prev: 'november' },
 };
 
 
@@ -61,11 +62,11 @@ export default function MonthPage() {
         <div className="relative min-h-screen w-full">
             <div className="fixed inset-0 z-0">
                 <Image 
-                    src={currentMonthData.image} 
+                    src={currentMonthData.img.url} 
                     alt={`${monthName} festivals`} 
                     layout="fill"
                     objectFit="cover"
-                    data-ai-hint={currentMonthData.hint}
+                    data-ai-hint={currentMonthData.img.hint}
                     className="opacity-20"
                 />
                 <div className="absolute inset-0 bg-background/80 backdrop-blur-sm"></div>
