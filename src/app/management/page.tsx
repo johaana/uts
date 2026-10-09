@@ -30,7 +30,13 @@ import {
   Ban,
   Settings2,
   Trash2,
-  UserPlus
+  UserPlus,
+  ChevronDown,
+  ChevronUp,
+  MapPin,
+  ExternalLink,
+  Clock,
+  AlertTriangle
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -39,17 +45,13 @@ import { getFirestore, useCollection, useUser, getAuth } from "@/firebase";
 import { collection, doc, getDoc, query, where, orderBy, limit } from "firebase/firestore";
 import { isSignInWithEmailLink, signInWithEmailLink, sendSignInLinkToEmail, signOut } from "firebase/auth";
 import { 
-  requestAgencyOnboarding, 
   revokeAgencyWidget, 
   rotateAgencyWidget, 
   approveAgency,
   suspendAgency,
-  queryFutureIntel,
-  updateAgencyBranding,
   createSupportRequest,
   updateSupportRequestStatus,
   updateAgencyDomains,
-  updateAgencyCommission,
   createAgencyWidget,
   createAgencyUser
 } from "./actions";
@@ -78,9 +80,6 @@ export default function ManagementPortalPage() {
   const [linkSent, setIsLinkSent] = useState(false);
 
   // Radar States
-  const [isPlanning, setIsPlanning] = useState(false);
-  const [planSearch, setPlanSearch] = useState({ country: 'IN', date: format(addDays(startOfToday(), 365), "yyyy-MM-dd"), purpose: 'travel' as any });
-  const [planResult, setPlanResult] = useState<any>(null);
   const [radarEvents, setRadarEvents] = useState<any[]>([]);
 
   // Sales & Idempotency
@@ -100,22 +99,17 @@ export default function ManagementPortalPage() {
   const [expandedPolicyId, setExpandedPolicyId] = useState<string | null>(null);
 
   // Service Desk
+  const [isSubmittingService, setIsSubmittingService] = useState(false);
   const [servicePolicyId, setServicePolicyId] = useState("");
   const [serviceType, setServiceType] = useState<'refund' | 'claim' | 'amendment'>('refund');
   const [serviceMessage, setServiceMessage] = useState("");
-  const [isSubmittingService, setIsSubmittingService] = useState(false);
   const [isResolving, setIsResolving] = useState<string | null>(null);
 
   // Network & Admin
   const [approveRates, setApproveRates] = useState<Record<string, string>>({});
-  const [newAgencyName, setNewAgencyName] = useState("");
-  const [newAgencyEmail, setNewAgencyEmail] = useState("");
-  const [isOnboarding, setIsOnboarding] = useState(false);
   const [editingDomainsId, setEditingDomainsId] = useState<string | null>(null);
   const [newDomain, setNewDomain] = useState("");
   const [isUpdatingDomains, setIsUpdatingDomains] = useState(false);
-  const [customColor, setCustomColor] = useState("#E8A33D");
-  const [isSavingColor, setIsSavingColor] = useState(false);
 
   // Admin User Creation
   const [newUserEmail, setNewUserEmail] = useState("");
@@ -146,22 +140,13 @@ export default function ManagementPortalPage() {
       const role = result.claims.role as any;
       const aId = result.claims.agencyId as any;
       
-      if (role) setPortalRole(role);
-      if (aId) setAssignedAgencyId(aId);
+      setPortalRole(role || null);
+      setAssignedAgencyId(aId || null);
 
-      const userRef = doc(db, "users", user.uid);
-      const snap = await getDoc(userRef);
-      if (snap.exists()) {
-        const data = snap.data();
-        setPortalRole(data.role);
-        setAssignedAgencyId(data.agencyId);
-        if (data.agencyId) {
-          const aSnap = await getDoc(doc(db, "agencies", data.agencyId));
-          if (aSnap.exists()) {
-              const aData = aSnap.data();
-              setAgencyData(aData);
-              if (aData.brandColor) setCustomColor(aData.brandColor);
-          }
+      if (aId) {
+        const aSnap = await getDoc(doc(db, "agencies", aId));
+        if (aSnap.exists()) {
+            setAgencyData(aSnap.data());
         }
       }
     } finally {
@@ -204,12 +189,10 @@ export default function ManagementPortalPage() {
   const { data: realPolicies } = useCollection(ledgerQuery);
 
   const financialSummary = useMemo(() => {
-    if (!realPolicies) return { total: 0, paid: 0, pending: 0, volume: 0, claims: 0 };
+    if (!realPolicies) return { total: 0, volume: 0, claims: 0 };
     const issued = realPolicies.filter((p: any) => p.status === 'issued');
     const total = issued.reduce((acc, p: any) => acc + (p.premiumAmount || 0), 0);
-    const commission = issued.reduce((acc, p: any) => acc + (p.commissionAmount || 0), 0);
-    const paid = issued.filter((p: any) => p.payoutStatus === 'paid').reduce((acc, p: any) => acc + (p.commissionAmount || 0), 0);
-    return { total, paid, pending: commission - paid, volume: issued.length, claims: realPolicies.filter((p: any) => p.status === 'claim_filed').length };
+    return { total, volume: issued.length, claims: realPolicies.filter((p: any) => p.status === 'claim_filed').length };
   }, [realPolicies]);
 
   const handleGetQuotes = async () => {
@@ -240,6 +223,9 @@ export default function ManagementPortalPage() {
         toast({ title: "Policy Issued", description: res.warning ? `Policy issued; ledger confirmation pending (ref ${res.ref})` : `Ref: ${res.policyNumber}` });
         setActiveTab('portfolio');
       } else {
+        if (res.error !== 'PROVIDER_STATUS_UNKNOWN') {
+           keyRef.current = crypto.randomUUID().replace(/-/g, '');
+        }
         toast({ title: "Issuance Error", description: res.msg || res.error, variant: "destructive" });
       }
     } finally { setIsIssuing(false); }
@@ -276,6 +262,35 @@ export default function ManagementPortalPage() {
     const token = await user.getIdToken();
     const current = agency.allowedDomains || [];
     await updateAgencyDomains(token, agency.id, current.filter((d: string) => d !== domain));
+  };
+
+  const handleResolveRequest = async (requestId: string, status: any) => {
+    const note = prompt("Resolution notes (required):");
+    if (!note || note.length < 5) return alert("Resolution note is required.");
+    setIsResolving(requestId);
+    const token = await user!.getIdToken();
+    const res = await updateSupportRequestStatus(token, requestId, status, note);
+    if (res.success) {
+      toast({ title: "Request Updated" });
+    } else {
+      toast({ title: "Error", description: res.error, variant: "destructive" });
+    }
+    setIsResolving(null);
+  };
+
+  const handleCreateRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmittingService(true);
+    const token = await user!.getIdToken();
+    const res = await createSupportRequest(token, { policyNumber: servicePolicyId, type: serviceType, message: serviceMessage });
+    if (res.success) {
+      toast({ title: "Request Created", description: `ID: ${res.requestId}` });
+      setServicePolicyId("");
+      setServiceMessage("");
+    } else {
+      toast({ title: "Error", description: res.error, variant: "destructive" });
+    }
+    setIsSubmittingService(false);
   };
 
   const widgetQuery = useMemo(() => {
@@ -324,7 +339,7 @@ export default function ManagementPortalPage() {
                     <form onSubmit={(e) => { e.preventDefault(); setIsSendingLink(true); sendSignInLinkToEmail(auth, loginEmail, { url: window.location.href, handleCodeInApp: true }).then(() => { window.localStorage.setItem('emailForSignIn', loginEmail); setIsLinkSent(true); }).catch(err => toast({ title: "Error", description: err.message, variant: "destructive" })).finally(() => setIsSendingLink(false)); }} className="space-y-6">
                        <div className="space-y-2">
                           <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Professional Email</Label>
-                          <Input type="email" placeholder="name@agency.com" required value={loginEmail} onChange={e => setLoginEmail(e.target.value)} className="h-14 bg-[#0F1428] border-white/10" />
+                          <Input type="email" placeholder="name@agency.com" required value={loginEmail} onChange={e => setLoginEmail(e.currentTarget.value)} className="h-14 bg-[#0F1428] border-white/10" />
                        </div>
                        <Button type="submit" disabled={isSendingLink} className="w-full h-14 bg-[#E8A33D] text-black font-bold">
                           {isSendingLink ? <Loader2 className="animate-spin" /> : "Request Access"}
@@ -349,7 +364,7 @@ export default function ManagementPortalPage() {
             <div className="space-y-2">
               <div className="flex items-center gap-3">
                 <ShieldCheck className="w-4 h-4 text-[#4FD1C5]" />
-                <span className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-[#4FD1C5]">{portalRole?.toUpperCase()} Command Center</span>
+                <span className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-[#4FD1C5]">{portalRole?.toUpperCase() || 'AGENT'} Command Center</span>
                 <button onClick={resolvePermissions} disabled={isSyncing} className="ml-2 p-1 hover:bg-white/5 rounded-full transition-all">
                   <RefreshCw className={cn("w-3 h-3 text-[#6E7495]", isSyncing && "animate-spin")} />
                 </button>
@@ -436,22 +451,42 @@ export default function ManagementPortalPage() {
                       {realPolicies && realPolicies.length > 0 ? (
                         <table className="w-full text-left text-sm">
                           <thead className="bg-white/5 text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">
-                            <tr><th className="px-8 py-5">Traveler</th><th className="px-8 py-5">Status</th><th className="px-8 py-5">Premium</th><th className="px-8 py-5">Settlement</th><th className="px-8 py-5">Action</th></tr>
+                            <tr><th className="px-8 py-5">Traveler</th><th className="px-8 py-5">Status</th><th className="px-8 py-5">Premium</th><th className="px-8 py-5">Action</th></tr>
                           </thead>
                           <tbody className="divide-y divide-white/5">
                              {realPolicies?.map((p: any) => (
-                               <tr key={p.id} className="hover:bg-white/[0.02] transition-colors">
-                                  <td className="px-8 py-6"><p className="font-bold">{p.travelerName}</p><p className="font-mono text-[10px] text-[#6E7495]">{p.policyNumber || 'PENDING'}</p></td>
-                                  <td className="px-8 py-6"><Badge variant="outline" className="text-[9px] uppercase border-white/10">{p.status}</Badge></td>
-                                  <td className="px-8 py-6 font-bold">₹{p.premiumAmount?.toLocaleString()}</td>
-                                  <td className="px-8 py-6">{p.payoutStatus === 'paid' ? <span className="text-[10px] text-[#4FD1C5] font-bold uppercase flex items-center gap-1.5"><CheckCircle className="w-3 h-3" /> Settled</span> : <span className="text-[10px] text-yellow-500 font-bold uppercase flex items-center gap-1.5"><Clock className="w-3 h-3" /> In Pipeline</span>}</td>
-                                  <td className="px-8 py-6"><button onClick={() => setExpandedPolicyId(expandedPolicyId === p.id ? null : p.id)} className="text-[#6E7495] font-bold text-[9px] uppercase">Audit</button></td>
-                               </tr>
+                               <React.Fragment key={p.id}>
+                                  <tr className="hover:bg-white/[0.02] transition-colors">
+                                     <td className="px-8 py-6"><p className="font-bold">{p.travelerName}</p><p className="font-mono text-[10px] text-[#6E7495]">{p.policyNumber || 'PENDING'}</p></td>
+                                     <td className="px-8 py-6"><Badge variant="outline" className="text-[9px] uppercase border-white/10">{p.status}</Badge></td>
+                                     <td className="px-8 py-6 font-bold">₹{p.premiumAmount?.toLocaleString()}</td>
+                                     <td className="px-8 py-6"><button onClick={() => setExpandedPolicyId(expandedPolicyId === p.id ? null : p.id)} className="text-[#6E7495] font-bold text-[9px] uppercase">Audit</button></td>
+                                  </tr>
+                                  {expandedPolicyId === p.id && (
+                                    <tr>
+                                      <td colSpan={4} className="bg-black/20 p-8 border-b border-white/5">
+                                         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-[10px]">
+                                            <div className="space-y-1"><p className="font-bold text-[#6E7495] uppercase">Order ID</p><p className="font-mono">{p.transactionId}</p></div>
+                                            <div className="space-y-1"><p className="font-bold text-[#6E7495] uppercase">Departure</p><p>{p.startDate}</p></div>
+                                            <div className="space-y-1"><p className="font-bold text-[#6E7495] uppercase">Environment</p><p className="uppercase">{p.environment}</p></div>
+                                            <div className="space-y-1"><p className="font-bold text-[#6E7495] uppercase">Provider Ref</p><p className="font-mono">{p.txRef}</p></div>
+                                         </div>
+                                      </td>
+                                    </tr>
+                                  )}
+                               </React.Fragment>
                              ))}
                           </tbody>
                         </table>
                       ) : (
-                        <div className="flex flex-col items-center justify-center p-20 text-center space-y-6 opacity-60"><FileText className="w-12 h-12 text-[#6E7495]" /><p className="text-sm">No policies issued yet.</p></div>
+                        <div className="flex flex-col items-center justify-center p-24 text-center space-y-8">
+                           <div className="w-20 h-20 bg-white/5 rounded-full flex items-center justify-center"><FileText className="w-10 h-10 text-[#6E7495]" /></div>
+                           <div className="space-y-2">
+                             <h3 className="text-xl font-bold">No Transaction Data</h3>
+                             <p className="text-[#9AA1C0] max-w-xs mx-auto text-sm">Once policies are issued through the Sales Desk or Widgets, they will appear here for audit and reconciliation.</p>
+                           </div>
+                           <Button onClick={() => setActiveTab('sales')} variant="outline" className="border-white/10">Launch Sales Desk</Button>
+                        </div>
                       )}
                    </Card>
                 </div>
@@ -462,24 +497,29 @@ export default function ManagementPortalPage() {
                    <h2 className="text-3xl font-serif font-bold">Sales Desk</h2>
                    <Card className="bg-[#171D3A] border-white/10 rounded-3xl overflow-hidden shadow-2xl">
                       <form onSubmit={handleManualSale} className="p-8 md:p-10 space-y-8">
-                         <div className="grid md:grid-cols-2 gap-6">
-                            <div className="space-y-2"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Traveler Name</Label><Input value={salesFormData.name} onChange={e => setSalesFormData({...salesFormData, name: e.target.value})} required className="bg-[#0F1428] border-white/10" /></div>
-                            <div className="space-y-2"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Passport Number</Label><Input placeholder="A1234567" value={salesFormData.passport} onChange={e => setSalesFormData({...salesFormData, passport: e.target.value.toUpperCase()})} required pattern="[A-Z0-9]{5,15}" className="bg-[#0F1428] border-white/10" /></div>
-                            <div className="space-y-2"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Departure Date</Label><Input type="date" value={salesFormData.startDate} onChange={e => setSalesFormData({...salesFormData, startDate: e.target.value})} required className="bg-[#0F1428] border-white/10" /></div>
-                            <div className="space-y-2"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Duration (Days)</Label><Input type="number" value={salesFormData.duration} onChange={e => setSalesFormData({...salesFormData, duration: e.target.value})} required className="bg-[#0F1428] border-white/10" /></div>
+                         <div className="grid md:grid-cols-2 gap-x-8 gap-y-6">
+                            <div className="space-y-2"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Traveler Name</Label><Input value={salesFormData.name} onChange={e => setSalesFormData({...salesFormData, name: e.currentTarget.value})} required className="bg-[#0F1428] border-white/10 h-12" /></div>
+                            <div className="space-y-2"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Email Address</Label><Input type="email" value={salesFormData.email} onChange={e => setSalesFormData({...salesFormData, email: e.currentTarget.value})} required className="bg-[#0F1428] border-white/10 h-12" /></div>
+                            <div className="space-y-2"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Mobile Number</Label><Input placeholder="10 digits" value={salesFormData.mobileNo} onChange={e => setSalesFormData({...salesFormData, mobileNo: e.currentTarget.value})} required pattern="\d{10}" className="bg-[#0F1428] border-white/10 h-12" /></div>
+                            <div className="space-y-2"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Passport Number</Label><Input placeholder="A1234567" value={salesFormData.passport} onChange={e => setSalesFormData({...salesFormData, passport: e.currentTarget.value.toUpperCase()})} required pattern="[A-Z0-9]{5,15}" className="bg-[#0F1428] border-white/10 h-12" /></div>
+                            <div className="space-y-2"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Date of Birth</Label><Input type="date" value={salesFormData.dob} onChange={e => setSalesFormData({...salesFormData, dob: e.currentTarget.value})} required className="bg-[#0F1428] border-white/10 h-12" /></div>
+                            <div className="space-y-2"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Travel Category</Label><select value={salesFormData.categoryId} onChange={e => setSalesFormData({...salesFormData, categoryId: e.currentTarget.value})} className="w-full bg-[#0F1428] border border-white/10 rounded-xl h-12 px-3 text-sm"><option value="CT_01">Leisure / Individual</option><option value="CT_02">Business</option><option value="CT_03">Student Journey</option></select></div>
+                            <div className="space-y-2"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Departure Date</Label><Input type="date" value={salesFormData.startDate} onChange={e => setSalesFormData({...salesFormData, startDate: e.currentTarget.value})} required className="bg-[#0F1428] border-white/10 h-12" /></div>
+                            <div className="space-y-2"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Duration (Days)</Label><Input type="number" value={salesFormData.duration} onChange={e => setSalesFormData({...salesFormData, duration: e.currentTarget.value})} required className="bg-[#0F1428] border-white/10 h-12" /></div>
+                            <div className="space-y-2 md:col-span-2"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Residential Pincode (6 digits)</Label><Input value={salesFormData.pincode} onChange={e => setSalesFormData({...salesFormData, pincode: e.currentTarget.value})} required pattern="\d{6}" className="bg-[#0F1428] border-white/10 h-12" /></div>
                          </div>
                          <div className="pt-6 border-t border-white/5 space-y-6">
-                            <Button type="button" onClick={handleGetQuotes} disabled={isFetchingQuotes} className="w-full bg-[#4FD1C5]/10 text-[#4FD1C5] border border-[#4FD1C5]/30 font-bold text-[10px] uppercase">Calculate Premium</Button>
+                            <Button type="button" onClick={handleGetQuotes} disabled={isFetchingQuotes} className="w-full bg-[#4FD1C5]/10 text-[#4FD1C5] border border-[#4FD1C5]/30 font-bold text-[10px] uppercase h-12">Calculate Premium</Button>
                             {availablePlans.length > 0 && (
-                              <div className="space-y-4">
+                              <div className="space-y-4 animate-in fade-in zoom-in-95">
                                  {availablePlans.map(plan => (
-                                   <button key={plan.planId} type="button" onClick={() => setSelectedPlan(plan)} className={cn("w-full flex items-center justify-between p-4 rounded-xl border transition-all", selectedPlan?.planId === plan.planId ? "bg-[#E8A33D]/10 border-[#E8A33D]" : "bg-white/5 border-white/10")}>
-                                      <div className="text-left"><p className="font-bold text-white">{plan.name}</p><p className="text-[9px] uppercase">{plan.insurer}</p></div>
-                                      <p className="font-bold text-lg">₹{plan.premium.toLocaleString()}</p>
+                                   <button key={plan.planId} type="button" onClick={() => setSelectedPlan(plan)} className={cn("w-full flex items-center justify-between p-6 rounded-2xl border transition-all", selectedPlan?.planId === plan.planId ? "bg-[#E8A33D]/10 border-[#E8A33D]" : "bg-white/5 border-white/10")}>
+                                      <div className="text-left"><p className="font-bold text-white text-lg">{plan.name}</p><p className="text-[9px] uppercase tracking-widest text-[#6E7495]">{plan.insurer}</p></div>
+                                      <div className="text-right font-display text-2xl font-bold">₹{plan.premium.toLocaleString()}</div>
                                    </button>
                                  ))}
-                                 <Button type="submit" disabled={isIssuing} className="w-full h-14 bg-[#E8A33D] text-black font-bold text-lg rounded-2xl">
-                                   {isIssuing ? <Loader2 className="animate-spin" /> : "Issue Policy"}
+                                 <Button type="submit" disabled={isIssuing} className="w-full h-16 bg-[#E8A33D] text-black font-bold text-xl rounded-2xl shadow-xl active:scale-95 transition-all">
+                                   {isIssuing ? <Loader2 className="animate-spin" /> : "Issue Authoritative Policy"}
                                  </Button>
                               </div>
                             )}
@@ -492,40 +532,64 @@ export default function ManagementPortalPage() {
               {activeTab === 'service' && (
                 <div className="space-y-10 animate-in fade-in slide-in-from-right-4">
                    <h2 className="text-3xl font-serif font-bold">Service Desk</h2>
-                   <div className="grid lg:grid-cols-[1fr_380px] gap-10">
+                   <div className="grid lg:grid-cols-[1fr_380px] gap-10 items-start">
                       <div className="space-y-6">
-                         {supportRequests?.map((req: any) => (
-                           <Card key={req.id} className="bg-[#171D3A] border-white/10 p-8 space-y-6 text-left">
+                         {supportRequests && supportRequests.length > 0 ? supportRequests.map((req: any) => (
+                           <Card key={req.id} className="bg-[#171D3A] border-white/10 p-8 space-y-6 text-left relative overflow-hidden">
                               <div className="flex items-center justify-between"><Badge className="bg-white/10 text-white uppercase text-[9px]">{req.type}</Badge><span className="text-[10px] font-mono text-[#6E7495]">Ref: {req.policyNumber}</span></div>
                               <h4 className="text-xl font-bold text-white">{req.subject}</h4>
-                              <p className="text-sm text-[#9AA1C0]">"{req.message}"</p>
-                              {portalRole === 'admin' && req.status === 'open' && (
+                              <p className="text-sm text-[#9AA1C0] leading-relaxed italic">"{req.message}"</p>
+                              {req.status === 'open' && portalRole === 'admin' && (
                                 <div className="pt-6 border-t border-white/5 flex gap-4">
                                    <Button onClick={() => handleResolveRequest(req.id, 'resolved')} className="bg-[#4FD1C5] text-[#0F1428] font-bold text-[10px] uppercase h-10 px-6 ml-auto">Mark Resolved</Button>
                                 </div>
                               )}
+                              {req.status !== 'open' && (
+                                <div className="p-4 bg-white/5 border border-white/10 rounded-xl space-y-2">
+                                   <p className="text-[9px] font-bold uppercase tracking-widest text-[#4FD1C5]">Resolution</p>
+                                   <p className="text-xs text-[#F4F1E8]">{req.resolutionNotes}</p>
+                                </div>
+                              )}
                            </Card>
-                         ))}
+                         )) : (
+                            <div className="p-20 border-2 border-dashed border-white/10 rounded-[32px] text-center space-y-6 bg-white/5 opacity-60">
+                               <LifeBuoy className="w-12 h-12 text-[#6E7495] mx-auto" />
+                               <p className="text-sm">No active support requests found.</p>
+                            </div>
+                         )}
                       </div>
+                      
+                      <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl space-y-8 sticky top-28">
+                         <div className="space-y-1">
+                            <h3 className="text-xl font-bold">New Request</h3>
+                            <p className="text-xs text-[#9AA1C0]">Submit a claim or refund query.</p>
+                         </div>
+                         <form onSubmit={handleCreateRequest} className="space-y-6">
+                            <div className="space-y-2"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Policy Number</Label><Input value={servicePolicyId} onChange={e => setServicePolicyId(e.currentTarget.value.toUpperCase())} required className="bg-[#0F1428] border-white/10" /></div>
+                            <div className="space-y-2"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Request Type</Label><select value={serviceType} onChange={e => setServiceType(e.currentTarget.value as any)} className="w-full bg-[#0F1428] border border-white/10 rounded-xl h-11 px-3 text-sm text-white"><option value="refund">Refund Request</option><option value="claim">Claim Initiation</option><option value="amendment">Policy Amendment</option></select></div>
+                            <div className="space-y-2"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Message / Notes</Label><textarea value={serviceMessage} onChange={e => setServiceMessage(e.currentTarget.value)} required className="w-full h-32 bg-[#0F1428] border border-white/10 rounded-xl p-3 text-sm focus:outline-none" /></div>
+                            <Button type="submit" disabled={isSubmittingService} className="w-full bg-[#E8A33D] text-black font-bold h-12 rounded-xl">{isSubmittingService ? <Loader2 className="animate-spin" /> : "Submit Request"}</Button>
+                         </form>
+                      </Card>
                    </div>
                 </div>
               )}
 
               {activeTab === 'agencies' && portalRole === 'admin' && (
                 <div className="space-y-10 animate-in fade-in slide-in-from-right-4">
-                   <div className="grid lg:grid-cols-[1fr_350px] gap-8">
-                      <div className="space-y-4">
+                   <div className="grid lg:grid-cols-[1fr_380px] gap-10 items-start">
+                      <div className="space-y-6">
                          {allAgencies?.map((agency: any) => (
                            <Card key={agency.id} className="bg-[#171D3A] border-white/10 p-8 space-y-8 text-left">
                               <div className="flex justify-between items-start gap-6">
                                  <div className="space-y-2">
                                     <h4 className="text-2xl font-bold text-white">{agency.name}</h4>
-                                    <p className="text-[10px] font-mono text-[#6E7495] uppercase">{agency.contactEmail} · {agency.id}</p>
+                                    <p className="text-[10px] font-mono text-[#6E7495] uppercase tracking-widest">{agency.contactEmail} · ID: {agency.id}</p>
                                  </div>
                                  <div className="flex gap-2">
                                     {agency.status === 'pending_review' ? (
                                        <div className="flex gap-2 items-center">
-                                          <Input type="number" placeholder="12" className="w-16 h-10 bg-[#0F1428] border-white/10" value={approveRates[agency.id] || ""} onChange={e => setApproveRates({...approveRates, [agency.id]: e.target.value})} />
+                                          <Input type="number" placeholder="12" className="w-16 h-10 bg-[#0F1428] border-white/10 text-center" value={approveRates[agency.id] || ""} onChange={e => setApproveRates({...approveRates, [agency.id]: e.currentTarget.value})} />
                                           <Button onClick={() => runAdmin('Approve', t => approveAgency(t, agency.id, Number(approveRates[agency.id])/100))} disabled={!approveRates[agency.id]} className="bg-white text-black font-bold h-10 px-4">Approve</Button>
                                        </div>
                                     ) : (
@@ -533,9 +597,30 @@ export default function ManagementPortalPage() {
                                     )}
                                  </div>
                               </div>
+                              
+                              {editingDomainsId === agency.id && (
+                                <div className="p-6 bg-black/20 rounded-2xl border border-white/5 space-y-6 animate-in slide-in-from-top-2">
+                                   <div className="space-y-3">
+                                      <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#E8A33D]">Authorized Domains</p>
+                                      <div className="flex flex-wrap gap-2">
+                                         {agency.allowedDomains?.map((d: string) => (
+                                           <Badge key={d} className="bg-[#0F1428] text-white py-1.5 px-3 flex items-center gap-2 group border border-white/10">
+                                              {d}
+                                              <button onClick={() => handleRemoveDomain(agency, d)} className="text-[#6E7495] hover:text-red-500 transition-colors"><Trash2 className="w-3 h-3" /></button>
+                                           </Badge>
+                                         ))}
+                                      </div>
+                                   </div>
+                                   <div className="flex gap-2">
+                                      <Input placeholder="example.com" value={newDomain} onChange={e => setNewDomain(e.currentTarget.value.toLowerCase())} className="bg-[#0F1428] border-white/10" />
+                                      <Button onClick={() => handleAddDomain(agency)} disabled={isUpdatingDomains || !newDomain} className="bg-white/10 text-white font-bold h-10 px-6">Add</Button>
+                                   </div>
+                                </div>
+                              )}
+
                               <div className="pt-6 border-t border-white/5 flex gap-4">
                                 <Button onClick={() => runAdmin('Widget', t => createAgencyWidget(t, agency.id))} className="bg-white/5 hover:bg-white/10 border-white/10 text-[9px] uppercase font-bold h-10 px-6 rounded-xl">Create Widget ID</Button>
-                                <Button variant="outline" onClick={() => setEditingDomainsId(editingDomainsId === agency.id ? null : agency.id)} className="border-white/10 text-[9px] uppercase font-bold h-10 px-6"><Settings2 className="w-3.5 h-3.5 mr-2" /> Permissions</Button>
+                                <Button variant="outline" onClick={() => setEditingDomainsId(editingDomainsId === agency.id ? null : agency.id)} className={cn("border-white/10 text-[9px] uppercase font-bold h-10 px-6", editingDomainsId === agency.id && "bg-white/10 border-white/30")}><Settings2 className="w-3.5 h-3.5 mr-2" /> Permissions</Button>
                               </div>
                            </Card>
                          ))}
@@ -545,12 +630,12 @@ export default function ManagementPortalPage() {
                          <div className="space-y-6">
                             <h3 className="text-xl font-bold flex items-center gap-2"><UserPlus className="w-5 h-5" /> Create Access</h3>
                             <form onSubmit={handleCreateUser} className="space-y-4">
-                               <div className="space-y-1.5"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Email</Label><Input value={newUserEmail} onChange={e => setNewUserEmail(e.target.value)} required className="bg-[#0F1428] border-white/10 h-11" /></div>
-                               <div className="space-y-1.5"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Role</Label><select className="w-full bg-[#0F1428] border border-white/10 rounded-xl h-11 px-3 text-sm text-white" value={newUserRole} onChange={e => setNewUserRole(e.target.value as any)}><option value="agency_owner">Agency Owner</option><option value="agency_staff">Agency Staff</option><option value="admin">Principal Admin</option></select></div>
+                               <div className="space-y-1.5"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Professional Email</Label><Input value={newUserEmail} onChange={e => setNewUserEmail(e.currentTarget.value.toLowerCase())} required className="bg-[#0F1428] border-white/10 h-11" /></div>
+                               <div className="space-y-1.5"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Role</Label><select className="w-full bg-[#0F1428] border border-white/10 rounded-xl h-11 px-3 text-sm text-white" value={newUserRole} onChange={e => setNewUserRole(e.currentTarget.value as any)}><option value="agency_staff">Agency Staff</option><option value="agency_owner">Agency Owner</option><option value="admin">Principal Admin</option></select></div>
                                {newUserRole !== 'admin' && (
-                                 <div className="space-y-1.5"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Agency ID</Label><Input value={newUserAgencyId} onChange={e => setNewUserAgencyId(e.target.value)} required className="bg-[#0F1428] border-white/10 h-11" /></div>
+                                 <div className="space-y-1.5"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Agency ID</Label><Input value={newUserAgencyId} onChange={e => setNewUserAgencyId(e.currentTarget.value.toUpperCase())} required placeholder="AG_..." className="bg-[#0F1428] border-white/10 h-11" /></div>
                                )}
-                               <Button type="submit" disabled={isCreatingUser} className="w-full bg-[#E8A33D] text-black font-bold h-12 rounded-xl">{isCreatingUser ? <Loader2 className="animate-spin" /> : "Create User"}</Button>
+                               <Button type="submit" disabled={isCreatingUser} className="w-full bg-[#E8A33D] text-black font-bold h-12 rounded-xl mt-4 shadow-xl active:scale-95 transition-all">{isCreatingUser ? <Loader2 className="animate-spin" /> : "Authorize User"}</Button>
                             </form>
                          </div>
                       </Card>
@@ -559,23 +644,32 @@ export default function ManagementPortalPage() {
               )}
 
               {activeTab === 'widgets' && (
-                <div className="space-y-8 animate-in fade-in slide-in-from-right-4">
+                <div className="space-y-10 animate-in fade-in slide-in-from-right-4">
+                   <h2 className="text-3xl font-serif font-bold">Distribution Assets</h2>
                    <div className="grid lg:grid-cols-[1fr_420px] gap-8">
                       <div className="space-y-6">
-                         {widgets?.map((w: any) => (
-                           <Card key={w.id} className="bg-[#171D3A] border-white/10 p-8 space-y-6 text-left">
-                              <div className="flex items-center justify-between"><code className="text-xl font-mono text-[#4FD1C5] font-bold">{w.keyPrefix}</code><Badge className="bg-green-500/10 text-green-500 uppercase text-[9px]">{w.status}</Badge></div>
-                              <div className="p-5 bg-[#0B0F22] rounded-2xl border border-white/5 space-y-3">
-                                 <p className="text-[9px] font-bold text-[#6E7495] uppercase">Embed Snippet</p>
-                                 <pre className="text-[10px] font-mono text-[#9AA1C0] break-all whitespace-pre-wrap">{`<div id="utsavs-date-widget"></div>\n<script \n  src="https://www.utsavs.com/api/v1/loader" \n  data-widget="${w.keyPrefix}"\n  data-country="IN"\n></script>`}</pre>
-                                 <Button variant="ghost" className="text-[#4FD1C5] font-bold text-[9px] uppercase px-0 h-auto" onClick={() => { navigator.clipboard.writeText(`<div id="utsavs-date-widget"></div>\n<script \n  src="https://www.utsavs.com/api/v1/loader" \n  data-widget="${w.keyPrefix}"\n  data-country="IN"\n></script>`); toast({ title: "Snippet Copied" }); }}><Copy className="w-3 h-3 mr-1" /> Copy Code</Button>
+                         {widgets && widgets.length > 0 ? widgets.map((w: any) => (
+                           <Card key={w.id} className="bg-[#171D3A] border-white/10 p-8 space-y-6 text-left group">
+                              <div className="flex items-center justify-between"><code className="text-2xl font-mono text-[#4FD1C5] font-bold tracking-widest">{w.keyPrefix}</code><Badge className={cn("uppercase text-[9px] font-bold tracking-widest px-3 py-1", w.status === 'active' ? "bg-green-500/10 text-green-500" : "bg-red-500/10 text-red-500")}>{w.status}</Badge></div>
+                              <div className="p-6 bg-[#0B0F22] rounded-2xl border border-white/5 space-y-4">
+                                 <div className="flex items-center justify-between">
+                                    <p className="text-[9px] font-bold text-[#6E7495] uppercase tracking-widest">Embed Snippet</p>
+                                    <button onClick={() => { navigator.clipboard.writeText(`<div id="utsavs-date-widget"></div>\n<script \n  src="https://www.utsavs.com/api/v1/loader" \n  data-widget="${w.keyPrefix}"\n  data-country="IN"\n></script>`); toast({ title: "Snippet Copied" }); }} className="text-[#4FD1C5] font-bold text-[10px] uppercase flex items-center gap-1.5 hover:underline"><Copy className="w-3 h-3" /> Copy</button>
+                                 </div>
+                                 <pre className="text-[11px] font-mono text-[#9AA1C0] break-all whitespace-pre-wrap leading-relaxed">{`<div id="utsavs-date-widget"></div>\n<script \n  src="https://www.utsavs.com/api/v1/loader" \n  data-widget="${w.keyPrefix}"\n  data-country="IN"\n></script>`}</pre>
                               </div>
                               <div className="flex gap-4">
-                                 <Button variant="outline" onClick={() => runAdmin('Rotate', t => rotateAgencyWidget(t, w.id))} className="border-white/10 text-[9px] uppercase font-bold h-10 px-6 rounded-xl">Rotate Key</Button>
-                                 <Button variant="ghost" onClick={() => runAdmin('Revoke', t => revokeAgencyWidget(t, w.id))} className="text-red-500 font-bold text-[9px] uppercase h-10 px-6">Revoke</Button>
+                                 <Button variant="outline" onClick={() => runAdmin('Rotate', t => rotateAgencyWidget(t, w.id))} className="border-white/10 text-[9px] uppercase font-bold h-10 px-6 rounded-xl hover:bg-white/5">Rotate Key</Button>
+                                 <Button variant="ghost" onClick={() => runAdmin('Revoke', t => revokeAgencyWidget(t, w.id))} className="text-red-500 hover:text-red-400 font-bold text-[9px] uppercase h-10 px-0">Revoke Permanent</Button>
                               </div>
                            </Card>
-                         ))}
+                         )) : (
+                            <div className="p-20 border-2 border-dashed border-white/10 rounded-[32px] text-center space-y-6 bg-white/5 opacity-60">
+                               <Palette className="w-12 h-12 text-[#6E7495] mx-auto" />
+                               <p className="text-sm">No distribution widgets created yet.</p>
+                               {portalRole === 'admin' && <p className="text-xs">Select an agency in the Network tab to issue a new widget ID.</p>}
+                            </div>
+                         )}
                       </div>
                    </div>
                 </div>

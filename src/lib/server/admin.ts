@@ -4,7 +4,7 @@ import * as admin from 'firebase-admin';
 /**
  * @fileOverview Server-Authoritative Firebase Admin Initialization
  * This module is restricted to server-side execution only.
- * Hardened to fail gracefully if production credentials are missing.
+ * Hardened to fail loudly in production if credentials are missing.
  */
 
 const projectId = process.env.FIREBASE_PROJECT_ID;
@@ -15,7 +15,9 @@ function initializeAdmin() {
   if (admin.apps.length) return admin.app();
 
   if (!projectId || !clientEmail || !privateKey) {
-    // Graceful warning instead of hard crash during build/init
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error("CRITICAL_CONFIG_ERROR: Firebase Admin credentials missing in production environment.");
+    }
     console.warn(
       "FIREBASE_ADMIN_NOTICE: Credentials missing from environment. " +
       "Server actions will fail until configured."

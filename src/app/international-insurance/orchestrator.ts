@@ -1,14 +1,15 @@
 'use server';
 
 /**
- * @fileOverview Utsavs Transaction Orchestrator v6
- * Hardened authentication, input validation, and namespaced transaction management.
+ * @fileOverview Utsavs Transaction Orchestrator v6.1
+ * Hardened authentication, price mismatch detection, and ledger update retry loop.
  */
 
 import { adminDb, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
 import { getAsegoPlans, createAsegoPolicy } from './actions';
 import type { AsegoCredentials } from './actions';
 import { FieldValue } from 'firebase-admin/firestore';
+import { isBefore, startOfToday } from 'date-fns';
 
 type IssueContext = { agencyId: string; userId: string; source: 'authenticated_session' };
 
@@ -109,8 +110,16 @@ async function orchestrateIssuance(payload: any, context: IssueContext, idempote
     // A. Input Validation
     const tName = String(payload?.name ?? '').trim();
     const tPassport = String(payload?.passport ?? '').trim();
-    if (tName.length < 2 || tName.length > 80 || !/^[A-Za-z0-9]{5,15}$/.test(tPassport) || !payload?.dob || !payload?.startDate) {
+    const startDate = String(payload?.startDate ?? '');
+    const dob = String(payload?.dob ?? '');
+    const confirmedPremium = Number(payload?.premium);
+
+    if (tName.length < 2 || tName.length > 80 || !/^[A-Za-z0-9]{5,15}$/.test(tPassport) || !dob || !startDate) {
       throw new Error('VALIDATION_ERROR: Please check traveller name, passport, date of birth and travel dates.');
+    }
+
+    if (isBefore(new Date(startDate + 'T00:00:00'), startOfToday())) {
+      throw new Error('VALIDATION_ERROR: Back-dated policies are not permitted.');
     }
 
     const agencySnap = await adminDb.collection('agencies').doc(agencyId).get();
@@ -135,6 +144,10 @@ async function orchestrateIssuance(payload: any, context: IssueContext, idempote
     if (!matchedPlan) throw new Error('VALIDATION_ERROR: Plan no longer available.');
 
     const authoritativePremium = Number(matchedPlan.premium);
+    if (Math.abs(authoritativePremium - confirmedPremium) > 0.01) {
+      throw new Error('VALIDATION_ERROR: Premium mismatch. Please refresh quotes.');
+    }
+
     const commissionAmount = Number((authoritativePremium * commissionRate).toFixed(2));
     const utsavsShareAmount = Number((authoritativePremium - commissionAmount).toFixed(2));
 
@@ -209,7 +222,6 @@ async function orchestrateIssuance(payload: any, context: IssueContext, idempote
         return { success: false, error: 'RECONCILIATION_REQUIRED', ref: txRef };
       }
 
-      // Retry Loop for Ledger Finalization
       let written = false;
       for (let i = 0; i < 3 && !written; i++) {
         try {
