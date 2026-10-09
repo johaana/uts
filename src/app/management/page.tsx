@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
@@ -42,11 +43,11 @@ import {
   FileBox,
   HelpCircle,
   Trophy,
-  MapPin,
-  Ban,
   Layers,
   ArrowRight,
-  ExternalLink
+  ExternalLink,
+  Ban,
+  MapPin
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -92,7 +93,6 @@ export default function ManagementPortalPage() {
   const [linkSent, setIsLinkSent] = useState(false);
 
   const [generatedKey, setGeneratedKey] = useState<string | null>(null);
-  const [isCreatingWidget, setIsCreatingWidget] = useState(false);
 
   // Radar Planning Search
   const [isPlanning, setIsPlanning] = useState(false);
@@ -112,14 +112,21 @@ export default function ManagementPortalPage() {
   const [salesFormData, setSalesFormData] = useState({
     name: "",
     email: "",
+    mobileNo: "",
     passport: "",
     dob: "",
     age: "25",
     categoryId: "CT_01",
     startDate: format(addDays(startOfToday(), 7), "yyyy-MM-dd"),
     duration: "15",
+    address: "",
+    city: "",
+    state: "",
+    pincode: "",
+    country: "India",
     nomineeName: "",
-    nomineeRelation: "Spouse"
+    nomineeRelation: "Spouse",
+    gender: "Male"
   });
 
   const [expandedPolicyId, setExpandedPolicyId] = useState<string | null>(null);
@@ -185,7 +192,7 @@ export default function ManagementPortalPage() {
 
   const { data: realPolicies } = useCollection(ledgerQuery);
 
-  // Financial Stats Calculation
+  // Financial Stats Calculation (Dashboard Honesty)
   const financialSummary = useMemo(() => {
     if (!realPolicies) return { total: 0, paid: 0, pending: 0, commission: 0, netPremium: 0, gst: 0, volume: 0, claims: 0 };
     const issued = realPolicies.filter((p: any) => p.status === 'issued' || p.status === 'claim_filed' || p.status === 'refund_pending');
@@ -193,10 +200,10 @@ export default function ManagementPortalPage() {
     const commission = issued.reduce((acc, p: any) => acc + (p.commissionAmount || 0), 0);
     const paid = issued.filter((p: any) => p.payoutStatus === 'paid').reduce((acc, p: any) => acc + (p.commissionAmount || 0), 0);
     const pending = commission - paid;
-    const gst = total * (0.18 / 1.18);
-    const netPremium = total - gst;
+    const gst = Number((total * (0.18 / 1.18)).toFixed(2));
+    const netPremium = Number((total - gst).toFixed(2));
     const claims = realPolicies.filter((p: any) => p.status === 'claim_filed').length;
-    return { total, paid, pending, commission, netPremium, gst, volume: realPolicies.length, claims };
+    return { total, paid, pending, commission, netPremium, gst, volume: issued.length, claims };
   }, [realPolicies]);
 
   // Radar Events Logic
@@ -328,7 +335,6 @@ export default function ManagementPortalPage() {
       const res = await createSupportRequest(token, {
         policyNumber: servicePolicyId,
         type: serviceType,
-        subject: `${serviceType.toUpperCase()} Request for ${servicePolicyId}`,
         message: serviceMessage
       });
       if (res.success) {
@@ -457,7 +463,7 @@ export default function ManagementPortalPage() {
                 <span className="text-[10px] font-mono font-bold uppercase tracking-[0.3em]">{portalRole?.toUpperCase().replace('_', ' ')} Command Center</span>
               </div>
               <h1 className="text-4xl md:text-5xl font-serif font-bold text-white uppercase tracking-tighter">Network Alpha</h1>
-              <p className="text-[#9AA1C0] font-medium">{user.email}</p>
+              <p className="text-[#9AA1C0] font-medium">{user.email} {agencyData ? `· ${agencyData.name}` : ''}</p>
             </div>
             <Button variant="ghost" onClick={() => signOut(auth)} className="text-[#6E7495] uppercase font-bold text-[10px] tracking-widest"><LogOut className="mr-2 h-3.5 w-3.5" /> Sign Out</Button>
           </div>
@@ -760,7 +766,7 @@ export default function ManagementPortalPage() {
                                               <div className="space-y-4">
                                                  <p className="text-[9px] font-bold uppercase tracking-widest text-[#6E7495]">Audit Action</p>
                                                  <div className="flex gap-2">
-                                                    <Button variant="outline" size="sm" className="h-9 text-[9px] uppercase font-bold border-white/10">Download Case File</Button>
+                                                    <Button variant="outline" size="sm" disabled className="h-9 text-[9px] uppercase font-bold border-white/10 opacity-50">Download Case File</Button>
                                                  </div>
                                               </div>
                                            </div>
@@ -819,8 +825,20 @@ export default function ManagementPortalPage() {
                                     <Input placeholder="John Doe" value={salesFormData.name} onChange={e => setSalesFormData({...salesFormData, name: e.target.value})} required className="bg-[#0F1428] border-white/10" />
                                  </div>
                                  <div className="space-y-2">
+                                    <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Email Address</Label>
+                                    <Input type="email" placeholder="john@example.com" value={salesFormData.email} onChange={e => setSalesFormData({...salesFormData, email: e.target.value})} required className="bg-[#0F1428] border-white/10" />
+                                 </div>
+                                 <div className="space-y-2">
+                                    <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Mobile Number</Label>
+                                    <Input placeholder="9876543210" value={salesFormData.mobileNo} onChange={e => setSalesFormData({...salesFormData, mobileNo: e.target.value})} required className="bg-[#0F1428] border-white/10" />
+                                 </div>
+                                 <div className="space-y-2">
                                     <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Passport Number</Label>
                                     <Input placeholder="Z1234567" value={salesFormData.passport} onChange={e => setSalesFormData({...salesFormData, passport: e.target.value})} required className="bg-[#0F1428] border-white/10" />
+                                 </div>
+                                 <div className="space-y-2">
+                                    <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Date of Birth</Label>
+                                    <Input type="date" value={salesFormData.dob} onChange={e => setSalesFormData({...salesFormData, dob: e.target.value})} required className="bg-[#0F1428] border-white/10" />
                                  </div>
                                  <div className="space-y-2">
                                     <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Departure Date</Label>
@@ -830,13 +848,34 @@ export default function ManagementPortalPage() {
                                     <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Duration (Days)</Label>
                                     <Input type="number" value={salesFormData.duration} onChange={e => setSalesFormData({...salesFormData, duration: e.target.value})} required className="bg-[#0F1428] border-white/10" />
                                  </div>
+                                 <div className="space-y-2">
+                                    <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Pincode</Label>
+                                    <Input placeholder="400001" value={salesFormData.pincode} onChange={e => setSalesFormData({...salesFormData, pincode: e.target.value})} required className="bg-[#0F1428] border-white/10" />
+                                 </div>
+                                 <div className="md:col-span-2 space-y-2">
+                                    <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Residential Address</Label>
+                                    <Input placeholder="Building, Street, Area" value={salesFormData.address} onChange={e => setSalesFormData({...salesFormData, address: e.target.value})} required className="bg-[#0F1428] border-white/10" />
+                                 </div>
+                                 <div className="space-y-2">
+                                    <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Nominee Name</Label>
+                                    <Input placeholder="Jane Doe" value={salesFormData.nomineeName} onChange={e => setSalesFormData({...salesFormData, nomineeName: e.target.value})} required className="bg-[#0F1428] border-white/10" />
+                                 </div>
+                                 <div className="space-y-2">
+                                    <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Nominee Relation</Label>
+                                    <select className="w-full bg-[#0F1428] border border-white/10 rounded-md h-10 px-3 text-sm outline-none" value={salesFormData.nomineeRelation} onChange={e => setSalesFormData({...salesFormData, nomineeRelation: e.target.value})}>
+                                       <option>Spouse</option>
+                                       <option>Parent</option>
+                                       <option>Sibling</option>
+                                       <option>Child</option>
+                                    </select>
+                                 </div>
                               </div>
 
                               <div className="pt-6 border-t border-white/5 space-y-6">
                                  <Button 
                                    type="button" 
                                    onClick={handleGetQuotes} 
-                                   disabled={isFetchingQuotes || !salesFormData.startDate || !salesFormData.duration}
+                                   disabled={isFetchingQuotes || !salesFormData.startDate || !salesFormData.duration || !salesFormData.age}
                                    className="w-full h-12 bg-[#4FD1C5]/10 text-[#4FD1C5] border border-[#4FD1C5]/30 font-bold text-xs uppercase tracking-widest"
                                  >
                                     {isFetchingQuotes ? <Loader2 className="animate-spin w-4 h-4 mr-2" /> : <Search className="w-4 h-4 mr-2" />}
@@ -964,7 +1003,7 @@ export default function ManagementPortalPage() {
                                    >
                                       {isResolving === req.id ? <Loader2 className="animate-spin" /> : "Approve & Settle"}
                                    </Button>
-                                   <Button variant="ghost" className="text-white font-bold text-[10px] uppercase tracking-widest">Download Case File</Button>
+                                   <Button variant="ghost" disabled className="text-white/40 font-bold text-[10px] uppercase tracking-widest opacity-50">Download Case File</Button>
                                 </div>
                               )}
                            </Card>
