@@ -481,7 +481,7 @@ export async function rotateAgencyWidget(sessionToken: string, widgetId: string)
 
 export async function revokeAgencyWidget(sessionToken: string, widgetId: string) {
   try {
-    await requireAdmin(sessionToken);
+    const uid = await requireAdmin(sessionToken);
     const ref = adminDb.collection('agencyWidgets').doc(String(widgetId));
     if (!(await ref.get()).exists) throw new Error('NOT_FOUND: Widget not found.');
     await ref.update({

@@ -65,12 +65,9 @@ import {
   queryFutureIntel,
   updateAgencyBranding,
   updateAgencyDomains,
-  createSupportRequest,
-  recordPayout,
-  generateClaimBundle
+  createSupportRequest
 } from "./actions";
-import { issuePolicyAuthenticated } from "@/app/international-insurance/orchestrator";
-import { getAsegoPlans } from "@/app/international-insurance/actions";
+import { issuePolicyAuthenticated, getQuotesAuthenticated } from "@/app/international-insurance/orchestrator";
 import type { NormalizedPlan } from "@/app/international-insurance/actions";
 import { COUNTRY_LABELS } from "@/lib/calendar-intelligence";
 import { allEvents } from "@/lib/festival-data";
@@ -272,14 +269,18 @@ export default function ManagementPortalPage() {
     if (!user) return;
     setIsFetchingQuotes(true);
     try {
-      const res = await getAsegoPlans(
-        { age: salesFormData.age, duration: salesFormData.duration, categoryId: salesFormData.categoryId },
-        { partnerId: 'PROTOTYPE', sign: 'PROTOTYPE', reference: 'PROTOTYPE' }
-      );
+      const token = await user.getIdToken();
+      const res = await getQuotesAuthenticated(token, { 
+        age: salesFormData.age, 
+        duration: salesFormData.duration, 
+        categoryId: salesFormData.categoryId 
+      });
       if (res.success) {
         setAvailablePlans(res.data);
         if (res.data.length > 0) setSelectedPlan(res.data[0]);
         toast({ title: "Quotes Updated" });
+      } else {
+        toast({ title: "Quote Error", description: res.error, variant: "destructive" });
       }
     } catch (err: any) {
       toast({ title: "Quote Error", description: err.message, variant: "destructive" });
@@ -292,7 +293,7 @@ export default function ManagementPortalPage() {
     e.preventDefault();
     if (!user || !selectedPlan) return;
     setIsIssuing(true);
-    const idempotencyKey = `PS_${Date.now()}`;
+    const idempotencyKey = `PS_${Math.random().toString(36).substring(7).toUpperCase()}`;
     const payload = { 
       ...salesFormData, 
       planId: selectedPlan.planId, 
