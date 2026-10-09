@@ -46,7 +46,8 @@ import {
   Ban,
   Layers,
   ArrowRight,
-  ExternalLink
+  ExternalLink,
+  Terminal
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -1071,7 +1072,7 @@ export default function ManagementPortalPage() {
                                  {agency.status === 'pending_review' ? (
                                    <Button size="sm" onClick={() => approveAgency(user.uid, agency.id, 0.12)} className="bg-white text-black font-bold h-9 text-[9px] uppercase tracking-widest px-4">Approve (12%)</Button>
                                  ) : (
-                                   <Button variant="ghost" size="sm" onClick={() => createAgencyWidget(user.uid, agency.id)} className="text-[#4FD1C5] font-bold text-[9px] uppercase tracking-widest">Setup Widget</Button>
+                                   <Button variant="ghost" size="sm" onClick={() => handleCreateWidget(agency.id)} className="text-[#4FD1C5] font-bold text-[9px] uppercase tracking-widest">Setup Widget</Button>
                                  )}
                                  <Button variant="ghost" size="sm" onClick={() => suspendAgency(user.uid, agency.id)} className="text-[#6E7495] font-bold text-[9px] uppercase tracking-widest">Suspend</Button>
                               </div>
