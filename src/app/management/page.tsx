@@ -26,20 +26,13 @@ import {
   LifeBuoy,
   Clock,
   History,
-  ChevronUp,
-  ChevronDown,
   BarChart3,
   TrendingUp,
   Palette,
   Ban,
-  MapPin,
-  Download,
-  FileUp,
   Wallet,
-  Globe2,
   Settings2,
-  Trash2,
-  Check
+  Trash2
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
