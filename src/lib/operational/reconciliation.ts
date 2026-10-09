@@ -1,65 +1,82 @@
-import { getCanonicalRules, validateProvenance } from './normalize';
+import { getCanonicalRules, validateProvenance, validateRequiredFields } from './normalize';
 import { DATA_REGISTRY } from './data/registry';
+import { ReconciliationReport } from './types';
 
-export interface ReconciliationReport {
-  timestamp: string;
-  measured: {
-    physical_holiday_records: number;
-    runtime_holiday_rules: number;
-    student_policy: number;
-    student_risk: number;
-    regional: number;
-    study: number;
-    business: number;
-    corporate_travel: number;
-    customs: number;
-    banking: number;
-    markets: number;
-    global_expansion: number;
-    total_runtime_rules: number;
-    unique_ids: number;
-    duplicate_ids: number;
-    jurisdictions: number;
-    records_missing_source_name: number;
-    records_missing_source_url: number;
-    invalid_evidence_records: number;
-  };
-}
-
+/**
+ * Performs a deterministic reconciliation of all datasets.
+ */
 export function runReconciliation(): ReconciliationReport {
   const rules = getCanonicalRules();
-  
-  const evidenceMetrics = rules.reduce((acc, r) => {
-    if (!r.evidence.source_name) acc.missing_name++;
-    if (!r.evidence.source_url) acc.missing_url++;
-    if (!validateProvenance(r.evidence).valid) acc.invalid++;
-    return acc;
-  }, { missing_name: 0, missing_url: 0, invalid: 0 });
-
-  const measured = {
-    physical_holiday_records: Object.values(DATA_REGISTRY.HOLIDAYS).reduce((acc, curr) => acc + curr.length, 0),
-    runtime_holiday_rules: rules.filter(r => r.source_dataset === 'HOLIDAYS').length,
-    student_policy: rules.filter(r => r.source_dataset === 'STUDENT_INTEL_EXTRA').length,
-    student_risk: rules.filter(r => r.source_dataset === 'STUDENT_RISK').length,
-    regional: rules.filter(r => r.source_dataset === 'REGIONAL_INTELLIGENCE').length,
-    study: rules.filter(r => r.source_dataset === 'STUDY_INSTITUTIONAL_TIMING').length,
-    business: rules.filter(r => r.source_dataset === 'CORPORATE_INTELLIGENCE').length,
-    corporate_travel: rules.filter(r => r.source_dataset === 'CORPORATE_TRAVEL_INTEL').length,
-    customs: rules.filter(r => r.source_dataset === 'CUSTOMS').length,
-    banking: rules.filter(r => r.source_dataset === 'BANKING').length,
-    markets: rules.filter(r => r.source_dataset === 'MARKETS').length,
-    global_expansion: rules.filter(r => r.source_dataset === 'GLOBAL_EXPANSION').length,
-    total_runtime_rules: rules.length,
-    unique_ids: new Set(rules.map(r => r.id)).size,
-    duplicate_ids: rules.length - new Set(rules.map(r => r.id)).size,
-    jurisdictions: new Set(rules.map(r => r.jurisdiction.country_code)).size,
-    records_missing_source_name: evidenceMetrics.missing_name,
-    records_missing_source_url: evidenceMetrics.missing_url,
-    invalid_evidence_records: evidenceMetrics.invalid
+  const report: ReconciliationReport['measured'] = {
+    physical_raw_records: 0,
+    accepted_records: rules.length,
+    rejected_records: 0,
+    duplicate_rule_ids: 0,
+    records_missing_source_name: 0,
+    records_missing_source_url: 0,
+    invalid_evidence_records: 0,
+    records_missing_required_fields: 0,
+    jurisdictions_count: 0,
+    total_canonical_rules: rules.length,
+    dataset_breakdown: {}
   };
 
+  const idMap = new Map<string, number>();
+  rules.forEach(r => idMap.set(r.rule_id, (idMap.get(r.rule_id) || 0) + 1));
+  idMap.forEach(count => { if (count > 1) report.duplicate_rule_ids += (count - 1); });
+
+  const jurisdictions = new Set(rules.map(r => r.jurisdiction.country_code));
+  report.jurisdictions_count = jurisdictions.size;
+
+  const datasets = [
+    { name: 'HOLIDAYS', data: Object.values(DATA_REGISTRY.HOLIDAYS).flat() },
+    { name: 'REGIONAL_INTELLIGENCE', data: DATA_REGISTRY.REGIONAL_INTELLIGENCE },
+    { name: 'STUDENT_INTEL_EXTRA', data: DATA_REGISTRY.STUDENT_INTEL_EXTRA },
+    { name: 'STUDY_INSTITUTIONAL_TIMING', data: DATA_REGISTRY.STUDY_INSTITUTIONAL_TIMING },
+    { name: 'CORPORATE_INTELLIGENCE', data: DATA_REGISTRY.CORPORATE_INTELLIGENCE },
+    { name: 'CORPORATE_TRAVEL_INTEL', data: DATA_REGISTRY.CORPORATE_TRAVEL_INTELLIGENCE_DATA },
+    { name: 'BANKING', data: DATA_REGISTRY.BANKING_INTELLIGENCE_DATA },
+    { name: 'MARKETS', data: DATA_REGISTRY.CORPORATE_MARKET_DEPTH_ADDITIONS },
+    { name: 'CUSTOMS', data: DATA_REGISTRY.CUSTOMS_INTELLIGENCE_DATA },
+    { name: 'STUDENT_RISK', data: DATA_REGISTRY.STUDENT_RISK_DATA },
+    { name: 'GLOBAL_EXPANSION', data: DATA_REGISTRY.OPERATIONAL_GLOBAL_EXPANSION }
+  ];
+
+  datasets.forEach(set => {
+    const raw = set.data?.length || 0;
+    const accepted = rules.filter(r => r.source_dataset === set.name);
+    const rejected: string[] = [];
+
+    // Instrumented validation per dataset
+    set.data?.forEach((item: any) => {
+      const id = item.id || item.name || "UNNAMED";
+      const req = validateRequiredFields(item);
+      if (!req.valid) {
+        report.records_missing_required_fields++;
+        rejected.push(`${id}: ${req.issues.join(', ')}`);
+      }
+    });
+
+    report.physical_raw_records += raw;
+    report.dataset_breakdown[set.name] = {
+      raw,
+      accepted: accepted.length,
+      rejected: rejected.length,
+      reasons: rejected.sort()
+    };
+  });
+
+  report.rejected_records = Object.values(report.dataset_breakdown).reduce((a, b) => a + b.rejected, 0);
+
+  // Evidence deficiencies on accepted rules
+  rules.forEach(r => {
+    if (!r.evidence.source_name) report.records_missing_source_name++;
+    if (!r.evidence.source_url) report.records_missing_source_url++;
+    if (!validateProvenance(r.evidence).valid) report.invalid_evidence_records++;
+  });
+
   return {
-    timestamp: new Date().toISOString(),
-    measured
+    timestamp: "RECONCILIATION_REPORT_STABLE", // Deterministic timestamp for comparison
+    measured: report
   };
 }

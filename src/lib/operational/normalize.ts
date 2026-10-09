@@ -19,16 +19,18 @@ export function validateProvenance(evidence: SourceEvidence | undefined): { vali
     return { valid: false, issues: ["Missing source evidence"] };
   }
 
-  if (typeof evidence.source_name !== "string" || evidence.source_name.trim().length === 0) {
+  const name = String(evidence.source_name ?? '').trim();
+  if (name.length === 0) {
     issues.push("Missing source name");
   }
 
-  if (typeof evidence.source_url !== "string" || evidence.source_url.trim().length === 0) {
+  const url = String(evidence.source_url ?? '').trim();
+  if (url.length === 0) {
     issues.push("Missing source URL");
   } else {
     try {
-      const url = new URL(evidence.source_url);
-      if (url.protocol !== "https:" && url.protocol !== "http:") {
+      const parsed = new URL(url);
+      if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
         issues.push("Unsupported source URL protocol");
       }
     } catch {
@@ -46,7 +48,7 @@ export function validateProvenance(evidence: SourceEvidence | undefined): { vali
  * Maps the internal rule kind to the public TemporalKind.
  * Does not infer recurrence from a date alone.
  */
-function mapTemporalKind(rule: HolidayRule): TemporalKind {
+export function mapTemporalKind(rule: HolidayRule): TemporalKind {
   switch (rule.kind) {
     case "fixed":
     case "nth":
@@ -78,6 +80,16 @@ function generateRuleId(cc: string, rule: HolidayRule): string {
   return `RULE_${cc}_${cleanName}_${fingerprint}`;
 }
 
+/**
+ * Validates core identity fields.
+ */
+export function validateRequiredFields(rule: any): { valid: boolean; issues: string[] } {
+  const issues: string[] = [];
+  if (!rule.name) issues.push("Missing name");
+  if (!rule.kind && !rule.temporal_kind) issues.push("Missing temporal definition");
+  return { valid: issues.length === 0, issues };
+}
+
 export function getCanonicalRules(): CanonicalRule[] {
   const rules: CanonicalRule[] = [];
 
@@ -87,7 +99,6 @@ export function getCanonicalRules(): CanonicalRule[] {
       if (!rule || !rule.name) return;
       const rule_id = generateRuleId(cc, rule);
       
-      // Attempt to find a representative date for the canonical listing
       let date = expandRecurrence(rule, 2026);
       if (!date && rule.kind === 'dated' && rule.dates) {
         const availableDates = Object.values(rule.dates);
@@ -96,12 +107,13 @@ export function getCanonicalRules(): CanonicalRule[] {
 
       if (!date) return;
 
-      // Honesty: Missing evidence is represented by null source_name.
-      // No manufactured fallback.
       const evidence: SourceEvidence = rule.evidence ?? {
         source_name: null,
         source_url: ""
       };
+
+      // Honesty: Force 'unsourced' if evidence name is missing, regardless of provided tier.
+      const confidence = (evidence.source_name) ? (rule.confidence || 'medium') : 'unsourced';
 
       const defaultAdvice = "Public holiday. Expect government office and bank closures.";
 
@@ -119,7 +131,7 @@ export function getCanonicalRules(): CanonicalRule[] {
         purpose_relevance: rule.purpose_relevance || ["travel", "business", "study", "workforce", "logistics"],
         temporal_kind: mapTemporalKind(rule),
         state: rule.status || 'confirmed',
-        confidence: rule.confidence || 'medium',
+        confidence,
         evidence,
         rule_definition: rule,
         date,
@@ -137,7 +149,7 @@ export function getCanonicalRules(): CanonicalRule[] {
     });
   });
 
-  // 2. Operational Datasets (Regional, Student, Business policies)
+  // 2. Operational Datasets
   const datasets = [
     { name: 'REGIONAL_INTELLIGENCE', data: DATA_REGISTRY.REGIONAL_INTELLIGENCE },
     { name: 'STUDENT_INTEL_EXTRA', data: DATA_REGISTRY.STUDENT_INTEL_EXTRA },
@@ -165,33 +177,22 @@ export function getCanonicalRules(): CanonicalRule[] {
       if (!obj.jurisdiction || !obj.purpose_relevance) return;
       
       const rule_id = obj.id || obj.name;
-      
       const baseText = obj.summary || obj.consequences?.implication || `${obj.name} policy is in effect.`;
-      const advice = obj.consequences?.advice || {
-        traveler: baseText,
-        study: baseText,
-        corporate: baseText
-      };
-
-      const category = obj.category || (set.name === 'BANKING' ? 'banking' : set.name === 'MARKETS' ? 'market' : 'policy');
-
-      const evidence: SourceEvidence = obj.evidence ?? {
-        source_name: null,
-        source_url: ""
-      };
+      const evidence: SourceEvidence = obj.evidence ?? { source_name: null, source_url: "" };
+      const confidence = (evidence.source_name) ? (obj.confidence || 'high') : 'unsourced';
 
       rules.push({
         ...obj,
         rule_id,
-        category,
+        category: obj.category || 'policy',
         source_dataset: set.name,
         temporal_kind: obj.temporal_kind || 'standing',
         state: obj.state || 'confirmed',
-        confidence: obj.confidence || 'high',
+        confidence,
         evidence,
         consequences: {
           implication: baseText,
-          advice,
+          advice: obj.consequences?.advice || { traveler: baseText, study: baseText, corporate: baseText },
           affected_operations: obj.consequences?.affected_operations || ['admin'],
           severity: obj.consequences?.severity || 'low'
         }

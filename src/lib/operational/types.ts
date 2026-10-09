@@ -143,3 +143,20 @@ export interface OperationalResult {
     now_resolved: string;
   };
 }
+
+export interface ReconciliationReport {
+  timestamp: string;
+  measured: {
+    physical_raw_records: number;
+    accepted_records: number;
+    rejected_records: number;
+    duplicate_rule_ids: number;
+    records_missing_source_name: number;
+    records_missing_source_url: number;
+    invalid_evidence_records: number;
+    records_missing_required_fields: number;
+    jurisdictions_count: number;
+    total_canonical_rules: number;
+    dataset_breakdown: Record<string, { raw: number; accepted: number; rejected: number; reasons: string[] }>;
+  };
+}
