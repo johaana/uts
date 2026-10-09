@@ -87,7 +87,26 @@ export function validateRequiredFields(rule: any): { valid: boolean; issues: str
   const issues: string[] = [];
   if (!rule.name) issues.push("Missing name");
   if (!rule.kind && !rule.temporal_kind) issues.push("Missing temporal definition");
+  if (!rule.jurisdiction?.country_code && !rule.country) issues.push("Missing country/jurisdiction");
   return { valid: issues.length === 0, issues };
+}
+
+/**
+ * Validates an incoming data object against the CanonicalRule schema.
+ */
+export function validateCanonicalRule(data: any): { valid: boolean; issues: string[]; value?: CanonicalRule } {
+  const issues: string[] = [];
+  if (!data.rule_id) issues.push("Missing rule_id");
+  if (!data.name) issues.push("Missing name");
+  if (!data.jurisdiction?.country_code) issues.push("Missing jurisdiction.country_code");
+  if (!data.temporal_kind) issues.push("Missing temporal_kind");
+  if (!data.purpose_relevance || !Array.isArray(data.purpose_relevance)) issues.push("Missing purpose_relevance array");
+  
+  return {
+    valid: issues.length === 0,
+    issues,
+    value: issues.length === 0 ? data as CanonicalRule : undefined
+  };
 }
 
 export function getCanonicalRules(): CanonicalRule[] {
@@ -112,7 +131,7 @@ export function getCanonicalRules(): CanonicalRule[] {
         source_url: ""
       };
 
-      // Honesty: Force 'unsourced' if evidence name is missing, regardless of provided tier.
+      // Honesty: Force 'unsourced' if evidence name is missing.
       const confidence = (evidence.source_name) ? (rule.confidence || 'medium') : 'unsourced';
 
       const defaultAdvice = "Public holiday. Expect government office and bank closures.";

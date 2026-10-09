@@ -4,34 +4,68 @@
  * 
  * PHASE 4: Provides expanded records for UI components while maintaining 
  * the governed Firestore layer as the production source of truth.
- * 
- * STRATEGY: Static-First Resiliency. The engine initializes with the verified 
- * code baseline immediately.
  */
 import { CanonicalRule, DateIntelligenceRecord } from './types';
-import { getCanonicalRules } from './normalize';
+import { getCanonicalRules, validateCanonicalRule } from './normalize';
 import { expandRecurrence } from './engine';
 
 class AuthoritativeEngine {
   private rules: CanonicalRule[] = [];
   private expanded: DateIntelligenceRecord[] = [];
+  private syncDiagnostics = {
+    firestore_fetched: 0,
+    accepted_overrides: 0,
+    rejected_overrides: [] as string[]
+  };
 
   constructor() {
-    // Synchronously load the verified patterns from the code baseline
-    // This guarantees the UI is NEVER empty and avoids Server/Client SDK conflicts.
     this.rules = getCanonicalRules();
   }
 
   /**
-   * Returns the canonical rules. 
+   * Merges published Firestore records into the canonical baseline.
+   * Enforces identity locking (Rule ID + Country + Temporal Kind must match).
    */
+  async syncFromGovernance(publishedRecords: any[]) {
+    this.syncDiagnostics.firestore_fetched = publishedRecords.length;
+    const merged = new Map<string, CanonicalRule>();
+    
+    // 1. Seed with baseline
+    this.rules.forEach(r => merged.set(r.rule_id, r));
+
+    // 2. Apply Overrides
+    publishedRecords.forEach(raw => {
+      const result = validateCanonicalRule(raw);
+      if (!result.valid) {
+        this.syncDiagnostics.rejected_overrides.push(`ID ${raw.rule_id || 'UNKNOWN'}: malformed schema (${result.issues.join(', ')})`);
+        return;
+      }
+
+      const override = result.value!;
+      const baseline = merged.get(override.rule_id);
+
+      if (baseline) {
+        // Identity Integrity Gate: Check for Country/Temporal mismatch
+        const countryMismatch = baseline.jurisdiction.country_code !== override.jurisdiction.country_code;
+        const temporalMismatch = baseline.temporal_kind !== override.temporal_kind;
+
+        if (countryMismatch || temporalMismatch) {
+          this.syncDiagnostics.rejected_overrides.push(`ID ${override.rule_id}: identity conflict (Baseline: ${baseline.jurisdiction.country_code}/${baseline.temporal_kind}, Override: ${override.jurisdiction.country_code}/${override.temporal_kind})`);
+          return;
+        }
+      }
+
+      merged.set(override.rule_id, override);
+      this.syncDiagnostics.accepted_overrides++;
+    });
+
+    this.rules = Array.from(merged.values());
+  }
+
   async getCanonicalRules(): Promise<CanonicalRule[]> {
     return this.rules;
   }
 
-  /**
-   * Returns fully expanded date instances (2026-2029).
-   */
   async getRecords(): Promise<DateIntelligenceRecord[]> {
     const instances: DateIntelligenceRecord[] = [];
     const years = [2026, 2027, 2028, 2029];
@@ -57,15 +91,15 @@ class AuthoritativeEngine {
       }
     });
 
-    this.expanded = instances.sort((a, b) => {
-        if (!a.date || !b.date) return 0;
-        return a.date.localeCompare(b.date);
-    });
-    return this.expanded;
+    return instances.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  }
+
+  getDiagnostics() {
+    return { ...this.syncDiagnostics };
   }
 
   async getStatus() {
-    return { available: true, version: "4.2.1-stable-registry" };
+    return { available: true, version: "4.2.2-stable-aggregator" };
   }
 }
 

@@ -1,12 +1,16 @@
 import { getCanonicalRules, validateProvenance, validateRequiredFields } from './normalize';
 import { DATA_REGISTRY } from './data/registry';
 import { ReconciliationReport } from './types';
+import { getSource } from './source';
 
 /**
  * Performs a deterministic reconciliation of all datasets.
  */
 export function runReconciliation(): ReconciliationReport {
   const rules = getCanonicalRules();
+  const engine = getSource();
+  const diagnostics = engine.getDiagnostics();
+
   const report: ReconciliationReport['measured'] = {
     physical_raw_records: 0,
     accepted_records: rules.length,
@@ -47,7 +51,6 @@ export function runReconciliation(): ReconciliationReport {
     const accepted = rules.filter(r => r.source_dataset === set.name);
     const rejected: string[] = [];
 
-    // Instrumented validation per dataset
     set.data?.forEach((item: any) => {
       const id = item.id || item.name || "UNNAMED";
       const req = validateRequiredFields(item);
@@ -68,7 +71,6 @@ export function runReconciliation(): ReconciliationReport {
 
   report.rejected_records = Object.values(report.dataset_breakdown).reduce((a, b) => a + b.rejected, 0);
 
-  // Evidence deficiencies on accepted rules
   rules.forEach(r => {
     if (!r.evidence.source_name) report.records_missing_source_name++;
     if (!r.evidence.source_url) report.records_missing_source_url++;
@@ -76,7 +78,12 @@ export function runReconciliation(): ReconciliationReport {
   });
 
   return {
-    timestamp: "RECONCILIATION_REPORT_STABLE", // Deterministic timestamp for comparison
-    measured: report
-  };
+    timestamp: "RECONCILIATION_REPORT_STABLE",
+    measured: {
+      ...report,
+      firestore_records_fetched: diagnostics.firestore_fetched,
+      accepted_overrides: diagnostics.accepted_overrides,
+      rejected_overrides_count: diagnostics.rejected_overrides.length,
+    }
+  } as any;
 }
