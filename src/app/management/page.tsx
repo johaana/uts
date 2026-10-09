@@ -46,8 +46,7 @@ import {
   Ban,
   Layers,
   ArrowRight,
-  ExternalLink,
-  Terminal
+  ExternalLink
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -66,7 +65,9 @@ import {
   queryFutureIntel,
   updateAgencyBranding,
   updateAgencyDomains,
-  createSupportRequest
+  createSupportRequest,
+  recordPayout,
+  generateClaimBundle
 } from "./actions";
 import { issuePolicyAuthenticated } from "@/app/international-insurance/orchestrator";
 import { getAsegoPlans } from "@/app/international-insurance/actions";
@@ -137,13 +138,6 @@ export default function ManagementPortalPage() {
   const [newAgencyName, setNewAgencyName] = useState("");
   const [newAgencyEmail, setNewAgencyEmail] = useState("");
   const [isOnboarding, setIsOnboarding] = useState(false);
-
-  // Source Monitor Configuration
-  const sourceMonitors = [
-    { id: 'src_ca', name: 'Canada IRCC (Student Visa)', status: 'changed', diff: '+2 sentences added to proof-of-funds requirement.', lastPing: '10m ago' },
-    { id: 'src_uk', name: 'UK Home Office (Arrival Window)', status: 'stable', diff: null, lastPing: '22m ago' },
-    { id: 'src_in', name: 'Gazette of India (Holiday List)', status: 'stable', diff: null, lastPing: '1h ago' }
-  ];
 
   // Logic to handle email link sign-in
   useEffect(() => {
@@ -477,7 +471,6 @@ export default function ManagementPortalPage() {
                  { id: 'service', label: 'Service Desk', icon: LifeBuoy },
                  { id: 'agencies', label: 'Network', icon: Globe, hidden: portalRole !== 'admin' },
                  { id: 'widgets', label: 'Widget Customization', icon: Palette, hidden: portalRole === 'agency_staff' },
-                 { id: 'team', label: 'My Team', icon: Users, hidden: true },
                ].filter(i => !i.hidden).map((item) => (
                  <button key={item.id} onClick={() => setActiveTab(item.id as any)} className={cn("w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left", activeTab === item.id ? "bg-white/10 text-white font-bold" : "text-[#9AA1C0] hover:bg-white/5")}>
                    <item.icon className={cn("w-4 h-4", activeTab === item.id ? "text-[#E8A33D]" : "text-[#6E7495]")} />
@@ -512,27 +505,6 @@ export default function ManagementPortalPage() {
                                   <Button size="sm" className="bg-red-500 text-white font-bold text-[9px] uppercase tracking-widest px-4 h-8">Verify & Publish</Button>
                                   <Button variant="ghost" size="sm" className="text-[#6E7495] font-bold text-[9px] uppercase tracking-widest h-8">Ignore</Button>
                                </div>
-                            </div>
-                         </Card>
-
-                         <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl space-y-6">
-                            <div className="flex items-center justify-between border-b border-white/5 pb-4">
-                               <h3 className="text-xl font-bold flex items-center gap-2"><RefreshCw className="w-5 h-5 text-[#E8A33D]" /> Automated Source Monitor</h3>
-                               <Badge variant="outline" className="text-[9px] border-green-500/20 text-green-500">3 Sources Tracked</Badge>
-                            </div>
-                            <div className="space-y-4">
-                               {sourceMonitors.map(src => (
-                                 <div key={src.id} className="p-4 bg-white/5 rounded-xl border border-white/5 flex items-center justify-between group hover:border-[#E8A33D]/30 transition-all">
-                                    <div className="space-y-1">
-                                       <p className="text-sm font-bold text-white">{src.name}</p>
-                                       <p className="text-[10px] text-[#6E7495]">{src.status === 'changed' ? src.diff : 'No change detected'}</p>
-                                    </div>
-                                    <div className="text-right space-y-1">
-                                       <Badge className={cn("text-[8px] uppercase", src.status === 'changed' ? "bg-red-500/20 text-red-500" : "bg-green-500/20 text-green-500")}>{src.status}</Badge>
-                                       <p className="text-[8px] font-mono text-[#6E7495] block">{src.lastPing}</p>
-                                    </div>
-                                 </div>
-                               ))}
                             </div>
                          </Card>
 
@@ -954,7 +926,7 @@ export default function ManagementPortalPage() {
 
               {activeTab === 'service' && (
                 <div className="space-y-10 animate-in fade-in slide-in-from-right-4">
-                   <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+                   <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 text-left">
                       <div className="space-y-2">
                         <h2 className="text-3xl font-serif font-bold">Service Desk</h2>
                         <p className="text-[#9AA1C0]">Manage lifecycle events, claims, and policy modifications.</p>
@@ -967,7 +939,7 @@ export default function ManagementPortalPage() {
                    <div className="grid lg:grid-cols-[1fr_380px] gap-10">
                       <div className="space-y-6">
                          {supportRequests?.map((req: any) => (
-                           <Card key={req.id} className="bg-[#171D3A] border-white/10 p-8 space-y-6 hover:border-white/20 transition-all">
+                           <Card key={req.id} className="bg-[#171D3A] border-white/10 p-8 space-y-6 hover:border-white/20 transition-all text-left">
                               <div className="flex items-center justify-between">
                                  <div className="flex gap-3">
                                     <Badge className="bg-white/10 text-white font-bold text-[9px] uppercase">{req.type}</Badge>
@@ -1005,11 +977,11 @@ export default function ManagementPortalPage() {
                       </div>
 
                       <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl h-fit sticky top-28 space-y-8">
-                         <div className="space-y-2">
+                         <div className="space-y-2 text-left">
                            <h3 className="text-xl font-bold font-serif">New Request</h3>
                            <p className="text-xs text-[#9AA1C0]">Initiate a service event for a specific policy.</p>
                          </div>
-                         <form onSubmit={handleSubmitService} className="space-y-6">
+                         <form onSubmit={handleSubmitService} className="space-y-6 text-left">
                             <div className="space-y-1.5">
                                <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Policy Number</Label>
                                <Input placeholder="UTS-12345-6789" value={servicePolicyId} onChange={e => setServicePolicyId(e.target.value)} required className="bg-[#0F1428] border-white/10" />
@@ -1041,7 +1013,7 @@ export default function ManagementPortalPage() {
 
               {activeTab === 'agencies' && portalRole === 'admin' && (
                 <div className="space-y-8 animate-in fade-in slide-in-from-right-4">
-                   <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+                   <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 text-left">
                       <div className="space-y-2">
                          <h2 className="text-3xl font-serif font-bold">Partner Network</h2>
                          <p className="text-[#9AA1C0]">Onboard and manage travel agency distribution partners.</p>
@@ -1051,7 +1023,7 @@ export default function ManagementPortalPage() {
                    <div className="grid lg:grid-cols-[1fr_350px] gap-8">
                       <div className="space-y-4">
                          {allAgencies?.map((agency: any) => (
-                           <Card key={agency.id} className="bg-[#171D3A] border-white/10 p-6 flex flex-col md:flex-row justify-between gap-6 group">
+                           <Card key={agency.id} className="bg-[#171D3A] border-white/10 p-6 flex flex-col md:flex-row justify-between gap-6 group text-left">
                               <div className="space-y-3">
                                  <div className="flex items-center gap-3">
                                     <h4 className="text-xl font-bold text-white">{agency.name}</h4>
@@ -1072,7 +1044,7 @@ export default function ManagementPortalPage() {
                                  {agency.status === 'pending_review' ? (
                                    <Button size="sm" onClick={() => approveAgency(user.uid, agency.id, 0.12)} className="bg-white text-black font-bold h-9 text-[9px] uppercase tracking-widest px-4">Approve (12%)</Button>
                                  ) : (
-                                   <Button variant="ghost" size="sm" onClick={() => handleCreateWidget(agency.id)} className="text-[#4FD1C5] font-bold text-[9px] uppercase tracking-widest">Setup Widget</Button>
+                                   <Button variant="ghost" size="sm" onClick={() => createAgencyWidget(user.uid, agency.id)} className="text-[#4FD1C5] font-bold text-[9px] uppercase tracking-widest">Setup Widget</Button>
                                  )}
                                  <Button variant="ghost" size="sm" onClick={() => suspendAgency(user.uid, agency.id)} className="text-[#6E7495] font-bold text-[9px] uppercase tracking-widest">Suspend</Button>
                               </div>
@@ -1080,7 +1052,7 @@ export default function ManagementPortalPage() {
                          ))}
                       </div>
 
-                      <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl h-fit sticky top-28">
+                      <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl h-fit sticky top-28 text-left">
                          <h3 className="text-xl font-bold mb-6">Onboard New Partner</h3>
                          <form onSubmit={handleCreateAgency} className="space-y-6">
                             <div className="space-y-2">
@@ -1109,7 +1081,7 @@ export default function ManagementPortalPage() {
                       </div>
                    </div>
 
-                   <div className="grid lg:grid-cols-2 gap-8">
+                   <div className="grid lg:grid-cols-2 gap-8 text-left">
                       <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl space-y-8">
                          <div className="flex items-center gap-3 text-[#E8A33D]">
                             <Palette className="w-6 h-6" />
@@ -1149,7 +1121,7 @@ export default function ManagementPortalPage() {
                       </Card>
                    </div>
 
-                   <div className="space-y-6">
+                   <div className="space-y-6 text-left">
                       <div className="flex items-center justify-between">
                          <h3 className="text-xl font-bold font-serif">Active Widgets</h3>
                          <Button size="sm" onClick={() => createAgencyWidget(user.uid, assignedAgencyId!)} className="bg-white text-black font-bold h-9 text-[10px] uppercase tracking-widest px-4"><Plus className="w-3 h-3 mr-2" /> Generate New Key</Button>
@@ -1179,7 +1151,7 @@ export default function ManagementPortalPage() {
                    </div>
 
                    {generatedKey && (
-                      <Card className="bg-green-500/5 border border-green-500/20 p-8 rounded-3xl space-y-4 animate-in fade-in slide-in-from-top-4">
+                      <Card className="bg-green-500/5 border border-green-500/20 p-8 rounded-3xl space-y-4 animate-in fade-in slide-in-from-top-4 text-left">
                          <div className="flex items-center gap-3 text-green-500">
                             <ShieldCheck className="w-6 h-6" />
                             <p className="font-bold">New Security Key Generated</p>
