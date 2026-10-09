@@ -466,7 +466,7 @@ export default function ManagementPortalPage() {
                          <div className="space-y-4">
                             <div className="space-y-1.5">
                                <Label className="text-[9px] uppercase font-bold text-[#6E7495]">Jurisdiction</Label>
-                               <select className="w-full bg-[#0F1428] border border-white/10 rounded-xl h-10 px-3 text-sm" value={planSearch.country} onChange={e => setPlanSearch({...planSearch, country: e.target.value})}>
+                               <select className="w-full bg-[#0F1428] border border-white/10 rounded-xl h-10 px-3 text-sm text-white" value={planSearch.country} onChange={e => setPlanSearch({...planSearch, country: e.target.value})}>
                                   {Object.entries(COUNTRY_LABELS).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
                                </select>
                             </div>
@@ -681,7 +681,7 @@ export default function ManagementPortalPage() {
                             </div>
                             <div className="space-y-2">
                                <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Nominee Relation</Label>
-                               <select className="w-full bg-[#0F1428] border border-white/10 rounded-md h-10 px-3 text-sm outline-none" value={salesFormData.nomineeRelation} onChange={e => setSalesFormData({...salesFormData, nomineeRelation: e.target.value})}>
+                               <select className="w-full bg-[#0F1428] border border-white/10 rounded-md h-10 px-3 text-sm outline-none text-white" value={salesFormData.nomineeRelation} onChange={e => setSalesFormData({...salesFormData, nomineeRelation: e.target.value})}>
                                   <option>Spouse</option>
                                   <option>Parent</option>
                                   <option>Sibling</option>
@@ -848,11 +848,11 @@ export default function ManagementPortalPage() {
                          <form onSubmit={handleCreateAgency} className="space-y-6">
                             <div className="space-y-2">
                                <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Agency Name</Label>
-                               <Input placeholder="X-Stream Travel" value={newAgencyName} onChange={e => setNewAgencyName(e.target.value)} required className="bg-[#0F1428] border-white/10" />
+                               <Input placeholder="X-Stream Travel" value={newAgencyName} onChange={setNewAgencyName} required className="bg-[#0F1428] border-white/10" />
                             </div>
                             <div className="space-y-2">
                                <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Email</Label>
-                               <Input type="email" placeholder="admin@partner.com" value={newAgencyEmail} onChange={e => setNewAgencyEmail(e.target.value)} required className="bg-[#0F1428] border-white/10" />
+                               <Input type="email" placeholder="admin@partner.com" value={newAgencyEmail} onChange={setNewAgencyEmail} required className="bg-[#0F1428] border-white/10" />
                             </div>
                             <Button type="submit" disabled={isOnboarding} className="w-full bg-[#E8A33D] text-black font-bold h-12 rounded-xl">
                                {isOnboarding ? <Loader2 className="animate-spin" /> : "Initiate"}
