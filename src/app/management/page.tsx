@@ -35,7 +35,11 @@ import {
   MapPin,
   Download,
   FileUp,
-  Wallet
+  Wallet,
+  Globe2,
+  Settings2,
+  Trash2,
+  Check
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -53,7 +57,9 @@ import {
   queryFutureIntel,
   updateAgencyBranding,
   createSupportRequest,
-  updateSupportRequestStatus
+  updateSupportRequestStatus,
+  updateAgencyDomains,
+  updateAgencyCommission
 } from "./actions";
 import { issuePolicyAuthenticated, getQuotesAuthenticated } from "@/app/international-insurance/orchestrator";
 import type { NormalizedPlan } from "@/app/international-insurance/actions";
@@ -125,6 +131,11 @@ export default function ManagementPortalPage() {
   const [newAgencyName, setNewAgencyName] = useState("");
   const [newAgencyEmail, setNewAgencyEmail] = useState("");
   const [isOnboarding, setIsOnboarding] = useState(false);
+
+  // Network Domain Editing
+  const [editingDomainsId, setEditingDomainsId] = useState<string | null>(null);
+  const [newDomain, setNewDomain] = useState("");
+  const [isUpdatingDomains, setIsUpdatingDomains] = useState(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && isSignInWithEmailLink(auth, window.location.href)) {
@@ -325,6 +336,44 @@ export default function ManagementPortalPage() {
       setNewAgencyEmail("");
     } finally {
       setIsOnboarding(false);
+    }
+  };
+
+  const handleAddDomain = async (agency: any) => {
+    if (!user || !newDomain) return;
+    setIsUpdatingDomains(true);
+    try {
+      const token = await user.getIdToken();
+      const current = agency.allowedDomains || [];
+      await updateAgencyDomains(token, agency.id, [...current, newDomain]);
+      setNewDomain("");
+      toast({ title: "Domain Whitelist Updated" });
+    } finally {
+      setIsUpdatingDomains(false);
+    }
+  };
+
+  const handleRemoveDomain = async (agency: any, domain: string) => {
+    if (!user) return;
+    setIsUpdatingDomains(true);
+    try {
+      const token = await user.getIdToken();
+      const current = agency.allowedDomains || [];
+      await updateAgencyDomains(token, agency.id, current.filter((d: string) => d !== domain));
+      toast({ title: "Domain Removed" });
+    } finally {
+      setIsUpdatingDomains(false);
+    }
+  };
+
+  const handleUpdateCommission = async (agencyId: string, rate: number) => {
+    if (!user) return;
+    try {
+      const token = await user.getIdToken();
+      await updateAgencyCommission(token, agencyId, rate);
+      toast({ title: "Commission Rate Updated" });
+    } catch (e) {
+      toast({ title: "Error", description: "Invalid rate. Must be between 0 and 1.", variant: "destructive" });
     }
   };
 
@@ -811,51 +860,84 @@ export default function ManagementPortalPage() {
                 <div className="space-y-8 animate-in fade-in slide-in-from-right-4">
                    <div className="space-y-2 text-left">
                       <h2 className="text-3xl font-serif font-bold">Partner Network</h2>
-                      <p className="text-[#9AA1C0]">Manage travel agency distribution partners.</p>
+                      <p className="text-[#9AA1C0]">Manage travel agency distribution partners and jurisdictional whitelists.</p>
                    </div>
 
                    <div className="grid lg:grid-cols-[1fr_350px] gap-8">
                       <div className="space-y-4">
                          {allAgencies?.map((agency: any) => (
-                           <Card key={agency.id} className="bg-[#171D3A] border-white/10 p-6 flex flex-col md:flex-row justify-between gap-6 text-left">
-                              <div className="space-y-3">
-                                 <div className="flex items-center gap-3">
-                                    <h4 className="text-xl font-bold text-white">{agency.name}</h4>
-                                    <Badge className={cn(
-                                      "text-[9px] uppercase font-bold",
-                                      agency.status === 'active' ? "bg-green-500/10 text-green-500" : "bg-yellow-500/10 text-yellow-500"
-                                    )}>{agency.status?.replace('_', ' ')}</Badge>
+                           <Card key={agency.id} className="bg-[#171D3A] border-white/10 p-8 space-y-8 text-left">
+                              <div className="flex flex-col md:flex-row justify-between items-start gap-6">
+                                 <div className="space-y-3">
+                                    <div className="flex items-center gap-3">
+                                       <h4 className="text-2xl font-bold text-white">{agency.name}</h4>
+                                       <Badge className={cn(
+                                         "text-[9px] uppercase font-bold",
+                                         agency.status === 'active' ? "bg-green-500/10 text-green-500" : "bg-yellow-500/10 text-yellow-500"
+                                       )}>{agency.status?.replace('_', ' ')}</Badge>
+                                    </div>
+                                    <p className="text-[11px] font-mono text-[#6E7495] uppercase tracking-widest">{agency.contactEmail} · {agency.id}</p>
                                  </div>
-                                 <div className="flex flex-wrap gap-6 text-[10px] font-mono text-[#6E7495]">
-                                    <span className="flex items-center gap-1.5"><DollarSign className="w-3 h-3" /> Commission: {(agency.commissionRate * 100).toFixed(1)}%</span>
-                                    <span className="flex items-center gap-1.5"><Globe className="w-3 h-3" /> Domains: {agency.allowedDomains?.length || 0}</span>
+                                 <div className="flex gap-2">
+                                    {agency.status === 'pending_review' ? (
+                                       <Button onClick={() => approveAgency(user.uid, agency.id, 0.12)} className="bg-white text-black font-bold h-10 px-6 rounded-xl">Approve</Button>
+                                    ) : (
+                                       <Button variant="outline" onClick={() => setEditingDomainsId(editingDomainsId === agency.id ? null : agency.id)} className="border-white/10 hover:bg-white/5 text-[10px] uppercase font-bold h-10 rounded-xl">
+                                          <Settings2 className="w-3.5 h-3.5 mr-2" /> Permissions
+                                       </Button>
+                                    )}
+                                    <Button variant="ghost" onClick={() => suspendAgency(user.uid, agency.id)} className="text-[#6E7495] hover:text-red-500 font-bold text-[9px] uppercase"><Ban className="w-3 h-3 mr-1" /> Suspend</Button>
                                  </div>
                               </div>
-                              <div className="flex items-end gap-2">
-                                 {agency.status === 'pending_review' ? (
-                                   <Button size="sm" onClick={() => approveAgency(user.uid, agency.id, 0.12)} className="bg-white text-black font-bold h-9 text-[9px] uppercase px-4">Approve</Button>
-                                 ) : (
-                                   <Button variant="ghost" size="sm" onClick={() => createAgencyWidget(user.uid, agency.id)} className="text-[#4FD1C5] font-bold text-[9px] uppercase">Setup Widget</Button>
-                                 )}
-                                 <Button variant="ghost" size="sm" onClick={() => suspendAgency(user.uid, agency.id)} className="text-[#6E7495] font-bold text-[9px] uppercase">Suspend</Button>
-                              </div>
+
+                              {editingDomainsId === agency.id && (
+                                <div className="pt-8 border-t border-white/5 space-y-8 animate-in slide-in-from-top-2">
+                                   <div className="grid md:grid-cols-2 gap-10">
+                                      <div className="space-y-4">
+                                         <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Authorized Domains</Label>
+                                         <div className="flex gap-2">
+                                            <Input placeholder="agency-site.com" value={newDomain} onChange={e => setNewDomain(e.target.value)} className="bg-[#0F1428] border-white/10 h-11" />
+                                            <Button onClick={() => handleAddDomain(agency)} disabled={isUpdatingDomains || !newDomain} className="bg-[#4FD1C5] text-[#0F1428] h-11 px-4"><Plus className="w-4 h-4" /></Button>
+                                         </div>
+                                         <div className="flex flex-wrap gap-2">
+                                            {agency.allowedDomains?.map((d: string) => (
+                                               <Badge key={d} variant="secondary" className="bg-white/5 text-white pr-1 py-1">
+                                                  {d} <button onClick={() => handleRemoveDomain(agency, d)} className="ml-1.5 p-1 hover:text-red-500 transition-colors"><Trash2 className="w-3 h-3" /></button>
+                                               </Badge>
+                                            ))}
+                                            {!agency.allowedDomains?.length && <p className="text-xs text-[#6E7495] italic">No domains whitelisted. Widget will not load.</p>}
+                                         </div>
+                                      </div>
+                                      <div className="space-y-4">
+                                         <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Commission Rate</Label>
+                                         <div className="flex items-center gap-4">
+                                            <Input type="number" step="0.01" defaultValue={agency.commissionRate} onBlur={e => handleUpdateCommission(agency.id, parseFloat(e.target.value))} className="bg-[#0F1428] border-white/10 h-11 w-24 text-center font-mono" />
+                                            <p className="text-sm text-[#9AA1C0] leading-tight">Fixed decimal rate. <br/> (e.g., 0.12 = 12%)</p>
+                                         </div>
+                                      </div>
+                                   </div>
+                                </div>
+                              )}
                            </Card>
                          ))}
                       </div>
 
-                      <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl h-fit sticky top-28 text-left">
-                         <h3 className="text-xl font-bold mb-6">Onboard Partner</h3>
+                      <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl h-fit sticky top-28 text-left space-y-6">
+                         <div className="space-y-2">
+                           <h3 className="text-xl font-bold font-serif">Onboard Partner</h3>
+                           <p className="text-xs text-[#9AA1C0]">Invite a new agency to the network.</p>
+                         </div>
                          <form onSubmit={handleCreateAgency} className="space-y-6">
                             <div className="space-y-2">
                                <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Agency Name</Label>
-                               <Input placeholder="X-Stream Travel" value={newAgencyName} onChange={setNewAgencyName} required className="bg-[#0F1428] border-white/10" />
+                               <Input placeholder="X-Stream Travel" value={newAgencyName} onChange={e => setNewAgencyName(e.target.value)} required className="bg-[#0F1428] border-white/10" />
                             </div>
                             <div className="space-y-2">
-                               <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Email</Label>
-                               <Input type="email" placeholder="admin@partner.com" value={newAgencyEmail} onChange={setNewAgencyEmail} required className="bg-[#0F1428] border-white/10" />
+                               <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Lead Professional Email</Label>
+                               <Input type="email" placeholder="admin@partner.com" value={newAgencyEmail} onChange={e => setNewAgencyEmail(e.target.value)} required className="bg-[#0F1428] border-white/10" />
                             </div>
                             <Button type="submit" disabled={isOnboarding} className="w-full bg-[#E8A33D] text-black font-bold h-12 rounded-xl">
-                               {isOnboarding ? <Loader2 className="animate-spin" /> : "Initiate"}
+                               {isOnboarding ? <Loader2 className="animate-spin" /> : "Initiate Onboarding"}
                             </Button>
                          </form>
                       </Card>

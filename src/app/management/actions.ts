@@ -208,6 +208,21 @@ export async function updateAgencyDomains(sessionToken: string, agencyId: string
   }
 }
 
+export async function updateAgencyCommission(sessionToken: string, agencyId: string, rate: number) {
+  try {
+    await requireAdmin(sessionToken);
+    if (!isValidRate(rate)) throw new Error('VALIDATION_ERROR: Invalid commission rate.');
+    
+    await adminDb.collection('agencies').doc(agencyId).update({
+      commissionRate: Number(rate.toFixed(4)),
+      updatedAt: FieldValue.serverTimestamp()
+    });
+    return { success: true };
+  } catch (error: any) {
+    return { success: false, error: safeError(error) };
+  }
+}
+
 export async function approveAgency(sessionToken: string, agencyId: string, commissionRate: number) {
   try {
     await requireAdmin(sessionToken);
