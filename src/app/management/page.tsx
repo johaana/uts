@@ -829,27 +829,25 @@ export default function ManagementPortalPage() {
                       </div>
                    </Card>
 
-                   {portalRole === 'admin' && (
-                     <Card className="bg-[#171D3A] border border-dashed border-[#E8A33D]/20 p-8 rounded-3xl space-y-6">
-                        <div className="space-y-2">
-                           <h3 className="text-xl font-bold flex items-center gap-2"><DollarSign className="w-5 h-5 text-[#E8A33D]" /> Settle Outstanding Commissions</h3>
-                           <p className="text-xs text-[#9AA1C0]">Record a bulk payout for processed transactions.</p>
-                        </div>
-                        <div className="flex flex-col md:flex-row gap-4 items-end">
-                           <div className="flex-1 space-y-1.5">
-                              <Label className="text-[9px] uppercase font-bold text-[#6E7495]">Payment Reference (UTR / TxID)</Label>
-                              <Input placeholder="UTR12345678" value={payoutRef} onChange={e => setPayoutRef(e.target.value)} className="bg-[#0F1428] border-white/10 h-12" />
-                           </div>
-                           <Button 
-                             onClick={() => handleSettlePayouts("SELECTED_AGENCY", realPolicies?.map((p: any) => p.id) || [])}
-                             disabled={isSettling || !payoutRef} 
-                             className="bg-[#E8A33D] text-black font-bold h-12 px-10 rounded-xl"
-                           >
-                              {isSettling ? <Loader2 className="animate-spin" /> : "Mark as Paid"}
-                           </Button>
-                        </div>
-                     </Card>
-                   )}
+                   <Card className="bg-[#171D3A] border border-dashed border-[#E8A33D]/20 p-8 rounded-3xl space-y-6">
+                      <div className="space-y-2">
+                         <h3 className="text-xl font-bold flex items-center gap-2"><DollarSign className="w-5 h-5 text-[#E8A33D]" /> Settle Outstanding Commissions</h3>
+                         <p className="text-xs text-[#9AA1C0]">Record a bulk payout for processed transactions.</p>
+                      </div>
+                      <div className="flex flex-col md:flex-row gap-4 items-end">
+                         <div className="flex-1 space-y-1.5">
+                            <Label className="text-[9px] uppercase font-bold text-[#6E7495]">Payment Reference (UTR / TxID)</Label>
+                            <Input placeholder="UTR12345678" value={payoutRef} onChange={e => setPayoutRef(e.target.value)} className="bg-[#0F1428] border-white/10 h-12" />
+                         </div>
+                         <Button 
+                           onClick={() => handleSettlePayouts("SELECTED_AGENCY", realPolicies?.map((p: any) => p.id) || [])}
+                           disabled={isSettling || !payoutRef} 
+                           className="bg-[#E8A33D] text-black font-bold h-12 px-10 rounded-xl"
+                         >
+                            {isSettling ? <Loader2 className="animate-spin" /> : "Mark as Paid"}
+                         </Button>
+                      </div>
+                   </Card>
                 </div>
               )}
 
@@ -983,7 +981,7 @@ export default function ManagementPortalPage() {
                               </ul>
                            </div>
                            <div className="p-10 border-2 border-dashed border-white/10 rounded-[32px] bg-white/[0.02] text-center space-y-6">
-                              <FileBox className="w-12 h-12 text-[#9AA1C0] mx-auto opacity-40" />
+                              <FileBox className="w-12 h-12 text-[#6E7495] mx-auto opacity-40" />
                               <div className="space-y-2">
                                  <p className="font-bold text-white">Upload Group Manifest</p>
                                  <p className="text-xs text-[#9AA1C0]">Supported formats: .CSV, .XLSX (Max 100 travelers)</p>
@@ -1026,26 +1024,24 @@ export default function ManagementPortalPage() {
                                  <h4 className="text-xl font-bold text-white">{req.subject}</h4>
                                  <p className="text-sm text-[#9AA1C0] leading-relaxed">"{req.message}"</p>
                               </div>
-                              {portalRole === 'admin' && req.status === 'open' && (
-                                <div className="pt-6 border-t border-white/5 flex gap-3">
-                                   <Button 
-                                     onClick={() => handleResolveRequest(req.id, 'resolved')}
-                                     disabled={isResolving === req.id}
-                                     className="bg-[#4FD1C5] text-[#0F1428] font-bold text-[10px] uppercase tracking-widest h-10 px-6 rounded-xl"
-                                   >
-                                      {isResolving === req.id ? <Loader2 className="animate-spin" /> : "Approve & Settle"}
-                                   </Button>
-                                   <Button 
-                                     onClick={() => handleDownloadBundle(req.id)}
-                                     disabled={isBundling === req.id}
-                                     variant="outline" 
-                                     className="border-white/10 font-bold text-[10px] uppercase tracking-widest h-10 px-6 rounded-xl"
-                                   >
-                                      {isBundling === req.id ? <Loader2 className="animate-spin" /> : <Download className="w-3.5 h-3.5 mr-2" />}
-                                      Download Case File
-                                   </Button>
-                                </div>
-                              )}
+                              <div className="pt-6 border-t border-white/5 flex gap-3">
+                                 <Button 
+                                   onClick={() => handleResolveRequest(req.id, 'resolved')}
+                                   disabled={isResolving === req.id}
+                                   className="bg-[#4FD1C5] text-[#0F1428] font-bold text-[10px] uppercase tracking-widest h-10 px-6 rounded-xl"
+                                 >
+                                    {isResolving === req.id ? <Loader2 className="animate-spin" /> : "Approve & Settle"}
+                                 </Button>
+                                 <Button 
+                                   onClick={() => handleDownloadBundle(req.id)}
+                                   disabled={isBundling === req.id}
+                                   variant="outline" 
+                                   className="border-white/10 font-bold text-[10px] uppercase tracking-widest h-10 px-6 rounded-xl"
+                                 >
+                                    {isBundling === req.id ? <Loader2 className="animate-spin" /> : <Download className="w-3.5 h-3.5 mr-2" />}
+                                    Download Case File
+                                 </Button>
+                              </div>
                            </Card>
                          ))}
                          {(!supportRequests || supportRequests.length === 0) && (
