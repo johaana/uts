@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
@@ -17,7 +18,6 @@ import {
   Loader2,
   Lock,
   LogOut,
-  AlertCircle,
   Globe,
   RefreshCw,
   Copy,
@@ -30,12 +30,12 @@ import {
   TrendingUp,
   Palette,
   Ban,
-  Wallet,
   Settings2,
   Trash2,
   Download,
-  FileUp,
-  MapPin
+  AlertCircle,
+  ChevronDown,
+  ChevronUp
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -74,6 +74,7 @@ export default function ManagementPortalPage() {
   const [portalRole, setPortalRole] = useState<'admin' | 'agency_owner' | 'agency_staff' | null>(null);
   const [assignedAgencyId, setAssignedAgencyId] = useState<string | null>(null);
   const [agencyData, setAgencyData] = useState<any>(null);
+  const [isSyncing, setIsSyncing] = useState(false);
   
   const [loginEmail, setLoginEmail] = useState("");
   const [isSendingLink, setIsSendingLink] = useState(false);
@@ -148,29 +149,44 @@ export default function ManagementPortalPage() {
     }
   }, [auth, toast]);
 
-  useEffect(() => {
-    if (user && db) {
+  const resolvePermissions = async () => {
+    if (!user || !db) return;
+    setIsSyncing(true);
+    try {
+      const result = await user.getIdTokenResult(true);
+      const role = result.claims.role as any;
+      const aId = result.claims.agencyId as any;
+      
+      if (role) setPortalRole(role);
+      if (aId) setAssignedAgencyId(aId);
+
       const userRef = doc(db, "users", user.uid);
-      getDoc(userRef).then(snap => {
-        if (snap.exists()) {
-          const data = snap.data();
-          setPortalRole(data.role);
-          setAssignedAgencyId(data.agencyId);
-          if (data.agencyId) {
-            getDoc(doc(db, "agencies", data.agencyId)).then(aSnap => {
-                if (aSnap.exists()) {
-                    const aData = aSnap.data();
-                    setAgencyData(aData);
-                    if (aData.brandColor) setCustomColor(aData.brandColor);
-                }
-            });
+      const snap = await getDoc(userRef);
+      if (snap.exists()) {
+        const data = snap.data();
+        setPortalRole(data.role);
+        setAssignedAgencyId(data.agencyId);
+        if (data.agencyId) {
+          const aSnap = await getDoc(doc(db, "agencies", data.agencyId));
+          if (aSnap.exists()) {
+              const aData = aSnap.data();
+              setAgencyData(aData);
+              if (aData.brandColor) setCustomColor(aData.brandColor);
           }
         }
-      });
+      }
+      toast({ title: "Permissions Synchronized" });
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
+  useEffect(() => {
+    if (user && db) {
+      resolvePermissions();
     }
   }, [user, db]);
 
-  // Synchronize Radar with Authoritative Engine
   useEffect(() => {
     const fetchRadar = async () => {
       const source = getSource();
@@ -430,7 +446,7 @@ export default function ManagementPortalPage() {
                     <form onSubmit={handleLogin} className="space-y-6">
                        <div className="space-y-2 text-left">
                           <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Professional Email</Label>
-                          <Input type="email" placeholder="name@agency.com" required value={loginEmail} onChange={e => setLoginEmail(e.target.value)} className="h-14 bg-[#0F1428] border-white/10" />
+                          <Input type="email" placeholder="name@agency.com" required value={loginEmail} onChange={e => setLoginEmail(e.currentTarget.value)} className="h-14 bg-[#0F1428] border-white/10" />
                        </div>
                        <Button type="submit" disabled={isSendingLink} className="w-full h-14 bg-[#E8A33D] text-black font-bold">
                           {isSendingLink ? <Loader2 className="animate-spin" /> : "Request Access"}
@@ -453,9 +469,12 @@ export default function ManagementPortalPage() {
           
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b border-white/5 pb-8 text-left">
             <div className="space-y-2">
-              <div className="flex items-center gap-2 text-[#4FD1C5]">
-                <ShieldCheck className="w-4 h-4" />
-                <span className="text-[10px] font-mono font-bold uppercase tracking-[0.3em]">{portalRole?.toUpperCase()} Command Center</span>
+              <div className="flex items-center gap-3">
+                <ShieldCheck className="w-4 h-4 text-[#4FD1C5]" />
+                <span className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-[#4FD1C5]">{portalRole?.toUpperCase()} Command Center</span>
+                <button onClick={resolvePermissions} disabled={isSyncing} className="ml-2 p-1 hover:bg-white/5 rounded-full transition-all">
+                  <RefreshCw className={cn("w-3 h-3 text-[#6E7495]", isSyncing && "animate-spin")} />
+                </button>
               </div>
               <h1 className="text-4xl md:text-5xl font-serif font-bold text-white uppercase tracking-tighter">Network Alpha</h1>
               <p className="text-[#9AA1C0] font-medium">{user.email} {agencyData ? `· ${agencyData.name}` : ''}</p>
@@ -604,68 +623,83 @@ export default function ManagementPortalPage() {
                       </div>
                    </div>
 
-                   <Card className="bg-[#171D3A] border-white/10 rounded-3xl overflow-hidden text-white">
-                      <table className="w-full text-left text-sm">
-                        <thead className="bg-white/5 text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">
-                          <tr>
-                            <th className="px-8 py-5">Traveler / Reference</th>
-                            <th className="px-8 py-5">Status</th>
-                            <th className="px-8 py-5">Premium</th>
-                            <th className="px-8 py-5">Settlement</th>
-                            <th className="px-8 py-5">Action</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-white/5">
-                           {realPolicies?.map((p: any) => (
-                             <React.Fragment key={p.id}>
-                             <tr className="hover:bg-white/[0.02] transition-colors">
-                                <td className="px-8 py-6">
-                                  <p className="font-bold">{p.travelerName}</p>
-                                  <p className="font-mono text-[10px] text-[#6E7495]">{p.policyNumber || 'PENDING'}</p>
-                                </td>
-                                <td className="px-8 py-6">
-                                  <Badge variant="outline" className="text-[9px] uppercase border-white/10">{p.status}</Badge>
-                                </td>
-                                <td className="px-8 py-6 font-bold">₹{p.premiumAmount?.toLocaleString()}</td>
-                                <td className="px-8 py-6">
-                                  {p.payoutStatus === 'paid' ? (
-                                    <span className="text-[10px] text-[#4FD1C5] font-bold uppercase flex items-center gap-1.5"><CheckCircle className="w-3 h-3" /> Settled</span>
-                                  ) : (
-                                    <span className="text-[10px] text-yellow-500 font-bold uppercase flex items-center gap-1.5"><Clock className="w-3 h-3" /> In Pipeline</span>
-                                  )}
-                                </td>
-                                <td className="px-8 py-6">
-                                   <button onClick={() => setExpandedPolicyId(expandedPolicyId === p.id ? null : p.id)} className="text-[#6E7495] font-bold text-[9px] uppercase hover:text-white transition-colors">Audit</button>
-                                </td>
-                             </tr>
-                             {expandedPolicyId === p.id && (
-                               <tr>
-                                 <td colSpan={5} className="px-8 py-6 bg-white/[0.01]">
-                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-                                       <div className="space-y-1">
-                                          <p className="text-[8px] font-bold text-[#6E7495] uppercase">Commission Rate</p>
-                                          <p className="text-xs font-mono">{(p.commissionRateAtSale * 100).toFixed(2)}%</p>
-                                       </div>
-                                       <div className="space-y-1">
-                                          <p className="text-[8px] font-bold text-[#6E7495] uppercase">Partner Share</p>
-                                          <p className="text-xs font-mono">₹{p.commissionAmount?.toFixed(2)}</p>
-                                       </div>
-                                       <div className="space-y-1">
-                                          <p className="text-[8px] font-bold text-[#6E7495] uppercase">Utsavs Share</p>
-                                          <p className="text-xs font-mono">₹{p.utsavsShareAmount?.toFixed(2)}</p>
-                                       </div>
-                                       <div className="space-y-1">
-                                          <p className="text-[8px] font-bold text-[#6E7495] uppercase">Transaction ID</p>
-                                          <p className="text-[9px] font-mono break-all">{p.transactionId}</p>
-                                       </div>
-                                    </div>
-                                 </td>
+                   <Card className="bg-[#171D3A] border-white/10 rounded-3xl overflow-hidden text-white min-h-[400px]">
+                      {realPolicies && realPolicies.length > 0 ? (
+                        <table className="w-full text-left text-sm">
+                          <thead className="bg-white/5 text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">
+                            <tr>
+                              <th className="px-8 py-5">Traveler / Reference</th>
+                              <th className="px-8 py-5">Status</th>
+                              <th className="px-8 py-5">Premium</th>
+                              <th className="px-8 py-5">Settlement</th>
+                              <th className="px-8 py-5">Action</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-white/5">
+                             {realPolicies?.map((p: any) => (
+                               <React.Fragment key={p.id}>
+                               <tr className="hover:bg-white/[0.02] transition-colors">
+                                  <td className="px-8 py-6">
+                                    <p className="font-bold">{p.travelerName}</p>
+                                    <p className="font-mono text-[10px] text-[#6E7495]">{p.policyNumber || 'PENDING'}</p>
+                                  </td>
+                                  <td className="px-8 py-6">
+                                    <Badge variant="outline" className="text-[9px] uppercase border-white/10">{p.status}</Badge>
+                                  </td>
+                                  <td className="px-8 py-6 font-bold">₹{p.premiumAmount?.toLocaleString()}</td>
+                                  <td className="px-8 py-6">
+                                    {p.payoutStatus === 'paid' ? (
+                                      <span className="text-[10px] text-[#4FD1C5] font-bold uppercase flex items-center gap-1.5"><CheckCircle className="w-3 h-3" /> Settled</span>
+                                    ) : (
+                                      <span className="text-[10px] text-yellow-500 font-bold uppercase flex items-center gap-1.5"><Clock className="w-3 h-3" /> In Pipeline</span>
+                                    )}
+                                  </td>
+                                  <td className="px-8 py-6">
+                                     <button onClick={() => setExpandedPolicyId(expandedPolicyId === p.id ? null : p.id)} className="text-[#6E7495] font-bold text-[9px] uppercase hover:text-white transition-colors">Audit</button>
+                                  </td>
                                </tr>
-                             )}
-                             </React.Fragment>
-                           ))}
-                        </tbody>
-                      </table>
+                               {expandedPolicyId === p.id && (
+                                 <tr>
+                                   <td colSpan={5} className="px-8 py-6 bg-white/[0.01]">
+                                      <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+                                         <div className="space-y-1">
+                                            <p className="text-[8px] font-bold text-[#6E7495] uppercase">Commission Rate</p>
+                                            <p className="text-xs font-mono">{(p.commissionRateAtSale * 100).toFixed(2)}%</p>
+                                         </div>
+                                         <div className="space-y-1">
+                                            <p className="text-[8px] font-bold text-[#6E7495] uppercase">Partner Share</p>
+                                            <p className="text-xs font-mono">₹{p.commissionAmount?.toFixed(2)}</p>
+                                         </div>
+                                         <div className="space-y-1">
+                                            <p className="text-[8px] font-bold text-[#6E7495] uppercase">Utsavs Share</p>
+                                            <p className="text-xs font-mono">₹{p.utsavsShareAmount?.toFixed(2)}</p>
+                                         </div>
+                                         <div className="space-y-1">
+                                            <p className="text-[8px] font-bold text-[#6E7495] uppercase">Transaction ID</p>
+                                            <p className="text-[9px] font-mono break-all">{p.transactionId}</p>
+                                         </div>
+                                      </div>
+                                   </td>
+                                 </tr>
+                               )}
+                               </React.Fragment>
+                             ))}
+                          </tbody>
+                        </table>
+                      ) : (
+                        <div className="flex flex-col items-center justify-center p-20 text-center space-y-6">
+                           <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center border border-white/10">
+                              <FileText className="w-8 h-8 text-[#6E7495]" />
+                           </div>
+                           <div className="space-y-2">
+                              <h3 className="text-xl font-bold">No policies issued yet</h3>
+                              <p className="text-sm text-[#9AA1C0] max-w-xs mx-auto">Once policies are booked through the Sales Desk or Widget, they will appear here for settlement tracking.</p>
+                           </div>
+                           <Button onClick={() => setActiveTab('sales')} className="bg-[#4FD1C5] text-[#0F1428] font-bold uppercase text-[10px] tracking-widest px-8">
+                              Issue First Policy
+                           </Button>
+                        </div>
+                      )}
                    </Card>
                 </div>
               )}
@@ -807,7 +841,7 @@ export default function ManagementPortalPage() {
 
                    <div className="grid lg:grid-cols-[1fr_380px] gap-10">
                       <div className="space-y-6">
-                         {supportRequests?.map((req: any) => (
+                         {supportRequests && supportRequests.length > 0 ? supportRequests.map((req: any) => (
                            <Card key={req.id} className="bg-[#171D3A] border-white/10 p-8 space-y-6 text-left">
                               <div className="flex items-center justify-between">
                                  <div className="flex gap-3">
@@ -835,7 +869,12 @@ export default function ManagementPortalPage() {
                                  )}
                               </div>
                            </Card>
-                         ))}
+                         )) : (
+                            <div className="py-24 flex flex-col items-center justify-center border-2 border-dashed border-white/5 rounded-[40px] space-y-6 opacity-60">
+                               <LifeBuoy className="w-12 h-12 text-[#6E7495]" />
+                               <p className="text-sm font-medium">No service requests active.</p>
+                            </div>
+                         )}
                       </div>
 
                       <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl h-fit sticky top-28 space-y-8">
@@ -846,7 +885,7 @@ export default function ManagementPortalPage() {
                          <form onSubmit={handleSubmitService} className="space-y-6 text-left">
                             <div className="space-y-1.5">
                                <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Policy Number</Label>
-                               <Input placeholder="UTS-12345-6789" value={servicePolicyId} onChange={e => setServicePolicyId(e.target.value)} required className="bg-[#0F1428] border-white/10" />
+                               <Input placeholder="UTS-12345-6789" value={servicePolicyId} onChange={e => setServicePolicyId(e.currentTarget.value)} required className="bg-[#0F1428] border-white/10" />
                             </div>
                             <div className="space-y-1.5">
                                <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Request Type</Label>
@@ -858,7 +897,7 @@ export default function ManagementPortalPage() {
                             </div>
                             <div className="space-y-1.5">
                                <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Details</Label>
-                               <textarea className="w-full bg-[#0F1428] border border-white/10 rounded-xl p-4 text-sm text-white h-32 outline-none" placeholder="Reason..." value={serviceMessage} onChange={e => setServiceMessage(e.target.value)} required />
+                               <textarea className="w-full bg-[#0F1428] border border-white/10 rounded-xl p-4 text-sm text-white h-32 outline-none" placeholder="Reason..." value={serviceMessage} onChange={e => setServiceMessage(e.currentTarget.value)} required />
                             </div>
                             <Button type="submit" disabled={isSubmittingService} className="w-full bg-[#E8A33D] text-black font-bold h-12 rounded-xl">
                                {isSubmittingService ? <Loader2 className="animate-spin" /> : "Submit Request"}
@@ -909,7 +948,7 @@ export default function ManagementPortalPage() {
                                       <div className="space-y-4">
                                          <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Authorized Domains</Label>
                                          <div className="flex gap-2">
-                                            <Input placeholder="agency-site.com" value={newDomain} onChange={e => setNewDomain(e.target.value)} className="bg-[#0F1428] border-white/10 h-11" />
+                                            <Input placeholder="agency-site.com" value={newDomain} onChange={e => setNewDomain(e.currentTarget.value)} className="bg-[#0F1428] border-white/10 h-11" />
                                             <Button onClick={() => handleAddDomain(agency)} disabled={isUpdatingDomains || !newDomain} className="bg-[#4FD1C5] text-[#0F1428] h-11 px-4"><Plus className="w-4 h-4" /></Button>
                                          </div>
                                          <div className="flex flex-wrap gap-2">
@@ -924,7 +963,7 @@ export default function ManagementPortalPage() {
                                       <div className="space-y-4">
                                          <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Commission Rate</Label>
                                          <div className="flex items-center gap-4">
-                                            <Input type="number" step="0.01" defaultValue={agency.commissionRate} onBlur={e => handleUpdateCommission(agency.id, parseFloat(e.target.value))} className="bg-[#0F1428] border-white/10 h-11 w-24 text-center font-mono" />
+                                            <Input type="number" step="0.01" defaultValue={agency.commissionRate} onBlur={e => handleUpdateCommission(agency.id, parseFloat(e.currentTarget.value))} className="bg-[#0F1428] border-white/10 h-11 w-24 text-center font-mono" />
                                             <p className="text-sm text-[#9AA1C0] leading-tight">Fixed decimal rate. <br/> (e.g., 0.12 = 12%)</p>
                                          </div>
                                       </div>
@@ -943,11 +982,11 @@ export default function ManagementPortalPage() {
                          <form onSubmit={handleCreateAgency} className="space-y-6">
                             <div className="space-y-2">
                                <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Agency Name</Label>
-                               <Input placeholder="X-Stream Travel" value={newAgencyName} onChange={e => setNewAgencyName(e.target.value)} required className="bg-[#0F1428] border-white/10" />
+                               <Input placeholder="X-Stream Travel" value={newAgencyName} onChange={e => setNewAgencyName(e.currentTarget.value)} required className="bg-[#0F1428] border-white/10" />
                             </div>
                             <div className="space-y-2">
                                <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Lead Professional Email</Label>
-                               <Input type="email" placeholder="admin@partner.com" value={newAgencyEmail} onChange={e => setNewAgencyEmail(e.target.value)} required className="bg-[#0F1428] border-white/10" />
+                               <Input type="email" placeholder="admin@partner.com" value={newAgencyEmail} onChange={e => setNewAgencyEmail(e.currentTarget.value)} required className="bg-[#0F1428] border-white/10" />
                             </div>
                             <Button type="submit" disabled={isOnboarding} className="w-full bg-[#E8A33D] text-black font-bold h-12 rounded-xl">
                                {isOnboarding ? <Loader2 className="animate-spin" /> : "Initiate Onboarding"}
@@ -1015,8 +1054,8 @@ export default function ManagementPortalPage() {
                                <div className="space-y-2">
                                   <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Primary Theme Color</Label>
                                   <div className="flex gap-4">
-                                     <Input type="color" value={customColor} onChange={e => setCustomColor(e.target.value)} className="w-12 h-12 p-1 bg-[#0F1428] border-white/10 rounded-lg" />
-                                     <Input value={customColor} onChange={e => setCustomColor(e.target.value)} className="flex-1 bg-[#0F1428] border-white/10 font-mono text-sm" />
+                                     <Input type="color" value={customColor} onChange={e => setCustomColor(e.currentTarget.value)} className="w-12 h-12 p-1 bg-[#0F1428] border-white/10 rounded-lg" />
+                                     <Input value={customColor} onChange={e => setCustomColor(e.currentTarget.value)} className="flex-1 bg-[#0F1428] border-white/10 font-mono text-sm" />
                                   </div>
                                </div>
                                <Button onClick={handleSaveColor} disabled={isSavingColor} className="w-full bg-[#4FD1C5] text-[#0F1428] font-bold h-12 rounded-xl">

@@ -1,21 +1,24 @@
+
 "use client";
 
 import React, { Suspense, useEffect, useState } from "react";
 import { InsuranceExpressWidget } from "@/components/widgets/InsuranceExpressWidget";
 import { useSearchParams } from "next/navigation";
 import { getFirestore } from "@/firebase";
-import { collection, query, where, getDocs, limit } from "firebase/firestore";
+import { collection, query, where, getDocs, limit, doc, getDoc } from "firebase/firestore";
 import { Loader2, ShieldAlert } from "lucide-react";
 
 function InsuranceWidgetPageContent() {
   const searchParams = useSearchParams();
-  const agencyId = searchParams.get("agencyId") || "WIDGET";
+  const agencyId = searchParams.get("agencyId") || "";
+  
   const [isAuthorized, setIsAuthorized] = useState<boolean | null>(null);
+  const [authError, setAuthError] = useState<string>("");
 
   useEffect(() => {
-    // If it's a generic demo widget, allow it
-    if (agencyId === "WIDGET" || agencyId === "PARTNER") {
-      setIsAuthorized(true);
+    if (!agencyId) {
+      setIsAuthorized(false);
+      setAuthError("No distribution key provided.");
       return;
     }
 
@@ -31,9 +34,43 @@ function InsuranceWidgetPageContent() {
           limit(1)
         );
         const snap = await getDocs(q);
-        setIsAuthorized(!snap.empty);
+        
+        if (snap.empty) {
+          setIsAuthorized(false);
+          setAuthError("Invalid distribution key.");
+          return;
+        }
+
+        const widgetData = snap.docs[0].data();
+        const agencyRef = doc(db, 'agencies', widgetData.agencyId);
+        const agencySnap = await getDoc(agencyRef);
+        
+        if (!agencySnap.exists() || agencySnap.data().status !== 'active') {
+          setIsAuthorized(false);
+          setAuthError("Agency account inactive.");
+          return;
+        }
+
+        // Referer Whitelist Check
+        const allowedDomains = agencySnap.data().allowedDomains || [];
+        const currentReferrer = typeof document !== 'undefined' ? document.referrer : "";
+        
+        if (currentReferrer && allowedDomains.length > 0) {
+            try {
+                const refHost = new URL(currentReferrer).hostname.toLowerCase();
+                const isWhitelisted = allowedDomains.some((d: string) => d.toLowerCase() === refHost || refHost.endsWith("." + d.toLowerCase()));
+                if (!isWhitelisted) {
+                    setIsAuthorized(false);
+                    setAuthError(`Unauthorized domain: ${refHost}`);
+                    return;
+                }
+            } catch (e) {}
+        }
+
+        setIsAuthorized(true);
       } catch (e) {
         setIsAuthorized(false);
+        setAuthError("Security check failed.");
       }
     };
 
@@ -53,8 +90,8 @@ function InsuranceWidgetPageContent() {
       <div className="min-h-screen flex items-center justify-center p-4 bg-transparent">
         <div className="bg-[#171D3A] border border-red-500/20 p-6 rounded-2xl text-center space-y-3 max-w-xs shadow-2xl">
           <ShieldAlert className="w-8 h-8 text-red-500 mx-auto" />
-          <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-red-500">Authorization Failed</p>
-          <p className="text-xs text-[#9AA1C0] leading-relaxed">The distribution engine is not authorized for this source.</p>
+          <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-red-500">Blocked</p>
+          <p className="text-xs text-[#9AA1C0] leading-relaxed">{authError}</p>
         </div>
       </div>
     );
