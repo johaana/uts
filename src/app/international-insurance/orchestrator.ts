@@ -2,7 +2,7 @@
 
 /**
  * @fileOverview Utsavs Transaction Orchestrator v6
- * Hardened authentication and namespaced transaction management.
+ * Hardened authentication, input validation, and namespaced transaction management.
  */
 
 import { adminDb, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
@@ -105,6 +105,14 @@ async function orchestrateIssuance(payload: any, context: IssueContext, idempote
   try {
     const validatedEnv = assertEnvironmentSafety();
     const agencyId = context.agencyId;
+
+    // A. Input Validation
+    const tName = String(payload?.name ?? '').trim();
+    const tPassport = String(payload?.passport ?? '').trim();
+    if (tName.length < 2 || tName.length > 80 || !/^[A-Za-z0-9]{5,15}$/.test(tPassport) || !payload?.dob || !payload?.startDate) {
+      throw new Error('VALIDATION_ERROR: Please check traveller name, passport, date of birth and travel dates.');
+    }
+
     const agencySnap = await adminDb.collection('agencies').doc(agencyId).get();
     const agencyData = agencySnap.data();
     if (!agencySnap.exists || !agencyData || agencyData.status !== 'active') {
@@ -180,13 +188,14 @@ async function orchestrateIssuance(payload: any, context: IssueContext, idempote
     try {
       asegoRes = await createAsegoPolicy(issuePayload, asegoCreds);
     } catch (asegoErr: any) {
+      console.error(`PROVIDER_EXCEPTION [${txRef}] ledger=${namespacedId}`);
       try {
         await ledgerRef.update({ status: 'reconciliation_required', errorCode: 'PROVIDER_EXCEPTION', updatedAt: FieldValue.serverTimestamp() });
       } catch (err) {}
       return {
         success: false,
         error: 'PROVIDER_STATUS_UNKNOWN',
-        msg: 'Transaction status is uncertain. Contact support.',
+        msg: 'Transaction status is uncertain. DO NOT retry. Contact support with reference.',
         ref: txRef
       };
     }
@@ -200,18 +209,33 @@ async function orchestrateIssuance(payload: any, context: IssueContext, idempote
         return { success: false, error: 'RECONCILIATION_REQUIRED', ref: txRef };
       }
 
-      await ledgerRef.update({
-        status: 'issued',
-        policyNumber,
-        documentUrl: policyData.policyUrl || '',
-        updatedAt: FieldValue.serverTimestamp()
-      });
+      // Retry Loop for Ledger Finalization
+      let written = false;
+      for (let i = 0; i < 3 && !written; i++) {
+        try {
+          await ledgerRef.update({ 
+            status: 'issued', 
+            policyNumber, 
+            documentUrl: policyData.policyUrl || '', 
+            updatedAt: FieldValue.serverTimestamp() 
+          });
+          written = true;
+        } catch { /* retry */ }
+      }
+
+      if (!written) {
+        console.error(`CRITICAL_RECONCILIATION [${txRef}] ledger=${namespacedId} policy=${policyNumber}`);
+        try { await ledgerRef.update({ status: 'reconciliation_required', policyNumber, errorCode: 'LEDGER_FINALIZE_FAILED', updatedAt: FieldValue.serverTimestamp() }); } catch {}
+        return { success: true, policyNumber, warning: 'LEDGER_PENDING', ref: txRef };
+      }
+
       return { success: true, policyNumber, ref: txRef };
     } else {
       await ledgerRef.update({ status: 'failed', errorCode: 'PROVIDER_REJECTED', updatedAt: FieldValue.serverTimestamp() });
       return { success: false, error: 'ISSUANCE_FAILED', ref: txRef };
     }
   } catch (error: any) {
+    console.error(`ORCHESTRATION_FAILURE [${txRef}]:`, error?.message);
     const isClientSafe = String(error?.message ?? '').startsWith('UNAUTHORIZED') || String(error?.message ?? '').startsWith('VALIDATION_ERROR');
     return { success: false, error: isClientSafe ? error.message : 'INTERNAL_ERROR', ref: txRef };
   }

@@ -1,80 +1,65 @@
-
 {
   "entities": {
     "Agency": {
       "title": "Agency",
-      "description": "Distribution partner record. Authoritative source for commission and domains.",
+      "description": "Distribution partner record.",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
         "name": { "type": "string" },
         "contactEmail": { "type": "string", "format": "email" },
-        "commissionRate": { "type": "number", "description": "Fixed decimal rate (e.g. 0.12). Captured at sale." },
+        "commissionRate": { "type": "number" },
         "status": { "type": "string", "enum": ["pending_review", "active", "suspended"] },
         "allowedDomains": { "type": "array", "items": { "type": "string" } },
-        "totalCommissionPaid": { "type": "number", "default": 0 },
-        "brandColor": { "type": "string", "description": "Hex code for widget customization (e.g. #FF5733)" }
+        "brandColor": { "type": "string" }
       }
     },
     "PolicyRecord": {
       "title": "Policy Record",
-      "description": "The Shadow Ledger entry. Immutable commercial snapshot.",
+      "description": "Financial ledger entry.",
       "type": "object",
       "properties": {
         "transactionId": { "type": "string" },
         "agencyId": { "type": "string" },
         "agencyUserId": { "type": "string" },
-        "status": { "type": "string", "enum": ["pending", "issued", "failed", "reconciliation_required", "cancelled", "refund_pending", "refunded", "amendment_requested", "claim_filed"] },
-        "premiumAmount": { "type": "number" },
-        "netPremium": { "type": "number", "description": "Premium before tax." },
-        "gstAmount": { "type": "number" },
-        "commissionRateAtSale": { "type": "number" },
-        "commissionAmount": { "type": "number" },
-        "utsavsShareAmount": { "type": "number" },
-        "payoutStatus": { "type": "string", "enum": ["unsettled", "paid", "n_a"] },
-        "payoutId": { "type": "string", "description": "UTR or internal payment reference." },
-        "payoutDate": { "type": "string", "format": "date-time" },
-        "refundAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "issued", "failed", "reconciliation_required"] },
         "policyNumber": { "type": "string" },
-        "documentUrl": { "type": "string" },
-        "environment": { "type": "string", "enum": ["uat", "production"] },
-        "attribution": {
-          "type": "object",
-          "properties": {
-            "source": { "type": "string", "enum": ["authenticated_session", "partner_widget", "partner_desk"] },
-            "widgetId": { "type": "string" },
-            "origin": { "type": "string" }
-          }
-        }
+        "premiumAmount": { "type": "number" }
       }
     },
     "SupportRequest": {
       "title": "Support Request",
-      "description": "Tracks lifecycle events for policies (Claims, Refunds, Changes).",
+      "description": "Customer service tracking.",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
         "policyNumber": { "type": "string" },
         "agencyId": { "type": "string" },
-        "requestedBy": { "type": "string", "description": "UID of the user who initiated the request." },
         "type": { "type": "string", "enum": ["refund", "claim", "amendment"] },
-        "status": { "type": "string", "enum": ["open", "in_review", "action_required", "resolved", "rejected"] },
-        "subject": { "type": "string" },
-        "message": { "type": "string" },
-        "resolutionNotes": { "type": "string" },
-        "attachments": { "type": "array", "items": { "type": "string" }, "description": "URLs to uploaded claim documents." },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "status": { "type": "string", "enum": ["open", "in_review", "resolved", "rejected"] }
       }
     },
     "PortalUser": {
       "title": "Portal User",
-      "description": "Authoritative identity mapping. Backed by Custom Claims.",
+      "description": "Identity record.",
       "type": "object",
       "properties": {
         "uid": { "type": "string" },
         "role": { "type": "string", "enum": ["admin", "agency_owner", "agency_staff"] },
         "agencyId": { "type": "string" },
         "status": { "type": "string", "enum": ["active", "suspended"] }
+      }
+    },
+    "AgencyWidget": {
+      "title": "Agency Widget",
+      "description": "Widget distribution keys.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "agencyId": { "type": "string" },
+        "keyPrefix": { "type": "string" },
+        "keyHash": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "revoked"] }
       }
     }
   },
@@ -85,7 +70,8 @@
   "firestore": {
     "/users/{uid}": { "schema": { "$ref": "#/backend/entities/PortalUser" }, "description": "Identity vault." },
     "/agencies/{agencyId}": { "schema": { "$ref": "#/backend/entities/Agency" }, "description": "Partner registry." },
-    "/policy_ledger/{txId}": { "schema": { "$ref": "#/backend/entities/PolicyRecord" }, "description": "Shadow financial ledger." },
-    "/support_requests/{id}": { "schema": { "$ref": "#/backend/entities/SupportRequest" }, "description": "Customer service and claims tracking." }
+    "/policy_ledger/{txId}": { "schema": { "$ref": "#/backend/entities/PolicyRecord" }, "description": "Financial ledger." },
+    "/support_requests/{id}": { "schema": { "$ref": "#/backend/entities/SupportRequest" }, "description": "Claims tracking." },
+    "/agencyWidgets/{id}": { "schema": { "$ref": "#/backend/entities/AgencyWidget" }, "description": "Distribution keys." }
   }
 }

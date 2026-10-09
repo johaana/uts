@@ -5,7 +5,7 @@
  * Hardened administrative actions with strict role-based verification.
  */
 
-import { adminDb, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
+import { adminDb, adminAuth, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
 import { FieldValue } from 'firebase-admin/firestore';
 import { generateWidgetKey } from '@/lib/server/widget-auth';
 import { getOperationalImpact } from '@/lib/operational/adapter';
@@ -38,12 +38,13 @@ const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 const isValidRate = (r: unknown): r is number =>
   typeof r === 'number' && Number.isFinite(r) && r >= 0 && r <= 1;
 
-function validateOnboarding(payload: { name: string; email: string }) {
+function validateOnboarding(payload: { name: string; email: string; website?: string }) {
+  if (payload?.website) return { name: '', email: '', isBot: true }; // Honeypot
   const name = String(payload?.name ?? '').trim();
   const email = String(payload?.email ?? '').trim().toLowerCase();
   if (name.length < 2 || name.length > 80) throw new Error('VALIDATION_ERROR: Agency name required.');
   if (!EMAIL_RE.test(email)) throw new Error('VALIDATION_ERROR: Valid email required.');
-  return { name, email };
+  return { name, email, isBot: false };
 }
 
 async function agencyWithEmailExists(email: string) {
@@ -53,6 +54,35 @@ async function agencyWithEmailExists(email: string) {
     .limit(1)
     .get();
   return !snap.empty;
+}
+
+export async function createAgencyUser(sessionToken: string, payload: { email: string; agencyId: string | null; role: 'agency_owner' | 'agency_staff' | 'admin' }) {
+  try {
+    await requireAdmin(sessionToken);
+    const email = String(payload?.email ?? '').trim().toLowerCase();
+    if (!EMAIL_RE.test(email)) throw new Error('VALIDATION_ERROR: Valid email required.');
+    if (!['agency_owner', 'agency_staff', 'admin'].includes(payload?.role)) throw new Error('VALIDATION_ERROR: Invalid role.');
+    
+    let agencyId: string | null = null;
+    if (payload.role !== 'admin') {
+      agencyId = String(payload.agencyId ?? '');
+      const a = await adminDb.collection('agencies').doc(agencyId).get();
+      if (!a.exists || a.data()?.status !== 'active') throw new Error('VALIDATION_ERROR: Agency must exist and be active.');
+    }
+    
+    let uid: string;
+    try { 
+      uid = (await adminAuth.getUserByEmail(email)).uid; 
+    } catch { 
+      uid = (await adminAuth.createUser({ email })).uid; 
+    }
+    
+    await adminAuth.setCustomUserClaims(uid, { role: payload.role, ...(agencyId ? { agencyId } : {}) });
+    await adminDb.collection('users').doc(uid).set(
+      { uid, email, role: payload.role, agencyId, status: 'active', updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    await adminAuth.revokeRefreshTokens(uid);
+    return { success: true, uid };
+  } catch (error: any) { return { success: false, error: safeError(error) }; }
 }
 
 export async function queryFutureIntel(sessionToken: string, payload: {
@@ -80,6 +110,7 @@ export async function createSupportRequest(sessionToken: string, payload: {
   try {
     const { uid, user } = await requireActiveUser(sessionToken);
     if (!user.agencyId) throw new Error('UNAUTHORIZED');
+    if (!['refund','claim','amendment'].includes(payload?.type)) throw new Error('VALIDATION_ERROR');
 
     const policyNumber = String(payload?.policyNumber ?? '').trim();
     const message = String(payload?.message ?? '').trim();
@@ -120,6 +151,9 @@ export async function updateSupportRequestStatus(
 ) {
   try {
     const uid = await requireAdmin(sessionToken);
+    if (!['resolved','rejected','in_review','action_required'].includes(newStatus)) throw new Error('VALIDATION_ERROR');
+    if (notes.trim().length < 5) throw new Error('VALIDATION_ERROR: Note too short.');
+
     const requestRef = adminDb.collection('support_requests').doc(requestId);
     const snap = await requestRef.get();
     if (!snap.exists) throw new Error('NOT_FOUND');
@@ -136,9 +170,10 @@ export async function updateSupportRequestStatus(
   }
 }
 
-export async function submitPartnerApplication(payload: { name: string; email: string }) {
+export async function submitPartnerApplication(payload: { name: string; email: string; website?: string }) {
   try {
-    const { name, email } = validateOnboarding(payload);
+    const { name, email, isBot } = validateOnboarding(payload);
+    if (isBot) return { success: true };
     if (!(await agencyWithEmailExists(email))) {
       const ref = adminDb.collection('agencies').doc();
       await ref.set({
@@ -159,7 +194,8 @@ export async function submitPartnerApplication(payload: { name: string; email: s
 export async function requestAgencyOnboarding(sessionToken: string, payload: { name: string; email: string }) {
   try {
     const uid = await requireAdmin(sessionToken);
-    const { name, email } = validateOnboarding(payload);
+    const { name, email, isBot } = validateOnboarding(payload);
+    if (isBot) throw new Error('VALIDATION_ERROR');
     if (await agencyWithEmailExists(email)) throw new Error('VALIDATION_ERROR: Email exists.');
     
     const ref = adminDb.collection('agencies').doc();
@@ -181,7 +217,7 @@ export async function requestAgencyOnboarding(sessionToken: string, payload: { n
 export async function updateAgencyBranding(sessionToken: string, agencyId: string, hexColor: string) {
   try {
     const { user } = await requireActiveUser(sessionToken);
-    if (user.role !== 'admin' && user.agencyId !== agencyId) throw new Error('UNAUTHORIZED');
+    if (user.role !== 'admin' && (user.agencyId !== agencyId || user.role !== 'agency_owner')) throw new Error('UNAUTHORIZED');
     if (!HEX_RE.test(hexColor)) throw new Error('VALIDATION_ERROR: Invalid hex.');
 
     await adminDb.collection('agencies').doc(agencyId).update({
@@ -228,10 +264,14 @@ export async function approveAgency(sessionToken: string, agencyId: string, comm
     await requireAdmin(sessionToken);
     if (!isValidRate(commissionRate)) throw new Error('VALIDATION_ERROR');
     
-    await adminDb.collection('agencies').doc(agencyId).update({
-      status: 'active',
-      commissionRate: Number(commissionRate.toFixed(4)),
-      updatedAt: FieldValue.serverTimestamp()
+    const ref = adminDb.collection('agencies').doc(agencyId);
+    const s = await ref.get();
+    if (!s.exists || s.data()?.status !== 'pending_review') throw new Error('VALIDATION_ERROR: Agency is not pending review.');
+
+    await ref.update({ 
+      status: 'active', 
+      commissionRate: Number(commissionRate.toFixed(4)), 
+      updatedAt: FieldValue.serverTimestamp() 
     });
     return { success: true };
   } catch (error: any) {
@@ -246,6 +286,10 @@ export async function suspendAgency(sessionToken: string, agencyId: string) {
       status: 'suspended',
       updatedAt: FieldValue.serverTimestamp()
     });
+    
+    const staff = await adminDb.collection('users').where('agencyId', '==', agencyId).get();
+    await Promise.all(staff.docs.map(u => adminAuth.revokeRefreshTokens(u.id)));
+    
     return { success: true };
   } catch (error: any) {
     return { success: false, error: safeError(error) };

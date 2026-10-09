@@ -29,10 +29,9 @@ const plexMono = IBM_Plex_Mono({
 
 const siteTitle = "Going Abroad in 2026? Check Holidays First — Utsavs";
 const siteDescription = "Free lookup of festivals, public holidays, closures, and working days across 92+ countries. Plan your travel, study, or business dates with confidence.";
-const previewImage = "https://i.postimg.cc/bwJWCywk/Accessories-for-Airport-Travel.jpg";
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://utsavs.com'),
+  metadataBase: new URL('https://www.utsavs.com'),
   title: siteTitle,
   description: siteDescription,
   applicationName: 'Utsavs',
@@ -47,7 +46,7 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: 'Utsavs Global Intelligence',
     images: [{
-      url: previewImage,
+      url: '/og/utsavs-share.png',
       width: 1200,
       height: 630,
       alt: 'Utsavs Global Holiday Intelligence',
@@ -57,11 +56,11 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: siteTitle,
     description: siteDescription,
-    images: [previewImage],
+    images: ['/og/utsavs-share.png'],
   }
 };
 
-export const viewport: Viewport = {
+export export const viewport: Viewport = {
   themeColor: "#0F1428",
   width: 'device-width',
   initialScale: 1,
@@ -76,7 +75,6 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${fraunces.variable} ${inter.variable} ${plexMono.variable} font-sans antialiased`}>
-        {/* Google tag (gtag.js) */}
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-4KFQ8L5SKW"
           strategy="afterInteractive"
@@ -89,7 +87,6 @@ export default function RootLayout({
             gtag('config', 'G-4KFQ8L5SKW');
           `}
         </Script>
-        {/* Crisp Chat */}
         <Script id="crisp-chat" strategy="afterInteractive">
           {`
             window.$crisp=[];
