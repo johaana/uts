@@ -44,7 +44,9 @@ import {
   Trophy,
   MapPin,
   Ban,
-  Layers
+  Layers,
+  ArrowRight,
+  ExternalLink
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -142,6 +144,7 @@ export default function ManagementPortalPage() {
     { id: 'src_in', name: 'Gazette of India (Holiday List)', status: 'stable', diff: null, lastPing: '1h ago' }
   ];
 
+  // Logic to handle email link sign-in
   useEffect(() => {
     if (typeof window !== 'undefined' && isSignInWithEmailLink(auth, window.location.href)) {
       let email = window.localStorage.getItem('emailForSignIn');
@@ -157,6 +160,7 @@ export default function ManagementPortalPage() {
     }
   }, [auth, toast]);
 
+  // Load user data and agency context
   useEffect(() => {
     if (user && db) {
       const userRef = doc(db, "users", user.uid);
@@ -179,6 +183,7 @@ export default function ManagementPortalPage() {
     }
   }, [user, db]);
 
+  // Policy Ledger Query
   const ledgerQuery = useMemo(() => {
     if (!db || !user || !portalRole) return null;
     const base = collection(db, "policy_ledger");
@@ -188,6 +193,7 @@ export default function ManagementPortalPage() {
 
   const { data: realPolicies } = useCollection(ledgerQuery);
 
+  // Financial Stats Calculation
   const financialSummary = useMemo(() => {
     if (!realPolicies) return { total: 0, paid: 0, pending: 0, commission: 0, netPremium: 0, gst: 0, volume: 0, claims: 0 };
     const issued = realPolicies.filter((p: any) => p.status === 'issued' || p.status === 'claim_filed' || p.status === 'refund_pending');
@@ -201,6 +207,7 @@ export default function ManagementPortalPage() {
     return { total, paid, pending, commission, netPremium, gst, volume: realPolicies.length, claims };
   }, [realPolicies]);
 
+  // Radar Events Logic
   const radarEvents = useMemo(() => {
     const today = startOfToday();
     const limitDate = addDays(today, 30);
@@ -1003,11 +1010,11 @@ export default function ManagementPortalPage() {
                          </div>
                          <form onSubmit={handleSubmitService} className="space-y-6">
                             <div className="space-y-1.5">
-                               <Label className="text-[9px] uppercase font-bold text-[#6E7495]">Policy Number</Label>
+                               <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Policy Number</Label>
                                <Input placeholder="UTS-12345-6789" value={servicePolicyId} onChange={e => setServicePolicyId(e.target.value)} required className="bg-[#0F1428] border-white/10" />
                             </div>
                             <div className="space-y-1.5">
-                               <Label className="text-[9px] uppercase font-bold text-[#6E7495]">Request Type</Label>
+                               <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Request Type</Label>
                                <select className="w-full bg-[#0F1428] border border-white/10 rounded-xl h-10 px-3 text-sm text-white outline-none" value={serviceType} onChange={e => setServiceType(e.target.value as any)}>
                                   <option value="refund">Refund Request</option>
                                   <option value="claim">Claim Initiation</option>
@@ -1015,7 +1022,7 @@ export default function ManagementPortalPage() {
                                </select>
                             </div>
                             <div className="space-y-1.5">
-                               <Label className="text-[9px] uppercase font-bold text-[#6E7495]">Details / Explanation</Label>
+                               <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Details / Explanation</Label>
                                <textarea className="w-full bg-[#0F1428] border border-white/10 rounded-xl p-4 text-sm text-white h-32 outline-none" placeholder="Reason for request..." value={serviceMessage} onChange={e => setServiceMessage(e.target.value)} required />
                             </div>
                             <div className="p-4 bg-white/5 rounded-xl border border-white/10 space-y-3">
@@ -1098,10 +1105,6 @@ export default function ManagementPortalPage() {
                       <div className="space-y-2">
                         <h2 className="text-3xl font-serif font-bold">Widget Customization</h2>
                         <p className="text-[#9AA1C0]">Manage security keys and white-label your embedded experiences.</p>
-                      </div>
-                      <div className="flex items-center gap-3 px-4 py-2 bg-green-500/10 border border-green-500/20 rounded-full">
-                         <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-                         <span className="text-[10px] font-bold text-green-500 uppercase tracking-widest">Origin Verified</span>
                       </div>
                    </div>
 
