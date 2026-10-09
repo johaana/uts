@@ -9,7 +9,7 @@ let env: RulesTestEnvironment;
 beforeAll(async () => {
   env = await initializeTestEnvironment({
     projectId: 'utsavs-rules-test',
-    firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8085 },
+    firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8089 },
   });
 });
 afterAll(async () => { await env.cleanup(); });
@@ -53,7 +53,7 @@ describe('Security & Admin', () => {
   });
   test('agencyWidgets: denied for staff, allowed for admin', async () => {
     await assertFails(getDoc(doc(staffA(), 'agencyWidgets', 'aw_a')));
-    await assertSucceeds(getDoc(doc(admin(), 'agencyWidgets', 'aw_a')));
+    await assertSucceeds(getDoc(admin().doc('agencyWidgets/aw_a').get()));
   });
 });
 

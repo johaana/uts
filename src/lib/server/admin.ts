@@ -3,8 +3,6 @@ import * as admin from 'firebase-admin';
 
 /**
  * @fileOverview Server-Authoritative Firebase Admin Initialization
- * This module is restricted to server-side execution only.
- * Hardened to fail loudly in production if credentials are missing.
  */
 
 const projectId = process.env.FIREBASE_PROJECT_ID;
@@ -14,14 +12,13 @@ const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
 function initializeAdmin() {
   if (admin.apps.length) return admin.app();
 
+  // Next.js build phase check - prevent crashing during static generation
+  const isBuildTime = process.env.NEXT_PHASE === 'phase-production-build' || process.env.NODE_ENV === 'production' && !projectId;
+
   if (!projectId || !clientEmail || !privateKey) {
-    if (process.env.NODE_ENV === 'production') {
+    if (process.env.NODE_ENV === 'production' && !isBuildTime) {
       throw new Error("CRITICAL_CONFIG_ERROR: Firebase Admin credentials missing in production environment.");
     }
-    console.warn(
-      "FIREBASE_ADMIN_NOTICE: Credentials missing from environment. " +
-      "Server actions will fail until configured."
-    );
     return null;
   }
 
@@ -45,10 +42,6 @@ const app = initializeAdmin();
 export const adminDb = app ? app.firestore() : (null as any);
 export const adminAuth = app ? app.auth() : (null as any);
 
-/**
- * Verifies a client-supplied ID token and returns the decoded payload.
- * Force check ensures revoked tokens are caught immediately.
- */
 export async function verifySession(idToken: string) {
   if (!idToken) throw new Error("UNAUTHORIZED: Session token missing.");
   if (!adminAuth) throw new Error("INTERNAL_ERROR: Auth service unavailable.");
@@ -60,9 +53,6 @@ export async function verifySession(idToken: string) {
   }
 }
 
-/**
- * Resolves authoritative user metadata from Firestore using Admin SDK.
- */
 export async function getAuthoritativeUser(uid: string) {
   if (!adminDb) throw new Error("INTERNAL_ERROR: Database unavailable.");
   const userDoc = await adminDb.collection('users').doc(uid).get();

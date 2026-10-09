@@ -7,15 +7,15 @@
     "host": "127.0.0.1",
     "firestore": {
       "host": "127.0.0.1",
-      "port": 8085
+      "port": 8089
     },
     "hub": {
       "host": "127.0.0.1",
-      "port": 4405
+      "port": 4409
     },
     "logging": {
       "host": "127.0.0.1",
-      "port": 4505
+      "port": 4509
     },
     "ui": {
       "enabled": true,

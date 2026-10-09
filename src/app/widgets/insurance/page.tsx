@@ -3,6 +3,8 @@ import { InsuranceExpressWidget } from "@/components/widgets/InsuranceExpressWid
 import { resolveWidgetAccess } from "@/lib/server/widget-access";
 import { ShieldAlert } from "lucide-react";
 
+export const dynamic = 'force-dynamic';
+
 /**
  * @fileOverview Insurance Express Widget (Server Component)
  */

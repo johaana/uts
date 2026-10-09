@@ -2,10 +2,9 @@
 
 /**
  * @fileOverview Utsavs Transaction Orchestrator v6.1
- * Hardened authentication, price mismatch detection, and ledger update retry loop.
  */
 
-import { adminDb, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
+import { adminDb, adminAuth, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
 import { getAsegoPlans, createAsegoPolicy } from './actions';
 import type { AsegoCredentials } from './actions';
 import { FieldValue } from 'firebase-admin/firestore';

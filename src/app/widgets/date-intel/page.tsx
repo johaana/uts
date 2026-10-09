@@ -3,9 +3,10 @@ import { DateIntelWidget } from "@/components/widgets/DateIntelWidget";
 import { resolveWidgetAccess } from "@/lib/server/widget-access";
 import { ShieldAlert } from "lucide-react";
 
+export const dynamic = 'force-dynamic';
+
 /**
  * @fileOverview Date Intel Widget (Server Component)
- * Implementation of strict server-side origin verification.
  */
 export default async function DateIntelWidgetPage({ 
   searchParams 
@@ -16,7 +17,6 @@ export default async function DateIntelWidgetPage({
   const widgetId = params.widget || "";
   const country = params.country || "IN";
   const theme = params.theme === "light" ? "light" : "dark";
-  const color = params.color || "";
 
   const access = await resolveWidgetAccess(widgetId);
 
@@ -31,9 +31,6 @@ export default async function DateIntelWidgetPage({
       </div>
     );
   }
-
-  // Use agency brand color if no override provided
-  const finalColor = color || access.brandColor || "";
 
   return (
     <div className="min-h-screen flex items-center justify-center p-2 bg-transparent overflow-hidden">
