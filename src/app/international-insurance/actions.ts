@@ -1,4 +1,4 @@
-'use server';
+import 'server-only';
 
 /**
  * @fileOverview Asego API Implementation - Final Transactional Layer v5.25

@@ -27,6 +27,8 @@ beforeEach(async () => {
     await setDoc(doc(db, 'widgets', 'w_b'), { agencyId: 'AGENCY_B' });
     await setDoc(doc(db, 'intelligence_records', 'pub'), { status: 'published' });
     await setDoc(doc(db, 'intelligence_records', 'draft'), { status: 'draft' });
+    
+    // Seed new Phase 1 collections
     await setDoc(doc(db, 'agencyWidgets', 'aw_a'), { agencyId: 'AGENCY_A', keyPrefix: 'aaaaaaaaaaaaaaaa', status: 'active' });
     await setDoc(doc(db, 'support_requests', 'sr_a'), { agencyId: 'AGENCY_A', status: 'open' });
     await setDoc(doc(db, 'support_requests', 'sr_b'), { agencyId: 'AGENCY_B', status: 'open' });
