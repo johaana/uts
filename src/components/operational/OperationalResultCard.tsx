@@ -21,7 +21,7 @@ export function OperationalResultCard({ record }: OperationalResultCardProps) {
   if (record.evidence?.source_name) metaParts.push("SOURCED");
 
   return (
-    <Card className="mb-4 border-l-4 border-l-primary overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+    <Card className="mb-4 border-l-4 border-l-primary overflow-hidden shadow-sm hover:shadow-md transition-shadow text-left">
       <CardHeader className="bg-muted/5 py-4 px-6 flex flex-col sm:flex-row items-start justify-between gap-4">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -72,7 +72,7 @@ export function OperationalResultCard({ record }: OperationalResultCardProps) {
           <div className="space-y-0.5">
             <p className="font-bold uppercase tracking-widest text-muted-foreground/60">Source Evidence</p>
             <div className="flex items-center gap-1.5">
-              <span>{record.evidence.source_name || 'Authoritative Source'}</span>
+              <span>{record.evidence.source_name ?? 'No source recorded'}</span>
               {record.evidence.source_url && (
                 <a href={record.evidence.source_url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline flex items-center gap-0.5">
                   View <ExternalLink className="w-2.5 h-2.5" />

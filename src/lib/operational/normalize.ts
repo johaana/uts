@@ -3,17 +3,64 @@
  * Hardened deterministic identity and dataset provenance.
  */
 
-import { CanonicalRule, HolidayRule, UserPurpose } from './types';
+import { CanonicalRule, HolidayRule, TemporalKind, SourceEvidence, UserPurpose } from './types';
 import { DATA_REGISTRY } from './data/registry';
 import { COUNTRY_LABELS } from '../calendar-intelligence';
 import { expandRecurrence } from './engine';
 
-function validateProvenance(rule: any) {
-  // Provenance Hardening: We do NOT assign fallbacks. 
-  // Missing evidence is handled as 'unsourced' or 'listed' confidence.
+/**
+ * Validates the provenance of a record.
+ * A valid URL alone does not imply verification.
+ */
+export function validateProvenance(evidence: SourceEvidence | undefined): { valid: boolean; issues: string[] } {
+  const issues: string[] = [];
+
+  if (!evidence) {
+    return { valid: false, issues: ["Missing source evidence"] };
+  }
+
+  if (typeof evidence.source_name !== "string" || evidence.source_name.trim().length === 0) {
+    issues.push("Missing source name");
+  }
+
+  if (typeof evidence.source_url !== "string" || evidence.source_url.trim().length === 0) {
+    issues.push("Missing source URL");
+  } else {
+    try {
+      const url = new URL(evidence.source_url);
+      if (url.protocol !== "https:" && url.protocol !== "http:") {
+        issues.push("Unsupported source URL protocol");
+      }
+    } catch {
+      issues.push("Malformed source URL");
+    }
+  }
+
+  return {
+    valid: issues.length === 0,
+    issues,
+  };
+}
+
+/**
+ * Maps the internal rule kind to the public TemporalKind.
+ * Does not infer recurrence from a date alone.
+ */
+function mapTemporalKind(rule: HolidayRule): TemporalKind {
+  switch (rule.kind) {
+    case "fixed":
+    case "nth":
+    case "easter":
+      return "recurring";
+    case "dated":
+      return "event";
+    default:
+      return "event";
+  }
 }
 
 function generateRuleId(cc: string, rule: HolidayRule): string {
+  if (!rule.name) return `RULE_${cc}_UNNAMED_${Math.random().toString(36).slice(2, 7)}`;
   const cleanName = rule.name.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, '');
   let fingerprint = rule.kind as string;
   
@@ -37,6 +84,7 @@ export function getCanonicalRules(): CanonicalRule[] {
   // 1. Holidays - 92 Jurisdictions
   Object.entries(DATA_REGISTRY.HOLIDAYS).forEach(([cc, holidayRules]) => {
     holidayRules.forEach((rule) => {
+      if (!rule || !rule.name) return;
       const rule_id = generateRuleId(cc, rule);
       
       // Attempt to find a representative date for the canonical listing
@@ -47,7 +95,13 @@ export function getCanonicalRules(): CanonicalRule[] {
       }
 
       if (!date) return;
-      validateProvenance(rule);
+
+      // Honesty: Missing evidence is represented by null source_name.
+      // No manufactured fallback.
+      const evidence: SourceEvidence = rule.evidence ?? {
+        source_name: null,
+        source_url: ""
+      };
 
       const defaultAdvice = "Public holiday. Expect government office and bank closures.";
 
@@ -63,10 +117,10 @@ export function getCanonicalRules(): CanonicalRule[] {
           scope: rule.state === 'regional' ? 'regional' : 'national' 
         },
         purpose_relevance: rule.purpose_relevance || ["travel", "business", "study", "workforce", "logistics"],
-        temporal_kind: rule.kind === 'dated' ? 'recurring' : 'recurring',
+        temporal_kind: mapTemporalKind(rule),
         state: rule.status || 'confirmed',
         confidence: rule.confidence || 'medium',
-        evidence: rule.evidence || { source_name: "Authoritative Reference", source_url: "" },
+        evidence,
         rule_definition: rule,
         date,
         consequences: { 
@@ -109,7 +163,6 @@ export function getCanonicalRules(): CanonicalRule[] {
       }
 
       if (!obj.jurisdiction || !obj.purpose_relevance) return;
-      validateProvenance(obj);
       
       const rule_id = obj.id || obj.name;
       
@@ -122,6 +175,11 @@ export function getCanonicalRules(): CanonicalRule[] {
 
       const category = obj.category || (set.name === 'BANKING' ? 'banking' : set.name === 'MARKETS' ? 'market' : 'policy');
 
+      const evidence: SourceEvidence = obj.evidence ?? {
+        source_name: null,
+        source_url: ""
+      };
+
       rules.push({
         ...obj,
         rule_id,
@@ -130,7 +188,7 @@ export function getCanonicalRules(): CanonicalRule[] {
         temporal_kind: obj.temporal_kind || 'standing',
         state: obj.state || 'confirmed',
         confidence: obj.confidence || 'high',
-        evidence: obj.evidence || { source_name: "Authoritative Reference", source_url: "" },
+        evidence,
         consequences: {
           implication: baseText,
           advice,
