@@ -51,7 +51,8 @@ import {
   FileBox,
   HelpCircle,
   Trophy,
-  MapPin
+  MapPin,
+  Terminal
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -1017,7 +1018,7 @@ export default function ManagementPortalPage() {
                                     <Badge className={cn(
                                        "text-[9px] font-bold uppercase",
                                        req.status === 'open' ? "bg-yellow-500/10 text-yellow-500" : "bg-[#4FD1C5]/10 text-[#4FD1C5]"
-                                    )}>{req.status?.replace('_', ' ')}</Badge>
+                                    )}>{req.status?.replace('_', ' ') || 'UNKNOWN'}</Badge>
                                  </div>
                                  <span className="text-[10px] font-mono text-[#6E7495]">Ref: {req.policyNumber}</span>
                               </div>
