@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -12,13 +11,12 @@ import { getSource } from '@/lib/operational/source';
 import { evaluateQuery } from '@/lib/operational/engine';
 import { DateIntelligenceRecord, CanonicalRule } from '@/lib/operational/types';
 import { format, addDays, differenceInDays, isAfter, isSameDay, parseISO, startOfToday } from 'date-fns';
-import { ChevronDown, ChevronUp, ShieldCheck, Clock, ExternalLink, Repeat, Zap, Globe, Layout, Shield, ArrowRight } from 'lucide-react';
+import { ChevronDown, ChevronUp, ShieldCheck, Clock, ExternalLink, Repeat, Zap, Globe, Layout, Shield, ArrowRight, CheckCircle } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
 import placeholderImages from '@/app/lib/placeholder-images.json';
-import { motion } from 'framer-motion';
 
 export default function HomePage() {
   const [isMounted, setIsMounted] = useState(false);
@@ -427,7 +425,7 @@ export default function HomePage() {
                                    )}
                                 </div>
                                 <div className="flex items-center gap-1.5 text-green-500/60">
-                                   <ShieldCheck className="w-2.5 h-2.5" />
+                                   <CheckCircle className="w-2.5 h-2.5" />
                                    <span>Verified</span>
                                 </div>
                              </div>
@@ -441,7 +439,6 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* WORLD TODAY */}
         <section className="py-24" id="world-today">
           <div className="wrap">
             <div className="max-w-3xl mb-16 space-y-4 text-left">
@@ -483,7 +480,6 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* DRIVE ANCILLARY REVENUE - PARTNER SECTION */}
         <section className="py-24 border-t border-white/5 bg-[#171D3A]" id="partners">
           <div className="wrap">
              <div className="grid lg:grid-cols-[1fr_auto] gap-16 items-center">
@@ -573,7 +569,7 @@ export default function HomePage() {
                       Records carry a verification status and, where available, an authoritative source reference. Utsavs keeps the underlying process and status visible.
                    </p>
                 </div>
-                <Link href="/date-intelligence">
+                <Link href="/date-intelligence" className="mt-8">
                    <button className="bg-white text-ink font-bold text-xs h-12 px-10 rounded-full hover:bg-gold transition-colors uppercase tracking-[0.2em] shadow-xl active:scale-95 transition-all">
                       Open Explorer
                    </button>

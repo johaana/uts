@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from 'react';
@@ -9,7 +8,7 @@ import {
   Plane, 
   Globe, 
   Clock, 
-  CheckCircle2,
+  CheckCircle,
   ArrowRight,
   ShieldCheck,
   Zap,
@@ -124,7 +123,7 @@ export default function BuiltForPage() {
                 <div className="flex flex-wrap justify-center gap-8 pt-4">
                    {["Sourced", "Verified", "Institutional", "Policy-Aware"].map(tag => (
                      <div key={tag} className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-widest text-[#F4F1E8]">
-                        <CheckCircle2 className="w-4 h-4 text-[#4FD1C5]" /> {tag}
+                        <CheckCircle className="w-4 h-4 text-[#4FD1C5]" /> {tag}
                      </div>
                    ))}
                 </div>

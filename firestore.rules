@@ -6,43 +6,36 @@ service cloud.firestore {
     function isAdmin()  { return signedIn() && request.auth.token.get('role', null) == 'admin'; }
     function myAgency() { return signedIn() ? request.auth.token.get('agencyId', null) : null; }
 
-    // Identity: read own profile only. All writes via Admin SDK.
     match /users/{userId} {
       allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
       allow write: if false;
     }
 
-    // Agencies: staff read own record; writes server-only.
     match /agencies/{agencyId} {
       allow read: if isAdmin() || (myAgency() != null && myAgency() == agencyId);
       allow write: if false;
     }
 
-    // Widget Credentials: No client access. Authenticated server-side.
     match /agencyWidgets/{id} {
       allow read: if isAdmin();
       allow write: if false;
     }
 
-    // Ledger: tenant-isolated reads; no client writes.
     match /policy_ledger/{transactionId} {
       allow read: if isAdmin() || (myAgency() != null && resource.data.agencyId == myAgency());
       allow write: if false;
     }
 
-    // Support Requests: agency-scoped reads.
     match /support_requests/{id} {
       allow read: if isAdmin() || (myAgency() != null && resource.data.agencyId == myAgency());
       allow write: if false;
     }
 
-    // Legacy Widgets path (Audit: Used in firestore-rules.spec.ts)
     match /widgets/{widgetId} {
       allow read: if isAdmin() || (myAgency() != null && resource.data.agencyId == myAgency());
       allow write: if false;
     }
 
-    // Date Intelligence: published is public; drafts and all writes admin-only.
     match /intelligence_records/{recordId} {
       allow read: if resource.data.status == 'published' || isAdmin();
       allow write: if isAdmin();

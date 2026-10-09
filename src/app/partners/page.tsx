@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { Card, CardContent } from "@/components/ui/card";
@@ -173,7 +172,7 @@ export default function PartnersPage() {
 
         {/* REVENUE BRIDGE */}
         <section className="py-24 border-b border-white/5">
-           <div className="container mx-auto px-6">
+           <div className="container mx-auto px-4">
               <div className="max-w-3xl mb-16 space-y-4 text-left">
                  <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">THE REVENUE BRIDGE</div>
                  <h2 className="text-3xl md:text-5xl font-headline font-bold">From searches to sales.</h2>
@@ -218,7 +217,7 @@ export default function PartnersPage() {
                        <p className="text-sm text-[#F4F1E8] font-medium leading-relaxed"><span className="font-bold">Fully Customizable:</span> Configure primary colors and themes in your portal to match your website design perfectly.</p>
                     </div>
                     <div className="flex items-start gap-4">
-                       <CheckCircle2 className="w-5 h-5 text-[#4FD1C5] mt-1" />
+                       <CheckCircle className="w-5 h-5 text-[#4FD1C5] mt-1" />
                        <p className="text-sm text-[#F4F1E8] font-medium leading-relaxed"><span className="font-bold">Instant Deployment:</span> Copy-paste an embed snippet to go live after approval.</p>
                     </div>
                     <div className="flex items-start gap-4">

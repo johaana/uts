@@ -16,18 +16,15 @@ function validateConfig(): string {
   const configuredUrl = process.env.ASEGO_BASE_URL;
 
   if (env === 'production') {
-    // 1. Production MUST have an explicit URL set
     if (!configuredUrl) {
       throw new Error("CONFIG_ERROR: Production environment requires an explicit ASEGO_BASE_URL.");
     }
-    // 2. Production MUST NOT point to the UAT host
     if (configuredUrl.includes('dolphin.asego.in')) {
       throw new Error("CONFIG_ERROR: Production environment is misconfigured to use the Dolphin UAT host.");
     }
     return configuredUrl;
   }
 
-  // UAT or Development: Fallback to hardcoded UAT if env var is missing
   return configuredUrl || UAT_ENDPOINT;
 }
 
@@ -84,9 +81,6 @@ function validateTravelerInput(t: any): string[] {
   return errors;
 }
 
-/**
- * Hardened Fetch Wrapper
- */
 async function asegoRequest(
   path: string, 
   creds: AsegoCredentials,
@@ -94,7 +88,6 @@ async function asegoRequest(
   body: any = null,
   actionLabel: string = 'UNSPECIFIED'
 ): Promise<ActionResponse> {
-  // Resolve base URL using hardened validation logic
   const baseUrl = validateConfig();
   
   const sign = creds?.sign || process.env.UTSAVS_SIGN;
@@ -146,12 +139,7 @@ async function asegoRequest(
       timestamp
     };
   } catch (err: any) {
-    console.error("ASEGO_REQUEST_FAILURE:", {
-      fullUrl,
-      method,
-      actionLabel,
-      errorName: err?.name,
-    });
+    console.error("ASEGO_REQUEST_FAILURE:", { fullUrl, method, actionLabel });
     throw new Error(`Connection failed: ${err?.message ?? "unknown network error"}`);
   }
 }
@@ -225,7 +213,7 @@ function assembleAsegoPayload(payload: any, creds: AsegoCredentials) {
   return [
     {
       identity: {
-        orderId: payload.orderId,
+        orderId: payload.orderId || `UTS-${Date.now()}`,
         sign: creds.sign || process.env.UTSAVS_SIGN,
         reference: creds.reference || process.env.UTSAVS_REFERENCE,
         partnerId: pId
@@ -242,7 +230,7 @@ function assembleAsegoPayload(payload: any, creds: AsegoCredentials) {
         travelCategory: payload.categoryId,
         startDate: payload.startDate,
         duration: Number(payload.duration),
-        endDate: payload.endDate
+        endDate: payload.endDate || payload.startDate
       },
       traveler: {
         name: payload.name,
@@ -252,10 +240,10 @@ function assembleAsegoPayload(payload: any, creds: AsegoCredentials) {
         mobileNo: payload.mobileNo,
         email: payload.email,
         city: payload.city,
-        district: payload.district,
+        district: payload.district || payload.city,
         state: payload.state,
         pincode: payload.pincode,
-        country: payload.country,
+        country: payload.country || "India",
         finalPremium: premium,
         age: Number(payload.age),
         gender: payload.gender,
@@ -291,35 +279,4 @@ export async function createAsegoPolicy(policyData: any, creds: AsegoCredentials
 
   const res = await asegoRequest(`/ext/b2b/v1/createPolicy/${partnerId}`, creds, 'POST', encRes.data, 'ISSUE_POLICY');
   return { ...res, data: res.data?.code ? { ...res.data, msg: userFacingError(res.data.code) } : res.data };
-}
-
-export async function cancelAsegoPolicy(policyNumber: string, creds: AsegoCredentials) {
-  if (process.env.UTSAVS_INTERNAL_DEBUG !== 'true') {
-    throw new Error("UNAUTHORIZED: Cancellation service restricted to debug mode.");
-  }
-
-  const partnerId = creds.partnerId || process.env.UTSAVS_PARTNER_ID;
-  const pNo = String(policyNumber || "").trim();
-  if (!pNo) throw new Error("Policy number is required for cancellation.");
-  
-  const plaintext = {
-    identity: {
-      partnerId: partnerId,
-      sign: creds.sign || process.env.UTSAVS_SIGN,
-      reference: creds.reference || process.env.UTSAVS_REFERENCE
-    },
-    policyNo: pNo,
-    remarks: "UAT Test Void"
-  };
-
-  const encRes = await asegoEncrypt(JSON.stringify(plaintext), creds);
-  if (!encRes.success || !encRes.data) return encRes;
-
-  const res = await asegoRequest(`/ext/b2b/v1/cancelPolicy/${partnerId}`, creds, 'POST', encRes.data, 'VOID_POLICY');
-  
-  if (res.data?.code) {
-    res.data.msg = userFacingError(res.data.code);
-  }
-  
-  return res;
 }
