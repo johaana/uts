@@ -30,7 +30,7 @@ export default function PartnersPage() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [formData, setFormData] = useState({ name: "", email: "" });
+  const [formData, setFormData] = useState({ name: "", email: "", website: "" });
 
   const handleApply = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,7 +41,7 @@ export default function PartnersPage() {
         setSubmitted(true);
         toast({ title: "Application Sent", description: "Our distribution team will review your agency details." });
       } else {
-        toast({ title: "Please check your details", description: "Enter your agency name and a valid email.", variant: "destructive" });
+        toast({ title: "Please check your details", variant: "destructive" });
       }
     } catch (err: any) {
       toast({ title: "Error", description: "Submission failed. Please try again later.", variant: "destructive" });
@@ -158,6 +158,14 @@ export default function PartnersPage() {
                             className="h-14 bg-[#0F1428] border-white/10 rounded-2xl" 
                           />
                         </div>
+                        <Input 
+                            name="website"
+                            className="hidden"
+                            tabIndex={-1}
+                            autoComplete="off"
+                            value={formData.website}
+                            onChange={e => setFormData({...formData, website: e.target.value})}
+                        />
                         <Button type="submit" disabled={isSubmitting} className="w-full h-14 bg-[#E8A33D] text-[#0F1428] font-bold text-lg rounded-2xl">
                           {isSubmitting ? <Loader2 className="animate-spin" /> : "Request Access"}
                         </Button>
