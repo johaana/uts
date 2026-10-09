@@ -23,50 +23,46 @@ import {
   RefreshCw,
   Copy,
   Search,
-  ChevronDown,
   Info,
   DollarSign,
   LifeBuoy,
   Clock,
   History,
   ChevronUp,
+  ChevronDown,
   BarChart3,
   TrendingUp,
-  FileSpreadsheet,
   Palette,
-  FileBox,
-  HelpCircle,
-  Trophy,
-  Layers,
-  ArrowRight,
   Ban,
   MapPin,
-  ExternalLink
+  ExternalLink,
+  Download,
+  FileUp,
+  Wallet
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 import { getFirestore, useCollection, useUser, getAuth } from "@/firebase";
 import { collection, doc, getDoc, query, where, orderBy, limit } from "firebase/firestore";
-import { sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, signOut } from "firebase/auth";
+import { isSignInWithEmailLink, signInWithEmailLink, sendSignInLinkToEmail, signOut } from "firebase/auth";
 import { 
   requestAgencyOnboarding, 
   createAgencyWidget, 
   revokeAgencyWidget, 
   rotateAgencyWidget, 
-  updateSupportRequestStatus,
   approveAgency,
   suspendAgency,
   queryFutureIntel,
   updateAgencyBranding,
-  createSupportRequest
+  createSupportRequest,
+  updateSupportRequestStatus
 } from "./actions";
 import { issuePolicyAuthenticated, getQuotesAuthenticated } from "@/app/international-insurance/orchestrator";
 import type { NormalizedPlan } from "@/app/international-insurance/actions";
 import { COUNTRY_LABELS } from "@/lib/calendar-intelligence";
 import { allEvents } from "@/lib/festival-data";
 import { format, startOfToday, addDays, isAfter, getDay } from "date-fns";
-import { DateIntelWidget } from "@/components/widgets/DateIntelWidget";
 
 type Tab = 'radar' | 'portfolio' | 'performance' | 'sales' | 'service' | 'widgets' | 'agencies';
 
@@ -308,6 +304,33 @@ export default function ManagementPortalPage() {
     }
   };
 
+  const handleResolveRequest = async (requestId: string, status: any) => {
+    if (!user) return;
+    setIsResolving(requestId);
+    try {
+      const token = await user.getIdToken();
+      await updateSupportRequestStatus(token, requestId, status, "Request approved and processed via admin portal.");
+      toast({ title: "Status Updated" });
+    } finally {
+      setIsResolving(null);
+    }
+  };
+
+  const handleCreateAgency = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    setIsOnboarding(true);
+    try {
+      const token = await user.getIdToken();
+      await requestAgencyOnboarding(token, { name: newAgencyName, email: newAgencyEmail });
+      toast({ title: "Partner Onboarded" });
+      setNewAgencyName("");
+      setNewAgencyEmail("");
+    } finally {
+      setIsOnboarding(false);
+    }
+  };
+
   const widgetQuery = useMemo(() => {
     if (!db || portalRole !== 'admin') return null;
     return query(collection(db, "agencyWidgets"), orderBy("createdAt", "desc"));
@@ -500,6 +523,29 @@ export default function ManagementPortalPage() {
                          </div>
                       </Card>
                    </div>
+
+                   <div className="pt-8 border-t border-white/5 space-y-6">
+                      <h3 className="text-xl font-bold font-serif">Settlement Summary</h3>
+                      <div className="grid md:grid-cols-2 gap-8">
+                         <Card className="bg-[#0B0F22] border-white/10 p-8 flex items-center justify-between">
+                            <div className="space-y-1">
+                               <p className="text-3xl font-bold text-[#4FD1C5]">₹{financialSummary.paid.toLocaleString()}</p>
+                               <p className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Commission Paid</p>
+                            </div>
+                            <CheckCircle className="w-8 h-8 text-[#4FD1C5] opacity-20" />
+                         </Card>
+                         <Card className="bg-[#0B0F22] border-white/10 p-8 flex items-center justify-between">
+                            <div className="space-y-1">
+                               <p className="text-3xl font-bold text-yellow-500">₹{financialSummary.pending.toLocaleString()}</p>
+                               <p className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Awaiting Settlement</p>
+                            </div>
+                            <Clock className="w-8 h-8 text-yellow-500 opacity-20" />
+                         </Card>
+                      </div>
+                      <Button variant="outline" className="border-white/10 hover:bg-white/5 text-[10px] font-bold uppercase tracking-widest px-8 h-12 rounded-full">
+                         <Wallet className="w-3.5 h-3.5 mr-2" /> Settle Outstanding Commissions
+                      </Button>
+                   </div>
                 </div>
               )}
 
@@ -509,6 +555,14 @@ export default function ManagementPortalPage() {
                       <div className="space-y-2">
                         <h2 className="text-3xl font-serif font-bold">Revenue Portfolio</h2>
                         <p className="text-[#9AA1C0]">Financial settlement and policy lifecycle.</p>
+                      </div>
+                      <div className="flex gap-4">
+                         <Button variant="outline" className="border-white/10 hover:bg-white/5 text-[10px] font-bold uppercase tracking-widest h-12 px-6 rounded-xl">
+                            <Download className="w-3.5 h-3.5 mr-2" /> Export CSV
+                         </Button>
+                         <Button className="bg-white text-black font-bold text-[10px] uppercase tracking-widest h-12 px-6 rounded-xl">
+                            <FileUp className="w-3.5 h-3.5 mr-2" /> Upload Group Manifest
+                         </Button>
                       </div>
                    </div>
 
@@ -525,26 +579,52 @@ export default function ManagementPortalPage() {
                         </thead>
                         <tbody className="divide-y divide-white/5">
                            {realPolicies?.map((p: any) => (
-                             <tr key={p.id} className="hover:bg-white/[0.02] transition-colors">
+                             <React.Fragment key={p.id}>
+                             <tr className="hover:bg-white/[0.02] transition-colors">
                                 <td className="px-8 py-6">
                                   <p className="font-bold">{p.travelerName}</p>
                                   <p className="font-mono text-[10px] text-[#6E7495]">{p.policyNumber || 'PENDING'}</p>
                                 </td>
                                 <td className="px-8 py-6">
-                                  <Badge variant="outline" className="text-[9px] uppercase">{p.status}</Badge>
+                                  <Badge variant="outline" className="text-[9px] uppercase border-white/10">{p.status}</Badge>
                                 </td>
                                 <td className="px-8 py-6 font-bold">₹{p.premiumAmount?.toLocaleString()}</td>
                                 <td className="px-8 py-6">
                                   {p.payoutStatus === 'paid' ? (
-                                    <span className="text-[10px] text-[#4FD1C5] font-bold uppercase flex items-center gap-1"><CheckCircle className="w-3 h-3" /> Settled</span>
+                                    <span className="text-[10px] text-[#4FD1C5] font-bold uppercase flex items-center gap-1.5"><CheckCircle className="w-3 h-3" /> Settled</span>
                                   ) : (
-                                    <span className="text-[10px] text-yellow-500 font-bold uppercase flex items-center gap-1"><Clock className="w-3 h-3" /> In Pipeline</span>
+                                    <span className="text-[10px] text-yellow-500 font-bold uppercase flex items-center gap-1.5"><Clock className="w-3 h-3" /> In Pipeline</span>
                                   )}
                                 </td>
                                 <td className="px-8 py-6">
                                    <button onClick={() => setExpandedPolicyId(expandedPolicyId === p.id ? null : p.id)} className="text-[#6E7495] font-bold text-[9px] uppercase hover:text-white transition-colors">Audit</button>
                                 </td>
                              </tr>
+                             {expandedPolicyId === p.id && (
+                               <tr>
+                                 <td colSpan={5} className="px-8 py-6 bg-white/[0.01]">
+                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+                                       <div className="space-y-1">
+                                          <p className="text-[8px] font-bold text-[#6E7495] uppercase">Commission Rate</p>
+                                          <p className="text-xs font-mono">{(p.commissionRateAtSale * 100).toFixed(2)}%</p>
+                                       </div>
+                                       <div className="space-y-1">
+                                          <p className="text-[8px] font-bold text-[#6E7495] uppercase">Partner Share</p>
+                                          <p className="text-xs font-mono">₹{p.commissionAmount?.toFixed(2)}</p>
+                                       </div>
+                                       <div className="space-y-1">
+                                          <p className="text-[8px] font-bold text-[#6E7495] uppercase">Utsavs Share</p>
+                                          <p className="text-xs font-mono">₹{p.utsavsShareAmount?.toFixed(2)}</p>
+                                       </div>
+                                       <div className="space-y-1">
+                                          <p className="text-[8px] font-bold text-[#6E7495] uppercase">Transaction ID</p>
+                                          <p className="text-[9px] font-mono break-all">{p.transactionId}</p>
+                                       </div>
+                                    </div>
+                                 </td>
+                               </tr>
+                             )}
+                             </React.Fragment>
                            ))}
                         </tbody>
                       </table>
@@ -681,17 +761,20 @@ export default function ManagementPortalPage() {
                                  <h4 className="text-xl font-bold text-white">{req.subject}</h4>
                                  <p className="text-sm text-[#9AA1C0] leading-relaxed">"{req.message}"</p>
                               </div>
-                              {portalRole === 'admin' && (
-                                <div className="pt-6 border-t border-white/5 flex gap-3">
+                              <div className="pt-6 border-t border-white/5 flex gap-4">
+                                 <Button variant="ghost" className="text-[#6E7495] font-bold text-[9px] uppercase h-10 px-4 disabled:opacity-30" disabled>
+                                    <Download className="w-3.5 h-3.5 mr-2" /> Download Case File
+                                 </Button>
+                                 {portalRole === 'admin' && req.status === 'open' && (
                                    <Button 
                                      onClick={() => handleResolveRequest(req.id, 'resolved')}
                                      disabled={isResolving === req.id}
-                                     className="bg-[#4FD1C5] text-[#0F1428] font-bold text-[10px] uppercase tracking-widest h-10 px-6 rounded-xl"
+                                     className="bg-[#4FD1C5] text-[#0F1428] font-bold text-[10px] uppercase tracking-widest h-10 px-6 rounded-xl ml-auto"
                                    >
                                       {isResolving === req.id ? <Loader2 className="animate-spin" /> : "Approve & Settle"}
                                    </Button>
-                                </div>
-                              )}
+                                 )}
+                              </div>
                            </Card>
                          ))}
                       </div>
@@ -746,8 +829,9 @@ export default function ManagementPortalPage() {
                                       agency.status === 'active' ? "bg-green-500/10 text-green-500" : "bg-yellow-500/10 text-yellow-500"
                                     )}>{agency.status?.replace('_', ' ')}</Badge>
                                  </div>
-                                 <div className="flex gap-6 text-xs text-[#9AA1C0]">
-                                    <span className="flex items-center gap-1.5"><DollarSign className="w-3 h-3" /> Comm: {agency.commissionRate ? (agency.commissionRate * 100).toFixed(1) : 0}%</span>
+                                 <div className="flex flex-wrap gap-6 text-[10px] font-mono text-[#6E7495]">
+                                    <span className="flex items-center gap-1.5"><DollarSign className="w-3 h-3" /> Commission: {(agency.commissionRate * 100).toFixed(1)}%</span>
+                                    <span className="flex items-center gap-1.5"><Globe className="w-3 h-3" /> Domains: {agency.allowedDomains?.length || 0}</span>
                                  </div>
                               </div>
                               <div className="flex items-end gap-2">
@@ -785,48 +869,68 @@ export default function ManagementPortalPage() {
               {activeTab === 'widgets' && (
                 <div className="space-y-10 animate-in fade-in slide-in-from-right-4">
                    <div className="space-y-2 text-left">
-                      <h2 className="text-3xl font-serif font-bold">Widget Customization</h2>
-                      <p className="text-[#9AA1C0]">Design and secure your embedded experiences.</p>
+                      <h2 className="text-3xl font-serif font-bold">Widget Management</h2>
+                      <p className="text-[#9AA1C0]">Secure and customize your embedded distribution tools.</p>
                    </div>
 
-                   <div className="grid lg:grid-cols-2 gap-8 text-left">
-                      <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl space-y-8">
-                         <div className="flex items-center gap-3 text-[#E8A33D]">
-                            <Palette className="w-6 h-6" />
-                            <h4 className="font-bold text-xl font-serif">Branding</h4>
-                         </div>
-                         <div className="space-y-6">
-                            <div className="space-y-2">
-                               <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Primary Color (Hex)</Label>
-                               <div className="flex gap-4">
-                                  <Input type="color" value={customColor} onChange={e => setCustomColor(e.target.value)} className="w-12 h-12 p-1 bg-[#0F1428] border-white/10" />
-                                  <Input value={customColor} onChange={e => setCustomColor(e.target.value)} className="flex-1 bg-[#0F1428] border-white/10 font-mono" />
-                               </div>
-                            </div>
-                            <Button onClick={handleSaveColor} disabled={isSavingColor} className="w-full bg-[#4FD1C5] text-[#0F1428] font-bold h-11 rounded-xl">
-                               {isSavingColor ? <Loader2 className="animate-spin" /> : "Save Configuration"}
-                            </Button>
-                         </div>
-                      </Card>
-
-                      <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl space-y-8">
-                         <div className="flex items-center gap-3 text-[#4FD1C5]">
-                            <Code className="w-6 h-6" />
-                            <h4 className="font-bold text-xl font-serif">Security Keys</h4>
-                         </div>
-                         <div className="space-y-4">
-                            {widgets?.map((w: any) => (
-                              <div key={w.id} className="p-4 bg-white/5 border border-white/10 rounded-xl flex items-center justify-between gap-4">
+                   <div className="grid lg:grid-cols-[1fr_420px] gap-8">
+                      <div className="space-y-6">
+                         {widgets?.map((w: any) => (
+                           <Card key={w.id} className="bg-[#171D3A] border-white/10 p-8 space-y-6 text-left">
+                              <div className="flex items-center justify-between">
                                  <div className="space-y-1">
-                                    <code className="text-xs font-mono text-[#4FD1C5]">{w.keyPrefix}****</code>
-                                    <Badge variant="outline" className="text-[8px] uppercase">{w.status}</Badge>
+                                    <p className="text-[10px] font-mono text-[#6E7495] uppercase tracking-widest">Public Key ID</p>
+                                    <code className="text-xl font-mono text-[#4FD1C5] font-bold">{w.keyPrefix}</code>
                                  </div>
-                                 <div className="flex gap-2">
-                                    <Button variant="ghost" size="sm" onClick={() => rotateAgencyWidget(user.uid, w.id)} className="h-8 text-[9px] uppercase"><RefreshCw className="w-3 h-3" /></Button>
-                                    <Button variant="ghost" size="sm" onClick={() => revokeAgencyWidget(user.uid, w.id)} className="h-8 text-[9px] uppercase text-red-500"><Ban className="w-3 h-3" /></Button>
-                                 </div>
+                                 <Badge className="bg-green-500/10 text-green-500 text-[9px] uppercase font-bold">{w.status}</Badge>
                               </div>
-                            ))}
+                              
+                              <div className="p-5 bg-[#0B0F22] rounded-2xl border border-white/5 space-y-3">
+                                 <p className="text-[9px] font-bold text-[#6E7495] uppercase">Embed Snippet</p>
+                                 <pre className="text-[10px] font-mono text-[#9AA1C0] break-all whitespace-pre-wrap leading-relaxed">
+{`<div id="utsavs-date-widget"></div>
+<script 
+  src="https://utsavs.com/api/v1/loader" 
+  data-key="${w.keyPrefix}"
+  data-country="IN"
+></script>`}
+                                 </pre>
+                                 <Button variant="ghost" size="sm" className="text-[#4FD1C5] font-bold text-[9px] uppercase px-0 h-auto hover:bg-transparent" onClick={() => {
+                                   navigator.clipboard.writeText(`<div id="utsavs-date-widget"></div>\n<script \n  src="https://utsavs.com/api/v1/loader" \n  data-key="${w.keyPrefix}"\n  data-country="IN"\n></script>`);
+                                   toast({ title: "Snippet Copied" });
+                                 }}><Copy className="w-3 h-3 mr-1" /> Copy Code</Button>
+                              </div>
+
+                              <div className="flex gap-4">
+                                 <Button variant="outline" className="border-white/10 hover:bg-white/5 text-[9px] uppercase font-bold h-10 px-6 rounded-xl" onClick={() => rotateAgencyWidget(user.uid, w.id)}>
+                                    <RefreshCw className="w-3.5 h-3.5 mr-2" /> Rotate Keys
+                                 </Button>
+                                 <Button variant="ghost" className="text-red-500 font-bold text-[9px] uppercase h-10 px-6" onClick={() => revokeAgencyWidget(user.uid, w.id)}>
+                                    <Ban className="w-3.5 h-3.5 mr-2" /> Revoke
+                                 </Button>
+                              </div>
+                           </Card>
+                         ))}
+                      </div>
+
+                      <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl space-y-10 h-fit sticky top-28">
+                         <div className="space-y-8">
+                            <div className="flex items-center gap-3 text-[#E8A33D]">
+                               <Palette className="w-6 h-6" />
+                               <h4 className="font-bold text-xl font-serif">Branding</h4>
+                            </div>
+                            <div className="space-y-6">
+                               <div className="space-y-2">
+                                  <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Primary Theme Color</Label>
+                                  <div className="flex gap-4">
+                                     <Input type="color" value={customColor} onChange={e => setCustomColor(e.target.value)} className="w-12 h-12 p-1 bg-[#0F1428] border-white/10 rounded-lg" />
+                                     <Input value={customColor} onChange={e => setCustomColor(e.target.value)} className="flex-1 bg-[#0F1428] border-white/10 font-mono text-sm" />
+                                  </div>
+                               </div>
+                               <Button onClick={handleSaveColor} disabled={isSavingColor} className="w-full bg-[#4FD1C5] text-[#0F1428] font-bold h-12 rounded-xl">
+                                  {isSavingColor ? <Loader2 className="animate-spin" /> : "Apply Brand Configuration"}
+                               </Button>
+                            </div>
                          </div>
                       </Card>
                    </div>

@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -12,7 +11,7 @@ import {
   Activity, 
   Database, 
   Clock, 
-  CheckCircle2,
+  CheckCircle,
   RefreshCw,
   Zap,
   Loader2
@@ -209,7 +208,7 @@ export default function AdminGatePage() {
                      </div>
                   ) : (
                     <div className="p-20 border-2 border-dashed border-white/10 rounded-[32px] text-center space-y-6 bg-white/5">
-                        <CheckCircle2 className="w-12 h-12 text-[#9AA1C0] mx-auto opacity-40" />
+                        <CheckCircle className="w-12 h-12 text-[#9AA1C0] mx-auto opacity-40" />
                         <div className="space-y-2">
                           <h3 className="text-2xl font-bold font-serif">No pending data changes.</h3>
                           <p className="text-[#9AA1C0] max-sm mx-auto">The production dataset is currently synchronized with the authoritative source registry.</p>

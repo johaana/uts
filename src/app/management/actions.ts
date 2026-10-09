@@ -5,7 +5,7 @@
  * Hardened administrative actions with strict role-based verification.
  */
 
-import { adminDb, verifySession, getAuthoritativeUser, adminAuth } from '@/lib/server/admin';
+import { adminDb, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
 import { FieldValue } from 'firebase-admin/firestore';
 import { generateWidgetKey } from '@/lib/server/widget-auth';
 import { getOperationalImpact } from '@/lib/operational/adapter';

@@ -1,11 +1,8 @@
 /**
- * Normalises user input into a bare lowercase hostname, or returns null if it
- * is not a valid public hostname. Accepts "https://www.Example.com:8080/path?x#y",
- * "example.com.", "www.example.com" and returns "www.example.com" etc.
- * It does NOT add or remove "www." — the exact hostname the partner types is kept.
+ * @fileOverview Server-side Hostname Normalization Utility.
+ * Normalises input into a bare lowercase hostname or returns null.
  */
-const HOST_RE =
-  /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}$/;
+const HOST_RE = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}$/;
 
 export function normalizeAllowedHost(input: unknown): string | null {
   let s = String(input ?? '').trim().toLowerCase();
