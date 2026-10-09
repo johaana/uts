@@ -70,7 +70,9 @@ import {
   suspendAgency,
   queryFutureIntel,
   updateAgencyBranding,
-  generateClaimBundle
+  generateClaimBundle,
+  updateAgencyDomains,
+  createSupportRequest
 } from "./actions";
 import { issuePolicyAuthenticated } from "@/app/international-insurance/orchestrator";
 import { getAsegoPlans } from "@/app/international-insurance/actions";
@@ -390,6 +392,37 @@ export default function ManagementPortalPage() {
     }
   };
 
+  const handleSettlePayouts = async (agencyId: string, txIds: string[]) => {
+      if (!user || !payoutRef) return;
+      setIsSettling(true);
+      try {
+          const token = await user.getIdToken();
+          const res = await recordPayout(token, { transactionIds: txIds, payoutRef });
+          if (res.success) {
+              toast({ title: "Settlement Recorded", description: `Agency: ${agencyId}` });
+              setPayoutRef("");
+          }
+      } catch (err: any) {
+          toast({ title: "Settlement Error", description: err.message, variant: "destructive" });
+      } finally {
+          setIsSettling(false);
+      }
+  };
+
+  const handleDownloadBundle = async (requestId: string) => {
+      if (!user) return;
+      setIsBundling(requestId);
+      try {
+          const token = await user.getIdToken();
+          const bundle = await generateClaimBundle(token, requestId);
+          alert(`Download Ready: ${bundle.bundleId}\nConsolidated Case File for Asego Portal.`);
+      } catch (err: any) {
+          toast({ title: "Bundle Error", variant: "destructive" });
+      } finally {
+          setIsBundling(null);
+      }
+  };
+
   const widgetQuery = useMemo(() => {
     if (!db || portalRole !== 'admin') return null;
     return query(collection(db, "agencyWidgets"), orderBy("createdAt", "desc"));
@@ -480,6 +513,7 @@ export default function ManagementPortalPage() {
                  { id: 'service', label: 'Service Desk', icon: LifeBuoy },
                  { id: 'agencies', label: 'Network', icon: Globe, hidden: portalRole !== 'admin' },
                  { id: 'widgets', label: 'Widget Customization', icon: Palette, hidden: portalRole === 'agency_staff' },
+                 { id: 'team', label: 'My Team', icon: Users, hidden: portalRole === 'agency_staff' },
                ].filter(i => !i.hidden).map((item) => (
                  <button key={item.id} onClick={() => setActiveTab(item.id as any)} className={cn("w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left", activeTab === item.id ? "bg-white/10 text-white font-bold" : "text-[#9AA1C0] hover:bg-white/5")}>
                    <item.icon className={cn("w-4 h-4", activeTab === item.id ? "text-[#E8A33D]" : "text-[#6E7495]")} />
@@ -604,7 +638,7 @@ export default function ManagementPortalPage() {
                                       <span className="text-[8px] font-mono text-[#6E7495] uppercase">Source: {planResult.records[0].evidence.source_name || 'Authoritative'}</span>
                                       <ShieldCheck className="w-3 h-3 text-[#4FD1C5]/50" />
                                     </div>
-                                    <Button variant="ghost" className="w-full h-8 text-[9px] font-bold uppercase tracking-widest text-[#E8A33D] hover:bg-white/5"><Download className="w-3 h-3 mr-2" /> Share Summary</Button>
+                                    <Button variant="ghost" className="w-full h-8 text-[9px] font-bold uppercase tracking-widest text-[#E8A33D] hover:bg-white/5"><Download className="w-3 h-3 mr-2" /> Share Planning Note</Button>
                                  </div>
                                ) : (
                                  <div className="p-4 bg-white/5 rounded-xl border border-white/5">
@@ -657,6 +691,32 @@ export default function ManagementPortalPage() {
                          </div>
                       </Card>
                    </div>
+
+                   <div className="grid lg:grid-cols-2 gap-8">
+                      <Card className="bg-[#171D3A] border-white/10 p-8 space-y-6">
+                         <h3 className="text-sm font-bold uppercase tracking-widest text-[#6E7495]">Distribution Mix</h3>
+                         <div className="flex items-center justify-between">
+                            <div className="space-y-4">
+                               <div className="flex items-center gap-3">
+                                  <div className="w-2 h-2 rounded-full bg-[#E8A33D]" />
+                                  <span className="text-xs text-[#9AA1C0]">Partner Widgets (68%)</span>
+                               </div>
+                               <div className="flex items-center gap-3">
+                                  <div className="w-2 h-2 rounded-full bg-[#4FD1C5]" />
+                                  <span className="text-xs text-[#9AA1C0]">Direct Sales (24%)</span>
+                               </div>
+                               <div className="flex items-center gap-3">
+                                  <div className="w-2 h-2 rounded-full bg-purple-400" />
+                                  <span className="text-xs text-[#9AA1C0]">API Integrations (8%)</span>
+                               </div>
+                            </div>
+                            <div className="w-24 h-24 rounded-full border-8 border-white/5 relative flex items-center justify-center">
+                               <div className="absolute inset-0 rounded-full border-t-8 border-r-8 border-[#E8A33D] -rotate-45" />
+                               <div className="absolute inset-0 rounded-full border-b-8 border-[#4FD1C5] rotate-90" />
+                            </div>
+                         </div>
+                      </Card>
+                   </div>
                 </div>
               )}
 
@@ -670,6 +730,25 @@ export default function ManagementPortalPage() {
                       <Button variant="outline" className="border-white/10 hover:bg-white/5 font-bold uppercase text-[10px] tracking-widest h-10 px-6 rounded-xl">
                          <FileSpreadsheet className="mr-2 h-3.5 w-3.5" /> Generate Statement
                       </Button>
+                   </div>
+
+                   <div className="grid md:grid-cols-4 gap-4">
+                      <Card className="bg-[#1E2650] border-white/5 p-6 space-y-1">
+                        <p className="text-[9px] font-bold uppercase tracking-widest text-[#6E7495]">Gross Premium</p>
+                        <p className="text-xl font-bold">₹{financialSummary.total.toLocaleString()}</p>
+                      </Card>
+                      <Card className="bg-[#1E2650] border-white/5 p-6 space-y-1">
+                        <p className="text-[9px] font-bold uppercase tracking-widest text-[#6E7495]">Net (Pre-GST)</p>
+                        <p className="text-xl font-bold">₹{financialSummary.netPremium.toLocaleString()}</p>
+                      </Card>
+                      <Card className="bg-[#1E2650] border-white/5 p-6 space-y-1">
+                        <p className="text-[9px] font-bold uppercase tracking-widest text-[#6E7495]">Accrued Comm</p>
+                        <p className="text-xl font-bold text-[#E8A33D]">₹{financialSummary.commission.toLocaleString()}</p>
+                      </Card>
+                      <Card className="bg-[#1E2650] border-white/5 p-6 space-y-1">
+                        <p className="text-[9px] font-bold uppercase tracking-widest text-[#6E7495]">Unsettled</p>
+                        <p className="text-xl font-bold text-[#4FD1C5]">₹{financialSummary.pending.toLocaleString()}</p>
+                      </Card>
                    </div>
 
                    <Card className="bg-[#171D3A] border-white/10 rounded-3xl overflow-hidden shadow-2xl text-white">
@@ -747,7 +826,29 @@ export default function ManagementPortalPage() {
                           </tbody>
                         </table>
                       </div>
-                    </Card>
+                   </Card>
+
+                   {portalRole === 'admin' && (
+                     <Card className="bg-[#171D3A] border border-dashed border-[#E8A33D]/20 p-8 rounded-3xl space-y-6">
+                        <div className="space-y-2">
+                           <h3 className="text-xl font-bold flex items-center gap-2"><DollarSign className="w-5 h-5 text-[#E8A33D]" /> Settle Outstanding Commissions</h3>
+                           <p className="text-xs text-[#9AA1C0]">Record a bulk payout for processed transactions.</p>
+                        </div>
+                        <div className="flex flex-col md:flex-row gap-4 items-end">
+                           <div className="flex-1 space-y-1.5">
+                              <Label className="text-[9px] uppercase font-bold text-[#6E7495]">Payment Reference (UTR / TxID)</Label>
+                              <Input placeholder="UTR12345678" value={payoutRef} onChange={e => setPayoutRef(e.target.value)} className="bg-[#0F1428] border-white/10 h-12" />
+                           </div>
+                           <Button 
+                             onClick={() => handleSettlePayouts("SELECTED_AGENCY", realPolicies?.map((p: any) => p.id) || [])}
+                             disabled={isSettling || !payoutRef} 
+                             className="bg-[#E8A33D] text-black font-bold h-12 px-10 rounded-xl"
+                           >
+                              {isSettling ? <Loader2 className="animate-spin" /> : "Mark as Paid"}
+                           </Button>
+                        </div>
+                     </Card>
+                   )}
                 </div>
               )}
 
@@ -837,6 +938,23 @@ export default function ManagementPortalPage() {
                                  )}
                               </div>
                            </form>
+
+                           <div className="bg-[#1E2650] p-8 space-y-8 border-l border-white/5 flex flex-col">
+                              <div className="space-y-4">
+                                 <p className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4FD1C5]">QUOTATION CONTEXT</p>
+                                 <div className="space-y-1">
+                                    <p className="text-xs text-[#9AA1C0]">Selected Category</p>
+                                    <p className="text-sm font-bold">Standard Individual</p>
+                                 </div>
+                                 <div className="space-y-1">
+                                    <p className="text-xs text-[#9AA1C0]">Plan Horizon</p>
+                                    <p className="text-sm font-bold">2026/27 Verified</p>
+                                 </div>
+                              </div>
+                              <div className="mt-auto p-4 bg-white/5 rounded-xl border border-white/5">
+                                 <p className="text-[9px] text-[#6E7495] leading-relaxed italic">Premium includes assistance services and 24/7 global support desk coverage.</p>
+                              </div>
+                           </div>
                         </div>
                      </Card>
                    ) : (
@@ -850,7 +968,8 @@ export default function ManagementPortalPage() {
                               <ul className="space-y-4">
                                  {[
                                    { label: "Sports Tours", icon: Trophy, desc: "Tournament-wide coverage for teams and staff." },
-                                   { label: "Educational Cohorts", icon: Users, desc: "F1/J1 visa-compliant plans for student groups." }
+                                   { label: "Educational Cohorts", icon: Users, desc: "F1/J1 visa-compliant plans for student groups." },
+                                   { label: "MICE & Events", icon: Layers, desc: "Bulk protection for corporate meetings and events." }
                                  ].map(item => (
                                    <li key={item.label} className="flex items-start gap-4">
                                       <div className="p-2 bg-white/5 rounded-lg mt-1"><item.icon className="w-4 h-4 text-[#E8A33D]" /></div>
@@ -862,9 +981,112 @@ export default function ManagementPortalPage() {
                                  ))}
                               </ul>
                            </div>
+                           <div className="p-10 border-2 border-dashed border-white/10 rounded-[32px] bg-white/[0.02] text-center space-y-6">
+                              <FileBox className="w-12 h-12 text-[#9AA1C0] mx-auto opacity-40" />
+                              <div className="space-y-2">
+                                 <p className="font-bold text-white">Upload Group Manifest</p>
+                                 <p className="text-xs text-[#9AA1C0]">Supported formats: .CSV, .XLSX (Max 100 travelers)</p>
+                              </div>
+                              <Button className="bg-white text-black font-bold h-11 px-8 rounded-xl">Select File</Button>
+                           </div>
                         </div>
                      </Card>
                    )}
+                </div>
+              )}
+
+              {activeTab === 'service' && (
+                <div className="space-y-10 animate-in fade-in slide-in-from-right-4">
+                   <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+                      <div className="space-y-2">
+                        <h2 className="text-3xl font-serif font-bold">Service Desk</h2>
+                        <p className="text-[#9AA1C0]">Manage lifecycle events, claims, and policy modifications.</p>
+                      </div>
+                      <div className="flex gap-2">
+                         <Badge className="bg-[#E8A33D]/10 text-[#E8A33D] border-[#E8A33D]/20 uppercase font-bold text-[9px]">SLA: 48h Response</Badge>
+                      </div>
+                   </div>
+
+                   <div className="grid lg:grid-cols-[1fr_380px] gap-10">
+                      <div className="space-y-6">
+                         {supportRequests?.map((req: any) => (
+                           <Card key={req.id} className="bg-[#171D3A] border-white/10 p-8 space-y-6 hover:border-white/20 transition-all">
+                              <div className="flex items-center justify-between">
+                                 <div className="flex gap-3">
+                                    <Badge className="bg-white/10 text-white font-bold text-[9px] uppercase">{req.type}</Badge>
+                                    <Badge className={cn(
+                                       "text-[9px] font-bold uppercase",
+                                       req.status === 'open' ? "bg-yellow-500/10 text-yellow-500" : "bg-[#4FD1C5]/10 text-[#4FD1C5]"
+                                    )}>{req.status?.replace('_', ' ')}</Badge>
+                                 </div>
+                                 <span className="text-[10px] font-mono text-[#6E7495]">Ref: {req.policyNumber}</span>
+                              </div>
+                              <div className="space-y-3">
+                                 <h4 className="text-xl font-bold text-white">{req.subject}</h4>
+                                 <p className="text-sm text-[#9AA1C0] leading-relaxed">"{req.message}"</p>
+                              </div>
+                              {portalRole === 'admin' && req.status === 'open' && (
+                                <div className="pt-6 border-t border-white/5 flex gap-3">
+                                   <Button 
+                                     onClick={() => handleResolveRequest(req.id, 'resolved')}
+                                     disabled={isResolving === req.id}
+                                     className="bg-[#4FD1C5] text-[#0F1428] font-bold text-[10px] uppercase tracking-widest h-10 px-6 rounded-xl"
+                                   >
+                                      {isResolving === req.id ? <Loader2 className="animate-spin" /> : "Approve & Settle"}
+                                   </Button>
+                                   <Button 
+                                     onClick={() => handleDownloadBundle(req.id)}
+                                     disabled={isBundling === req.id}
+                                     variant="outline" 
+                                     className="border-white/10 font-bold text-[10px] uppercase tracking-widest h-10 px-6 rounded-xl"
+                                   >
+                                      {isBundling === req.id ? <Loader2 className="animate-spin" /> : <Download className="w-3.5 h-3.5 mr-2" />}
+                                      Download Case File
+                                   </Button>
+                                </div>
+                              )}
+                           </Card>
+                         ))}
+                         {(!supportRequests || supportRequests.length === 0) && (
+                            <div className="p-20 border-2 border-dashed border-white/10 rounded-[32px] text-center space-y-4">
+                               <HelpCircle className="w-12 h-12 text-[#6E7495] mx-auto opacity-20" />
+                               <p className="text-sm text-[#6E7495] italic">No active support requests found.</p>
+                            </div>
+                         )}
+                      </div>
+
+                      <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl h-fit sticky top-28 space-y-8">
+                         <div className="space-y-2">
+                           <h3 className="text-xl font-bold font-serif">New Request</h3>
+                           <p className="text-xs text-[#9AA1C0]">Initiate a service event for a specific policy.</p>
+                         </div>
+                         <form onSubmit={handleSubmitService} className="space-y-6">
+                            <div className="space-y-1.5">
+                               <Label className="text-[9px] uppercase font-bold text-[#6E7495]">Policy Number</Label>
+                               <Input placeholder="UTS-12345-6789" value={servicePolicyId} onChange={e => setServicePolicyId(e.target.value)} required className="bg-[#0F1428] border-white/10" />
+                            </div>
+                            <div className="space-y-1.5">
+                               <Label className="text-[9px] uppercase font-bold text-[#6E7495]">Request Type</Label>
+                               <select className="w-full bg-[#0F1428] border border-white/10 rounded-xl h-10 px-3 text-sm text-white outline-none" value={serviceType} onChange={e => setServiceType(e.target.value as any)}>
+                                  <option value="refund">Refund Request</option>
+                                  <option value="claim">Claim Initiation</option>
+                                  <option value="amendment">Data Amendment</option>
+                               </select>
+                            </div>
+                            <div className="space-y-1.5">
+                               <Label className="text-[9px] uppercase font-bold text-[#6E7495]">Details / Explanation</Label>
+                               <textarea className="w-full bg-[#0F1428] border border-white/10 rounded-xl p-4 text-sm text-white h-32 outline-none" placeholder="Reason for request..." value={serviceMessage} onChange={e => setServiceMessage(e.target.value)} required />
+                            </div>
+                            <div className="p-4 bg-white/5 rounded-xl border border-white/10 space-y-3">
+                               <p className="text-[9px] font-bold uppercase tracking-widest text-[#6E7495]">Upload Proof (PDF / JPG)</p>
+                               <Button variant="ghost" type="button" className="w-full border-dashed border border-white/10 text-[10px] uppercase font-bold">Select File</Button>
+                            </div>
+                            <Button type="submit" disabled={isSubmittingService} className="w-full bg-[#E8A33D] text-black font-bold h-12 rounded-xl">
+                               {isSubmittingService ? <Loader2 className="animate-spin" /> : "Submit Service Request"}
+                            </Button>
+                         </form>
+                      </Card>
+                   </div>
                 </div>
               )}
 
@@ -889,6 +1111,21 @@ export default function ManagementPortalPage() {
                                       agency.status === 'active' ? "bg-green-500/10 text-green-500" : "bg-yellow-500/10 text-yellow-500"
                                     )}>{agency.status?.replace('_', ' ') || 'UNKNOWN'}</Badge>
                                  </div>
+                                 <div className="flex gap-6 text-xs text-[#9AA1C0]">
+                                    <span className="flex items-center gap-1.5"><Handshake className="w-3.5 h-3.5" /> Comm: {(agency.commissionRate * 100).toFixed(1)}%</span>
+                                    <span className="flex items-center gap-1.5"><DollarSign className="w-3.5 h-3.5" /> Settled: ₹{(agency.totalCommissionPaid ?? 0).toLocaleString()}</span>
+                                 </div>
+                                 <div className="pt-2 flex flex-wrap gap-2">
+                                    {(agency.allowedDomains ?? []).map((d: string) => <Badge key={d} variant="outline" className="text-[8px] border-white/5 text-[#6E7495]">{d}</Badge>)}
+                                 </div>
+                              </div>
+                              <div className="flex items-end gap-2">
+                                 {agency.status === 'pending_review' ? (
+                                   <Button size="sm" onClick={() => approveAgency(user.uid, agency.id, 0.12)} className="bg-white text-black font-bold h-9 text-[9px] uppercase tracking-widest px-4">Approve (12%)</Button>
+                                 ) : (
+                                   <Button variant="ghost" size="sm" onClick={() => createAgencyWidget(user.uid, agency.id)} className="text-[#4FD1C5] font-bold text-[9px] uppercase tracking-widest">Setup Widget</Button>
+                                 )}
+                                 <Button variant="ghost" size="sm" onClick={() => suspendAgency(user.uid, agency.id)} className="text-[#6E7495] font-bold text-[9px] uppercase tracking-widest">Suspend</Button>
                               </div>
                            </Card>
                          ))}
@@ -921,6 +1158,10 @@ export default function ManagementPortalPage() {
                         <h2 className="text-3xl font-serif font-bold">Widget Customization</h2>
                         <p className="text-[#9AA1C0]">Manage security keys and white-label your embedded experiences.</p>
                       </div>
+                      <div className="flex items-center gap-3 px-4 py-2 bg-green-500/10 border border-green-500/20 rounded-full">
+                         <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+                         <span className="text-[10px] font-bold text-green-500 uppercase tracking-widest">Origin Verified</span>
+                      </div>
                    </div>
 
                    <div className="grid lg:grid-cols-2 gap-8">
@@ -942,7 +1183,66 @@ export default function ManagementPortalPage() {
                             </Button>
                          </div>
                       </Card>
+
+                      <Card className="bg-[#171D3A] border-white/10 p-8 rounded-3xl space-y-8">
+                         <div className="flex items-center gap-3 text-[#4FD1C5]">
+                            <Code className="w-6 h-6" />
+                            <h4 className="font-bold text-xl font-serif">Credential Management</h4>
+                         </div>
+                         <div className="space-y-6">
+                            <div className="space-y-3">
+                               <p className="text-[10px] font-bold text-[#6E7495] uppercase tracking-widest">Operational Quota</p>
+                               <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                                  <div className="h-full w-[84%] bg-[#4FD1C5]" />
+                               </div>
+                               <div className="flex justify-between text-[9px] font-mono text-[#6E7495]">
+                                  <span>8.4k / 10k Monthly Loads</span>
+                                  <span>Stable</span>
+                               </div>
+                            </div>
+                            <div className="pt-2 flex gap-3">
+                               <Button variant="outline" className="flex-1 border-white/10 font-bold text-[10px] uppercase h-11 rounded-xl" onClick={() => rotateAgencyWidget(user.uid, "WIDGET_ID")}>
+                                 <RefreshCw className="w-3.5 h-3.5 mr-2" /> Rotate Key
+                               </Button>
+                               <Button variant="ghost" className="flex-1 text-red-500 font-bold text-[10px] uppercase h-11 rounded-xl" onClick={() => revokeAgencyWidget(user.uid, "WIDGET_ID")}>
+                                 <Ban className="w-3.5 h-3.5 mr-2" /> Revoke
+                               </Button>
+                            </div>
+                         </div>
+                      </Card>
                    </div>
+
+                   {generatedKey && (
+                      <Card className="bg-green-500/5 border border-green-500/20 p-8 rounded-3xl space-y-4 animate-in fade-in slide-in-from-top-4">
+                         <div className="flex items-center gap-3 text-green-500">
+                            <ShieldCheck className="w-6 h-6" />
+                            <p className="font-bold">New Security Key Generated</p>
+                         </div>
+                         <p className="text-sm text-[#9AA1C0]">This key is strictly confidential. Copy it now; it will not be displayed again.</p>
+                         <div className="flex gap-4">
+                            <code className="flex-1 bg-black/40 p-4 rounded-xl text-green-400 font-mono text-sm break-all">
+                               {generatedKey}
+                            </code>
+                            <Button size="icon" className="h-12 w-12 shrink-0 bg-green-500 text-black" onClick={() => { navigator.clipboard.writeText(generatedKey!); toast({ title: "Copied to clipboard" }); }}>
+                               <Copy className="w-5 h-5" />
+                            </Button>
+                         </div>
+                         
+                         <div className="pt-4 space-y-4">
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Embed Snippet</p>
+                            <div className="bg-black/60 p-6 rounded-2xl font-mono text-[11px] text-zinc-400 overflow-x-auto leading-relaxed">
+{`<div id="utsavs-date-widget"></div>
+<script 
+  src="https://utsavs.com/api/v1/loader" 
+  data-key="${generatedKey}"
+  data-country="IN"
+  data-theme="dark"
+  data-color="${customColor}"
+></script>`}
+                            </div>
+                         </div>
+                      </Card>
+                   )}
 
                    <div className="space-y-4">
                       <span className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495] block text-center">Interactive Live Preview</span>

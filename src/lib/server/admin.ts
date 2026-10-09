@@ -4,23 +4,27 @@ import * as admin from 'firebase-admin';
 /**
  * @fileOverview Server-Authoritative Firebase Admin Initialization
  * This module is restricted to server-side execution only.
- * Hardened to fail loudly if production credentials are missing.
+ * Hardened to fail gracefully if production credentials are missing.
  */
 
 const projectId = process.env.FIREBASE_PROJECT_ID;
 const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
 const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
 
-if (!admin.apps.length) {
+function initializeAdmin() {
+  if (admin.apps.length) return admin.app();
+
   if (!projectId || !clientEmail || !privateKey) {
-    throw new Error(
-      "CRITICAL_CONFIGURATION_ERROR: Firebase Admin credentials missing from environment. " +
-      "Check FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, and FIREBASE_PRIVATE_KEY."
+    // Graceful warning instead of hard crash during build/init
+    console.warn(
+      "FIREBASE_ADMIN_NOTICE: Credentials missing from environment. " +
+      "Server actions will fail until configured."
     );
+    return null;
   }
 
   try {
-    admin.initializeApp({
+    return admin.initializeApp({
       credential: admin.credential.cert({
         projectId,
         clientEmail,
@@ -30,12 +34,14 @@ if (!admin.apps.length) {
     });
   } catch (error: any) {
     console.error('Firebase Admin init failed:', error);
-    throw new Error(`INTERNAL_SERVER_ERROR: ${error.message}`);
+    return null;
   }
 }
 
-export const adminDb = admin.firestore();
-export const adminAuth = admin.auth();
+const app = initializeAdmin();
+
+export const adminDb = app ? app.firestore() : (null as any);
+export const adminAuth = app ? app.auth() : (null as any);
 
 /**
  * Verifies a client-supplied ID token and returns the decoded payload.
@@ -43,8 +49,8 @@ export const adminAuth = admin.auth();
  */
 export async function verifySession(idToken: string) {
   if (!idToken) throw new Error("UNAUTHORIZED: Session token missing.");
+  if (!adminAuth) throw new Error("INTERNAL_ERROR: Auth service unavailable.");
   try {
-    // Second argument 'true' forces a check if the token has been revoked
     const decodedToken = await adminAuth.verifyIdToken(idToken, true);
     return decodedToken;
   } catch (error: any) {
@@ -56,6 +62,7 @@ export async function verifySession(idToken: string) {
  * Resolves authoritative user metadata from Firestore using Admin SDK.
  */
 export async function getAuthoritativeUser(uid: string) {
+  if (!adminDb) throw new Error("INTERNAL_ERROR: Database unavailable.");
   const userDoc = await adminDb.collection('users').doc(uid).get();
   if (!userDoc.exists) throw new Error("UNAUTHORIZED: Identity record not found.");
   return userDoc.data()!;
