@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -28,7 +27,7 @@ import { InsuranceExpressWidget } from "@/components/widgets/InsuranceExpressWid
 import { cn } from "@/lib/utils";
 import Image from 'next/image';
 import placeholderImages from '@/app/lib/placeholder-images.json';
-import { requestAgencyOnboarding } from "@/app/management/actions";
+import { submitPartnerApplication } from "@/app/management/actions";
 import { useToast } from "@/hooks/use-toast";
 
 export default function PartnersPage() {
@@ -41,12 +40,12 @@ export default function PartnersPage() {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      // In production this would be handled by a dedicated public endpoint
-      // For this build, we use the onboarding action directly for simplicity
-      const res = await requestAgencyOnboarding("PUBLIC_LEAD", formData);
+      const res = await submitPartnerApplication(formData);
       if (res.success) {
         setSubmitted(true);
         toast({ title: "Application Sent", description: "Our distribution team will review your agency details." });
+      } else {
+        toast({ title: "Please check your details", description: "Enter your agency name and a valid email.", variant: "destructive" });
       }
     } catch (err: any) {
       toast({ title: "Error", description: "Submission failed. Please try again later.", variant: "destructive" });

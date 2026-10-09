@@ -16,7 +16,6 @@ import {
   CheckCircle2, 
   Loader2,
   Lock,
-  ArrowRight,
   LogOut,
   AlertCircle,
   Code,
@@ -34,14 +33,6 @@ import {
   LifeBuoy,
   Clock,
   History,
-  Check,
-  Ban,
-  ExternalLink,
-  Shield,
-  MousePointerClick,
-  ChevronRight,
-  Plane,
-  Layers,
   ChevronUp,
   Download,
   BarChart3,
@@ -75,8 +66,7 @@ import {
   updateAgencyDomains,
   createSupportRequest
 } from "./actions";
-import { issuePolicyAuthenticated } from "@/app/international-insurance/orchestrator";
-import { getAsegoPlans } from "@/app/international-insurance/actions";
+import { issuePolicyAuthenticated, getQuotesAuthenticated } from "@/app/international-insurance/orchestrator";
 import type { NormalizedPlan } from "@/app/international-insurance/actions";
 import { COUNTRY_LABELS } from "@/lib/calendar-intelligence";
 import { allEvents } from "@/lib/festival-data";
@@ -280,18 +270,22 @@ export default function ManagementPortalPage() {
   };
 
   const handleGetQuotes = async () => {
+    if (!user) return;
     setIsFetchingQuotes(true);
     try {
-      const res = await getAsegoPlans({
+      const token = await user.getIdToken();
+      const res = await getQuotesAuthenticated(token, {
         age: salesFormData.age,
         duration: salesFormData.duration,
         categoryId: salesFormData.categoryId
-      }, { partnerId: '', sign: 'PROTOTYPE', reference: 'PROTOTYPE' });
+      });
       
       if (res.success) {
         setAvailablePlans(res.data);
         if (res.data.length > 0) setSelectedPlan(res.data[0]);
         toast({ title: "Quotes Updated" });
+      } else {
+        toast({ title: "Quote Error", description: res.error, variant: "destructive" });
       }
     } catch (err: any) {
       toast({ title: "Quote Error", description: err.message, variant: "destructive" });
@@ -314,7 +308,7 @@ export default function ManagementPortalPage() {
 
     try {
       const token = await user.getIdToken();
-      const res = await issuePolicyAuthenticated(payload, token, idempotencyKey);
+      const res: any = await issuePolicyAuthenticated(payload, token, idempotencyKey);
       if (res.success) {
         toast({ title: "Policy Issued Successfully", description: `Ref: ${res.policyNumber}` });
         setActiveTab('portfolio');

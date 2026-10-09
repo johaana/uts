@@ -27,6 +27,9 @@ beforeEach(async () => {
     await setDoc(doc(db, 'widgets', 'w_b'), { agencyId: 'AGENCY_B' });
     await setDoc(doc(db, 'intelligence_records', 'pub'), { status: 'published' });
     await setDoc(doc(db, 'intelligence_records', 'draft'), { status: 'draft' });
+    await setDoc(doc(db, 'agencyWidgets', 'aw_a'), { agencyId: 'AGENCY_A', keyPrefix: 'aaaaaaaaaaaaaaaa', status: 'active' });
+    await setDoc(doc(db, 'support_requests', 'sr_a'), { agencyId: 'AGENCY_A', status: 'open' });
+    await setDoc(doc(db, 'support_requests', 'sr_b'), { agencyId: 'AGENCY_B', status: 'open' });
   });
 });
 
@@ -59,7 +62,7 @@ describe('Identity & writes', () => {
   test('admin client writes denied (server-only)', async () => {
     const db = admin();
     await assertFails(setDoc(doc(db, 'users', 'uA'), { role: 'admin' }));
-    await assertFails(updateDoc(doc(db, 'agencies', 'AGENCY_A'), { status: 'suspended' }));
+    await assertFails(updateDoc(db, 'agencies', 'AGENCY_A'), { status: 'suspended' }));
     await assertFails(setDoc(doc(db, 'widgets', 'w_new'), { agencyId: 'AGENCY_A' }));
     await assertFails(deleteDoc(doc(db, 'policy_ledger', 'tx_a')));
   });
@@ -79,4 +82,27 @@ describe('Admin & Date Intelligence', () => {
   });
   test('admin reads draft', () => assertSucceeds(getDoc(doc(admin(), 'intelligence_records', 'draft'))));
   test('non-admin cannot write intelligence', () => assertFails(updateDoc(doc(staffA(), 'intelligence_records', 'pub'), { status: 'draft' })));
+});
+
+describe('support_requests', () => {
+  test('agency reads own request', () => assertSucceeds(getDoc(doc(staffA(), 'support_requests', 'sr_a'))));
+  test('agency denied other agency request', () => assertFails(getDoc(doc(staffA(), 'support_requests', 'sr_b'))));
+  test('agency scoped query allowed', () => assertSucceeds(getDocs(query(collection(staffA(), 'support_requests'), where('agencyId', '==', 'AGENCY_A')))));
+  test('agency unscoped list denied', () => assertFails(getDocs(collection(staffA(), 'support_requests'))));
+  test('agency denied write/update/delete', async () => {
+    await assertFails(setDoc(doc(staffA(), 'support_requests', 'new'), { agencyId: 'AGENCY_A' }));
+    await assertFails(updateDoc(doc(staffA(), 'support_requests', 'sr_a'), { status: 'resolved' }));
+    await assertFails(deleteDoc(doc(staffA(), 'support_requests', 'sr_a')));
+  });
+  test('admin reads any request', () => assertSucceeds(getDoc(doc(admin(), 'support_requests', 'sr_b'))));
+  test('admin client write denied', () => assertFails(updateDoc(doc(admin(), 'support_requests', 'sr_a'), { status: 'resolved' })));
+  test('unauthenticated denied', () => assertFails(getDoc(doc(anon(), 'support_requests', 'sr_a'))));
+});
+
+describe('agencyWidgets', () => {
+  test('agency users denied read', () => assertFails(getDoc(doc(staffA(), 'agencyWidgets', 'aw_a'))));
+  test('agency users denied write', () => assertFails(setDoc(doc(staffA(), 'agencyWidgets', 'x'), { agencyId: 'AGENCY_A' })));
+  test('admin reads', () => assertSucceeds(getDoc(doc(admin(), 'agencyWidgets', 'aw_a'))));
+  test('admin client write denied', () => assertFails(updateDoc(doc(admin(), 'agencyWidgets', 'aw_a'), { status: 'revoked' })));
+  test('unauthenticated denied', () => assertFails(getDoc(doc(anon(), 'agencyWidgets', 'aw_a'))));
 });

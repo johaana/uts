@@ -1,3 +1,4 @@
+import 'server-only';
 /**
  * @fileOverview Partner Widget Authentication Engine.
  * Handles credential verification, agency resolution, and request attribution.
@@ -18,14 +19,12 @@ export type TrustedAgencyContext = {
  * Generates a new secure widget credential.
  * Returns the raw key (for one-time display) and the hash for storage.
  */
-export function generateWidgetKey(agencyId: string) {
-  const publicId = crypto.randomBytes(8).toString('hex');
-  const secret = crypto.randomBytes(32).toString('hex');
-  const rawKey = `uts_widget_${publicId}_${secret}`;
+export function generateWidgetKey(_agencyId: string) {
+  const publicId = crypto.randomBytes(8).toString('hex');       // 16 hex chars — PUBLIC
+  const secret = crypto.randomBytes(32).toString('hex');         // never shown or stored in clear
   const keyHash = crypto.createHash('sha256').update(secret).digest('hex');
   
   return {
-    rawKey,
     keyPrefix: publicId,
     keyHash
   };
@@ -68,8 +67,10 @@ export async function authenticateWidgetRequest(
 
   // 3. Verify Secret Hash
   const hashedSecret = crypto.createHash('sha256').update(secret).digest('hex');
-  if (hashedSecret !== widgetData.keyHash) {
-    throw new Error("UNAUTHORIZED: Widget authentication failed.");
+  const given = Buffer.from(hashedSecret, 'hex');
+  const stored = Buffer.from(String(widgetData.keyHash ?? ''), 'hex');
+  if (given.length !== stored.length || !crypto.timingSafeEqual(given, stored)) {
+    throw new Error('UNAUTHORIZED: Widget authentication failed.');
   }
 
   // 4. Resolve and Verify Agency
