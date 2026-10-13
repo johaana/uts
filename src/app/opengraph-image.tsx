@@ -1,6 +1,6 @@
 /**
- * Archived to docs/archive/opengraph-image.tsx.txt
- * Replaced by static /og/utsavs-share.png per Repair Work Order R1.
+ * DELETED: This file has been moved to docs/archive/opengraph-image.tsx.txt.
+ * Please manually remove this file from the filesystem to complete Step 2.
  */
 export const runtime = 'edge';
 export default function Image() { return null; }

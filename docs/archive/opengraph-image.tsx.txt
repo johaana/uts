@@ -1,5 +1,10 @@
 import { ImageResponse } from 'next/og';
 
+/**
+ * @fileOverview Archived dynamic OG image generator.
+ * Replaced by static /og/utsavs-share.png per Phase 3 work order.
+ */
+
 export const runtime = 'edge';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
