@@ -81,8 +81,8 @@ export function OnamPageContent({ isSideNav = false, isContent = false }: { isSi
                         ))}
                     </div>
                 </section>
-
-                 <section id="chants" className="scroll-mt-24">
+                
+                <section id="chants" className="scroll-mt-24">
                     <h2 className="font-headline text-3xl md:text-5xl font-bold mb-10 text-white text-center">Onappattu</h2>
                     <Card className="bg-white/5 border-white/10 p-10 rounded-[32px]">
                         <CardHeader className="p-0 mb-6">
