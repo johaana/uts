@@ -94,7 +94,7 @@ export default function DiwaliPage() {
                     <div className="grid md:grid-cols-12 gap-12 items-start">
                         <aside className="hidden md:block md:col-span-4 lg:col-span-3">
                             <div className="sticky top-28">
-                                <DiwaliPageContent />
+                                <DiwaliPageContent isSideNav={true} />
                             </div>
                         </aside>
                         <main className="md:col-span-8 lg:col-span-9">

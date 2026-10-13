@@ -90,7 +90,7 @@ export function GaneshChaturthiPageContent({ isSideNav = false, isContent = fals
                 </section>
 
                  <section id="aartis" className="scroll-mt-24">
-                    <h2 className="font-headline text-3xl md:text-5xl font-bold mb-10 text-white">Devotional Aartis</h2>
+                    <h2 className="font-headline text-3xl md:text-5xl font-bold mb-10 text-white">Devotion</h2>
                     <Card className="bg-white/5 border-white/10 p-8 md:p-12 rounded-[32px]">
                         <CardHeader className="p-0 mb-6">
                             <CardTitle className="text-3xl font-bold text-[#E8A33D]">Sukhkarta Dukhharta</CardTitle>

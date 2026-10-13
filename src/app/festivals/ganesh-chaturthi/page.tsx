@@ -10,6 +10,7 @@ import Image from 'next/image';
 import placeholderImages from '@/app/lib/placeholder-images.json';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
 export const metadata: Metadata = {
   title: "Ganesh Chaturthi: Celebrating the Lord of Beginnings | Utsavs",

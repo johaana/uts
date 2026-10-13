@@ -22,8 +22,26 @@ const pageSections = [
     { id: "eco-friendly", title: "Eco-Friendly", icon: Leaf },
 ];
 
-export function DiwaliPageContent({ isContent = false }: { isContent?: boolean }) {
+export function DiwaliPageContent({ isSideNav = false, isContent = false }: { isSideNav?: boolean, isContent?: boolean }) {
     
+    if (isSideNav) {
+        return (
+            <div className="p-8 border-l-4 border-[#E8A33D] bg-[#E8A33D]/5 rounded-r-[32px] text-left">
+                <h2 className="font-headline text-2xl font-bold mb-8 text-white">In This Article</h2>
+                <ul className="space-y-6">
+                    {pageSections.map(section => (
+                        <li key={section.id}>
+                            <a href={`#${section.id}`} className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                                <section.icon className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                                <span className="font-bold uppercase tracking-widest text-[10px]">{section.title}</span>
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        )
+    }
+
     if (isContent) {
         return (
             <article className="space-y-16 text-left">
@@ -129,19 +147,5 @@ export function DiwaliPageContent({ isContent = false }: { isContent?: boolean }
         );
     }
     
-    return (
-        <div className="p-8 border-l-4 border-[#E8A33D] bg-[#E8A33D]/5 rounded-r-[32px] text-left">
-            <h2 className="font-headline text-2xl font-bold mb-8 text-white">In This Article</h2>
-            <ul className="space-y-6">
-                {pageSections.map(section => (
-                    <li key={section.id}>
-                        <a href={`#${section.id}`} className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
-                            <section.icon className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
-                            <span className="font-bold uppercase tracking-widest text-[10px]">{section.title}</span>
-                        </a>
-                    </li>
-                ))}
-            </ul>
-        </div>
-    )
+    return null;
 }
