@@ -1,4 +1,3 @@
-
 import type { Metadata } from 'next';
 import { GaneshChaturthiPageContent } from './GaneshChaturthiPageContent';
 import { Card, CardContent } from '@/components/ui/card';

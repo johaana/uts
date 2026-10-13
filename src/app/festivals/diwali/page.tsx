@@ -1,4 +1,3 @@
-
 import type { Metadata } from 'next';
 import { DiwaliPageContent } from './DiwaliPageContent';
 import { Card, CardContent } from '@/components/ui/card';
@@ -10,6 +9,7 @@ import { Footer } from '@/components/footer';
 import Image from 'next/image';
 import placeholderImages from '@/app/lib/placeholder-images.json';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 
 export const metadata: Metadata = {

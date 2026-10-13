@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -107,7 +106,7 @@ export function DiwaliPageContent({ isContent = false }: { isContent?: boolean }
                                 <p className="text-[10px] text-[#6E7495] uppercase tracking-widest font-bold">INVOKING PROSPERITY</p>
                             </CardHeader>
                             <CardContent className="p-0">
-                                <p className="text-xl font-serif italic text-white/90">"Om Shreem Hreem Shreem Mahalakshmaye Namah"</p>
+                                <p className="text-xl font-serif italic text-white/90">"Om Shreem Hreem Shreem Kamale Kamalalaye Praseed Praseed, Om Shreem Hreem Shreem Mahalakshmaye Namah"</p>
                             </CardContent>
                         </Card>
                     </div>

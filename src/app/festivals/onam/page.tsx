@@ -1,4 +1,3 @@
-
 import type { Metadata } from 'next';
 import { OnamPageContent } from './OnamPageContent';
 import { Card, CardContent } from '@/components/ui/card';
