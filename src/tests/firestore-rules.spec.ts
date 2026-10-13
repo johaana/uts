@@ -8,7 +8,7 @@ let env: RulesTestEnvironment;
 
 // Port comes from firebase.json so the spec and the emulator can never disagree.
 const fbJson = JSON.parse(readFileSync('firebase.json', 'utf8'));
-const FIRESTORE_PORT: number = fbJson?.emulators?.firestore?.port ?? 8085;
+const FIRESTORE_PORT: number = fbJson?.emulators?.firestore?.port ?? 8089;
 
 beforeAll(async () => {
   env = await initializeTestEnvironment({
@@ -27,8 +27,8 @@ beforeEach(async () => {
     await setDoc(doc(db, 'agencies', 'AGENCY_A'), { status: 'active', commissionRate: 0.1 });
     await setDoc(doc(db, 'agencies', 'AGENCY_B'), { status: 'active', commissionRate: 0.1 });
     await setDoc(doc(db, 'users', 'uA'), { role: 'agency_staff', agencyId: 'AGENCY_A', status: 'active' });
-    await setDoc(doc(db, 'widgets', 'w_a'), { agencyId: 'AGENCY_A' });
-    await setDoc(doc(db, 'widgets', 'w_b'), { agencyId: 'AGENCY_B' });
+    await setDoc(doc(db, 'agencyWidgets', 'w_a'), { agencyId: 'AGENCY_A', keyPrefix: 'aaaaaaaaaaaaaaaa', status: 'active' });
+    await setDoc(doc(db, 'agencyWidgets', 'w_b'), { agencyId: 'AGENCY_B', keyPrefix: 'bbbbbbbbbbbbbbbb', status: 'active' });
     await setDoc(doc(db, 'intelligence_records', 'pub'), { status: 'published' });
     await setDoc(doc(db, 'intelligence_records', 'draft'), { status: 'draft' });
     await setDoc(doc(db, 'agencyWidgets', 'aw_a'), { agencyId: 'AGENCY_A', keyPrefix: 'aaaaaaaaaaaaaaaa', status: 'active' });
@@ -49,9 +49,11 @@ describe('Isolation', () => {
   test('B: unfiltered ledger list denied',              () => assertFails(getDocs(collection(staffA(), 'policy_ledger'))));
   test('B: query scoped to own agency allowed',         () => assertSucceeds(getDocs(query(collection(staffA(), 'policy_ledger'), where('agencyId', '==', 'AGENCY_A')))));
   test('A: other agency doc denied',                    () => assertFails(getDoc(doc(staffA(), 'agencies', 'AGENCY_B'))));
-  test('widgets: own readable, other denied', async () => {
-    await assertSucceeds(getDoc(doc(staffA(), 'widgets', 'w_a')));
-    await assertFails(getDoc(doc(staffA(), 'widgets', 'w_b')));
+  test('agencyWidgets: read denied (non-admin)', async () => {
+    // Per instructions: there is no match /widgets/ block, and /agencyWidgets/ is restricted to admin.
+    // staffA is NOT an admin, so both should fail.
+    await assertFails(getDoc(doc(staffA(), 'agencyWidgets', 'w_a')));
+    await assertFails(getDoc(doc(staffA(), 'agencyWidgets', 'w_b')));
   });
 });
 
@@ -67,7 +69,7 @@ describe('Identity & writes', () => {
     const db = admin();
     await assertFails(setDoc(doc(db, 'users', 'uA'), { role: 'admin' }));
     await assertFails(updateDoc(doc(db, 'agencies', 'AGENCY_A'), { status: 'suspended' }));
-    await assertFails(setDoc(doc(db, 'widgets', 'w_new'), { agencyId: 'AGENCY_A' }));
+    await assertFails(setDoc(doc(db, 'agencyWidgets', 'w_new'), { agencyId: 'AGENCY_A' }));
     await assertFails(deleteDoc(doc(db, 'policy_ledger', 'tx_a')));
   });
   test('F: unauthenticated denied', async () => {
