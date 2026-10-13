@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { BookOpen, Utensils, Sparkles, MessageSquareQuote, Leaf, Wind, Droplets, ArrowRight, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { ShareButtons } from "@/components/ShareButtons";

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { GaneshChaturthiPageContent } from './GaneshChaturthiPageContent';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { ShareButtons } from '@/components/ShareButtons';
 import { RelatedContent, RelatedItem } from "@/components/RelatedContent";
-import { Sparkles, ShieldCheck, ArrowRight, BookOpen } from 'lucide-react';
+import { ShieldCheck, ArrowRight } from 'lucide-react';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import Image from 'next/image';
