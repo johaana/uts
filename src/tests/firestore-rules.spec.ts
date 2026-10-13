@@ -8,7 +8,7 @@ let env: RulesTestEnvironment;
 
 // Port comes from firebase.json so the spec and the emulator can never disagree.
 const fbJson = JSON.parse(readFileSync('firebase.json', 'utf8'));
-const FIRESTORE_PORT: number = fbJson?.emulators?.firestore?.port ?? 8089;
+const FIRESTORE_PORT: number = fbJson?.emulators?.firestore?.port ?? 8095;
 
 beforeAll(async () => {
   env = await initializeTestEnvironment({
@@ -31,7 +31,6 @@ beforeEach(async () => {
     await setDoc(doc(db, 'agencyWidgets', 'w_b'), { agencyId: 'AGENCY_B', keyPrefix: 'bbbbbbbbbbbbbbbb', status: 'active' });
     await setDoc(doc(db, 'intelligence_records', 'pub'), { status: 'published' });
     await setDoc(doc(db, 'intelligence_records', 'draft'), { status: 'draft' });
-    await setDoc(doc(db, 'agencyWidgets', 'aw_a'), { agencyId: 'AGENCY_A', keyPrefix: 'aaaaaaaaaaaaaaaa', status: 'active' });
     await setDoc(doc(db, 'support_requests', 'sr_a'), { agencyId: 'AGENCY_A', status: 'open' });
     await setDoc(doc(db, 'support_requests', 'sr_b'), { agencyId: 'AGENCY_B', status: 'open' });
   });
@@ -50,8 +49,6 @@ describe('Isolation', () => {
   test('B: query scoped to own agency allowed',         () => assertSucceeds(getDocs(query(collection(staffA(), 'policy_ledger'), where('agencyId', '==', 'AGENCY_A')))));
   test('A: other agency doc denied',                    () => assertFails(getDoc(doc(staffA(), 'agencies', 'AGENCY_B'))));
   test('agencyWidgets: read denied (non-admin)', async () => {
-    // Per instructions: there is no match /widgets/ block, and /agencyWidgets/ is restricted to admin.
-    // staffA is NOT an admin, so both should fail.
     await assertFails(getDoc(doc(staffA(), 'agencyWidgets', 'w_a')));
     await assertFails(getDoc(doc(staffA(), 'agencyWidgets', 'w_b')));
   });
