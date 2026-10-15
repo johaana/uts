@@ -1,59 +1,54 @@
-
 'use client';
+
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
-import Image from "next/image";
 
 export default function KeralaRoastChickenPage() {
+    const title = "Kerala Roast Chicken";
+    const story = "A succulent centerpiece for a Keralan Christmas. This roast chicken is infused with a robust blend of local spices, coconut oil, and curry leaves, delivering a unique regional depth to the holiday table.";
+    const ingredientsSummary = ["Whole Chicken", "Curry Leaves", "Coconut Oil", "Kashmiri Chili", "Black Pepper"];
+
     return (
-        <RecipeCardLayout recipeName="Kerala Roast Chicken">
-            <RecipeHeader>
-                <div className="relative h-64 md:h-96">
-                    <Image src="https://i.postimg.cc/JnR8SJ6j/Kerala-chicken-roast.jpg" alt="Kerala Roast Chicken" layout="fill" objectFit="cover" className="object-center" data-ai-hint="kerala roast chicken"/>
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
-                    <div className="absolute bottom-0 left-0 p-6 md:p-10">
-                        <h1 className="font-headline text-4xl md:text-6xl text-white font-bold drop-shadow-lg">Kerala Roast Chicken</h1>
+        <RecipeCardLayout recipeName={title}>
+            <RecipeHeader 
+                title={title}
+                image="https://i.postimg.cc/JnR8SJ6j/Kerala-chicken-roast.jpg"
+                hint="kerala roast chicken"
+                story={story}
+                ingredientsSummary={ingredientsSummary}
+            />
+            <RecipeBody recipeName={title}>
+                <div className="grid md:grid-cols-3 gap-12 text-left">
+                    <div className="md:col-span-1 space-y-8">
+                        <div className="space-y-4">
+                            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">Ingredients List</h3>
+                            <ul className="space-y-2 text-[#9AA1C0] text-sm font-medium">
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 Whole chicken (1.5kg)</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1/2 cup Thick yogurt</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 2 tbsp Coconut oil</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 2 sprigs Curry leaves</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 2 tbsp Ginger-garlic paste</li>
+                            </ul>
+                        </div>
                     </div>
-                </div>
-                <div className="p-6 md:p-10">
-                    <p className="text-lg text-muted-foreground max-w-3xl">A succulent roast chicken with a twist of Keralan spices, perfect for a festive Christmas meal. The marinade of yogurt and spices makes it incredibly flavorful and tender.</p>
-                </div>
-            </RecipeHeader>
-            <RecipeBody recipeName="Kerala Roast Chicken">
-                <div className="grid md:grid-cols-3 gap-8">
-                    <div className="md:col-span-1">
-                        <h3 className="font-headline text-2xl font-bold mb-4">Ingredients</h3>
-                        <h4 className="font-bold mb-2">For the Marinade:</h4>
-                        <ul className="space-y-2 mb-4">
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1 Whole chicken (about 1.5 kg)</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1/2 cup Thick yogurt</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />2 tbsp Ginger-garlic paste</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1 tsp Turmeric powder</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />2 tsp Kashmiri red chili powder</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1 tsp Black pepper powder</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1 tsp Garam masala</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1 tbsp Lemon juice</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />Salt to taste</li>
-                        </ul>
-                        <h4 className="font-bold mb-2">For Roasting:</h4>
-                        <ul className="space-y-2">
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />2 tbsp Coconut oil</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1 Onion, sliced</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />2 Green chilies, slit</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1 sprig Curry leaves</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />Root vegetables like potatoes and carrots (optional)</li>
-                        </ul>
-                    </div>
-                    <div className="md:col-span-2">
-                        <h3 className="font-headline text-2xl font-bold mb-4">Instructions</h3>
-                        <ol className="space-y-4 list-decimal list-inside text-foreground/80 prose">
-                            <li>Make a few gashes on the chicken. Combine all ingredients for the marinade and rub it all over the chicken, inside and out. Let it marinate for at least 4 hours, or overnight.</li>
-                            <li>Preheat your oven to 200°C (400°F).</li>
-                            <li>In a roasting pan, add the optional root vegetables and the sliced onion. Place the marinated chicken on top.</li>
-                            <li>Drizzle the coconut oil over the chicken. Sprinkle the curry leaves and green chilies.</li>
-                            <li>Roast for 20 minutes at 200°C (400°F). Then, reduce the heat to 180°C (350°F) and continue to roast for about 1 hour, basting occasionally with the pan juices.</li>
-                            <li>The chicken is cooked when the juices run clear when a thigh is pierced.</li>
-                            <li>Let the chicken rest for 15-20 minutes before carving. Serve with the roasted vegetables and pan juices.</li>
+                    <div className="md:col-span-2 space-y-8">
+                        <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">The Method</h3>
+                        <ol className="space-y-8 list-none p-0">
+                            {[
+                                { t: "The Scoring", d: "Make deep gashes on the chicken. This allows the heavy Keralan marinade to penetrate deep into the meat for maximum flavor." },
+                                { t: "Spice Rub", d: "Mix yogurt with black pepper, chili, turmeric, and garam masala. Rub this onto the chicken and let it marinate for at least 6 hours." },
+                                { t: "Bed of Aromatics", d: "Place the chicken in a roasting pan on a bed of sliced onions and curry leaves. Drizzle generously with virgin coconut oil." },
+                                { t: "The Oven", d: "Roast at 180°C. Baste every 20 minutes with the pan juices and coconut oil to ensure a crispy, spice-laden skin." },
+                                { t: "The Rest", d: "Allow the chicken to rest for 15 minutes before carving. This redistributes the juices, ensuring every slice is tender and aromatic." }
+                            ].map((step, i) => (
+                                <li key={i} className="flex gap-6 items-start group">
+                                    <span className="font-mono text-xl font-bold text-[#E8A33D]/40 group-hover:text-[#E8A33D] transition-colors">{String(i + 1).padStart(2, '0')}</span>
+                                    <div className="space-y-1">
+                                        <h4 className="font-bold text-white text-lg">{step.t}</h4>
+                                        <p className="text-[#9AA1C0] leading-relaxed font-medium">{step.d}</p>
+                                    </div>
+                                </li>
+                            ))}
                         </ol>
                     </div>
                 </div>
@@ -61,5 +56,3 @@ export default function KeralaRoastChickenPage() {
         </RecipeCardLayout>
     );
 }
-
-    

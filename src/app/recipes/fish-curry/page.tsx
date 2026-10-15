@@ -1,60 +1,58 @@
-
 'use client';
-import { ShareButtons } from "@/components/ShareButtons";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
-import Image from "next/image";
 
 export default function FishCurryPage() {
+    const title = "Assamese Fish Curry";
+    const story = "A refreshing, tangy signature of Assam (Masor Tenga). This light curry celebrates fresh river fish cooked with tomatoes and lemon, offering a bright acidity that defines the Bihu table.";
+    const ingredientsSummary = ["River Fish", "Tomatoes", "Mustard Oil", "Panch Phoron", "Lemon Juice"];
+
     return (
-        <div className="container mx-auto px-4 py-12">
-            <Card>
-                <CardHeader className="p-6 md:p-10">
-                    <CardTitle className="font-headline text-4xl mb-4">Assamese Fish Curry (Masor Tenga)</CardTitle>
-                    <div className="flex flex-col md:flex-row gap-6">
-                        <div className="md:w-2/3">
-                            <p className="text-lg text-muted-foreground">A signature dish from Assam, Masor Tenga is a light and tangy fish curry, perfect for a comforting meal, especially during Bihu.</p>
-                        </div>
-                        <div className="md:w-1/3">
-                            <Image src="https://i.postimg.cc/6QJtLFCj/masor-tenga.webp" alt="Assamese Fish Curry" width={400} height={250} className="rounded-lg shadow-lg" data-ai-hint="fish curry" />
-                        </div>
-                    </div>
-                </CardHeader>
-                <CardContent className="p-6 md:p-10 pt-0">
-                    <div className="border-b-2 border-dashed border-border pb-6 mb-6">
-                        <div className="grid md:grid-cols-3 gap-8">
-                            <div className="md:col-span-1">
-                                <h3 className="font-headline text-2xl font-bold mb-4">Ingredients</h3>
-                                <ul className="space-y-2">
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />500g Rohu fish, cut into pieces</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />2 large Tomatoes, pureed</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1 medium Potato, cubed (optional)</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1 tbsp Mustard oil</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1 tsp Panch phoron (five-spice blend)</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />2-3 Green chilies, slit</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1/2 tsp Turmeric powder</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />Salt to taste</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />2 tbsp chopped Coriander leaves</li>
-                                </ul>
-                            </div>
-                            <div className="md:col-span-2">
-                                <h3 className="font-headline text-2xl font-bold mb-4">Instructions</h3>
-                                <ol className="space-y-4 list-decimal list-inside text-foreground/80 prose">
-                                    <li>Marinate the fish pieces with a little salt and turmeric powder. Lightly fry them in mustard oil until golden brown. Set aside.</li>
-                                    <li>In the same oil, add the panch phoron. Once it crackles, add the green chilies.</li>
-                                    <li>If using potatoes, add them now and fry for a few minutes.</li>
-                                    <li>Add the tomato puree, turmeric powder, and salt. Cook until the oil starts to separate from the masala.</li>
-                                    <li>Add 2 cups of warm water and bring the gravy to a boil.</li>
-                                    <li>Gently slide the fried fish pieces into the gravy.</li>
-                                    <li>Simmer for 7-10 minutes, or until the fish is cooked through and the gravy has thickened slightly.</li>
-                                    <li>Garnish with fresh coriander leaves and serve hot with steamed Joha rice.</li>
-                                </ol>
-                            </div>
+        <RecipeCardLayout recipeName={title}>
+            <RecipeHeader 
+                title={title}
+                image="https://i.postimg.cc/6QJtLFCj/masor-tenga.webp"
+                hint="fish curry"
+                story={story}
+                ingredientsSummary={ingredientsSummary}
+            />
+            <RecipeBody recipeName={title}>
+                <div className="grid md:grid-cols-3 gap-12 text-left">
+                    <div className="md:col-span-1 space-y-8">
+                        <div className="space-y-4">
+                            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">Ingredients List</h3>
+                            <ul className="space-y-2 text-[#9AA1C0] text-sm font-medium">
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 500g Fresh water fish (Rohu/Katla)</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 2 large Tomatoes, pureed</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 tbsp Mustard oil</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 tsp Panch Phoron</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 2 Green chilies, slit</li>
+                            </ul>
                         </div>
                     </div>
-                    <ShareButtons title="Assamese Fish Curry Recipe" />
-                </CardContent>
-            </Card>
-        </div>
+                    <div className="md:col-span-2 space-y-8">
+                        <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">The Method</h3>
+                        <ol className="space-y-8 list-none p-0">
+                            {[
+                                { t: "The Sear", d: "Marinate fish with turmeric and salt. Lightly fry in hot mustard oil until golden. This seals the juices and prevents the fish from breaking." },
+                                { t: "The Base", d: "In the same oil, splutter panch phoron and green chilies. Add tomato puree and cook until the oil starts to separate at the edges." },
+                                { t: "Tangy Infusion", d: "Add turmeric and salt. Pour in warm water to create a light gravy. Bring to a rolling boil; this is the 'Tenga' (tangy) base." },
+                                { t: "The Poach", d: "Gently slide the fried fish into the boiling gravy. Simmer on low heat for 5-7 minutes until the fish absorbs the tart flavors." },
+                                { t: "Final Brightness", d: "Turn off heat and add a generous squeeze of fresh lemon juice or elephant apple (ou tenga) extract. Garnish with coriander." }
+                            ].map((step, i) => (
+                                <li key={i} className="flex gap-6 items-start group">
+                                    <span className="font-mono text-xl font-bold text-[#E8A33D]/40 group-hover:text-[#E8A33D] transition-colors">{String(i + 1).padStart(2, '0')}</span>
+                                    <div className="space-y-1">
+                                        <h4 className="font-bold text-white text-lg">{step.t}</h4>
+                                        <p className="text-[#9AA1C0] leading-relaxed font-medium">{step.d}</p>
+                                    </div>
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
+                </div>
+            </RecipeBody>
+        </RecipeCardLayout>
     );
 }

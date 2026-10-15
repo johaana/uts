@@ -1,55 +1,59 @@
 'use client';
-import { ShareButtons } from "@/components/ShareButtons";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Check, Utensils } from "lucide-react";
+
+import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
+import { Check } from "lucide-react";
 
 export default function AlooGobiPage() {
-    return (
-        <div className="container mx-auto px-6 py-12">
-            <div className="mb-10 text-left space-y-4">
-                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
-                    <Utensils className="w-6 h-6" />
-                </div>
-                <h1 className="font-headline text-4xl md:text-6xl font-bold tracking-tighter">Aloo Gobi</h1>
-                <p className="text-xl text-muted-foreground font-medium max-w-2xl">
-                    A classic and comforting North Indian dish made with potatoes (aloo) and cauliflower (gobi). A staple of traditional community kitchens.
-                </p>
-            </div>
+    const title = "Aloo Gobi";
+    const story = "The ultimate Indian soul food. This classic North Indian dry curry perfectly balances the earthiness of potatoes (aloo) with the sweetness of cauliflower (gobi), tied together by the warmth of turmeric and cumin.";
+    const ingredientsSummary = ["Potatoes", "Cauliflower", "Ginger", "Cumin", "Turmeric"];
 
-            <Card className="rounded-sm border-[#17151A]/5 shadow-sm">
-                <CardContent className="p-8 md:p-12">
-                     <div className="border-b border-[#17151A]/5 pb-12 mb-12">
-                        <div className="grid md:grid-cols-3 gap-16 text-left">
-                            <div className="md:col-span-1 space-y-6">
-                                <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E94368]">Ingredients</h3>
-                                <ul className="space-y-3 text-sm font-medium text-[#6D6870]">
-                                    <li className="flex items-start gap-3"><Check className="text-primary w-4 h-4 shrink-0 mt-0.5" /> 1 medium Cauliflower</li>
-                                    <li className="flex items-start gap-3"><Check className="text-primary w-4 h-4 shrink-0 mt-0.5" /> 2 large Potatoes</li>
-                                    <li className="flex items-start gap-3"><Check className="text-primary w-4 h-4 shrink-0 mt-0.5" /> 1 Onion, finely chopped</li>
-                                    <li className="flex items-start gap-3"><Check className="text-primary w-4 h-4 shrink-0 mt-0.5" /> 1 Tomato, chopped</li>
-                                    <li className="flex items-start gap-3"><Check className="text-primary w-4 h-4 shrink-0 mt-0.5" /> 1 tbsp Ginger-garlic paste</li>
-                                    <li className="flex items-start gap-3"><Check className="text-primary w-4 h-4 shrink-0 mt-0.5" /> Turmeric, Cumin, Coriander</li>
-                                    <li className="flex items-start gap-3"><Check className="text-primary w-4 h-4 shrink-0 mt-0.5" /> 2 tbsp Oil, Salt to taste</li>
-                                </ul>
-                            </div>
-                            <div className="md:col-span-2 space-y-6">
-                                <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E94368]">Instructions</h3>
-                                <ol className="space-y-6 list-decimal list-inside text-[#17151A] font-medium leading-relaxed">
-                                    <li>Heat oil in a pan. Add cumin seeds and let them splutter.</li>
-                                    <li>Add the chopped onions and sauté until golden brown.</li>
-                                    <li>Add ginger-garlic paste and cook for another minute until the raw smell disappears.</li>
-                                    <li>Add the chopped tomatoes and cook until they become soft.</li>
-                                    <li>Add all the spice powders: turmeric, coriander powder, and salt. Mix well.</li>
-                                    <li>Add the potato cubes and cauliflower florets. Stir well to coat them with the spices.</li>
-                                    <li>Cover the pan and cook on a low to medium flame for 15-20 minutes, or until tender.</li>
-                                    <li>Garnish with fresh coriander leaves and serve hot.</li>
-                                </ol>
-                            </div>
+    return (
+        <RecipeCardLayout recipeName={title}>
+            <RecipeHeader 
+                title={title}
+                image="https://i.postimg.cc/tCc2Qh60/aloo-gobi.jpg"
+                hint="cauliflower potato"
+                story={story}
+                ingredientsSummary={ingredientsSummary}
+            />
+            <RecipeBody recipeName={title}>
+                <div className="grid md:grid-cols-3 gap-12 text-left">
+                    <div className="md:col-span-1 space-y-8">
+                        <div className="space-y-4">
+                            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">Ingredients List</h3>
+                            <ul className="space-y-2 text-[#9AA1C0] text-sm font-medium">
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 medium Cauliflower (florets)</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 2 large Potatoes, cubed</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 tbsp Ginger-garlic paste</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 tsp Cumin seeds</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1/2 tsp Turmeric powder</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 tsp Red chili powder</li>
+                            </ul>
                         </div>
                     </div>
-                    <ShareButtons title="Aloo Gobi Recipe" />
-                </CardContent>
-            </Card>
-        </div>
+                    <div className="md:col-span-2 space-y-8">
+                        <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">The Method</h3>
+                        <ol className="space-y-8 list-none p-0">
+                            {[
+                                { t: "The Sizzle", d: "Heat oil in a heavy-bottomed pan. Add cumin seeds and let them splutter. Add onions and sauté until translucent and slightly golden." },
+                                { t: "Aromatic Base", d: "Add ginger-garlic paste and sauté until the raw aroma vanishes. Add turmeric, chili powder, and coriander powder; stir briefly." },
+                                { t: "The Vegetables", d: "Add the potato cubes and cauliflower florets. Toss gently to ensure every piece is coated with the spiced oil." },
+                                { t: "The Slow Cook", d: "Cover and cook on a low flame. The steam trapped inside will cook the vegetables in their own juices, preserving the flavor." },
+                                { t: "The Finish", d: "Once tender, open the lid and sauté on high for 2 minutes to crisp the edges. Garnish with fresh coriander and a squeeze of lime." }
+                            ].map((step, i) => (
+                                <li key={i} className="flex gap-6 items-start group">
+                                    <span className="font-mono text-xl font-bold text-[#E8A33D]/40 group-hover:text-[#E8A33D] transition-colors">{String(i + 1).padStart(2, '0')}</span>
+                                    <div className="space-y-1">
+                                        <h4 className="font-bold text-white text-lg">{step.t}</h4>
+                                        <p className="text-[#9AA1C0] leading-relaxed font-medium">{step.d}</p>
+                                    </div>
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
+                </div>
+            </RecipeBody>
+        </RecipeCardLayout>
     );
 }

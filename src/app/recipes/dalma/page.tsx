@@ -1,63 +1,58 @@
-
 'use client';
-import { ShareButtons } from "@/components/ShareButtons";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
-import Image from "next/image";
 
 export default function DalmaPage() {
+    const title = "Dalma";
+    const story = "The nutritious heart of Odisha. This unique lentil and vegetable stew is a staple of the Jagannath Temple's Mahaprasad, balancing raw banana, papaya, and pumpkin with a robust ginger-ghee tempering.";
+    const ingredientsSummary = ["Toor Dal", "Raw Banana", "Papaya", "Ginger", "Grated Coconut"];
+
     return (
-        <div className="container mx-auto px-4 py-12">
-            <Card>
-                 <CardHeader className="p-6 md:p-10">
-                    <CardTitle className="font-headline text-4xl mb-4">Dalma</CardTitle>
-                    <div className="flex flex-col md:flex-row gap-6">
-                        <div className="md:w-2/3">
-                            <p className="text-lg text-muted-foreground">A traditional and nutritious dish from Odisha, Dalma is a lentil and vegetable stew that is a key part of the Mahaprasad at the Jagannath Temple.</p>
-                        </div>
-                        <div className="md:w-1/3">
-                            <Image src="https://i.postimg.cc/1XjZgd9K/Dalma-jpg.webp" alt="Dalma" width={400} height={250} className="rounded-lg shadow-lg" data-ai-hint="lentil stew" />
-                        </div>
-                    </div>
-                </CardHeader>
-                <CardContent className="p-6 md:p-10 pt-0">
-                    <div className="border-b-2 border-dashed border-border pb-6 mb-6">
-                        <div className="grid md:grid-cols-3 gap-8">
-                            <div className="md:col-span-1">
-                                <h3 className="font-headline text-2xl font-bold mb-4">Ingredients</h3>
-                                <ul className="space-y-2">
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1 cup Toor dal (split pigeon peas)</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />2 cups Mixed vegetables (pumpkin, raw banana, papaya, eggplant), cubed</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1 Tomato, chopped</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1 tsp Turmeric powder</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />Salt to taste</li>
-                                    <h4 className="font-bold pt-2">For Tempering (Ghee Tadka):</h4>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />2 tbsp Ghee</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1 tsp Cumin seeds</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />2 Dry red chilies</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1/2 inch Ginger, grated</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1/4 cup Grated coconut</li>
-                                </ul>
-                            </div>
-                            <div className="md:col-span-2">
-                                <h3 className="font-headline text-2xl font-bold mb-4">Instructions</h3>
-                                <ol className="space-y-4 list-decimal list-inside text-foreground/80 prose">
-                                    <li>Wash the dal and vegetables.</li>
-                                    <li>In a pressure cooker, add the dal, mixed vegetables, tomato, turmeric powder, salt, and 4 cups of water.</li>
-                                    <li>Pressure cook for 3-4 whistles or until the dal and vegetables are cooked and soft.</li>
-                                    <li>Once the pressure releases, open the cooker and mash the contents slightly.</li>
-                                    <li>For the tempering, heat ghee in a small pan. Add cumin seeds and dry red chilies.</li>
-                                    <li>When the seeds splutter, add the grated ginger and sauté for a few seconds.</li>
-                                    <li>Pour this tempering over the cooked dalma.</li>
-                                    <li>Add the grated coconut and mix well. Simmer for 2-3 minutes.</li>
-                                    <li>Serve hot with rice.</li>
-                                </ol>
-                            </div>
+        <RecipeCardLayout recipeName={title}>
+            <RecipeHeader 
+                title={title}
+                image="https://i.postimg.cc/1XjZgd9K/Dalma-jpg.webp"
+                hint="lentil stew"
+                story={story}
+                ingredientsSummary={ingredientsSummary}
+            />
+            <RecipeBody recipeName={title}>
+                <div className="grid md:grid-cols-3 gap-12 text-left">
+                    <div className="md:col-span-1 space-y-8">
+                        <div className="space-y-4">
+                            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">Ingredients List</h3>
+                            <ul className="space-y-2 text-[#9AA1C0] text-sm font-medium">
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 cup Toor dal, washed</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 2 cups Mixed veggies (Papaya, Pumpkin, Raw Banana)</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 tbsp Ginger, grated</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1/4 cup Fresh grated coconut</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 2 tbsp Ghee</li>
+                            </ul>
                         </div>
                     </div>
-                    <ShareButtons title="Dalma Recipe" />
-                </CardContent>
-            </Card>
-        </div>
+                    <div className="md:col-span-2 space-y-8">
+                        <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">The Method</h3>
+                        <ol className="space-y-8 list-none p-0">
+                            {[
+                                { t: "The Cook", d: "Pressure cook the dal and vegetables together with turmeric and salt until both are tender. The vegetables should be soft but not mashed." },
+                                { t: "Consistency", d: "Once cooked, mash a few pieces of dal and vegetables with a ladle to thicken the base while keeping most chunks intact." },
+                                { t: "The Tempering", d: "Heat ghee. Splutter cumin seeds and dry red chilies. Add the grated ginger and sauté until the raw aroma is replaced by a warm fragrance." },
+                                { t: "Infusion", d: "Pour the sizzling tempering over the cooked stew. Immediately add the grated coconut and a pinch of roasted cumin-chili powder." },
+                                { t: "The Rest", d: "Simmer for 2 minutes on low heat. Allow the Dalma to sit covered for 5 minutes before serving with steamed rice." }
+                            ].map((step, i) => (
+                                <li key={i} className="flex gap-6 items-start group">
+                                    <span className="font-mono text-xl font-bold text-[#E8A33D]/40 group-hover:text-[#E8A33D] transition-colors">{String(i + 1).padStart(2, '0')}</span>
+                                    <div className="space-y-1">
+                                        <h4 className="font-bold text-white text-lg">{step.t}</h4>
+                                        <p className="text-[#9AA1C0] leading-relaxed font-medium">{step.d}</p>
+                                    </div>
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
+                </div>
+            </RecipeBody>
+        </RecipeCardLayout>
     );
 }

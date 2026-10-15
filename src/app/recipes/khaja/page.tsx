@@ -1,59 +1,57 @@
-
 'use client';
-import { ShareButtons } from "@/components/ShareButtons";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
-import Image from "next/image";
 
 export default function KhajaPage() {
+    const title = "Khaja";
+    const story = "Odisha's architectural pastry. This layered, crisp delicacy is a centerpiece of the Jagannath Temple's Chappan Bhog, celebrated for its unique structural crunch and delicate sweetness.";
+    const ingredientsSummary = ["All-purpose Flour", "Pure Ghee", "Sugar Syrup", "Cardamom"];
+
     return (
-        <div className="container mx-auto px-4 py-12">
-            <Card>
-                <CardHeader className="p-6 md:p-10">
-                    <CardTitle className="font-headline text-4xl mb-4">Khaja</CardTitle>
-                    <div className="flex flex-col md:flex-row gap-6">
-                        <div className="md:w-2/3">
-                            <p className="text-lg text-muted-foreground">A crispy, layered pastry from Odisha, famously offered as part of the 'Chappan Bhog' to Lord Jagannath during the Rath Yatra festival.</p>
-                        </div>
-                        <div className="md:w-1/3">
-                            <Image src="https://i.postimg.cc/nLw9k3pJ/khaja1.webp" alt="Khaja" width={400} height={250} className="rounded-lg shadow-lg" data-ai-hint="layered pastry" />
-                        </div>
-                    </div>
-                </CardHeader>
-                <CardContent className="p-6 md:p-10 pt-0">
-                    <div className="border-b-2 border-dashed border-border pb-6 mb-6">
-                        <div className="grid md:grid-cols-3 gap-8">
-                            <div className="md:col-span-1">
-                                <h3 className="font-headline text-2xl font-bold mb-4">Ingredients</h3>
-                                <ul className="space-y-2">
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />2 cups All-purpose flour (maida)</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1/4 cup Ghee</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />A pinch of Salt</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />Water, as needed</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />Ghee for deep frying</li>
-                                    <h4 className="font-bold pt-2">For Sugar Syrup:</h4>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />2 cups Sugar</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1 cup Water</li>
-                                </ul>
-                            </div>
-                            <div className="md:col-span-2">
-                                <h3 className="font-headline text-2xl font-bold mb-4">Instructions</h3>
-                                <ol className="space-y-4 list-decimal list-inside text-foreground/80 prose">
-                                    <li><strong>Prepare the dough:</strong> In a bowl, mix flour, salt, and 1/4 cup of ghee. Rub until crumbly. Add water gradually to knead a semi-stiff dough. Cover and rest for 30 minutes.</li>
-                                    <li><strong>Shape the Khaja:</strong> Divide the dough into equal portions. Roll each portion into a very thin chapati.</li>
-                                    <li>Take one chapati, brush it with ghee, and sprinkle some flour. Place another chapati on top and repeat the process until you have a stack of 5-6 chapatis.</li>
-                                    <li>Roll the stack tightly into a log. Cut the log into 1-inch thick slices.</li>
-                                    <li>Take each slice and gently roll it out into a small oval or circle, keeping the layers visible.</li>
-                                    <li><strong>Fry the Khaja:</strong> Heat ghee in a kadai on low heat. Deep fry the khajas on a very low flame until they are golden brown and crisp. This slow frying is key to making them crispy.</li>
-                                    <li><strong>Prepare the syrup:</strong> Boil sugar and water until it reaches a one-string consistency.</li>
-                                    <li>Dip the fried khajas into the warm sugar syrup for a minute, coating them well. Remove and let them cool on a wire rack.</li>
-                                </ol>
-                            </div>
+        <RecipeCardLayout recipeName={title}>
+            <RecipeHeader 
+                title={title}
+                image="https://i.postimg.cc/nLw9k3pJ/khaja1.webp"
+                hint="layered pastry"
+                story={story}
+                ingredientsSummary={ingredientsSummary}
+            />
+            <RecipeBody recipeName={title}>
+                <div className="grid md:grid-cols-3 gap-12 text-left">
+                    <div className="md:col-span-1 space-y-8">
+                        <div className="space-y-4">
+                            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">Ingredients List</h3>
+                            <ul className="space-y-2 text-[#9AA1C0] text-sm font-medium">
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 2 cups All-purpose flour</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1/4 cup Ghee (Moyan)</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 2 cups Sugar</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> Ghee for deep frying</li>
+                            </ul>
                         </div>
                     </div>
-                    <ShareButtons title="Khaja Recipe" />
-                </CardContent>
-            </Card>
-        </div>
+                    <div className="md:col-span-2 space-y-8">
+                        <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">The Method</h3>
+                        <ol className="space-y-8 list-none p-0">
+                            {[
+                                { t: "The Dough", d: "Rub ghee into the flour until it feels like sand. Add water to make a firm dough. Rest it for 30 minutes to allow the gluten to relax." },
+                                { t: "The Layering", d: "Roll out multiple paper-thin discs. Stack them with a brush of ghee and a dust of flour between each layer to create the 'strata'." },
+                                { t: "Log and Slice", d: "Roll the stack into a tight log. Slice into 1-inch pieces and gently flatten each slice to expose the internal layers." },
+                                { t: "The Slow Fry", d: "Fry in medium-hot ghee. The layers will unfurl like a book's pages as they crisp up into a beautiful golden lattice." },
+                                { t: "Syrup Dip", d: "Immediately immerse the hot khaja into warm sugar syrup for 30 seconds. This ensures a crisp shell with a sweet, hollow center." }
+                            ].map((step, i) => (
+                                <li key={i} className="flex gap-6 items-start group">
+                                    <span className="font-mono text-xl font-bold text-[#E8A33D]/40 group-hover:text-[#E8A33D] transition-colors">{String(i + 1).padStart(2, '0')}</span>
+                                    <div className="space-y-1">
+                                        <h4 className="font-bold text-white text-lg">{step.t}</h4>
+                                        <p className="text-[#9AA1C0] leading-relaxed font-medium">{step.d}</p>
+                                    </div>
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
+                </div>
+            </RecipeBody>
+        </RecipeCardLayout>
     );
 }

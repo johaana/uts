@@ -1,54 +1,57 @@
 'use client';
-import { ShareButtons } from "@/components/ShareButtons";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
-import Image from "next/image";
 
 export default function KarahPrasadPage() {
+    const title = "Karah Prasad";
+    const story = "A symbol of equality and devotion. This warm, rich whole wheat halwa is prepared with continuous chanting in Gurdwaras, using a precise 1:1:1 ratio of ghee, flour, and sugar to signify the oneness of humanity.";
+    const ingredientsSummary = ["Whole Wheat Flour", "Pure Ghee", "Sugar", "Water"];
+
     return (
-        <div className="container mx-auto px-4 py-12">
-            <Card>
-                <CardHeader className="p-6 md:p-10">
-                    <CardTitle className="font-headline text-4xl mb-4">Karah Prasad</CardTitle>
-                    <div className="flex flex-col md:flex-row gap-6">
-                        <div className="md:w-2/3">
-                            <p className="text-lg text-muted-foreground">A sacred and humble offering made with just four ingredients, Karah Prasad is served at Gurdwaras to everyone. Its beauty lies in its simplicity and the devotion with which it's made.</p>
-                        </div>
-                        <div className="md:w-1/3">
-                            <Image src="https://i.postimg.cc/zXgfBv19/karah-prasad.jpg" alt="Karah Prasad" width={400} height={250} className="rounded-lg shadow-lg" data-ai-hint="wheat pudding"/>
-                        </div>
-                    </div>
-                </CardHeader>
-                <CardContent className="p-6 md:p-10 pt-0">
-                    <div className="border-b-2 border-dashed border-border pb-6 mb-6">
-                        <div className="grid md:grid-cols-3 gap-8">
-                            <div className="md:col-span-1">
-                                <h3 className="font-headline text-2xl font-bold mb-4">Ingredients</h3>
-                                <ul className="space-y-2">
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1 cup Ghee (clarified butter)</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1 cup Whole wheat flour (atta)</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1 cup Sugar</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>3 cups Water</li>
-                                </ul>
-                            </div>
-                            <div className="md:col-span-2">
-                                <h3 className="font-headline text-2xl font-bold mb-4">Instructions</h3>
-                                <ol className="space-y-4 list-decimal list-inside text-foreground/80 prose">
-                                    <li><strong>Make Sugar Syrup:</strong> In a saucepan, bring the water and sugar to a boil. Stir until the sugar is completely dissolved. Keep the syrup hot on a low flame.</li>
-                                    <li><strong>Roast the Flour:</strong> In a separate heavy-bottomed pan or kadai, melt the ghee on low heat.</li>
-                                    <li>Add the whole wheat flour to the ghee. Roast the flour on a continuous low flame, stirring constantly.</li>
-                                    <li>The flour will slowly change color to a golden brown and release a fragrant, nutty aroma. This is the most important step and can take 15-20 minutes. Patience is key to a good prasad.</li>
-                                    <li><strong>Combine:</strong> Once the flour is well-roasted, very carefully and slowly pour the hot sugar syrup into the roasted flour mixture. Be cautious as it will splutter violently.</li>
-                                    <li>Continue to stir vigorously to prevent any lumps from forming.</li>
-                                    <li><strong>Finish Cooking:</strong> The mixture will quickly absorb the water. Keep cooking and stirring until the halwa thickens, comes together as a single mass, and starts to leave the sides of the pan. You will see ghee separating from the sides.</li>
-                                    <li>The Karah Prasad is ready. It is traditionally served warm.</li>
-                                </ol>
-                            </div>
+        <RecipeCardLayout recipeName={title}>
+            <RecipeHeader 
+                title={title}
+                image="https://i.postimg.cc/zXgfBv19/karah-prasad.jpg"
+                hint="wheat pudding"
+                story={story}
+                ingredientsSummary={ingredientsSummary}
+            />
+            <RecipeBody recipeName={title}>
+                <div className="grid md:grid-cols-3 gap-12 text-left">
+                    <div className="md:col-span-1 space-y-8">
+                        <div className="space-y-4">
+                            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">Ingredients List</h3>
+                            <ul className="space-y-2 text-[#9AA1C0] text-sm font-medium">
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 cup Whole wheat flour (Atta)</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 cup Pure Ghee</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 cup Sugar</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 3 cups Water</li>
+                            </ul>
                         </div>
                     </div>
-                     <ShareButtons title="Karah Prasad Recipe" />
-                </CardContent>
-            </Card>
-        </div>
+                    <div className="md:col-span-2 space-y-8">
+                        <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">The Method</h3>
+                        <ol className="space-y-8 list-none p-0">
+                            {[
+                                { t: "The Syrup", d: "Dissolve sugar in water and bring it to a boil. Keep this syrup warm on a low flame while you prepare the flour base." },
+                                { t: "The Roast", d: "Heat ghee in a heavy kadai. Add the wheat flour and roast on a consistent low flame. This requires constant, patient stirring." },
+                                { t: "Aroma and Color", d: "The flour must turn a deep, dark golden-brown and release a heavy, nutty aroma. If it stays light, the prasad will taste raw." },
+                                { t: "Incorporation", d: "Carefully pour the hot syrup into the roasted flour. Stir vigorously to prevent any lumps from forming as the mixture thickens." },
+                                { t: "The Finish", d: "Continue cooking until the halwa leaves the sides of the pan and the ghee starts to separate. Serve warm with humility." }
+                            ].map((step, i) => (
+                                <li key={i} className="flex gap-6 items-start group">
+                                    <span className="font-mono text-xl font-bold text-[#E8A33D]/40 group-hover:text-[#E8A33D] transition-colors">{String(i + 1).padStart(2, '0')}</span>
+                                    <div className="space-y-1">
+                                        <h4 className="font-bold text-white text-lg">{step.t}</h4>
+                                        <p className="text-[#9AA1C0] leading-relaxed font-medium">{step.d}</p>
+                                    </div>
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
+                </div>
+            </RecipeBody>
+        </RecipeCardLayout>
     );
 }
