@@ -1,84 +1,108 @@
-
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { CheckCircle, BookOpen, Utensils, Sparkles, MessageSquareQuote } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { BookOpen, Sparkles, MessageSquareQuote, ShieldCheck, ArrowRight, Music } from "lucide-react";
 import Image from "next/image";
 import { ShareButtons } from "@/components/ShareButtons";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+
+export const metadata = {
+  title: "Hornbill Festival: The Festival of Festivals | Utsavs",
+  description: "Experience the vibrant cultural heritage of Nagaland. A grand celebration of the 16 major tribes at the Naga Heritage Village.",
+};
 
 export default function HornbillFestivalPage() {
     return (
-        <div className="bg-background">
-            <section className="relative h-[50vh] flex items-center justify-center bg-primary/10">
-                 <Image src="https://i.postimg.cc/6pL9wGsd/Hornbill-Festival.webp" alt="Hornbill Festival" layout="fill" objectFit="cover" className="absolute inset-0 z-0 opacity-30" data-ai-hint="naga festival" />
-                <div className="relative text-center text-primary-foreground z-10 p-4">
-                    <h1 className="font-headline text-5xl md:text-7xl font-bold text-primary/90 drop-shadow-lg">Hornbill Festival</h1>
-                    <p className="text-xl md:text-2xl mt-4 text-primary/90 drop-shadow-md">The Festival of Festivals</p>
-                </div>
-            </section>
-            
-            <div className="container mx-auto px-4 py-12 -mt-24">
-                <Card className="mb-12">
-                    <CardContent className="p-6 md:p-10">
-                        <Tabs defaultValue="overview">
-                            <TabsList className="grid w-full grid-cols-2 md:grid-cols-3 mb-6 h-auto">
-                                <TabsTrigger value="overview" className="py-2"><BookOpen className="w-4 h-4 mr-2" />Overview</TabsTrigger>
-                                <TabsTrigger value="traditions" className="py-2"><Sparkles className="w-4 h-4 mr-2" />Highlights</TabsTrigger>
-                                <TabsTrigger value="significance" className="py-2"><MessageSquareQuote className="w-4 h-4 mr-2" />Significance</TabsTrigger>
-                            </TabsList>
-
-                            <TabsContent value="overview">
-                                <h2 className="font-headline text-3xl font-bold mb-4">A Carnival of Naga Culture</h2>
-                                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                    <p>The Hornbill Festival, affectionately known as the "Festival of Festivals," is one of the most celebrated and spectacular cultural events in Northeast India. Held every year from December 1st to 10th at the Naga Heritage Village of Kisama, nestled in the hills near the state capital of Kohima, this grand carnival is a vibrant showcase of the rich and diverse heritage of the 16 major tribes of Nagaland. Organized by the State Tourism and Art & Culture Departments of the Government of Nagaland, the festival aims to revive, protect, and promote the unique cultural identity of the Naga people while fostering inter-tribal interaction.</p>
-                                    <p>The festival is named after the Indian Hornbill, a large and colorful forest bird that is revered by the Nagas and prominently featured in their folklore and traditions. For ten days, the Heritage Village comes alive with a riot of color, music, and celebration. Visitors are treated to a dazzling display of traditional arts, intricate crafts, folk songs, energetic dances, and indigenous games. Each of the Naga tribes has its own dedicated 'Morung' (a traditional Naga communal hut), where they showcase their unique costumes, elaborate headgear, ancient weaponry, and distinct cultural practices. The festival provides a rare and immersive opportunity to experience the collective spirit of the Naga people and their deep, living connection to their ancestral traditions, all in one vibrant location.</p>
-                                </div>
-                            </TabsContent>
-                            
-                            <TabsContent value="traditions">
-                                <h2 className="font-headline text-3xl font-bold mb-4">What to Experience</h2>
-                                <ul className="space-y-4 pl-4">
-                                    <li className="flex items-start">
-                                        <CheckCircle className="w-6 h-6 mr-3 mt-1 text-primary shrink-0"/>
-                                        <div>
-                                            <h4 className="font-bold">Traditional Dances & Music</h4>
-                                            <p className="text-foreground/80">The main arena hosts daily performances of energetic war dances, folk songs, and indigenous music by different Naga tribes in their full traditional attire.</p>
-                                        </div>
-                                    </li>
-                                    <li className="flex items-start">
-                                        <CheckCircle className="w-6 h-6 mr-3 mt-1 text-primary shrink-0"/>
-                                        <div>
-                                            <h4 className="font-bold">Naga Cuisine</h4>
-                                            <p className="text-foreground/80">Each Morung offers a chance to sample authentic Naga cuisine, which is known for its unique flavors, often featuring smoked meats, bamboo shoots, and the fiery Naga King Chili.</p>
-                                        </div>
-                                    </li>
-                                    <li className="flex items-start">
-                                        <CheckCircle className="w-6 h-6 mr-3 mt-1 text-primary shrink-0"/>
-                                        <div>
-                                            <h4 className="font-bold">Rock Concert & Night Carnival</h4>
-                                            <p className="text-foreground/80">The evenings come alive with the Hornbill National Rock Contest, drawing bands from all over India, and a bustling night market in Kohima.</p>
-                                        </div>
-                                    </li>
-                                </ul>
-                            </TabsContent>
-
-                             <TabsContent value="significance">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Cultural Unity</h2>
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="py-12 md:py-20">
+                <div className="container mx-auto px-6 max-w-6xl space-y-16">
+                    
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src="https://i.postimg.cc/6pL9wGsd/Hornbill-Festival.webp" 
+                                    fill 
+                                    className="object-cover" 
+                                    alt="Hornbill Festival"
+                                    data-ai-hint="naga festival"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
                                 <div className="space-y-6">
-                                    <Card>
-                                        <CardHeader>
-                                            <CardTitle>Inter-Tribal Interaction</CardTitle>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <p className="text-foreground/80">The Hornbill Festival serves as a crucial platform for the different Naga tribes to come together, interact, and share their cultural practices. It fosters a sense of unity and strengthens the bonds between the various communities, promoting peace and cultural understanding in a region with a complex history.</p>
-                                        </CardContent>
-                                    </Card>
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Cultural Festival</Badge>
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Solar Cycle</Badge>
+                                    </div>
+                                    <h1 className="text-5xl md:text-8xl font-headline font-bold tracking-tighter text-white leading-none">Hornbill <br /> Festival</h1>
+                                    <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium">
+                                        The Festival of Festivals. A grand 10-day celebration in Nagaland showcasing the rich, diverse traditions of the Naga tribes.
+                                    </p>
                                 </div>
-                            </TabsContent>
-                        </Tabs>
-                        <ShareButtons title="Hornbill Festival" />
-                    </CardContent>
-                </Card>
-            </div>
+                                
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <ShieldCheck className="w-5 h-5 text-[#4FD1C5]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4FD1C5]">Verified Records</span>
+                                    </div>
+                                    <Link href="/date-intelligence">
+                                        <Button variant="ghost" className="text-white uppercase font-bold text-[10px] tracking-widest hover:bg-white/5">
+                                            Check Live Date <ArrowRight className="ml-2 w-4 h-4" />
+                                        </Button>
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </Card>
+
+                    <div className="grid md:grid-cols-12 gap-12 items-start text-left">
+                        <aside className="hidden md:block md:col-span-4 lg:col-span-3">
+                            <div className="sticky top-28">
+                                <div className="p-8 border-l-4 border-[#E8A33D] bg-[#E8A33D]/5 rounded-r-[32px]">
+                                    <h2 className="font-headline text-2xl font-bold mb-8 text-white">In This Article</h2>
+                                    <ul className="space-y-6">
+                                        <li>
+                                            <a href="#overview" className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                                                <BookOpen className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                                                <span className="font-bold uppercase tracking-widest text-[10px]">Overview</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#culture" className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                                                <Music className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                                                <span className="font-bold uppercase tracking-widest text-[10px]">Highlights</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </aside>
+                        <main className="md:col-span-8 lg:col-span-9 space-y-24">
+                            <section id="overview" className="scroll-mt-24 space-y-8">
+                                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">A Carnival of Naga Culture</h2>
+                                <div className="space-y-6 text-[#9AA1C0] text-lg leading-relaxed font-medium prose max-w-none">
+                                    <p>Held at the Naga Heritage Village of Kisama, the Hornbill Festival is a vibrant showcase of the 16 major tribes of Nagaland. It is a time when the hills come alive with music, energetic war dances, and intricate traditional crafts.</p>
+                                    <p>Named after the revered Indian Hornbill, the festival aims to protect and promote the unique cultural identity of the Naga people while fostering unity between tribes.</p>
+                                </div>
+                            </section>
+
+                            <section id="culture" className="scroll-mt-24 space-y-8">
+                                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">Tribal Heritage</h2>
+                                <div className="space-y-6 text-[#9AA1C0] text-lg leading-relaxed font-medium prose max-w-none">
+                                   <p>Each tribe hosts its own 'Morung', a traditional communal hut, where visitors can experience authentic Naga cuisine and witness unique cultural practices. The festival culminates in a spectacular fusion of ancient folk traditions and modern celebrations, including the famous Hornbill National Rock Contest.</p>
+                                </div>
+                            </section>
+
+                            <ShareButtons title="Hornbill Festival: The Festival of Festivals" />
+                        </main>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }

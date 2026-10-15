@@ -1,73 +1,108 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BookOpen, Sparkles, Flag } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { BookOpen, Sparkles, Flag, ShieldCheck, ArrowRight } from "lucide-react";
 import Image from "next/image";
 import { ShareButtons } from "@/components/ShareButtons";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 export const metadata = {
-  title: "Independence Day: Know before you plan.",
-  description: "Independence Day is observed in India on 15 Aug 2026. A holiday for one traveler is a closed office for another. Know which one you are. Same date. Different plans. Different consequences.",
+  title: "Independence Day: Celebrating Freedom and Sovereignty | Utsavs",
+  description: "Commemorate the achievement of Indian independence. A day of national pride, flag hoisting, and reflection on the journey to democracy.",
 };
 
 export default function IndependenceDayPage() {
     return (
-        <div className="bg-background">
-            <section className="relative h-[50vh] flex items-center justify-center bg-green-50/20">
-                <div className="relative text-center text-primary-foreground z-10 p-4">
-                    <h1 className="font-headline text-5xl md:text-7xl font-bold text-primary shadow-lg">Independence Day</h1>
-                    <p className="text-xl md:text-2xl mt-4 text-primary/90 shadow-md">Celebrating Freedom</p>
-                </div>
-            </section>
-            
-            <div className="container mx-auto px-4 py-12 -mt-24">
-                <Card className="mb-12">
-                    <CardContent className="p-6 md:p-10">
-                        <Tabs defaultValue="overview">
-                            <TabsList className="grid w-full grid-cols-1 md:grid-cols-3 mb-6 h-auto">
-                                <TabsTrigger value="overview" className="py-2"><BookOpen className="w-4 h-4 mr-2" />Overview</TabsTrigger>
-                                <TabsTrigger value="traditions" className="py-2"><Flag className="w-4 h-4 mr-2" />Traditions</TabsTrigger>
-                                <TabsTrigger value="significance" className="py-2"><Sparkles className="w-4 h-4 mr-2" />Significance</TabsTrigger>
-                            </TabsList>
-
-                            <TabsContent value="overview">
-                                <div className="flex flex-col md:flex-row gap-8 items-center">
-                                    <div className="md:w-2/3">
-                                        <h2 className="font-headline text-3xl font-bold mb-4">The Dawn of a New Era</h2>
-                                        <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                            <p>Independence Day, observed with great patriotic fervor on the 15th of August every year, commemorates the day India achieved freedom from British colonial rule in 1947. This historic day marked the end of nearly 200 years of struggle, sacrifice, and relentless protest. It was the dawn of a new era, the birth of the world's largest democracy, and a moment of immense triumph for a nation that had fought for its sovereignty with the powerful ideals of non-violence and civil disobedience. It is a day of immense national pride, a time to remember and pay heartfelt tribute to the sacrifices of the countless freedom fighters—men and women from all walks of life—who laid down their lives for the cherished dream of a free India.</p>
-                                        </div>
-                                    </div>
-                                    <div className="md:w-1/3">
-                                        <Image src="https://i.postimg.cc/W4kyBGYz/independence-day.avif" alt="Indian Flag" width={400} height={400} className="rounded-lg shadow-lg" data-ai-hint="indian flag"/>
-                                    </div>
-                                </div>
-                            </TabsContent>
-                            
-                            <TabsContent value="traditions">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Celebrations Across the Nation</h2>
-                                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                    <p>The main Independence Day event takes place at the historic Red Fort in Delhi, where the Prime Minister of India hoists the national flag and delivers an address to the nation, highlighting the country's achievements and future goals. Across the country, the day is marked by flag-hoisting ceremonies, parades, and cultural events in state capitals, district headquarters, schools, and colleges. A particularly beautiful and informal tradition that has emerged over the years is kite-flying. On this day, the skies across many Indian cities are filled with thousands of colorful kites of all shapes and sizes, a vibrant and joyous symbol of the free spirit of India soaring high.</p>
-                                </div>
-                            </TabsContent>
-
-                             <TabsContent value="significance">
-                                <h2 className="font-headline text-3xl font-bold mb-4">A Day of Remembrance and Resolve</h2>
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="py-12 md:py-20">
+                <div className="container mx-auto px-6 max-w-6xl space-y-16">
+                    
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src="https://i.postimg.cc/W4kyBGYz/independence-day.avif" 
+                                    fill 
+                                    className="object-cover" 
+                                    alt="Independence Day"
+                                    data-ai-hint="indian flag"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
                                 <div className="space-y-6">
-                                    <Card>
-                                        <CardHeader>
-                                            <CardTitle>Remembering the Past, Building the Future</CardTitle>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <p className="text-foreground/80">Independence Day is not just a celebration but also a day of deep reflection. It is a day to pay homage to the heroes of the freedom struggle and to reflect on the incredible journey of the nation since 1947. It's a time to celebrate the country's achievements in science, technology, arts, and sports, and to renew the collective pledge to build a strong, prosperous, and inclusive India, fulfilling the dreams of the generations who fought for its freedom.</p>
-                                        </CardContent>
-                                    </Card>
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">National Holiday</Badge>
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Fixed Solar Cycle</Badge>
+                                    </div>
+                                    <h1 className="text-5xl md:text-8xl font-headline font-bold tracking-tighter text-white leading-none">Independence <br /> Day</h1>
+                                    <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium">
+                                        Celebrating Freedom. A momentous day of national pride marking the end of colonial rule and the birth of the world's largest democracy.
+                                    </p>
                                 </div>
-                            </TabsContent>
-                        </Tabs>
-                        <ShareButtons title="Independence Day" />
-                    </CardContent>
-                </Card>
-            </div>
+                                
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <ShieldCheck className="w-5 h-5 text-[#4FD1C5]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4FD1C5]">Verified Records</span>
+                                    </div>
+                                    <Link href="/date-intelligence">
+                                        <Button variant="ghost" className="text-white uppercase font-bold text-[10px] tracking-widest hover:bg-white/5">
+                                            Check Live Date <ArrowRight className="ml-2 w-4 h-4" />
+                                        </Button>
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </Card>
+
+                    <div className="grid md:grid-cols-12 gap-12 items-start text-left">
+                        <aside className="hidden md:block md:col-span-4 lg:col-span-3">
+                            <div className="sticky top-28">
+                                <div className="p-8 border-l-4 border-[#E8A33D] bg-[#E8A33D]/5 rounded-r-[32px]">
+                                    <h2 className="font-headline text-2xl font-bold mb-8 text-white">In This Article</h2>
+                                    <ul className="space-y-6">
+                                        <li>
+                                            <a href="#overview" className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                                                <BookOpen className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                                                <span className="font-bold uppercase tracking-widest text-[10px]">Overview</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#traditions" className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                                                <Flag className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                                                <span className="font-bold uppercase tracking-widest text-[10px]">Traditions</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </aside>
+                        <main className="md:col-span-8 lg:col-span-9 space-y-24">
+                            <section id="overview" className="scroll-mt-24 space-y-8">
+                                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">The Dawn of a New Era</h2>
+                                <div className="space-y-6 text-[#9AA1C0] text-lg leading-relaxed font-medium prose max-w-none">
+                                    <p>Independence Day, observed on August 15th, commemorates the historic day in 1947 when India achieved freedom from British colonial rule. It marked the end of nearly two centuries of struggle and the beginning of a sovereign journey.</p>
+                                    <p>It is a day to honor the relentless courage of freedom fighters and to celebrate the shared values of liberty and equality that form the foundation of modern India.</p>
+                                </div>
+                            </section>
+
+                            <section id="traditions" className="scroll-mt-24 space-y-8">
+                                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">Celebrations Across the Nation</h2>
+                                <div className="space-y-6 text-[#9AA1C0] text-lg leading-relaxed font-medium prose max-w-none">
+                                   <p>From the Prime Minister hoisting the flag at the Red Fort in New Delhi to localized ceremonies in every school and office, the day is filled with patriotic spirit. A unique and joyous tradition is kite-flying, where the skies become a canvas of color, symbolizing the soaring spirit of a free nation.</p>
+                                </div>
+                            </section>
+
+                            <ShareButtons title="Independence Day: Celebrating Freedom" />
+                        </main>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }

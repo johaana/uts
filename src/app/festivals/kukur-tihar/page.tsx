@@ -1,16 +1,23 @@
-
-'use client';
-
 import { Card, CardContent } from "@/components/ui/card";
 import Image from "next/image";
 import { ShareButtons } from "@/components/ShareButtons";
 import { RelatedContent, RelatedItem } from "@/components/RelatedContent";
-import { BookOpen, Sparkles, MessageSquareQuote } from "lucide-react";
+import { BookOpen, Sparkles, MessageSquareQuote, ShieldCheck, ArrowRight, Heart } from "lucide-react";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+
+export const metadata = {
+  title: "Kukur Tihar: Nepal's Day of the Dogs | Utsavs",
+  description: "A profound celebration of the bond between humans and canines. Explore the traditions of honoring dogs during Nepal's Tihar festival.",
+};
 
 const relatedContent: RelatedItem[] = [
     {
         slug: "festivals-that-celebrate-animals",
-        title: "Blog: Festivals That Celebrate Animals",
+        title: "Festivals That Celebrate Animals",
         image: "https://i.postimg.cc/yYMqHNjd/animal-fest-blog.png",
         type: "Blog",
         link: "/blog/festivals-that-celebrate-animals",
@@ -23,101 +30,109 @@ const relatedContent: RelatedItem[] = [
         type: "Blog",
         link: "/blog/diwali-regional-variations",
         hint: "diwali collage"
-    },
-    {
-        slug: "thaipusam",
-        title: "Thaipusam",
-        image: "https://i.postimg.cc/4y7fTLZd/thaipusam.webp",
-        type: "Festival",
-        link: "/festivals/thaipusam",
-        hint: "kavadi"
     }
 ];
 
-const pageSections = [
-    { id: "overview", title: "Overview", icon: BookOpen },
-    { id: "traditions", title: "The Ritual", icon: Sparkles },
-    { id: "significance", title: "Significance", icon: MessageSquareQuote },
-];
-
-
 export default function KukurTiharPage() {
     return (
-        <div className="bg-background">
-            <div className="container mx-auto px-4 py-12">
-                <Card className="mb-12 overflow-hidden">
-                    <Image src="https://i.postimg.cc/RCcT1Twd/kukur-tihar1.avif" alt="Kukur Tihar" width={1200} height={400} className="w-full h-48 md:h-64 object-cover" data-ai-hint="dog worship" />
-                    <div className="p-6 md:p-10 text-center">
-                        <h1 className="font-headline text-4xl md:text-7xl font-bold text-primary">Kukur Tihar</h1>
-                        <p className="text-xl md:text-2xl mt-2 text-muted-foreground">Nepal's Beautiful "Day of the Dogs"</p>
-                    </div>
-                    <CardContent className="p-6 md:p-10 pt-0">
-                         <div className="grid md:grid-cols-12 gap-8 lg:gap-12">
-                             <aside className="hidden md:block md:col-span-4 lg:col-span-3 -ml-2">
-                                <div className="sticky top-24">
-                                     <div className="p-4 border-l-4 border-primary bg-primary/5 rounded-r-lg">
-                                        <h2 className="font-headline text-2xl font-bold mb-4">In This Article</h2>
-                                        <ul className="space-y-2">
-                                            {pageSections.map(section => (
-                                                <li key={section.id}>
-                                                    <a href={`#${section.id}`} className="flex items-center gap-3 text-foreground/80 hover:text-primary transition-colors">
-                                                        <section.icon className="w-5 h-5 text-accent" />
-                                                        <span className="font-semibold">{section.title}</span>
-                                                    </a>
-                                                </li>
-                                            ))}
-                                        </ul>
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans text-left">
+            <Header />
+            <main className="py-12 md:py-20">
+                <div className="container mx-auto px-6 max-w-6xl space-y-16">
+                    
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src="https://i.postimg.cc/RCcT1Twd/kukur-tihar1.avif" 
+                                    fill 
+                                    className="object-cover" 
+                                    alt="Kukur Tihar"
+                                    data-ai-hint="dog worship"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
+                                <div className="space-y-6">
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Cultural Festival</Badge>
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Lunisolar Cycle</Badge>
+                                    </div>
+                                    <h1 className="text-5xl md:text-8xl font-headline font-bold tracking-tighter text-white leading-none">Kukur <br /> Tihar</h1>
+                                    <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium">
+                                        Nepal's Day of the Dogs. A profoundly heartwarming celebration of loyalty and the sacred bond between species.
+                                    </p>
+                                </div>
+                                
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <ShieldCheck className="w-5 h-5 text-[#4FD1C5]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4FD1C5]">Verified Records</span>
+                                    </div>
+                                    <Link href="/date-intelligence">
+                                        <Button variant="ghost" className="text-white uppercase font-bold text-[10px] tracking-widest hover:bg-white/5">
+                                            Check Live Date <ArrowRight className="ml-2 w-4 h-4" />
+                                        </Button>
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </Card>
+
+                    <div className="grid md:grid-cols-12 gap-12 items-start">
+                        <aside className="hidden md:block md:col-span-4 lg:col-span-3">
+                            <div className="sticky top-28">
+                                <div className="p-8 border-l-4 border-[#E8A33D] bg-[#E8A33D]/5 rounded-r-[32px]">
+                                    <h2 className="font-headline text-2xl font-bold mb-8 text-white">In This Article</h2>
+                                    <ul className="space-y-6">
+                                        <li>
+                                            <a href="#overview" className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                                                <BookOpen className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                                                <span className="font-bold uppercase tracking-widest text-[10px]">Overview</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#ritual" className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                                                <Sparkles className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                                                <span className="font-bold uppercase tracking-widest text-[10px]">The Ritual</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </aside>
+                        <main className="md:col-span-8 lg:col-span-9 space-y-24">
+                            <section id="overview" className="scroll-mt-24 space-y-8">
+                                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">A Celebration of Loyalty</h2>
+                                <div className="space-y-6 text-[#9AA1C0] text-lg leading-relaxed font-medium prose max-w-none">
+                                    <p>Kukur Tihar is celebrated on the second day of the five-day Tihar festival in Nepal. This unique day is dedicated entirely to dogs, recognizing their importance as loyal companions and guardians.</p>
+                                    <p>Based on ancient Vedic myths where dogs serve as messengers of Yama, the god of death, the festival treats every dog—from pampered pets to street strays—as divine beings for a day.</p>
+                                </div>
+                            </section>
+
+                            <section id="ritual" className="scroll-mt-24 space-y-12">
+                                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">Garlands and Treats</h2>
+                                <div className="grid md:grid-cols-2 gap-8">
+                                    <div className="p-10 bg-white/5 border border-white/10 rounded-[32px] space-y-4">
+                                        <Heart className="w-8 h-8 text-[#E94368]" />
+                                        <h4 className="text-xl font-bold text-white uppercase tracking-tight">The Blessing</h4>
+                                        <p className="text-sm text-[#9AA1C0] leading-relaxed">Dogs are adorned with marigold garlands and red tikas on their foreheads as a mark of respect and a divine blessing.</p>
+                                    </div>
+                                    <div className="p-10 bg-white/5 border border-white/10 rounded-[32px] space-y-4">
+                                        <Sparkles className="w-8 h-8 text-[#4FD1C5]" />
+                                        <h4 className="text-xl font-bold text-white uppercase tracking-tight">The Feast</h4>
+                                        <p className="text-sm text-[#9AA1C0] leading-relaxed">Every dog is offered a grand meal of milk, meat, and treats, ensuring that no animal is left unhonored or hungry.</p>
                                     </div>
                                 </div>
-                            </aside>
+                            </section>
 
-                            <main className="md:col-span-8 lg:col-span-9">
-                                <article className="space-y-12">
-                                    <section id="overview" className="scroll-mt-20">
-                                         <div className="flex flex-col md:flex-row gap-8 items-center">
-                                            <div className="md:order-2 md:w-1/3">
-                                                <Image src="https://i.postimg.cc/7Y8hn4Sm/kukurtihar.webp" alt="Dog with marigold garland" width={400} height={400} className="rounded-lg shadow-lg w-full" data-ai-hint="dog with garland"/>
-                                            </div>
-                                            <div className="md:order-1 md:w-2/3">
-                                                <h2 className="font-headline text-3xl font-bold mb-4">A Heartwarming Celebration of Loyalty</h2>
-                                                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                                    <p>Kukur Tihar is a uniquely heartwarming festival celebrated in Nepal on the second day of the five-day Tihar (or Diwali) festival. This special day is dedicated entirely to dogs, honoring them for their loyalty, friendship, and unwavering companionship. The festival is a beautiful expression of the deep bond between humans and canines, recognizing their important role as guardians, friends, and helpers. On this day, every dog, whether a cherished pet or a humble street dog, is treated with immense love and respect, reflecting a profound cultural belief in the sanctity of this relationship.</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </section>
-                                    
-                                     <div className="md:hidden sticky top-16 z-30 bg-background/95 backdrop-blur-sm py-2 -mx-6 px-6 mb-8 border-b">
-                                        <h3 className="font-headline text-lg font-bold mb-2">In This Article</h3>
-                                        <div className="flex flex-wrap gap-x-4 gap-y-2">
-                                            {pageSections.map(section => (
-                                                <a key={section.id} href={`#${section.id}`} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary">
-                                                    <section.icon className="w-4 h-4 text-accent" />
-                                                    {section.title}
-                                                </a>
-                                            ))}
-                                        </div>
-                                     </div>
-                                     
-                                    <section id="traditions" className="scroll-mt-20">
-                                        <h2 className="font-headline text-3xl font-bold mb-4">Garlands, Tilaks, and Treats</h2>
-                                        <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                           <p>The rituals of Kukur Tihar are simple yet deeply meaningful. In the morning, people place a 'tika' or 'tilak', a red powder mark, on the forehead of dogs. This tika is a symbol of sacredness and blessing. The dogs are then adorned with beautiful marigold garlands, known as 'malla', which signify respect and honor. Finally, they are offered delicious food, including meat, milk, eggs, and high-quality dog food. The offerings are a way of acknowledging their importance and showing gratitude. The sight of dogs, from pets to strays, proudly wearing their garlands is a key feature of the day's celebrations.</p>
-                                        </div>
-                                    </section>
-
-                                     <section id="significance" className="scroll-mt-20">
-                                        <h2 className="font-headline text-3xl font-bold mb-4">The Messengers of Yama</h2>
-                                        <p className="mt-2 text-foreground/80 prose max-w-none">In Hindu mythology, dogs hold a sacred position. They are believed to be the messengers of Yama, the god of death, and also the guardians of the gates to the afterlife. It is believed that by pleasing the dogs, one can appease Yama and ensure a safe passage. The festival is a beautiful reminder to be kind to all creatures and to cherish the loyalty and unconditional love that dogs offer so freely.</p>
-                                    </section>
-                                </article>
-                                <ShareButtons title="Kukur Tihar" />
-                                <RelatedContent items={relatedContent} />
-                            </main>
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
+                            <ShareButtons title="Kukur Tihar: Nepal's Day of the Dogs" />
+                            <RelatedContent items={relatedContent} />
+                        </main>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }

@@ -1,60 +1,68 @@
-
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BookOpen, Info } from "lucide-react";
-import Image from "next/image";
-import { ShareButtons } from "@/components/ShareButtons";
+import { BookOpen, Info, ShieldCheck, ArrowRight, MessageSquareQuote } from "lucide-react";
 
-export function LaTomatinaPageContent() {
-    return (
-        <div className="bg-background">
-            <section className="relative h-[50vh] flex items-center justify-center bg-red-600/10">
-                <div className="absolute inset-0 z-0 opacity-20">
-                    <Image src="https://i.postimg.cc/GhwH7wCz/la-tomatina1.jpg" alt="La Tomatina" layout="fill" objectFit="cover" data-ai-hint="tomato fight" />
-                </div>
-                <div className="relative text-center text-primary-foreground z-10 p-4">
-                    <h1 className="font-headline text-4xl md:text-5xl lg:text-7xl font-bold text-red-900 drop-shadow-lg">World's Biggest Food Fight</h1>
-                    <p className="text-lg md:text-xl lg:text-2xl mt-4 text-red-800/90 drop-shadow-md">The Messy, Joyful Story of La Tomatina</p>
+const pageContent = [
+    {
+        id: "story",
+        title: "The Story",
+        icon: BookOpen,
+        content: (
+            <section className="space-y-8">
+                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">An Accidental Tradition</h2>
+                <div className="space-y-6 text-[#9AA1C0] prose max-w-none text-lg leading-relaxed font-medium">
+                    <p>La Tomatina is the world's most famous food fight, an annual event that transforms the quiet streets of Buñol, Spain, into a sea of red. Its origins are remarkably unscripted, dating back to a 1945 street brawl where local youths began pelting each other with vegetable-stall tomatoes.</p>
+                    <p>Despite early bans, the tradition persisted through pure communal joy, eventually becoming a globally recognized festival that attracts participants from every corner of the world.</p>
                 </div>
             </section>
-            
-            <div className="container mx-auto px-4 py-12 -mt-24">
-                <Card className="mb-12">
-                    <CardContent className="p-6 md:p-10">
-                        <Tabs defaultValue="overview">
-                            <TabsList className="grid w-full grid-cols-1 md:grid-cols-2 mb-6 h-auto">
-                                <TabsTrigger value="overview" className="py-2"><BookOpen className="w-4 h-4 mr-2" />The Story</TabsTrigger>
-                                <TabsTrigger value="traditions" className="py-2"><Info className="w-4 h-4 mr-2" />The Rules</TabsTrigger>
-                            </TabsList>
+        )
+    },
+    {
+        id: "rules",
+        title: "The Rules",
+        icon: Info,
+        content: (
+            <section className="space-y-12">
+                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">One Hour of Mayhem</h2>
+                <div className="space-y-6 text-[#9AA1C0] text-lg leading-relaxed font-medium prose max-w-none">
+                   <p>The fight lasts for exactly one hour. Trucks dump over 120 metric tons of over-ripe tomatoes into the town square, and for 60 minutes, social order is joyfully suspended. To ensure safety, participants must squash tomatoes before throwing them and are prohibited from bringing any other objects into the square.</p>
+                   <Card className="bg-white/5 border-white/10 p-10 rounded-[32px]">
+                      <MessageSquareQuote className="w-8 h-8 text-[#E8A33D] mb-4" />
+                      <p className="text-xl font-serif italic text-white/90">"A sea of red pulp, washing away inhibitions and leaving only the memory of chaotic joy."</p>
+                   </Card>
+                </div>
+            </section>
+        )
+    }
+];
 
-                            <TabsContent value="overview">
-                                <h2 className="font-headline text-3xl font-bold mb-4">An Accidental Tradition</h2>
-                                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                    <p>On the last Wednesday of August every year, the quiet streets of Buñol, a small town near Valencia, Spain, run red with tomato pulp. This is La Tomatina, the world's most famous food fight, a festival with no religious or historical significance whatsoever. Its origins are as chaotic and messy as the event itself. The most popular story dates back to 1945, when a street brawl broke out during a parade of giants and big-heads. The young brawlers, in their fury, grabbed tomatoes from a nearby vegetable stall and began pelting each other.</p>
-                                    <p>The following year, the same youths brought their own tomatoes, intentionally starting another fight. Despite being banned by the authorities for several years, the tradition persisted, fueled by a pure, anarchic desire for fun. The townspeople finally embraced it, and today, La Tomatina has grown into a massive, ticketed event that draws over 20,000 people from around the globe, all eager to participate in one hour of pure, unadulterated, tomato-flinging chaos.</p>
-                                </div>
-                            </TabsContent>
-                            
-                             <TabsContent value="traditions">
-                                <h2 className="font-headline text-3xl font-bold mb-4">The Rules of the Game</h2>
-                                <div className="space-y-6">
-                                    <Card>
-                                        <CardHeader>
-                                            <CardTitle>One Hour of Mayhem</CardTitle>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <p className="text-foreground/80">The festival begins around 11 a.m. after the 'palo jabón' ritual, where participants try to climb a greasy pole to retrieve a ham. Once the ham is down, a loud signal marks the beginning of the fight. Huge trucks dump over 120 metric tons of over-ripe tomatoes into the central square. For the next hour, it's a free-for-all. A few simple rules exist to ensure safety: tomatoes must be squashed before being thrown, and no other objects are allowed. When the second signal sounds after an hour, the fight is over. Fire trucks then hose down the streets, washing away the sea of pulp, and the town returns to its sleepy state, leaving only the memories of a truly bizarre and joyous celebration.</p>
-                                        </CardContent>
-                                    </Card>
-                                </div>
-                            </TabsContent>
-                        </Tabs>
-                        <ShareButtons title="The World's Biggest Food Fight: La Tomatina" />
-                    </CardContent>
-                </Card>
+export function LaTomatinaPageContent({ isContent = false }: { isContent?: boolean }) {
+    if (isContent) {
+        return (
+             <div className="space-y-24">
+                {pageContent.map((section) => (
+                    <div key={section.id} id={section.id} className="scroll-mt-24">
+                        {section.content}
+                    </div>
+                ))}
             </div>
+        );
+    }
+
+    return (
+        <div className="p-8 border-l-4 border-[#E8A33D] bg-[#E8A33D]/5 rounded-r-[32px] text-left">
+            <h2 className="font-headline text-2xl font-bold mb-8 text-white">In This Article</h2>
+            <ul className="space-y-6">
+                {pageContent.map(section => (
+                    <li key={section.id}>
+                        <a href={`#${section.id}`} className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                            <section.icon className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                            <span className="font-bold uppercase tracking-widest text-[10px]">{section.title}</span>
+                        </a>
+                    </li>
+                ))}
+            </ul>
         </div>
     );
 }
