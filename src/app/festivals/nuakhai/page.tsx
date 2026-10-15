@@ -1,74 +1,101 @@
+import type { Metadata } from 'next';
+import { NuakhaiPageContent } from "./NuakhaiPageContent";
+import { Card } from '@/components/ui/card';
+import { ShareButtons } from '@/components/ShareButtons';
+import { RelatedContent, RelatedItem } from "@/components/RelatedContent";
+import { ShieldCheck, ArrowRight } from 'lucide-react';
+import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
+import Image from 'next/image';
+import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
+export const metadata: Metadata = {
+  title: "Nuakhai: The Harvest Festival of Odisha | Utsavs",
+  description: "Discover the vibrant harvest traditions of Western Odisha. Learn about the nine rituals and the spiritual significance of the new rice.",
+};
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BookOpen, Sparkles, Palette } from "lucide-react";
-import Image from "next/image";
-import { ShareButtons } from "@/components/ShareButtons";
-import { ProductCard } from "@/components/ProductCard";
-import { products } from "@/lib/product-data";
+const relatedContent: RelatedItem[] = [
+    {
+        slug: "rath-yatra",
+        title: "Rath Yatra",
+        image: "https://i.postimg.cc/kXC7f44W/rath-yatra.jpg",
+        type: "Festival",
+        link: "/festivals/rath-yatra",
+        hint: "chariot festival"
+    },
+    {
+        slug: "makar-sankranti",
+        title: "Makar Sankranti",
+        image: "https://i.postimg.cc/gJrdvSxD/makar-sankranti.jpg",
+        type: "Festival",
+        link: "/festivals/makar-sankranti",
+        hint: "kites festival"
+    }
+];
 
 export default function NuakhaiPage() {
     return (
-        <div className="bg-background">
-            <section className="relative h-[50vh] flex items-center justify-center bg-green-700/10">
-                 <Image src="https://i.postimg.cc/1zn879fC/nuakhai.jpg" alt="Nuakhai Festival" layout="fill" objectFit="cover" className="absolute inset-0 z-0 opacity-30" data-ai-hint="odisha festival" />
-                <div className="relative text-center text-primary-foreground z-10 p-4">
-                    <h1 className="font-headline text-4xl md:text-5xl lg:text-7xl font-bold text-green-900 drop-shadow-lg">Nuakhai</h1>
-                    <p className="text-lg md:text-xl lg:text-2xl mt-4 text-green-800/90 drop-shadow-md">The Harvest Festival of Western Odisha</p>
-                </div>
-            </section>
-            
-            <div className="container mx-auto px-4 py-12 -mt-24">
-                <Card className="mb-12">
-                    <CardContent className="p-6 md:p-10">
-                        <Tabs defaultValue="overview">
-                            <TabsList className="grid w-full grid-cols-1 md:grid-cols-2 mb-6 h-auto">
-                                <TabsTrigger value="overview" className="py-2"><BookOpen className="w-4 h-4 mr-2" />Overview</TabsTrigger>
-                                <TabsTrigger value="traditions" className="py-2"><Sparkles className="w-4 h-4 mr-2" />The Nine Rituals</TabsTrigger>
-                            </TabsList>
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="py-12 md:py-20">
+                <div className="container mx-auto px-6 max-w-6xl space-y-16">
+                    
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src="https://i.postimg.cc/1zn879fC/nuakhai.jpg" 
+                                    fill 
+                                    className="object-cover" 
+                                    alt="Nuakhai Festival"
+                                    data-ai-hint="odisha festival"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
+                                <div className="space-y-6">
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Harvest Festival</Badge>
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Solar Cycle</Badge>
+                                    </div>
+                                    <h1 className="text-5xl md:text-8xl font-headline font-bold tracking-tighter text-white leading-none">Nuakhai</h1>
+                                    <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium">
+                                        Odisha's New Grain. A vibrant celebration of the agricultural year, honoring nature's bounty and the enduring spirit of communal harmony.
+                                    </p>
+                                </div>
+                                
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <ShieldCheck className="w-5 h-5 text-[#4FD1C5]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4FD1C5]">Verified Records</span>
+                                    </div>
+                                    <Link href="/date-intelligence">
+                                        <Button variant="ghost" className="text-white uppercase font-bold text-[10px] tracking-widest hover:bg-white/5">
+                                            Check Live Date <ArrowRight className="ml-2 w-4 h-4" />
+                                        </Button>
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </Card>
 
-                            <TabsContent value="overview">
-                                 <div className="flex flex-col md:flex-row gap-8 items-center">
-                                    <div className="md:order-2 md:w-1/3">
-                                        <Image src="https://i.postimg.cc/L80qVq6g/nuakhai2.webp" alt="Nuakhai Festival" width={400} height={400} className="rounded-lg shadow-lg w-full" data-ai-hint="odisha festival"/>
-                                    </div>
-                                    <div className="md:order-1 md:w-2/3">
-                                        <h2 className="font-headline text-3xl font-bold mb-4">Welcoming the New Rice</h2>
-                                        <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                            <p>Nuakhai, which translates to 'new food', is a major agricultural festival in Western Odisha. It is the equivalent of Baisakhi for Punjabis and is celebrated to welcome the new rice of the season. The festival is a time of thanksgiving to the deities and ancestors for the harvest and to pray for prosperity.</p>
-                                            <p>It is believed to have started in the 20th century under Maharaja Fatenarayan Deo and typically falls in August or September. Nuakhai is a festival that reinforces family and social bonds, with people returning to their native villages to celebrate with their families.</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </TabsContent>
-                            
-                            <TabsContent value="traditions">
-                                <h2 className="font-headline text-3xl font-bold mb-4">The Nine Colors of Nuakhai</h2>
-                                <p className="mb-6 text-foreground/80 prose max-w-none">The festival is associated with nine colors, and therefore, it involves a series of nine rituals that are performed on the day of the festival.</p>
-                                <ul className="space-y-4 pl-4">
-                                    <li className="flex items-start">
-                                        <Palette className="w-6 h-6 mr-3 mt-1 text-primary shrink-0"/>
-                                        <div>
-                                            <h4 className="font-bold">Nine Rituals</h4>
-                                            <p className="text-foreground/80">The nine rituals begin with Beheren (announcement of a meeting) and end with Juhar (respect to elders). The main ritual involves offering the newly harvested rice, or 'nua', to the presiding deity of the region or the household. After the offering, the family head distributes the prasad among the members, who then consume it together.</p>
-                                        </div>
-                                    </li>
-                                </ul>
-                                <div className="not-prose my-10 bg-secondary/30 p-6 rounded-lg">
-                                    <h3 className="font-headline text-2xl font-bold mb-4 text-center text-primary">Puja Essentials (Shop on Amazon)</h3>
-                                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                                        <ProductCard product={products.handicraftsParadiseChowki} />
-                                        <ProductCard product={products.indianArtVillaThali} />
-                                        <ProductCard product={products.sandalwoodHavanCups} />
-                                    </div>
-                                </div>
-                            </TabsContent>
-                        </Tabs>
-                        <ShareButtons title="Nuakhai" />
-                    </CardContent>
-                </Card>
-            </div>
+                    <div className="grid md:grid-cols-12 gap-12 items-start">
+                        <aside className="hidden md:block md:col-span-4 lg:col-span-3">
+                            <div className="sticky top-28">
+                                <NuakhaiPageContent />
+                            </div>
+                        </aside>
+                        <main className="md:col-span-8 lg:col-span-9">
+                            <NuakhaiPageContent isContent={true} />
+                            <ShareButtons title="Nuakhai: Western Odisha's Harvest Festival" />
+                            <RelatedContent items={relatedContent} />
+                        </main>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }

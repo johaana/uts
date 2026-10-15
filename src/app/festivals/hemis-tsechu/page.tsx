@@ -1,84 +1,101 @@
+import type { Metadata } from 'next';
+import { HemisTsechuPageContent } from "./HemisTsechuPageContent";
+import { Card } from '@/components/ui/card';
+import { ShareButtons } from '@/components/ShareButtons';
+import { RelatedContent, RelatedItem } from "@/components/RelatedContent";
+import { ShieldCheck, ArrowRight } from 'lucide-react';
+import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
+import Image from 'next/image';
+import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { CheckCircle, BookOpen, Utensils, Sparkles, MessageSquareQuote } from "lucide-react";
-import Link from "next/link";
-import Image from "next/image";
-import { ShareButtons } from "@/components/ShareButtons";
+export const metadata: Metadata = {
+  title: "Hemis Tsechu: The Masked Dances of Ladakh | Utsavs",
+  description: "Experience the magic of Hemis Tsechu. Learn about the sacred Cham dances and the spiritual legacy of Guru Padmasambhava in Ladakh.",
+};
+
+const relatedContent: RelatedItem[] = [
+    {
+        slug: "losar",
+        title: "Losar Festival",
+        image: "https://i.postimg.cc/9QtNjywP/losar.jpg",
+        type: "Festival",
+        link: "/festivals/losar",
+        hint: "ladakh festival"
+    },
+    {
+        slug: "buddha-purnima",
+        title: "Buddha Purnima",
+        image: "https://i.postimg.cc/L438TyHZ/buddha-purnima.webp",
+        type: "Festival",
+        link: "/festivals/buddha-purnima",
+        hint: "buddha statue"
+    }
+];
 
 export default function HemisTsechuPage() {
     return (
-        <div className="bg-background">
-            <section className="relative h-[50vh] flex items-center justify-center bg-primary/10">
-                <div className="relative text-center text-primary-foreground">
-                    <h1 className="font-headline text-5xl md:text-7xl font-bold text-primary shadow-lg">Hemis Tsechu</h1>
-                    <p className="text-xl md:text-2xl mt-4 text-primary/90 shadow-md">The Masked Dances of Ladakh</p>
-                </div>
-            </section>
-            
-            <div className="container mx-auto px-4 py-12 -mt-24">
-                <Card className="mb-12">
-                    <CardContent className="p-6 md:p-10">
-                        <Tabs defaultValue="overview">
-                            <TabsList className="grid w-full grid-cols-2 md:grid-cols-3 mb-6 h-auto">
-                                <TabsTrigger value="overview" className="py-2"><BookOpen className="w-4 h-4 mr-2" />Overview</TabsTrigger>
-                                <TabsTrigger value="traditions" className="py-2"><Sparkles className="w-4 h-4 mr-2" />The Dances</TabsTrigger>
-                                <TabsTrigger value="significance" className="py-2"><MessageSquareQuote className="w-4 h-4 mr-2" />Significance</TabsTrigger>
-                            </TabsList>
-
-                            <TabsContent value="overview">
-                                <h2 className="font-headline text-3xl font-bold mb-4">A Vibrant Himalayan Spectacle</h2>
-                                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                    <p>Hemis Tsechu is a vibrant two-day festival celebrated at the historic Hemis Monastery in Ladakh, the largest and wealthiest Buddhist monastery in the region. This colorful and deeply spiritual spectacle commemorates the birth anniversary of Guru Padmasambhava, also known as the "Second Buddha," the revered 8th-century Indian Buddhist master who is credited with spreading Tantric Buddhism throughout the Himalayas. The festival is a profound expression of Buddhist culture and beliefs, drawing locals from across Ladakh and tourists from around the world to witness its unique and mesmerizing rituals against the stunning backdrop of the Trans-Himalayan landscape.</p>
-                                    <p>During the festival, the entire monastery complex, usually a place of quiet contemplation, comes alive with the resonant sounds of long horns, trumpets, cymbals, and drums. The undisputed highlight of the festival is the 'Chams', a series of sacred masked dances performed by the lamas (monks) in the monastery's rectangular courtyard. These dances are not mere performances for entertainment; they are deep meditative practices. Each dance is a choreographed ritual that enacts stories of the magical deeds of Padmasambhava and dramatizes the triumph of good over evil. The lamas don elaborate brocade costumes and intricately painted, often fearsome, masks, creating a mesmerizing and otherworldly atmosphere that provides a rare glimpse into the rich spiritual heritage of Tibetan Buddhism.</p>
-                                </div>
-                            </TabsContent>
-                            
-                            <TabsContent value="traditions">
-                                <h2 className="font-headline text-3xl font-bold mb-4">The Sacred Cham Dances</h2>
-                                <ul className="space-y-4 pl-4">
-                                    <li className="flex items-start">
-                                        <CheckCircle className="w-6 h-6 mr-3 mt-1 text-primary shrink-0"/>
-                                        <div>
-                                            <h4 className="font-bold">Masked Performances</h4>
-                                            <p className="text-foreground/80">Monks wearing elaborate costumes and masks representing various deities and demons perform a slow, choreographed dance, dramatizing religious stories and moral teachings.</p>
-                                        </div>
-                                    </li>
-                                    <li className="flex items-start">
-                                        <CheckCircle className="w-6 h-6 mr-3 mt-1 text-primary shrink-0"/>
-                                        <div>
-                                            <h4 className="font-bold">Musical Accompaniment</h4>
-                                            <p className="text-foreground/80">The dances are accompanied by traditional Tibetan music played on long horns (dungchen), drums, and cymbals, creating a powerful and resonant soundscape.</p>
-                                        </div>
-                                    </li>
-                                    <li className="flex items-start">
-                                        <CheckCircle className="w-6 h-6 mr-3 mt-1 text-primary shrink-0"/>
-                                        <div>
-                                            <h4 className="font-bold">Unfurling the Thangka</h4>
-                                            <p className="text-foreground/80">A major highlight, occurring every 12 years, is the unfurling of a giant thangka (a silk painting) of Guru Padmasambhava, which covers the entire facade of the monastery.</p>
-                                        </div>
-                                    </li>
-                                </ul>
-                            </TabsContent>
-
-                             <TabsContent value="significance">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Spiritual Meaning</h2>
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="py-12 md:py-20">
+                <div className="container mx-auto px-6 max-w-6xl space-y-16">
+                    
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src="https://picsum.photos/seed/hemis/1200/800" 
+                                    fill 
+                                    className="object-cover" 
+                                    alt="Hemis Tsechu"
+                                    data-ai-hint="ladakh festival"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
                                 <div className="space-y-6">
-                                    <Card>
-                                        <CardHeader>
-                                            <CardTitle>Victory of Good over Evil</CardTitle>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <p className="text-foreground/80">The core theme of the Hemis festival is the triumph of good over evil. The dances depict the subjugation of demons and negative forces by compassionate deities, reinforcing the Buddhist principle that wisdom and compassion can overcome ignorance and suffering. It is believed that witnessing these sacred dances can bestow spiritual merit and ward off misfortunes.</p>
-                                        </CardContent>
-                                    </Card>
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Cultural Spectacle</Badge>
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Lunisolar Cycle</Badge>
+                                    </div>
+                                    <h1 className="text-5xl md:text-8xl font-headline font-bold tracking-tighter text-white leading-none">Hemis <br /> Tsechu</h1>
+                                    <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium">
+                                        The Masked Dances of Ladakh. A transcendent Himalayan celebration of spiritual victory and the legacy of the Second Buddha.
+                                    </p>
                                 </div>
-                            </TabsContent>
-                        </Tabs>
-                        <ShareButtons title="Hemis Tsechu" />
-                    </CardContent>
-                </Card>
-            </div>
+                                
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <ShieldCheck className="w-5 h-5 text-[#4FD1C5]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4FD1C5]">Verified Records</span>
+                                    </div>
+                                    <Link href="/date-intelligence">
+                                        <Button variant="ghost" className="text-white uppercase font-bold text-[10px] tracking-widest hover:bg-white/5">
+                                            Check Live Date <ArrowRight className="ml-2 w-4 h-4" />
+                                        </Button>
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </Card>
+
+                    <div className="grid md:grid-cols-12 gap-12 items-start">
+                        <aside className="hidden md:block md:col-span-4 lg:col-span-3">
+                            <div className="sticky top-28">
+                                <HemisTsechuPageContent />
+                            </div>
+                        </aside>
+                        <main className="md:col-span-8 lg:col-span-9">
+                            <HemisTsechuPageContent isContent={true} />
+                            <ShareButtons title="Hemis Tsechu: The Masked Dances of Ladakh" />
+                            <RelatedContent items={relatedContent} />
+                        </main>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }

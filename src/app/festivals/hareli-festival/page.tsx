@@ -1,63 +1,101 @@
+import type { Metadata } from 'next';
+import { HareliFestivalPageContent } from "./HareliFestivalPageContent";
+import { Card } from '@/components/ui/card';
+import { ShareButtons } from '@/components/ShareButtons';
+import { RelatedContent, RelatedItem } from "@/components/RelatedContent";
+import { ShieldCheck, ArrowRight } from 'lucide-react';
+import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
+import Image from 'next/image';
+import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BookOpen, Sparkles, MessageSquareQuote } from "lucide-react";
-import Image from "next/image";
-import { ShareButtons } from "@/components/ShareButtons";
+export const metadata: Metadata = {
+  title: "Hareli Festival: Chhattisgarh's Green Harvest | Utsavs",
+  description: "Discover the unique harvest traditions of Chhattisgarh. Learn about the worship of farm tools and the vibrant spirit of Hareli.",
+};
+
+const relatedContent: RelatedItem[] = [
+    {
+        slug: "nuakhai",
+        title: "Nuakhai",
+        image: "https://i.postimg.cc/1zn879fC/nuakhai.jpg",
+        type: "Festival",
+        link: "/festivals/nuakhai",
+        hint: "odisha festival"
+    },
+    {
+        slug: "bastar-dussehra",
+        title: "Bastar Dussehra",
+        image: "https://i.postimg.cc/wMVZW9fk/dussehra.jpg",
+        type: "Festival",
+        link: "/festivals/bastar-dussehra",
+        hint: "dussehra celebration"
+    }
+];
 
 export default function HareliFestivalPage() {
     return (
-        <div className="bg-background">
-            <section className="relative h-[50vh] flex items-center justify-center bg-green-700/10">
-                 <Image src="https://i.postimg.cc/MZCMpRL4/hareli.png" alt="Hareli Festival" layout="fill" objectFit="cover" className="absolute inset-0 z-0 opacity-30" data-ai-hint="tribal festival" />
-                <div className="relative text-center z-10 p-4">
-                    <h1 className="font-headline text-5xl md:text-7xl font-bold text-green-900 drop-shadow-lg">Hareli Festival</h1>
-                    <p className="text-xl md:text-2xl mt-4 text-green-800/90 drop-shadow-md">Chhattisgarh's Green Harvest Festival</p>
-                </div>
-            </section>
-            
-            <div className="container mx-auto px-4 py-12 -mt-24">
-                <Card className="mb-12">
-                    <CardContent className="p-6 md:p-10">
-                        <Tabs defaultValue="overview">
-                            <TabsList className="grid w-full grid-cols-1 md:grid-cols-3 mb-6 h-auto">
-                                <TabsTrigger value="overview" className="py-2"><BookOpen className="w-4 h-4 mr-2" />Overview</TabsTrigger>
-                                <TabsTrigger value="traditions" className="py-2"><Sparkles className="w-4 h-4 mr-2" />Rituals</TabsTrigger>
-                                <TabsTrigger value="significance" className="py-2"><MessageSquareQuote className="w-4 h-4 mr-2" />Significance</TabsTrigger>
-                            </TabsList>
-
-                            <TabsContent value="overview">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Celebrating the Monsoon Greenery</h2>
-                                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                    <p>Hareli, which literally translates to 'greenery' in the local Chhattisgarhi dialect, is a significant and ancient harvest festival celebrated by the farming communities of Chhattisgarh. It is observed on the new moon day (Amavasya) of the Hindu month of Shravan, which typically falls in July or August. The festival marks the beginning of the vibrant monsoon season when the fields are lush and green, and nature is at its most bountiful. It is a day of immense gratitude to the earth and a collective prayer for a bountiful harvest, representing a brief, joyous respite for farmers before the hard work of paddy transplantation begins.</p>
-                                </div>
-                            </TabsContent>
-                            
-                            <TabsContent value="traditions">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Worship of Farm Tools</h2>
-                                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                   <p>A unique and central aspect of the Hareli festival is the worship of agricultural implements and cattle. On this day, farmers clean their ploughs, sickles, axes, and other farm tools, and offer prayers to them in a special puja. This ritual symbolizes a deep respect for the instruments that are vital to their livelihood and partnership with the land. Cattle, being an integral part of the agricultural economy, are also bathed, decorated, and worshipped. Another fun and iconic tradition associated with Hareli is the 'Gedi', where children and adults alike enjoy walking on long bamboo stilts. This is not just a playful game but also traditionally served a practical purpose, helping people navigate the muddy village paths during the monsoon season.</p>
-                                </div>
-                            </TabsContent>
-
-                             <TabsContent value="significance">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Harmony with Nature</h2>
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="py-12 md:py-20">
+                <div className="container mx-auto px-6 max-w-6xl space-y-16">
+                    
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src="https://i.postimg.cc/MZCMpRL4/hareli.png" 
+                                    fill 
+                                    className="object-cover" 
+                                    alt="Hareli Festival"
+                                    data-ai-hint="tribal festival"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
                                 <div className="space-y-6">
-                                    <Card>
-                                        <CardHeader>
-                                            <CardTitle>Ecological Importance</CardTitle>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <p className="text-foreground/80">Hareli is a beautiful and poignant reflection of the deep-rooted, symbiotic connection between the tribal and farming communities of Chhattisgarh and the natural world. It underscores the importance of sustainable agriculture and the philosophy of living in harmony with the environment. The festival is not just a cultural event; it is a powerful annual reminder of the reverence that should be held for the tools, animals, and natural elements that support and sustain human life.</p>
-                                        </CardContent>
-                                    </Card>
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Harvest Festival</Badge>
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Solar Cycle</Badge>
+                                    </div>
+                                    <h1 className="text-5xl md:text-8xl font-headline font-bold tracking-tighter text-white leading-none">Hareli <br /> Festival</h1>
+                                    <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium">
+                                        Monsoon Greenery. A vibrant Chhattisgarhi celebration honoring the bond between the farmer, their tools, and the bountiful land.
+                                    </p>
                                 </div>
-                            </TabsContent>
-                        </Tabs>
-                        <ShareButtons title="Hareli Festival" />
-                    </CardContent>
-                </Card>
-            </div>
+                                
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <ShieldCheck className="w-5 h-5 text-[#4FD1C5]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4FD1C5]">Verified Records</span>
+                                    </div>
+                                    <Link href="/date-intelligence">
+                                        <Button variant="ghost" className="text-white uppercase font-bold text-[10px] tracking-widest hover:bg-white/5">
+                                            Check Live Date <ArrowRight className="ml-2 w-4 h-4" />
+                                        </Button>
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </Card>
+
+                    <div className="grid md:grid-cols-12 gap-12 items-start">
+                        <aside className="hidden md:block md:col-span-4 lg:col-span-3">
+                            <div className="sticky top-28">
+                                <HareliFestivalPageContent />
+                            </div>
+                        </aside>
+                        <main className="md:col-span-8 lg:col-span-9">
+                            <HareliFestivalPageContent isContent={true} />
+                            <ShareButtons title="Hareli Festival: Chhattisgarh's Green Harvest" />
+                            <RelatedContent items={relatedContent} />
+                        </main>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }

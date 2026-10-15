@@ -1,66 +1,101 @@
+import type { Metadata } from 'next';
+import { HartalikaTeejPageContent } from "./HartalikaTeejPageContent";
+import { Card } from '@/components/ui/card';
+import { ShareButtons } from '@/components/ShareButtons';
+import { RelatedContent, RelatedItem } from "@/components/RelatedContent";
+import { ShieldCheck, ArrowRight } from 'lucide-react';
+import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
+import Image from 'next/image';
+import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BookOpen, Sparkles, MessageSquareQuote, CheckCircle } from "lucide-react";
-import Image from "next/image";
-import { ShareButtons } from "@/components/ShareButtons";
+export const metadata: Metadata = {
+  title: "Hartalika Teej: A Vow of Marital Devotion | Utsavs",
+  description: "Explore the intense traditions of Hartalika Teej. Learn about the legend of Parvati's penance and the strict rituals of the Nirjala fast.",
+};
+
+const relatedContent: RelatedItem[] = [
+    {
+        slug: "teej",
+        title: "Teej Festival Guide",
+        image: "https://i.postimg.cc/kGQ9w7QS/north-india-festivals.webp",
+        type: "Festival",
+        link: "/festivals/teej",
+        hint: "teej swings"
+    },
+    {
+        slug: "karva-chauth",
+        title: "Karva Chauth",
+        image: "https://i.postimg.cc/k500G1RW/karva-chauth.webp",
+        type: "Festival",
+        link: "/festivals/karva-chauth",
+        hint: "karva chauth puja"
+    }
+];
 
 export default function HartalikaTeejPage() {
     return (
-        <div className="bg-background">
-            <section className="relative h-[50vh] flex items-center justify-center bg-green-500/10">
-                 <div className="absolute inset-0 z-0 opacity-20">
-                    <Image src="https://i.postimg.cc/509nqn6d/Hartalika-Teej.webp" alt="Hartalika Teej" layout="fill" objectFit="cover" data-ai-hint="parvati shiva" />
-                </div>
-                <div className="relative text-center text-primary-foreground z-10 p-4">
-                    <h1 className="font-headline text-4xl md:text-5xl lg:text-7xl font-bold text-green-900 drop-shadow-lg">Hartalika Teej</h1>
-                    <p className="text-lg md:text-xl lg:text-2xl mt-4 text-green-800/90 drop-shadow-md">A Rigorous Fast for Marital Bliss</p>
-                </div>
-            </section>
-            
-            <div className="container mx-auto px-4 py-12 -mt-24">
-                <Card className="mb-12">
-                    <CardContent className="p-6 md:p-10">
-                        <Tabs defaultValue="overview">
-                            <TabsList className="grid w-full grid-cols-1 md:grid-cols-3 mb-6 h-auto">
-                                <TabsTrigger value="overview" className="py-2"><BookOpen className="w-4 h-4 mr-2" />Overview</TabsTrigger>
-                                <TabsTrigger value="traditions" className="py-2"><Sparkles className="w-4 h-4 mr-2" />The Ritual</TabsTrigger>
-                                <TabsTrigger value="significance" className="py-2"><MessageSquareQuote className="w-4 h-4 mr-2" />Significance</TabsTrigger>
-                            </TabsList>
-
-                            <TabsContent value="overview">
-                                <h2 className="font-headline text-3xl font-bold mb-4">The Story of Unwavering Devotion</h2>
-                                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                    <p>Hartalika Teej is the third and most significant of the three Teej festivals, celebrated with immense devotion by women in North India. It falls on the third day of the bright half of the lunar month of Bhadrapada. This festival is dedicated to the divine union of Lord Shiva and Goddess Parvati. The name 'Hartalika' is a combination of 'Harat' (abduction) and 'Aalika' (female friend), referring to the legend where Parvati's friends 'abducted' her and took her to a dense forest to prevent her father from marrying her to Lord Vishnu against her will.</p>
-                                    <p>In the forest, Parvati undertook a severe and rigorous penance, fashioning a Shiva Lingam out of sand and praying with unwavering devotion to be united with Lord Shiva. Moved by her determination, Shiva appeared before her and accepted her as his wife. Hartalika Teej celebrates this powerful story of a woman's resolve and her ultimate triumph in winning her desired husband through pure devotion.</p>
-                                </div>
-                            </TabsContent>
-                            
-                            <TabsContent value="traditions">
-                                <h2 className="font-headline text-3xl font-bold mb-4">The Nirjala Vrat</h2>
-                                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                   <p>The central ritual of Hartalika Teej is the incredibly strict 'Nirjala Vrat', a 24-hour fast during which women abstain from both food and water. They spend the day and night in prayer, singing hymns, and reciting the story of Parvati's penance. Women dress in beautiful traditional attire, often in shades of green, apply mehndi, and adorn themselves with jewelry. In the evening, they gather to worship handmade clay idols of Shiva and Parvati, offering flowers, fruits, and sweets, seeking their blessings for a long, happy, and prosperous married life. The fast is broken the next morning after the final puja.</p>
-                                </div>
-                            </TabsContent>
-
-                             <TabsContent value="significance">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Blessings of a Strong Marriage</h2>
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="py-12 md:py-20">
+                <div className="container mx-auto px-6 max-w-6xl space-y-16">
+                    
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src="https://i.postimg.cc/509nqn6d/Hartalika-Teej.webp" 
+                                    fill 
+                                    className="object-cover" 
+                                    alt="Hartalika Teej"
+                                    data-ai-hint="parvati shiva"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
                                 <div className="space-y-6">
-                                    <Card>
-                                        <CardHeader>
-                                            <CardTitle>Strength and Perseverance</CardTitle>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <p className="text-foreground/80">Hartalika Teej is a celebration of a woman's strength, perseverance, and devotion. The rigorous fast is a testament to their love and commitment to their spouse's well-being and longevity. It is believed that observing this vrat with a pure heart brings immense marital bliss and happiness. Unmarried women also observe the fast, praying for a husband as devoted and ideal as Lord Shiva.</p>
-                                        </CardContent>
-                                    </Card>
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Religious Festival</Badge>
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Lunisolar Cycle</Badge>
+                                    </div>
+                                    <h1 className="text-5xl md:text-8xl font-headline font-bold tracking-tighter text-white leading-none">Hartalika <br /> Teej</h1>
+                                    <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium">
+                                        The Vow of Resolve. A rigorous day of fasting and prayer honoring the eternal bond of Goddess Parvati and Lord Shiva.
+                                    </p>
                                 </div>
-                            </TabsContent>
-                        </Tabs>
-                        <ShareButtons title="Hartalika Teej" />
-                    </CardContent>
-                </Card>
-            </div>
+                                
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <ShieldCheck className="w-5 h-5 text-[#4FD1C5]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4FD1C5]">Verified Records</span>
+                                    </div>
+                                    <Link href="/date-intelligence">
+                                        <Button variant="ghost" className="text-white uppercase font-bold text-[10px] tracking-widest hover:bg-white/5">
+                                            Check Live Date <ArrowRight className="ml-2 w-4 h-4" />
+                                        </Button>
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </Card>
+
+                    <div className="grid md:grid-cols-12 gap-12 items-start">
+                        <aside className="hidden md:block md:col-span-4 lg:col-span-3">
+                            <div className="sticky top-28">
+                                <HartalikaTeejPageContent />
+                            </div>
+                        </aside>
+                        <main className="md:col-span-8 lg:col-span-9">
+                            <HartalikaTeejPageContent isContent={true} />
+                            <ShareButtons title="Hartalika Teej: A Vow of Marital Devotion" />
+                            <RelatedContent items={relatedContent} />
+                        </main>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }
