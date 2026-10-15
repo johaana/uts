@@ -1,95 +1,109 @@
-
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BookOpen, Sparkles, MessageSquareQuote, CheckCircle, Utensils } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { BookOpen, Sparkles, ShieldCheck, ArrowRight, Heart } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { ShareButtons } from "@/components/ShareButtons";
+import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
+import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import type { Metadata } from 'next';
 
-const recipes = [
-    { name: "Ghevar", link: "/recipes/ghevar" }
-];
+export const metadata: Metadata = {
+  title: "Teej: The Monsoon Festival of Swings | Utsavs",
+  description: "Celebrate the monsoon with Teej. Explore the traditions of the divine union of Lord Shiva and Parvati, marked by vibrant swings and festive joy.",
+};
 
 export default function TeejPage() {
     return (
-        <div className="bg-background">
-            <section className="relative h-[50vh] flex items-center justify-center bg-green-500/10">
-                <div className="relative text-center text-primary-foreground z-10 p-4">
-                    <h1 className="font-headline text-4xl md:text-5xl lg:text-7xl font-bold text-green-900 drop-shadow-lg">Teej</h1>
-                    <p className="text-lg md:text-xl lg:text-2xl mt-4 text-green-800/90 drop-shadow-md">The Monsoon Festival of Swings</p>
-                </div>
-            </section>
-            
-            <div className="container mx-auto px-4 py-12 -mt-24">
-                <Card className="mb-12">
-                    <CardContent className="p-6 md:p-10">
-                        <Tabs defaultValue="overview">
-                            <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 mb-6 h-auto">
-                                <TabsTrigger value="overview" className="py-2"><BookOpen className="w-4 h-4 mr-2" />Overview</TabsTrigger>
-                                <TabsTrigger value="traditions" className="py-2"><Sparkles className="w-4 h-4 mr-2" />Traditions</TabsTrigger>
-                                <TabsTrigger value="recipes" className="py-2"><Utensils className="w-4 h-4 mr-2" />Recipes</TabsTrigger>
-                                <TabsTrigger value="significance" className="py-2"><MessageSquareQuote className="w-4 h-4 mr-2" />Significance</TabsTrigger>
-                            </TabsList>
-
-                            <TabsContent value="overview">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Celebrating the Divine Union</h2>
-                                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                    <p>Teej is a vibrant and joyous festival celebrated by women in North India, especially in Rajasthan and Uttar Pradesh, during the monsoons. It commemorates the reunion of Lord Shiva and Goddess Parvati after her 108 rebirths and years of penance. The festival is a celebration of marital bliss, devotion, and the beauty of nature during the rainy season.</p>
-                                    <p>There are three main types of Teej: Hariyali Teej, Kajari Teej, and Hartalika Teej, each celebrated with slightly different customs but all centered on the same theme of love and devotion.</p>
-                                </div>
-                            </TabsContent>
-                            
-                            <TabsContent value="traditions">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Swings, Songs, and Sweets</h2>
-                                <ul className="space-y-4 pl-4">
-                                    <li className="flex items-start">
-                                        <CheckCircle className="w-6 h-6 mr-3 mt-1 text-primary shrink-0"/>
-                                        <div>
-                                            <h4 className="font-bold">Swinging</h4>
-                                            <p className="text-foreground/80">One of the most iconic images of Teej is women, dressed in beautiful green traditional attire, swinging on elaborately decorated swings (jhulas) tied to tree branches. This act symbolizes freedom, joy, and the celebration of nature's greenery.</p>
-                                        </div>
-                                    </li>
-                                     <li className="flex items-start">
-                                        <CheckCircle className="w-6 h-6 mr-3 mt-1 text-primary shrink-0"/>
-                                        <div>
-                                            <h4 className="font-bold">Fasting and Feasting</h4>
-                                            <p className="text-foreground/80">Women observe a fast for the well-being of their husbands and family. They apply mehndi, sing traditional Teej songs, and feast on special sweets like Ghevar.</p>
-                                        </div>
-                                    </li>
-                                </ul>
-                            </TabsContent>
-
-                            <TabsContent value="recipes">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Teej Delicacies</h2>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                                    {recipes.map(recipe => (
-                                       <Link href={recipe.link} key={recipe.name}>
-                                            <Card className="overflow-hidden h-full hover:shadow-xl transition-shadow duration-300">
-                                                <CardContent className="p-4">
-                                                    <h3 className="font-headline text-xl font-bold text-center text-primary h-14 flex items-center justify-center">{recipe.name}</h3>
-                                                </CardContent>
-                                            </Card>
-                                        </Link>
-                                    ))}
-                                </div>
-                            </TabsContent>
-
-                             <TabsContent value="significance">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Blessings for Marital Bliss</h2>
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="py-12 md:py-20">
+                <div className="container mx-auto px-6 max-w-6xl space-y-16">
+                    
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src="https://i.postimg.cc/kGQ9w7QS/north-india-festivals.webp" 
+                                    fill 
+                                    className="object-cover" 
+                                    alt="Teej Festival"
+                                    data-ai-hint="teej swings"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
                                 <div className="space-y-6">
-                                    <Card>
-                                        <CardHeader>
-                                            <CardTitle>Parvati's Penance</CardTitle>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <p className="text-foreground/80">The festival is a tribute to Goddess Parvati's devotion and penance to win Lord Shiva's heart. By observing the fast and performing the rituals, women seek Parvati's blessings for a long, happy, and prosperous married life. Unmarried girls also participate, praying for a good husband.</p>
-                                        </CardContent>
-                                    </Card>
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Cultural Festival</Badge>
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Solar Cycle</Badge>
+                                    </div>
+                                    <h1 className="text-5xl md:text-8xl font-headline font-bold tracking-tighter text-white leading-none">Teej</h1>
+                                    <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium">
+                                        The Monsoon Pulse. A vibrant celebration of marital bliss and the lush greenery of the rainy season, honoring the divine union of Shiva and Parvati.
+                                    </p>
                                 </div>
-                            </TabsContent>
-                        </Tabs>
-                    </CardContent>
-                </Card>
-            </div>
+                                
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <ShieldCheck className="w-5 h-5 text-[#4FD1C5]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4FD1C5]">Verified Records</span>
+                                    </div>
+                                    <Link href="/date-intelligence">
+                                        <Button variant="ghost" className="text-white uppercase font-bold text-[10px] tracking-widest hover:bg-white/5">
+                                            Check Live Date <ArrowRight className="ml-2 w-4 h-4" />
+                                        </Button>
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </Card>
+
+                    <div className="grid md:grid-cols-12 gap-12 items-start text-left">
+                        <aside className="hidden md:block md:col-span-4 lg:col-span-3">
+                            <div className="sticky top-28">
+                                <div className="p-8 border-l-4 border-[#E8A33D] bg-[#E8A33D]/5 rounded-r-[32px]">
+                                    <h2 className="font-headline text-2xl font-bold mb-8 text-white">In This Article</h2>
+                                    <ul className="space-y-6">
+                                        <li>
+                                            <a href="#overview" className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                                                <BookOpen className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                                                <span className="font-bold uppercase tracking-widest text-[10px]">Overview</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#traditions" className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                                                <Sparkles className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                                                <span className="font-bold uppercase tracking-widest text-[10px]">Traditions</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </aside>
+                        <main className="md:col-span-8 lg:col-span-9 space-y-24">
+                            <section id="overview" className="scroll-mt-24 space-y-8">
+                                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">The Divine Reunion</h2>
+                                <div className="space-y-6 text-[#9AA1C0] text-lg leading-relaxed font-medium prose max-w-none">
+                                    <p>Teej commemorates the reunion of Lord Shiva and Goddess Parvati after her intense penance. It is a joyful celebration of marital fidelity, devotion, and the arrival of the life-giving monsoons.</p>
+                                    <p>The festival transforms the arid landscapes into a vibrant canvas of green and red, as communities gather to honor the abundance of nature and the spirit of togetherness.</p>
+                                </div>
+                            </section>
+
+                            <section id="traditions" className="scroll-mt-24 space-y-8">
+                                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">Swings and Songs</h2>
+                                <div className="space-y-6 text-[#9AA1C0] text-lg leading-relaxed font-medium prose max-w-none">
+                                   <p>The iconic image of Teej is women swinging on beautifully decorated 'jhulas' tied to large tree branches. Dressed in traditional green attire, they sing folk songs, apply intricate mehndi, and share festive sweets like Ghevar, celebrating the beauty of the rainy season.</p>
+                                </div>
+                            </section>
+
+                            <ShareButtons title="Teej: The Monsoon Festival of Swings" />
+                        </main>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }

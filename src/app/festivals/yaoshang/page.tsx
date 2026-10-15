@@ -1,93 +1,109 @@
-
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BookOpen, Sparkles, Music } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { BookOpen, Sparkles, ShieldCheck, ArrowRight, Music } from "lucide-react";
 import Image from "next/image";
 import { ShareButtons } from "@/components/ShareButtons";
-import { ProductCard } from "@/components/ProductCard";
-import { products } from "@/lib/product-data";
+import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
+import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import type { Metadata } from 'next';
 
-const pageSections = [
-    { id: "overview", title: "Overview", icon: BookOpen },
-    { id: "traditions", title: "Celebrations", icon: Sparkles },
-    { id: "music", title: "Music & Dance", icon: Music },
-];
+export const metadata: Metadata = {
+  title: "Yaoshang: The Holi of Manipur | Utsavs",
+  description: "Experience the vibrant five-day celebration of Yaoshang. Learn about the Thabal Chongba moonlight dance and the unique sporting spirit of Manipur's biggest festival.",
+};
 
 export default function YaoshangPage() {
     return (
-        <div className="bg-background">
-            <section className="relative h-[50vh] flex items-center justify-center bg-pink-500/10">
-                <div className="absolute inset-0 z-0 opacity-30">
-                    <Image src="https://i.postimg.cc/X7rc60G5/Yaoshang1.webp" alt="Yaoshang festival" layout="fill" objectFit="cover" data-ai-hint="manipur festival" />
-                </div>
-                <div className="relative text-center z-10 p-4">
-                    <h1 className="font-headline text-5xl md:text-7xl font-bold text-pink-900 drop-shadow-lg">Yaoshang</h1>
-                    <p className="text-xl md:text-2xl mt-4 text-pink-800/90 drop-shadow-md">The Holi of Manipur</p>
-                </div>
-            </section>
-            
-            <div className="container mx-auto px-4 py-12 -mt-24">
-                <Card className="mb-12">
-                    <CardContent className="p-6 md:p-10">
-                        <div className="mb-10 p-4 border-l-4 border-primary bg-primary/5">
-                            <h2 className="font-headline text-2xl font-bold mb-4">In This Article</h2>
-                            <ul className="space-y-2">
-                                {pageSections.map(section => (
-                                    <li key={section.id}>
-                                        <a href={`#${section.id}`} className="flex items-center gap-3 text-foreground/80 hover:text-primary transition-colors">
-                                            <section.icon className="w-5 h-5 text-accent" />
-                                            <span className="font-semibold">{section.title}</span>
-                                        </a>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                        <article className="space-y-12">
-                            <section id="overview">
-                                <h2 className="font-headline text-3xl font-bold mb-4">A Five-Day Extravaganza</h2>
-                                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                    <p>Yaoshang is widely considered to be the most important festival of Manipur, celebrated with immense zeal and fervor. Often called the 'Holi of Manipur' due to its timing and the tradition of playing with colors, Yaoshang is a vibrant five-day extravaganza that commences on the full moon day of the Phalguna month (February/March). While it coincides with Holi, Yaoshang has its own unique customs and a deeper cultural significance for the Meitei people of Manipur, blending indigenous Meitei traditions with elements of Vaishnavite Hinduism. It's a time of great joy, community bonding, cultural expression, and sporting spirit, making it a unique celebration in the Indian festival landscape.</p>
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="py-12 md:py-20">
+                <div className="container mx-auto px-6 max-w-6xl space-y-16">
+                    
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src="https://i.postimg.cc/X7rc60G5/Yaoshang1.webp" 
+                                    fill 
+                                    className="object-cover" 
+                                    alt="Yaoshang Festival"
+                                    data-ai-hint="manipur festival"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
+                                <div className="space-y-6">
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Cultural Spectacle</Badge>
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Lunisolar Cycle</Badge>
+                                    </div>
+                                    <h1 className="text-5xl md:text-8xl font-headline font-bold tracking-tighter text-white leading-none">Yaoshang</h1>
+                                    <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium">
+                                        Manipur's Vibrant Pulse. A unique five-day celebration blending ancient Meitei traditions with sports, colors, and the mesmerizing moonlight dance.
+                                    </p>
                                 </div>
-                            </section>
-                            
-                            <section id="traditions">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Unique Customs</h2>
-                                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                   <p>The festival kicks off in the evening with 'Yaoshang Meithaba', the burning of a symbolic thatch hut, which is similar in spirit to the Holika Dahan of North India. A unique and charming tradition of Yaoshang is 'Nakatheng', where children, dressed in their finest, go from house to house to collect monetary donations, which they use for their festive expenses. In a significant departure from other festivals, Yaoshang has evolved to become a major platform for sports. Local clubs and communities organize a wide range of sporting events, from football and athletics to tug-of-war, encouraging a spirit of friendly competition and physical fitness among the youth. And, of course, the festival is also marked by the joyous playing with 'abeer' (colored powder) and water, bringing everyone together in a spirit of fun and camaraderie.</p>
+                                
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <ShieldCheck className="w-5 h-5 text-[#4FD1C5]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4FD1C5]">Verified Records</span>
+                                    </div>
+                                    <Link href="/date-intelligence">
+                                        <Button variant="ghost" className="text-white uppercase font-bold text-[10px] tracking-widest hover:bg-white/5">
+                                            Check Live Date <ArrowRight className="ml-2 w-4 h-4" />
+                                        </Button>
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </Card>
+
+                    <div className="grid md:grid-cols-12 gap-12 items-start text-left">
+                        <aside className="hidden md:block md:col-span-4 lg:col-span-3">
+                            <div className="sticky top-28">
+                                <div className="p-8 border-l-4 border-[#E8A33D] bg-[#E8A33D]/5 rounded-r-[32px]">
+                                    <h2 className="font-headline text-2xl font-bold mb-8 text-white">In This Article</h2>
+                                    <ul className="space-y-6">
+                                        <li>
+                                            <a href="#overview" className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                                                <BookOpen className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                                                <span className="font-bold uppercase tracking-widest text-[10px]">Overview</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#culture" className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                                                <Music className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                                                <span className="font-bold uppercase tracking-widest text-[10px]">Culture</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </aside>
+                        <main className="md:col-span-8 lg:col-span-9 space-y-24">
+                            <section id="overview" className="scroll-mt-24 space-y-8">
+                                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">A Celebration of Joy</h2>
+                                <div className="space-y-6 text-[#9AA1C0] text-lg leading-relaxed font-medium prose max-w-none">
+                                    <p>Yaoshang is the most important festival of Manipur, often called its version of Holi. Commencing on the full moon, it's a vibrant five-day extravaganza where the entire state comes together in a spirit of camaraderie.</p>
+                                    <p>Uniquely, the festival has evolved into a major sporting platform, where local clubs organize athletic competitions to promote fitness and community bonding among the youth.</p>
                                 </div>
                             </section>
 
-                             <section id="music">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Thabal Chongba</h2>
-                                <div className="space-y-6">
-                                    <Card>
-                                        <CardHeader>
-                                            <CardTitle>The Moonlight Dance</CardTitle>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <div className="flex flex-col md:flex-row gap-6 items-center">
-                                                <div className="md:w-2/3">
-                                                    <p className="text-foreground/80">'Thabal Chongba', which translates to 'dancing in the moonlight', is a traditional Manipuri folk dance that is the pulsating heart of Yaoshang celebrations. In the evenings, young boys and girls from different localities gather in open grounds under the full moon. They join hands, form a circle, and dance together to the rhythmic beat of folk music, particularly the dholak (drum). This dance, which allows young people to meet and socialize, is a beautiful, lively, and inclusive celebration of community, spring, and togetherness.</p>
-                                                </div>
-                                                <div className="md:w-1/3">
-                                                    <Image src="https://i.postimg.cc/cLm7G7MK/Thabal-chongba.jpg" alt="Thabal Chongba Dance" width={300} height={200} className="rounded-lg shadow-lg w-full" data-ai-hint="manipuri folk dance" />
-                                                </div>
-                                            </div>
-                                        </CardContent>
-                                    </Card>
-                                </div>
-                                <div className="not-prose my-10">
-                                    <h3 className="font-headline text-2xl font-bold mb-4 text-center text-primary">Get in the Festive Spirit</h3>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-md mx-auto">
-                                        <ProductCard product={products.rangoliPowder} />
-                                        <ProductCard product={products.rangoliMat} />
-                                    </div>
+                            <section id="culture" className="scroll-mt-24 space-y-8">
+                                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">Thabal Chongba</h2>
+                                <div className="space-y-6 text-[#9AA1C0] text-lg leading-relaxed font-medium prose max-w-none">
+                                   <p>The pulsating heart of the celebration is the 'Thabal Chongba' (dancing in the moonlight). Young men and women join hands in a grand circle, dancing to the rhythmic beat of the dholak. It is a beautiful, inclusive ritual that celebrates spring and social harmony.</p>
                                 </div>
                             </section>
-                        </article>
-                        <ShareButtons title="Yaoshang" />
-                    </CardContent>
-                </Card>
-            </div>
+
+                            <ShareButtons title="Yaoshang: The Holi of Manipur" />
+                        </main>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }

@@ -1,93 +1,109 @@
-
-
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BookOpen, Music, Drum, Utensils } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { BookOpen, Sparkles, ShieldCheck, ArrowRight, Music } from "lucide-react";
 import Image from "next/image";
-import { ProductCard } from "@/components/ProductCard";
-import { products } from "@/lib/product-data";
 import { ShareButtons } from "@/components/ShareButtons";
+import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
+import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import type { Metadata } from 'next';
 
-const pageSections = [
-    { id: "overview", title: "Overview", icon: BookOpen },
-    { id: "traditions", title: "Celebrations", icon: Drum },
-];
+export const metadata: Metadata = {
+  title: "Wangala: The Hundred Drums Festival of Meghalaya | Utsavs",
+  description: "Experience the vibrant post-harvest festival of the Garo tribe. Learn about the rhythmic 'Hundred Drums' dance and the thanksgiving rituals to the Sun God.",
+};
 
 export default function WangalaPage() {
     return (
-        <div className="bg-background">
-            <section className="relative h-[50vh] flex items-center justify-center bg-yellow-800/10">
-                <div className="absolute inset-0 z-0 opacity-20">
-                    <Image src="https://i.postimg.cc/zBTV50wT/wangala.webp" alt="Wangala Festival" layout="fill" objectFit="cover" data-ai-hint="garo dance" />
-                </div>
-                <div className="relative text-center text-primary-foreground z-10 p-4">
-                    <h1 className="font-headline text-4xl md:text-5xl lg:text-7xl font-bold text-yellow-900 drop-shadow-lg">Wangala Festival</h1>
-                    <p className="text-lg md:text-xl lg:text-2xl mt-4 text-yellow-800/90 drop-shadow-md">The Hundred Drums Festival</p>
-                </div>
-            </section>
-            
-            <div className="container mx-auto px-4 py-12 -mt-24">
-                <Card className="mb-12">
-                    <CardContent className="p-6 md:p-10">
-                        <div className="mb-10 p-4 border-l-4 border-primary bg-primary/5">
-                            <h2 className="font-headline text-2xl font-bold mb-4">In This Article</h2>
-                            <ul className="space-y-2">
-                                {pageSections.map(section => (
-                                    <li key={section.id}>
-                                        <a href={`#${section.id}`} className="flex items-center gap-3 text-foreground/80 hover:text-primary transition-colors">
-                                            <section.icon className="w-5 h-5 text-accent" />
-                                            <span className="font-semibold">{section.title}</span>
-                                        </a>
-                                    </li>
-                                ))}
-                            </ul>
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="py-12 md:py-20">
+                <div className="container mx-auto px-6 max-w-6xl space-y-16">
+                    
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src="https://i.postimg.cc/zBTV50wT/wangala.webp" 
+                                    fill 
+                                    className="object-cover" 
+                                    alt="Wangala Festival"
+                                    data-ai-hint="garo dance"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
+                                <div className="space-y-6">
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Harvest Festival</Badge>
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Solar Cycle</Badge>
+                                    </div>
+                                    <h1 className="text-5xl md:text-8xl font-headline font-bold tracking-tighter text-white leading-none">Wangala</h1>
+                                    <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium">
+                                        The Hundred Drums. A rhythmic Garo tribal celebration marking the end of the agricultural year with vibrant dance and communal gratitude.
+                                    </p>
+                                </div>
+                                
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <ShieldCheck className="w-5 h-5 text-[#4FD1C5]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4FD1C5]">Verified Records</span>
+                                    </div>
+                                    <Link href="/date-intelligence">
+                                        <Button variant="ghost" className="text-white uppercase font-bold text-[10px] tracking-widest hover:bg-white/5">
+                                            Check Live Date <ArrowRight className="ml-2 w-4 h-4" />
+                                        </Button>
+                                    </Link>
+                                </div>
+                            </div>
                         </div>
-                        <article className="space-y-12">
-                            <section id="overview">
-                                 <div className="flex flex-col md:flex-row gap-8 items-center">
-                                    <div className="md:order-2 md:w-1/3">
-                                        <Image src="https://i.postimg.cc/cJprVV3s/wangala2.jpg" alt="Wangala Dance" width={400} height={400} className="rounded-lg shadow-lg w-full" data-ai-hint="garo dance"/>
-                                    </div>
-                                    <div className="md:order-1 md:w-2/3">
-                                        <h2 className="font-headline text-3xl font-bold mb-4">A Garo Tribe Celebration</h2>
-                                        <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                            <p>Wangala, also famously known as the 'Hundred Drums Festival', is a major post-harvest festival of the Garo tribe, who reside in Meghalaya, Nagaland, and Assam. It marks the end of the agricultural year and is a time of thanksgiving to the Sun God of fertility, Misi-A-Gilpa-Saljong-Galapa.</p>
-                                            <p>The festival is a vibrant showcase of Garo culture, filled with music, dance, and feasting. The dates for Wangala vary from village to village and are typically held between September and December. It's a time for the community to come together and celebrate the fruits of their labor.</p>
-                                        </div>
-                                    </div>
+                    </Card>
+
+                    <div className="grid md:grid-cols-12 gap-12 items-start text-left">
+                        <aside className="hidden md:block md:col-span-4 lg:col-span-3">
+                            <div className="sticky top-28">
+                                <div className="p-8 border-l-4 border-[#E8A33D] bg-[#E8A33D]/5 rounded-r-[32px]">
+                                    <h2 className="font-headline text-2xl font-bold mb-8 text-white">In This Article</h2>
+                                    <ul className="space-y-6">
+                                        <li>
+                                            <a href="#overview" className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                                                <BookOpen className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                                                <span className="font-bold uppercase tracking-widest text-[10px]">Overview</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#culture" className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                                                <Music className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                                                <span className="font-bold uppercase tracking-widest text-[10px]">Highlights</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </aside>
+                        <main className="md:col-span-8 lg:col-span-9 space-y-24">
+                            <section id="overview" className="scroll-mt-24 space-y-8">
+                                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">Thanksgiving to the Sun</h2>
+                                <div className="space-y-6 text-[#9AA1C0] text-lg leading-relaxed font-medium prose max-w-none">
+                                    <p>Wangala is the most significant post-harvest festival of the Garo tribe. It marks a time of thanksgiving to the Sun God of fertility for a bountiful harvest and the successful completion of the agrarian year.</p>
+                                    <p>The festival serves as a powerful venue for preserving Garo cultural identity, uniting the community through shared rituals and ancestral pride.</p>
                                 </div>
                             </section>
-                            
-                            <section id="traditions">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Music, Dance, and Feasting</h2>
-                                <ul className="space-y-4 pl-4">
-                                    <li className="flex items-start">
-                                        <Music className="w-6 h-6 mr-3 mt-1 text-primary shrink-0"/>
-                                        <div>
-                                            <h4 className="font-bold">Hundred Drums</h4>
-                                            <p className="text-foreground/80">The highlight of the festival is the rhythmic and energetic dance performed by men, beating long, oval-shaped drums. The sound of a hundred drums echoing at once gives the festival its famous name.</p>
-                                        </div>
-                                    </li>
-                                    <li className="flex items-start">
-                                        <Utensils className="w-6 h-6 mr-3 mt-1 text-primary shrink-0"/>
-                                        <div>
-                                            <h4 className="font-bold">Rice Beer and Festive Foods</h4>
-                                            <p className="text-foreground/80">Various food items made from rice, a staple in the region, are prepared. A special rice beer, known as 'chubitchi' or 'chubok', is also brewed and consumed during the festivities.</p>
-                                        </div>
-                                    </li>
-                                </ul>
-                                <div className="not-prose my-10 bg-secondary/30 p-6 rounded-lg">
-                                    <h3 className="font-headline text-2xl font-bold mb-4 text-center text-primary">Get the Festive Look (Shop on Amazon)</h3>
-                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-md mx-auto">
-                                        <ProductCard product={products.anumalaJuteBag} />
-                                        <ProductCard product={products.doubleRCanvasBag} />
-                                    </div>
+
+                            <section id="culture" className="scroll-mt-24 space-y-8">
+                                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">A Rhythmic Spectacle</h2>
+                                <div className="space-y-6 text-[#9AA1C0] text-lg leading-relaxed font-medium prose max-w-none">
+                                   <p>The highlight is the energetic dance performed by men beating long, oval-shaped drums in unison. The thunderous sound of a hundred drums echoing through the hills gives the festival its iconic name, as the community celebrates the fruits of their labor with rice beer and traditional feasts.</p>
                                 </div>
                             </section>
-                        </article>
-                         <ShareButtons title="Wangala Festival" />
-                    </CardContent>
-                </Card>
-            </div>
+
+                            <ShareButtons title="Wangala: The Hundred Drums Festival" />
+                        </main>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }

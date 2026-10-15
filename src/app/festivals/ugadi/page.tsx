@@ -1,108 +1,113 @@
-
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { CheckCircle, BookOpen, Utensils, Sparkles, MessageSquareQuote } from "lucide-react";
-import Link from "next/link";
+import { Card, CardContent } from "@/components/ui/card";
+import { BookOpen, Sparkles, ShieldCheck, ArrowRight, MessageSquareQuote } from "lucide-react";
 import Image from "next/image";
 import { ShareButtons } from "@/components/ShareButtons";
+import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
+import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import type { Metadata } from 'next';
 
-const recipes = [
-    { name: "Puran Poli", link: "/recipes/puran-poli" },
-    { name: "Payasam", link: "/recipes/payasam" },
-]
+export const metadata: Metadata = {
+  title: "Ugadi: The New Year of the Deccan | Utsavs",
+  description: "Celebrate the arrival of the Deccan New Year. Explore the philosophy of the Ugadi Pachadi and the spirit of a fresh start in South India.",
+};
 
 export default function UgadiPage() {
     return (
-        <div className="bg-background">
-            <section className="relative h-[50vh] flex items-center justify-center bg-primary/10">
-                <div className="absolute inset-0 z-0 opacity-30">
-                    <Image src="https://i.postimg.cc/ZnGTY8KL/ugadi.jpg" alt="Ugadi" layout="fill" objectFit="cover" data-ai-hint="ugadi pachadi" />
-                </div>
-                <div className="relative text-center text-primary-foreground">
-                    <h1 className="font-headline text-5xl md:text-7xl font-bold text-primary shadow-lg">Ugadi</h1>
-                    <p className="text-xl md:text-2xl mt-4 text-primary/90 shadow-md">The New Year of the Deccan</p>
-                </div>
-            </section>
-            
-            <div className="container mx-auto px-4 py-12 -mt-24">
-                <Card className="mb-12 overflow-hidden">
-                    <CardContent className="p-6 md:p-10">
-                        <Tabs defaultValue="overview">
-                            <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 mb-6 h-auto">
-                                <TabsTrigger value="overview" className="py-2"><BookOpen className="w-4 h-4 mr-2" />Overview</TabsTrigger>
-                                <TabsTrigger value="traditions" className="py-2"><Sparkles className="w-4 h-4 mr-2" />Traditions</TabsTrigger>
-                                <TabsTrigger value="recipes" className="py-2"><Utensils className="w-4 h-4 mr-2" />Recipes</TabsTrigger>
-                                <TabsTrigger value="significance" className="py-2"><MessageSquareQuote className="w-4 h-4 mr-2" />Significance</TabsTrigger>
-                            </TabsList>
-
-                            <TabsContent value="overview">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Auspicious Beginnings</h2>
-                                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                    <p>Ugadi, also known as Yugadi, is the traditional New Year's Day celebrated with immense joy and fervor by the people of the Deccan region, particularly in the states of Andhra Pradesh, Telangana, and Karnataka. The name itself is derived from the Sanskrit words 'yuga' (age) and 'adi' (beginning), signifying "the beginning of a new age." It falls on the first day of the Hindu lunisolar calendar month of Chaitra. This day is considered highly auspicious, as it is believed to be the day on which Lord Brahma, the Creator of the Universe, began his creation. Ugadi marks the arrival of spring, a time of new life, fresh starts, and renewed hope for a prosperous year ahead.</p>
-                                </div>
-                            </TabsContent>
-                            
-                            <TabsContent value="traditions">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Rituals of the New Year</h2>
-                                <ul className="space-y-4 pl-4">
-                                    <li className="flex items-start">
-                                        <CheckCircle className="w-6 h-6 mr-3 mt-1 text-primary shrink-0"/>
-                                        <div>
-                                            <h4 className="font-bold">Ugadi Pachadi</h4>
-                                            <p className="text-foreground/80">The most important and symbolic ritual of Ugadi is the preparation and consumption of 'Ugadi Pachadi'. This special chutney is a unique concoction that combines six different tastes - sweet (jaggery), sour (tamarind), salty (salt), bitter (neem flowers), pungent (raw mango), and spicy (chili powder). This mixture symbolizes the different experiences one can expect in the coming year, teaching that life is a blend of joy, sorrow, anger, fear, surprise, and sadness, and one should learn to accept them all with equanimity.</p>
-                                        </div>
-                                    </li>
-                                    <li className="flex items-start">
-                                        <CheckCircle className="w-6 h-6 mr-3 mt-1 text-primary shrink-0"/>
-                                        <div>
-                                            <h4 className="font-bold">Panchanga Sravanam</h4>
-                                            <p className="text-foreground/80">Families and communities gather to listen to the 'Panchanga Sravanam', which is the ceremonial reading of the new year's astrological predictions and almanac by a priest or an elder. This gives a general forecast for the year ahead.</p>
-                                        </div>
-                                    </li>
-                                    <li className="flex items-start">
-                                        <CheckCircle className="w-6 h-6 mr-3 mt-1 text-primary shrink-0"/>
-                                        <div>
-                                            <h4 className="font-bold">Decorations and Feasting</h4>
-                                            <p className="text-foreground/80">Homes are cleaned and decorated with intricate 'rangoli' designs and strings of fresh mango leaves ('torana'), which are considered auspicious. People wear new clothes and prepare a grand festive feast to share with family and friends.</p>
-                                        </div>
-                                    </li>
-                                </ul>
-                            </TabsContent>
-
-                            <TabsContent value="recipes">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Ugadi Feast</h2>
-                                 <p className="mb-6 text-foreground/80 prose max-w-none">The centerpiece of the Ugadi feast is the symbolic Ugadi Pachadi. Other sweets are also prepared.</p>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                                    {recipes.map(recipe => (
-                                        <Link href={recipe.link || "#"} key={recipe.name}>
-                                            <Card className="overflow-hidden h-full hover:shadow-xl transition-shadow duration-300">
-                                                <CardContent className="p-4">
-                                                    <h3 className="font-headline text-xl font-bold text-center text-primary h-14 flex items-center justify-center">{recipe.name}</h3>
-                                                </CardContent>
-                                            </Card>
-                                        </Link>
-                                    ))}
-                                </div>
-                            </TabsContent>
-
-                             <TabsContent value="significance">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Embracing Life's Flavors</h2>
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="py-12 md:py-20">
+                <div className="container mx-auto px-6 max-w-6xl space-y-16">
+                    
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src="https://i.postimg.cc/ZnGTY8KL/ugadi.jpg" 
+                                    fill 
+                                    className="object-cover" 
+                                    alt="Ugadi"
+                                    data-ai-hint="ugadi pachadi"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
                                 <div className="space-y-6">
-                                    <Card>
-                                        <CardHeader>
-                                            <CardTitle>The Philosophy of Pachadi</CardTitle>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <p className="text-foreground/80">The Ugadi Pachadi is a profound philosophical reminder that life is not monolithic; it's a complex mixture of different experiences. The festival teaches one to embrace all facets of life with grace and to make the most of the opportunities that the new year brings. It encourages a balanced and realistic approach to life, accepting both the good and the bad with a sense of equanimity and resilience.</p>
-                                        </CardContent>
-                                    </Card>
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">New Year Festival</Badge>
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Lunisolar Cycle</Badge>
+                                    </div>
+                                    <h1 className="text-5xl md:text-8xl font-headline font-bold tracking-tighter text-white leading-none">Ugadi</h1>
+                                    <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium">
+                                        The Beginning of an Age. A vibrant Deccan celebration of spring, marking a time for fresh starts, renewed hope, and the acceptance of life's varied flavors.
+                                    </p>
                                 </div>
-                            </TabsContent>
-                        </Tabs>
-                         <ShareButtons title="Ugadi" />
-                    </CardContent>
-                </Card>
-            </div>
+                                
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <ShieldCheck className="w-5 h-5 text-[#4FD1C5]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4FD1C5]">Verified Records</span>
+                                    </div>
+                                    <Link href="/date-intelligence">
+                                        <Button variant="ghost" className="text-white uppercase font-bold text-[10px] tracking-widest hover:bg-white/5">
+                                            Check Live Date <ArrowRight className="ml-2 w-4 h-4" />
+                                        </Button>
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </Card>
+
+                    <div className="grid md:grid-cols-12 gap-12 items-start text-left">
+                        <aside className="hidden md:block md:col-span-4 lg:col-span-3">
+                            <div className="sticky top-28">
+                                <div className="p-8 border-l-4 border-[#E8A33D] bg-[#E8A33D]/5 rounded-r-[32px]">
+                                    <h2 className="font-headline text-2xl font-bold mb-8 text-white">In This Article</h2>
+                                    <ul className="space-y-6">
+                                        <li>
+                                            <a href="#overview" className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                                                <BookOpen className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                                                <span className="font-bold uppercase tracking-widest text-[10px]">Overview</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#traditions" className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                                                <Sparkles className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                                                <span className="font-bold uppercase tracking-widest text-[10px]">Traditions</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </aside>
+                        <main className="md:col-span-8 lg:col-span-9 space-y-24">
+                            <section id="overview" className="scroll-mt-24 space-y-8">
+                                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">Auspicious Beginnings</h2>
+                                <div className="space-y-6 text-[#9AA1C0] text-lg leading-relaxed font-medium prose max-w-none">
+                                    <p>Ugadi marks the first day of the Hindu lunisolar calendar in the Deccan. It is believed to be the day when Lord Brahma began his creation, ushering in a 'new age' filled with potential and growth.</p>
+                                    <p>It is a day of immense spiritual significance, where families gather to listen to the new year's astrological predictions and seek blessings for prosperity.</p>
+                                </div>
+                            </section>
+
+                            <section id="traditions" className="scroll-mt-24 space-y-12">
+                                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">Embracing Life's Flavors</h2>
+                                <div className="space-y-8 text-[#9AA1C0] text-lg leading-relaxed font-medium prose max-w-none">
+                                   <p>The most symbolic ritual is the preparation of 'Ugadi Pachadi'. This unique chutney combines six different tastes, representing the range of human experiences in the coming year—reminding us to accept joy, sorrow, and everything in between with equanimity.</p>
+                                   <Card className="bg-white/5 border-white/10 p-10 rounded-[32px]">
+                                      <MessageSquareQuote className="w-8 h-8 text-[#4FD1C5] mb-4" />
+                                      <p className="text-xl font-serif italic text-white/90">"Life is a blend of all flavors; acceptance is the path to peace."</p>
+                                   </Card>
+                                </div>
+                            </section>
+
+                            <ShareButtons title="Ugadi: The New Year of the Deccan" />
+                        </main>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }

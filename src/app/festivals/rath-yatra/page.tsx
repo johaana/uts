@@ -1,159 +1,118 @@
-
-
-'use client';
-
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle, BookOpen, Utensils, Sparkles, MessageSquareQuote } from "lucide-react";
-import Link from "next/link";
+import { Card, CardContent } from "@/components/ui/card";
+import { BookOpen, Sparkles, ShieldCheck, ArrowRight, CheckCircle } from "lucide-react";
 import Image from "next/image";
 import { ShareButtons } from "@/components/ShareButtons";
+import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
+import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import type { Metadata } from 'next';
 
-const recipes = [
-    { name: "Khechudi", link: "/recipes/khechudi" },
-    { name: "Dalma", link: "/recipes/dalma" },
-    { name: "Poda Pitha", link: "/recipes/poda-pitha" },
-    { name: "Khaja", link: "/recipes/khaja" },
-]
-
-const pageSections = [
-    { id: "overview", title: "Overview", icon: BookOpen },
-    { id: "traditions", title: "Traditions", icon: Sparkles },
-    { id: "recipes", title: "Recipes", icon: Utensils },
-    { id: "chants", title: "Chants", icon: MessageSquareQuote },
-];
-
+export const metadata: Metadata = {
+  title: "Rath Yatra: The Grand Chariot Festival of Puri | Utsavs",
+  description: "Experience the monumental Rath Yatra festival. Learn about the annual journey of Lord Jagannath and the profound spirit of communal devotion in Odisha.",
+};
 
 export default function RathYatraPage() {
     return (
-        <div className="bg-background">
-            <div className="container mx-auto px-4 py-12">
-                <Card className="mb-12 overflow-hidden">
-                     <Image src="https://i.postimg.cc/kXC7f44W/rath-yatra.jpg" alt="Rath Yatra" width={1200} height={400} className="w-full h-48 md:h-64 object-cover" data-ai-hint="chariot festival" />
-                    <div className="p-6 md:p-10 text-center">
-                        <h1 className="font-headline text-4xl md:text-7xl font-bold text-primary">Rath Yatra</h1>
-                        <p className="text-xl md:text-2xl mt-2 text-muted-foreground">The Chariot Festival of Lord Jagannath</p>
-                    </div>
-                    <CardContent className="p-6 md:p-10 pt-0">
-                        <div className="grid md:grid-cols-12 gap-8 lg:gap-12">
-                            <aside className="hidden md:block md:col-span-4 lg:col-span-3 -ml-2">
-                                <div className="sticky top-24">
-                                     <div className="p-4 border-l-4 border-primary bg-primary/5 rounded-r-lg">
-                                        <h2 className="font-headline text-2xl font-bold mb-4">In This Article</h2>
-                                        <ul className="space-y-2">
-                                            {pageSections.map(section => (
-                                                <li key={section.id}>
-                                                    <a href={`#${section.id}`} className="flex items-center gap-3 text-foreground/80 hover:text-primary transition-colors">
-                                                        <section.icon className="w-5 h-5 text-accent" />
-                                                        <span className="font-semibold">{section.title}</span>
-                                                    </a>
-                                                </li>
-                                            ))}
-                                        </ul>
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="py-12 md:py-20">
+                <div className="container mx-auto px-6 max-w-6xl space-y-16">
+                    
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src="https://i.postimg.cc/kXC7f44W/rath-yatra.jpg" 
+                                    fill 
+                                    className="object-cover" 
+                                    alt="Rath Yatra Chariots"
+                                    data-ai-hint="chariot festival"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
+                                <div className="space-y-6">
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Cultural Spectacle</Badge>
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Lunisolar Cycle</Badge>
+                                    </div>
+                                    <h1 className="text-5xl md:text-8xl font-headline font-bold tracking-tighter text-white leading-none">Rath <br /> Yatra</h1>
+                                    <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium">
+                                        The Chariot Festival. A monumental display of faith where Lord Jagannath and his siblings journey out of the temple to meet the world.
+                                    </p>
+                                </div>
+                                
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <ShieldCheck className="w-5 h-5 text-[#4FD1C5]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4FD1C5]">Verified Records</span>
+                                    </div>
+                                    <Link href="/date-intelligence">
+                                        <Button variant="ghost" className="text-white uppercase font-bold text-[10px] tracking-widest hover:bg-white/5">
+                                            Check Live Date <ArrowRight className="ml-2 w-4 h-4" />
+                                        </Button>
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </Card>
+
+                    <div className="grid md:grid-cols-12 gap-12 items-start text-left">
+                        <aside className="hidden md:block md:col-span-4 lg:col-span-3">
+                            <div className="sticky top-28">
+                                <div className="p-8 border-l-4 border-[#E8A33D] bg-[#E8A33D]/5 rounded-r-[32px]">
+                                    <h2 className="font-headline text-2xl font-bold mb-8 text-white">In This Article</h2>
+                                    <ul className="space-y-6">
+                                        <li>
+                                            <a href="#overview" className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                                                <BookOpen className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                                                <span className="font-bold uppercase tracking-widest text-[10px]">Overview</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#traditions" className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                                                <Sparkles className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                                                <span className="font-bold uppercase tracking-widest text-[10px]">The Journey</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </aside>
+                        <main className="md:col-span-8 lg:col-span-9 space-y-24">
+                            <section id="overview" className="scroll-mt-24 space-y-8">
+                                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">Meeting the Devotees</h2>
+                                <div className="space-y-6 text-[#9AA1C0] text-lg leading-relaxed font-medium prose max-w-none">
+                                    <p>Rath Yatra is centered around the annual journey of Lord Jagannath, Lord Balabhadra, and Subhadra. It is uniquely powerful because the deities leave the inner sanctum of the temple to mingle with the masses.</p>
+                                    <p>Millions gather in Puri, Odisha, to pull the massive wooden chariots, a collective act of service that is believed to cleanse the soul and foster universal brotherhood.</p>
+                                </div>
+                            </section>
+
+                            <section id="traditions" className="scroll-mt-24 space-y-12">
+                                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">The Great Procession</h2>
+                                <div className="grid md:grid-cols-2 gap-8">
+                                    <div className="p-8 bg-white/5 border border-white/10 rounded-[32px] space-y-4">
+                                        <ShieldCheck className="w-8 h-8 text-[#4FD1C5]" />
+                                        <h4 className="text-xl font-bold text-white uppercase tracking-tight">Massive Chariots</h4>
+                                        <p className="text-sm text-[#9AA1C0] leading-relaxed">Three new, towering chariots are constructed annually from specific wood, representing the distinct identity of each deity.</p>
+                                    </div>
+                                    <div className="p-8 bg-white/5 border border-white/10 rounded-[32px] space-y-4">
+                                        <CheckCircle className="w-8 h-8 text-[#E8A33D]" />
+                                        <h4 className="text-xl font-bold text-white uppercase tracking-tight">Pulling the Ropes</h4>
+                                        <p className="text-sm text-[#9AA1C0] leading-relaxed">Devotees consider it a lifelong blessing to touch the ropes or pull the chariots, symbolizing a path towards spiritual liberation.</p>
                                     </div>
                                 </div>
-                            </aside>
+                            </section>
 
-                            <main className="md:col-span-8 lg:col-span-9">
-                                <article className="space-y-12">
-                                    <section id="overview" className="scroll-mt-20">
-                                         <div className="flex flex-col md:flex-row gap-8 items-center">
-                                            <div className="md:w-2/3">
-                                                <h2 className="font-headline text-3xl font-bold mb-4">The Journey of the Deities</h2>
-                                                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                                    <p>Rath Yatra, the Festival of Chariots, is a monumental spectacle of faith that unfolds on the streets of Puri, Odisha. It is one of the most ancient and largest religious gatherings in the world, centered around Lord Jagannath—a form of Lord Krishna—and his siblings, Lord Balabhadra and Subhadra. The festival commemorates their annual ceremonial journey from their home in the Jagannath Temple to their aunt's residence, the Gundicha Temple, just two kilometers away. This journey is not merely a procession; it is a deeply symbolic act where the deities themselves come out of the sanctum sanctorum to meet their devotees, transcending all barriers of caste, creed, and religion.</p>
-                                                    <p>The sight is awe-inspiring: three massive, temple-like chariots, built anew each year and decorated with vibrant colors, are pulled by millions of devotees, their hands gripping the thick coir ropes in a collective act of service and devotion. The belief that pulling the chariot of the Lord cleanses one of all sins draws people from every corner of the globe. The air resonates with the sound of gongs, conches, and the chanting of 'Jai Jagannath!', creating an atmosphere of unparalleled spiritual fervor. The festival is a powerful testament to the idea of a living, accessible god who leaves his divine abode to mingle with the common people, reaffirming his love and connection with humanity.</p>
-                                                </div>
-                                            </div>
-                                            <div className="md:w-1/3">
-                                                <Image src="https://i.postimg.cc/kXC7f44W/rath-yatra.jpg" alt="Rath Yatra Chariots" width={400} height={400} className="rounded-lg shadow-lg" data-ai-hint="chariot festival"/>
-                                            </div>
-                                        </div>
-                                    </section>
-                                    
-                                     <div className="md:hidden sticky top-16 z-30 bg-background/95 backdrop-blur-sm py-2 -mx-6 px-6 mb-8 border-b">
-                                        <h3 className="font-headline text-lg font-bold mb-2">In This Article</h3>
-                                        <div className="flex flex-wrap gap-x-4 gap-y-2">
-                                            {pageSections.map(section => (
-                                                <a key={section.id} href={`#${section.id}`} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary">
-                                                    <section.icon className="w-4 h-4 text-accent" />
-                                                    {section.title}
-                                                </a>
-                                            ))}
-                                        </div>
-                                     </div>
-
-                                    <section id="traditions" className="scroll-mt-20">
-                                        <h2 className="font-headline text-3xl font-bold mb-4">How to Celebrate Rath Yatra</h2>
-                                        <ul className="space-y-4 pl-4">
-                                            <li className="flex items-start">
-                                                <CheckCircle className="w-6 h-6 mr-3 mt-1 text-primary shrink-0"/>
-                                                <div>
-                                                    <h4 className="font-bold">Attend the Procession</h4>
-                                                    <p className="text-foreground/80">Witness the grand procession of the chariots. It's considered highly auspicious to pull the ropes of the chariots.</p>
-                                                </div>
-                                            </li>
-                                            <li className="flex items-start">
-                                                <CheckCircle className="w-6 h-6 mr-3 mt-1 text-primary shrink-0"/>
-                                                <div>
-                                                    <h4 className="font-bold">Offer Prasadam</h4>
-                                                    <p className="text-foreground/80">Offer prayers and 'prasadam' (food offered to the deity) to Lord Jagannath. The 'Mahaprasad' of the Puri temple is world-famous.</p>
-                                                </div>
-                                            </li>
-                                            <li className="flex items-start">
-                                                <CheckCircle className="w-6 h-6 mr-3 mt-1 text-primary shrink-0"/>
-                                                <div>
-                                                    <h4 className="font-bold">Community Service</h4>
-                                                    <p className="text-foreground/80">Engage in community service by helping to clean the path of the chariots or distribute food and water to the devotees.</p>
-                                                </div>
-                                            </li>
-                                        </ul>
-                                    </section>
-
-                                    <section id="recipes" className="scroll-mt-20">
-                                        <h2 className="font-headline text-3xl font-bold mb-4">Jagannath's Feast</h2>
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                                            {recipes.map(recipe => (
-                                               <Link href={recipe.link} key={recipe.name}>
-                                                    <Card className="overflow-hidden h-full hover:shadow-xl transition-shadow duration-300">
-                                                        <CardContent className="p-4">
-                                                            <h3 className="font-headline text-xl font-bold text-center text-primary h-14 flex items-center justify-center">{recipe.name}</h3>
-                                                        </CardContent>
-                                                    </Card>
-                                                </Link>
-                                            ))}
-                                        </div>
-                                    </section>
-
-                                     <section id="chants" className="scroll-mt-20">
-                                        <h2 className="font-headline text-3xl font-bold mb-4">Hymns of Jagannath</h2>
-                                        <div className="space-y-6">
-                                            <Card>
-                                                <CardHeader>
-                                                    <CardTitle>Jagannath Ashtakam</CardTitle>
-                                                </CardHeader>
-                                                <CardContent>
-                                                    <p className="text-lg font-serif italic">"Kadacit kalindi-tata-vipina-sangitaka-ravo..."</p>
-                                                    <p className="mt-2 text-foreground/80">A beautiful eight-verse prayer dedicated to Lord Jagannath, composed by Adi Shankaracharya. It is chanted with great devotion during the Rath Yatra, describing the glory and compassionate nature of the Lord of the Universe.</p>
-                                                </CardContent>
-                                            </Card>
-                                             <Card>
-                                                <CardHeader>
-                                                    <CardTitle>Hare Krishna Mahamantra</CardTitle>
-                                                </CardHeader>
-                                                <CardContent>
-                                                     <p className="text-lg font-serif italic">"Hare Krishna, Hare Krishna, Krishna Krishna, Hare Hare, Hare Rama, Hare Rama, Rama Rama, Hare Hare"</p>
-                                                    <p className="mt-2 text-foreground/80">The air during Rath Yatra resonates with the continuous chanting of the Hare Krishna mantra, creating a deeply spiritual and ecstatic atmosphere that unites all devotees.</p>
-                                                </CardContent>
-                                            </Card>
-                                        </div>
-                                    </section>
-                                </article>
-                                <ShareButtons title="Rath Yatra" />
-                            </main>
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
+                            <ShareButtons title="Rath Yatra: The Grand Chariot Festival of Puri" />
+                        </main>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }

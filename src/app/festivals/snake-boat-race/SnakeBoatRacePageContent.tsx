@@ -1,10 +1,7 @@
-
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BookOpen, Sparkles, MessageSquareQuote, Sailboat, Trophy } from "lucide-react";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { BookOpen, Sparkles, MessageSquareQuote, Trophy } from "lucide-react";
 
 const pageContent = [
     {
@@ -12,18 +9,13 @@ const pageContent = [
         title: "Overview",
         icon: BookOpen,
         content: (
-            <>
-                <h2 className="font-headline text-3xl font-bold mb-4">A Test of Unity and Power</h2>
-                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                    <p>Vallam Kali, the traditional snake boat race of Kerala, is an electrifying spectacle of speed, rhythm, and raw power. This centuries-old tradition transforms the otherwise serene backwaters into a thrilling race track. The festival's origins are rooted in the history of the region's feudal kings, who used these massive 'Chundan Vallams' (snake boats) as war canoes. Today, the battle is one of sport and pride, celebrating community spirit, devotion, and athleticism.</p>
-                    <p>The main event usually takes place during the harvest season of Onam, from August to September. Each massive snake boat, stretching over 100 feet, is crewed by more than 100 rowers who paddle in perfect unison to the beat of chanting and drums. It's a powerful display of teamwork and a major cultural event that draws thousands of spectators.</p>
+            <section className="space-y-8">
+                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">Unity and Power</h2>
+                <div className="space-y-6 text-[#9AA1C0] prose max-w-none text-lg leading-relaxed font-medium">
+                    <p>Vallam Kali is an electrifying spectacle of speed and rhythm on Kerala's backwaters. Originating as war canoes for feudal kings, these massive 'Chundan Vallams' (snake boats) are now symbols of sport and village pride.</p>
+                    <p>Each boat, stretching over 100 feet, is crewed by more than 100 rowers who paddle in perfect unison to the beat of traditional drums and melodic chants.</p>
                 </div>
-                 <div className="mt-6 text-center">
-                    <Link href="/blog/snake-boat-race-festival-kerala">
-                        <Button>Read the Full Story <Sparkles className="w-4 h-4 ml-2" /></Button>
-                    </Link>
-                </div>
-            </>
+            </section>
         )
     },
     {
@@ -31,17 +23,12 @@ const pageContent = [
         title: "The Races",
         icon: Trophy,
         content: (
-            <>
-                <h2 className="font-headline text-3xl font-bold mb-4">Major Races to Watch</h2>
-                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                   <p>While numerous boat races are held, a few are particularly famous:</p>
-                   <ul>
-                       <li><strong>Nehru Trophy Boat Race:</strong> Held in Alappuzha's Punnamada Lake, this is the most prestigious race, often called the "Olympics of Snake Boat Races."</li>
-                       <li><strong>Aranmula Uthrittathi Vallamkali:</strong> More of a ritual than a race, this event on the Pampa River is a spectacle of devotion to Lord Parthasarathy.</li>
-                       <li><strong>Champakulam Moolam Boat Race:</strong> Considered the oldest and one of the most traditional boat races in Kerala.</li>
-                   </ul>
+            <section className="space-y-8">
+                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">Legendary Battels</h2>
+                <div className="space-y-6 text-[#9AA1C0] prose max-w-none text-lg leading-relaxed font-medium">
+                   <p>The Nehru Trophy Boat Race in Alappuzha is the most prestigious, often called the 'Olympics of Snake Boat Races'. Other major events include the ritualistic Aranmula Vallamkali and the ancient Champakulam Moolam race.</p>
                 </div>
-            </>
+            </section>
         )
     },
     {
@@ -49,52 +36,54 @@ const pageContent = [
         title: "Significance",
         icon: MessageSquareQuote,
         content: (
-            <>
-                <h2 className="font-headline text-3xl font-bold mb-4">More Than a Race</h2>
-                <div className="space-y-6">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Unity in Rhythm</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-foreground/80">Vallam Kali is a powerful symbol of unity and community pride. Each boat represents a different village, and the months of rigorous training and the final race foster an incredible sense of brotherhood and discipline. The rhythmic chants, the synchronized rowing, and the collective will to win make it a profound expression of Kerala's cultural identity and its deep connection to the backwaters.</p>
-                        </CardContent>
-                    </Card>
-                </div>
-            </>
+            <section className="space-y-12">
+                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">Brotherhood</h2>
+                <Card className="bg-white/5 border-white/10 p-10 rounded-[32px]">
+                    <CardHeader className="p-0 mb-6">
+                        <CardTitle className="text-3xl font-bold text-[#E8A33D]">Unity in Rhythm</CardTitle>
+                        <p className="text-[10px] text-[#6E7495] uppercase tracking-widest font-bold">CULTURAL IDENTITY</p>
+                    </CardHeader>
+                    <CardContent className="p-0 text-[#9AA1C0] text-lg font-medium leading-relaxed">
+                        <p>Beyond the competition, the race represents an incredible sense of brotherhood and discipline. The synchronized rowing and collective will to win make it a profound expression of Kerala's enduring connection to its waterways.</p>
+                    </CardContent>
+                </Card>
+            </section>
         )
     }
 ];
 
-export function SnakeBoatRacePageContent() {
+export function SnakeBoatRacePageContent({ isContent = false }: { isContent?: boolean }) {
     const pageSections = pageContent.map(item => ({
         id: item.id,
         title: item.title,
         icon: item.icon,
     }));
     
-    return (
-        <>
-            <div className="mb-10 p-4 border-l-4 border-primary bg-primary/5 rounded-r-lg">
-                <h2 className="font-headline text-2xl font-bold mb-4">In This Article</h2>
-                <ul className="space-y-2">
-                    {pageSections.map(section => (
-                        <li key={section.id}>
-                            <a href={`#${section.id}`} className="flex items-center gap-3 text-foreground/80 hover:text-primary transition-colors">
-                                <section.icon className="w-5 h-5 text-accent" />
-                                <span className="font-semibold">{section.title}</span>
-                            </a>
-                        </li>
-                    ))}
-                </ul>
-            </div>
-             <article className="space-y-12">
+    if (isContent) {
+        return (
+             <div className="space-y-24">
                 {pageContent.map((section) => (
-                    <section key={section.id} id={section.id} className="scroll-mt-20">
+                    <div key={section.id} id={section.id} className="scroll-mt-24">
                         {section.content}
-                    </section>
+                    </div>
                 ))}
-            </article>
-        </>
+            </div>
+        );
+    }
+
+    return (
+        <div className="p-8 border-l-4 border-[#E8A33D] bg-[#E8A33D]/5 rounded-r-[32px] text-left">
+            <h2 className="font-headline text-2xl font-bold mb-8 text-white">In This Article</h2>
+            <ul className="space-y-6">
+                {pageSections.map(section => (
+                    <li key={section.id}>
+                        <a href={`#${section.id}`} className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                            <section.icon className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                            <span className="font-bold uppercase tracking-widest text-[10px]">{section.title}</span>
+                        </a>
+                    </li>
+                ))}
+            </ul>
+        </div>
     );
 }

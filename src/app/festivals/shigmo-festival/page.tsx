@@ -1,74 +1,109 @@
-
-'use client';
-
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BookOpen, Music } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { BookOpen, Sparkles, ShieldCheck, ArrowRight, Music } from "lucide-react";
 import Image from "next/image";
 import { ShareButtons } from "@/components/ShareButtons";
+import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
+import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import type { Metadata } from 'next';
 
-const pageSections = [
-    { id: "overview", title: "Overview", icon: BookOpen },
-    { id: "traditions", title: "Parades and Dances", icon: Music },
-];
+export const metadata: Metadata = {
+  title: "Shigmo: Goa's Vibrant Spring Festival | Utsavs",
+  description: "Experience the colorful street parades and traditional folk dances of Shigmo. Discover the Goan spirit of spring and cultural heritage.",
+};
 
 export default function ShigmoFestivalPage() {
     return (
-        <div className="bg-background">
-            <div className="container mx-auto px-4 py-12">
-                <Card className="mb-12 overflow-hidden">
-                     <Image src="https://i.postimg.cc/T24CgjxF/Shigmo2.png" alt="Shigmo Festival" width={1200} height={400} className="w-full h-48 md:h-64 object-cover" data-ai-hint="goa parade" />
-                    <div className="p-6 md:p-10 text-center">
-                        <h1 className="font-headline text-4xl md:text-7xl font-bold text-primary">Shigmo</h1>
-                        <p className="text-xl md:text-2xl mt-2 text-muted-foreground">Goa's Vibrant Spring Festival</p>
-                    </div>
-                    <CardContent className="p-6 md:p-10 pt-0">
-                         <div className="grid md:grid-cols-12 gap-8 lg:gap-12">
-                             <aside className="md:col-span-4 lg:col-span-3 -ml-2 hidden md:block">
-                                <div className="sticky top-24">
-                                     <div className="p-4 border-l-4 border-primary bg-primary/5 rounded-r-lg">
-                                        <h2 className="font-headline text-2xl font-bold mb-4">In This Article</h2>
-                                        <ul className="space-y-2">
-                                            {pageSections.map(section => (
-                                                <li key={section.id}>
-                                                    <a href={`#${section.id}`} className="flex items-center gap-3 text-foreground/80 hover:text-primary transition-colors">
-                                                        <section.icon className="w-5 h-5 text-accent" />
-                                                        <span className="font-semibold">{section.title}</span>
-                                                    </a>
-                                                </li>
-                                            ))}
-                                        </ul>
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="py-12 md:py-20">
+                <div className="container mx-auto px-6 max-w-6xl space-y-16">
+                    
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src="https://i.postimg.cc/T24CgjxF/Shigmo2.png" 
+                                    fill 
+                                    className="object-cover" 
+                                    alt="Shigmo Festival"
+                                    data-ai-hint="goa parade"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
+                                <div className="space-y-6">
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Cultural Spectacle</Badge>
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Solar Cycle</Badge>
                                     </div>
+                                    <h1 className="text-5xl md:text-8xl font-headline font-bold tracking-tighter text-white leading-none">Shigmo</h1>
+                                    <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium">
+                                        Goa's Spring Pulse. A vibrant and musical extravaganza celebrating the harvest and the arrival of the new season with grand street parades.
+                                    </p>
                                 </div>
-                            </aside>
-                            <main className="md:col-span-8 lg:col-span-9">
-                               <article className="space-y-12">
-                                    <section id="overview" className="scroll-mt-20">
-                                        <h2 className="font-headline text-3xl font-bold mb-4">Goa's Version of Holi</h2>
-                                        <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                            <p>Shigmo, also known as Shigmotsav, is the vibrant and energetic spring festival of Goa, celebrated with immense fervor by the Hindu community. It's Goa's spectacular version of Holi, a grand celebration that marks the arrival of spring and the farewell to winter. The festival is a colorful and musical extravaganza that spans over two weeks, culminating in grand parades in major cities. It's a time for Goans to honor the local deities, celebrate the harvest, and welcome the season of new life.</p>
-                                            <p>Shigmo is a festival of the masses, deeply rooted in the rural and folk traditions of Goa. It's a time when the entire community comes together, setting aside their daily chores to immerse themselves in dance, music, and joyous celebration, turning the streets into a canvas of color and sound.</p>
-                                        </div>
-                                    </section>
-                                     <section id="traditions" className="scroll-mt-20">
-                                        <h2 className="font-headline text-3xl font-bold mb-4">A Spectacle of Floats and Folk Art</h2>
-                                        <div className="space-y-6">
-                                            <Card>
-                                                <CardHeader>
-                                                    <CardTitle>Grand Parades and Folk Dances</CardTitle>
-                                                </CardHeader>
-                                                <CardContent>
-                                                    <p className="text-foreground/80">The highlight of Shigmo is the grand float parade. These parades feature large, elaborate floats depicting scenes from Hindu mythology, especially from the Ramayana and Mahabharata. They are accompanied by troupes of performers in vibrant costumes, showcasing traditional Goan folk dances like the Ghode Modni (a warrior dance with horse puppets), Fugdi, and Rommatamel. The air is filled with the energetic beats of traditional instruments like the dhol, tasha, and cymbals. Dressed in colorful attire, people also play with 'gulal' (colored powder), adding to the festive and joyous atmosphere of this unique Goan celebration.</p>
-                                                </CardContent>
-                                            </Card>
-                                        </div>
-                                    </section>
-                               </article>
-                               <ShareButtons title="Shigmo Festival" />
-                            </main>
+                                
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <ShieldCheck className="w-5 h-5 text-[#4FD1C5]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4FD1C5]">Verified Records</span>
+                                    </div>
+                                    <Link href="/date-intelligence">
+                                        <Button variant="ghost" className="text-white uppercase font-bold text-[10px] tracking-widest hover:bg-white/5">
+                                            Check Live Date <ArrowRight className="ml-2 w-4 h-4" />
+                                        </Button>
+                                    </Link>
+                                </div>
+                            </div>
                         </div>
-                    </CardContent>
-                </Card>
-            </div>
+                    </Card>
+
+                    <div className="grid md:grid-cols-12 gap-12 items-start text-left">
+                        <aside className="hidden md:block md:col-span-4 lg:col-span-3">
+                            <div className="sticky top-28">
+                                <div className="p-8 border-l-4 border-[#E8A33D] bg-[#E8A33D]/5 rounded-r-[32px]">
+                                    <h2 className="font-headline text-2xl font-bold mb-8 text-white">In This Article</h2>
+                                    <ul className="space-y-6">
+                                        <li>
+                                            <a href="#overview" className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                                                <BookOpen className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                                                <span className="font-bold uppercase tracking-widest text-[10px]">Overview</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#traditions" className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                                                <Music className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                                                <span className="font-bold uppercase tracking-widest text-[10px]">Highlights</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </aside>
+                        <main className="md:col-span-8 lg:col-span-9 space-y-24">
+                            <section id="overview" className="scroll-mt-24 space-y-8">
+                                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">Goa's Version of Holi</h2>
+                                <div className="space-y-6 text-[#9AA1C0] text-lg leading-relaxed font-medium prose max-w-none">
+                                    <p>Shigmo is the vibrant spring festival of Goa, celebrated with immense fervor by the Hindu community. It marks the farewell to winter and a joyous welcome to the season of new life.</p>
+                                    <p>Rooted in rural and folk traditions, it's a time when the community sets aside daily chores to immerse themselves in dance, music, and collective revelry.</p>
+                                </div>
+                            </section>
+
+                            <section id="traditions" className="scroll-mt-24 space-y-8">
+                                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">Floats and Folk Art</h2>
+                                <div className="space-y-6 text-[#9AA1C0] text-lg leading-relaxed font-medium prose max-w-none">
+                                   <p>The highlight is the grand float parade, featuring elaborate depictions of Hindu mythology. Performers in vibrant costumes showcase traditional dances like the 'Ghode Modni', accompanied by the energetic beats of dhol and tasha.</p>
+                                </div>
+                            </section>
+
+                            <ShareButtons title="Shigmo: Goa's Vibrant Spring Festival" />
+                        </main>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }
