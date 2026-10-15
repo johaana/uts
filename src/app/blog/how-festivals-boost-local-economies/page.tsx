@@ -1,12 +1,14 @@
-
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, BookOpen } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { ShareButtons } from "@/components/ShareButtons";
 import type { Metadata } from 'next';
 import { RelatedContent, RelatedItem } from "@/components/RelatedContent";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { Badge } from "@/components/ui/badge";
 
 const post = { 
     title: "How an Ancient Goddess Creates a Billion-Dollar Economy Every Year", 
@@ -17,20 +19,6 @@ const post = {
 export const metadata: Metadata = {
   title: `${post.title} | Utsavs`,
   description: post.excerpt,
-  openGraph: {
-    title: `${post.title} | Utsavs`,
-    description: post.excerpt,
-    images: [{ url: post.image, width: 1200, height: 630, alt: post.title }],
-    type: 'article',
-    publishedTime: new Date('2025-08-11').toISOString(),
-    authors: ['Utsavs'],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: `${post.title} | Utsavs`,
-    description: post.excerpt,
-    images: [post.image],
-  },
 };
 
 const relatedContent: RelatedItem[] = [
@@ -60,47 +48,84 @@ const relatedContent: RelatedItem[] = [
     }
 ];
 
-export default function SingleBlogPage() {
+export default function FestivalEconomicsPage() {
     return (
-        <div className="container mx-auto px-4 py-12">
-            <div className="relative h-64 md:h-96 w-full mb-8">
-                <Image src={post.image} alt={post.title} layout="fill" objectFit="cover" data-ai-hint="local market" className="rounded-lg"/>
-            </div>
-            <Card className="overflow-hidden md:-mt-16 relative z-10 md:rounded-t-2xl">
-                <CardContent className="p-6 md:p-10">
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="container mx-auto px-6 py-12 md:py-24">
+                <div className="max-w-6xl mx-auto space-y-12">
                     <div className="mb-8">
                         <Link href="/blog">
-                            <Button variant="outline"><ArrowLeft className="mr-2 h-4 w-4" />Back to Blog</Button>
+                            <Button variant="ghost" className="text-[#9AA1C0] hover:text-white uppercase font-bold text-[10px] tracking-widest p-0">
+                                <ArrowLeft className="mr-2 h-3 w-3" /> Back to Journal
+                            </Button>
                         </Link>
                     </div>
 
-                    <article className="prose max-w-none text-foreground/80">
-                         <div className="text-center mb-8">
-                            <p className="text-sm text-muted-foreground">By Team Utsavs on August 11, 2025</p>
-                            <h1 className="font-headline text-4xl font-bold text-primary mt-2">{post.title}</h1>
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src={post.image} 
+                                    fill 
+                                    className="object-cover" 
+                                    alt={post.title}
+                                    data-ai-hint="local market"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
+                                <div className="space-y-6">
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Cultural Deep Dive</Badge>
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Economics</Badge>
+                                    </div>
+                                    <h1 className="text-4xl md:text-6xl font-headline font-bold tracking-tighter text-white leading-none">{post.title}</h1>
+                                    <p className="text-lg text-[#9AA1C0] leading-relaxed font-medium">
+                                        {post.excerpt}
+                                    </p>
+                                </div>
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <BookOpen className="w-4 h-4 text-[#E8A33D]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#6E7495]">Written by Team Utsavs</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
+                    </Card>
 
-                        <p>Festivals in India are much more than just religious or cultural events; they are powerful engines of economic activity. For a few weeks or even months, these celebrations create a vibrant, temporary economy that supports millions of livelihoods, from rural artisans to urban service providers. This "festive economy" is a fascinating intersection of tradition, creativity, and commerce. Let's explore how some of India's major festivals provide a significant economic boost to local communities.</p>
+                    <div className="max-w-4xl mx-auto space-y-12">
+                        <article className="prose prose-invert max-w-none text-[#9AA1C0] text-lg leading-relaxed font-medium">
+                            <p className="text-2xl font-serif italic text-white/90 border-l-4 border-[#4FD1C5] pl-8 py-2">
+                                Festivals in India are much more than just religious or cultural events; they are powerful engines of economic activity.
+                            </p>
+                            <p>For a few weeks or even months, these celebrations create a vibrant, temporary economy that supports millions of livelihoods, from rural artisans to urban service providers. This "festive economy" is a fascinating intersection of tradition, creativity, and commerce.</p>
 
-                        <h3>Durga Puja: The Creative Economy of Kolkata</h3>
-                        <p>The <Link href="/festivals/durga-puja" className="text-accent">Durga Puja</Link> in West Bengal, particularly in Kolkata, is the most shining example of a festival-driven economy. The United Nations has even recognized it as an 'Intangible Cultural Heritage of Humanity.' The scale of the economic activity is staggering. Months before the festival, thousands of artisans in places like Kumartuli, the potters' quarter of Kolkata, begin crafting the magnificent clay idols of Goddess Durga. This is a year-round profession for many, passed down through generations.</p>
-                        <p>Beyond the idols, the construction of the 'pandals' (temporary temples) involves a massive workforce of designers, artists, electricians, and laborers. The thematic and artistic pandals are a huge draw, and their creation fuels a creative industry worth millions. Add to this the boom in the retail sector (people buy new clothes), the food and beverage industry (street food vendors and restaurants), and tourism (hotels and transport), and you have a festival that essentially underpins the state's economy for a significant part of the year.</p>
+                            <h3 className="font-headline text-3xl font-bold text-white mt-12 mb-6">Durga Puja: The Creative Economy of Kolkata</h3>
+                            <p>The <Link href="/festivals/durga-puja" className="text-[#4FD1C5] hover:underline">Durga Puja</Link> in West Bengal, particularly in Kolkata, is the most shining example of a festival-driven economy. The United Nations has even recognized it as an 'Intangible Cultural Heritage of Humanity.' The scale of the economic activity is staggering. Months before the festival, thousands of artisans in places like Kumartuli, the potters' quarter of Kolkata, begin crafting the magnificent clay idols of Goddess Durga.</p>
+                            <p>Beyond the idols, the construction of the 'pandals' (temporary temples) involves a massive workforce of designers, artists, electricians, and laborers. Add to this the boom in the retail sector, the food and beverage industry, and tourism, and you have a festival that essentially underpins the state's economy for a significant part of the year.</p>
 
-                        <h3>The Pushkar Camel Fair: A Rural Trade Hub</h3>
-                        <p>The <Link href="/blog/pushkar-camel-fair-an-unforgettable-experience" className="text-accent">Pushkar Camel Fair</Link> in Rajasthan is another great example. At its core, it is a massive livestock market, one of the largest in the world. Thousands of camel and cattle traders from across the region converge for a few days of intense trading, which is a crucial part of the rural economy. However, the fair has also evolved into a major international tourist attraction. This influx of tourists creates a secondary economy that benefits local hotels, guesthouses, restaurants, and transport providers. Furthermore, the fair is a massive market for local artisans selling handicrafts, textiles, and jewelry, providing them with a vital platform to sell their goods directly to a global audience.</p>
+                            <h3 className="font-headline text-3xl font-bold text-white mt-12 mb-6">The Pushkar Camel Fair: A Rural Trade Hub</h3>
+                            <p>The <Link href="/blog/pushkar-camel-fair-an-unforgettable-experience" className="text-[#4FD1C5] hover:underline">Pushkar Camel Fair</Link> in Rajasthan is another great example. At its core, it is a massive livestock market, one of the largest in the world. Thousands of camel and cattle traders from across the region converge for a few days of intense trading, which is a crucial part of the rural economy.</p>
+                            <p>Furthermore, the fair is a massive market for local artisans selling handicrafts, textiles, and jewelry, providing them with a vital platform to sell their goods directly to a global audience.</p>
 
-                        <h3>Ganesh Chaturthi: From Idols to Sweets</h3>
-                        <p>Similar to Durga Puja, <Link href="/festivals/ganesh-chaturthi" className="text-accent">Ganesh Chaturthi</Link> in Maharashtra drives a huge demand for idol makers. But the economic impact goes further. There's a massive market for puja items—flowers, incense, fruits, and decorations. Sweet shops ('mithaiwalas') do brisk business, with 'modaks' being sold in huge quantities. The public pandals also hire decorators, sound system providers, and security personnel, creating numerous temporary jobs. The final immersion processions also involve musicians and transporters, adding another layer to the economic activity.</p>
-                        
-                        <blockquote>
-                            <p>These festivals are not just about preserving culture; they are about sustaining communities. By celebrating, we are also supporting a vast network of artisans and small businesses whose skills are an invaluable part of India's heritage.</p>
-                        </blockquote>
+                            <h3 className="font-headline text-3xl font-bold text-white mt-12 mb-6">Ganesh Chaturthi: From Idols to Sweets</h3>
+                            <p>Similar to Durga Puja, <Link href="/festivals/ganesh-chaturthi" className="text-[#4FD1C5] hover:underline">Ganesh Chaturthi</Link> in Maharashtra drives a huge demand for idol makers. But the economic impact goes further. There's a massive market for puja items—flowers, incense, fruits, and decorations. Sweet shops ('mithaiwalas') do brisk business, with 'modaks' being sold in huge quantities.</p>
+                            
+                            <blockquote className="bg-white/5 border-white/10 p-8 rounded-2xl italic font-serif text-white/90">
+                                <p>These festivals are not just about preserving culture; they are about sustaining communities. By celebrating, we are also supporting a vast network of artisans and small businesses whose skills are an invaluable part of India's heritage.</p>
+                            </blockquote>
+                        </article>
 
-                    </article>
-                    <ShareButtons title={post.title} />
-                    <RelatedContent items={relatedContent} />
-                </CardContent>
-            </Card>
+                        <div className="pt-12 border-t border-white/5">
+                            <ShareButtons title={post.title} />
+                            <RelatedContent items={relatedContent} />
+                        </div>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }

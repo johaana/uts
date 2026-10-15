@@ -1,15 +1,17 @@
-
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, BookOpen } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { ShareButtons } from "@/components/ShareButtons";
 import type { Metadata } from 'next';
 import { RelatedContent, RelatedItem } from "@/components/RelatedContent";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { Badge } from "@/components/ui/badge";
 
 const post = { 
-    title: "The Day a River of Milk Flowed: The Myth Behind the World's Largest Religious Gathering", 
+    title: "The Day a River of Milk Flowed: The Myth Behind the Kumbh Mela", 
     image: "https://i.postimg.cc/Vk64221w/kumbh-mela.jpg",
     excerpt: "Understand the significance of the Kumbh Mela, the largest peaceful gathering in the world and a cornerstone of Hindu faith, born from a celestial battle for a pot of immortal nectar."
 };
@@ -17,20 +19,6 @@ const post = {
 export const metadata: Metadata = {
   title: `${post.title} | Utsavs`,
   description: post.excerpt,
-  openGraph: {
-    title: `${post.title} | Utsavs`,
-    description: post.excerpt,
-    images: [{ url: post.image, width: 1200, height: 630, alt: post.title }],
-    type: 'article',
-    publishedTime: new Date('2025-05-28').toISOString(),
-    authors: ['Utsavs'],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: `${post.title} | Utsavs`,
-    description: post.excerpt,
-    images: [post.image],
-  },
 };
 
 const relatedContent: RelatedItem[] = [
@@ -60,46 +48,81 @@ const relatedContent: RelatedItem[] = [
     }
 ];
 
-export default function SingleBlogPage() {
+export default function KumbhMelaBlogPage() {
     return (
-        <div className="container mx-auto px-4 py-12">
-            <div className="relative h-64 md:h-96 w-full mb-8">
-                <Image src={post.image} alt="Kumbh Mela" layout="fill" objectFit="cover" data-ai-hint="kumbh mela pilgrimage" className="rounded-lg"/>
-            </div>
-            <Card className="overflow-hidden md:-mt-16 relative z-10 md:rounded-t-2xl">
-                <CardContent className="p-6 md:p-10">
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="container mx-auto px-6 py-12 md:py-24">
+                <div className="max-w-6xl mx-auto space-y-12">
                     <div className="mb-8">
                         <Link href="/blog">
-                            <Button variant="outline"><ArrowLeft className="mr-2 h-4 w-4" />Back to Blog</Button>
+                            <Button variant="ghost" className="text-[#9AA1C0] hover:text-white uppercase font-bold text-[10px] tracking-widest p-0">
+                                <ArrowLeft className="mr-2 h-3 w-3" /> Back to Journal
+                            </Button>
                         </Link>
                     </div>
 
-                    <article className="prose max-w-none text-foreground/80">
-                         <div className="text-center mb-8">
-                            <p className="text-sm text-muted-foreground">By Team Utsavs on May 28, 2025</p>
-                            <h1 className="font-headline text-4xl font-bold text-primary mt-2">{post.title}</h1>
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src={post.image} 
+                                    fill 
+                                    className="object-cover" 
+                                    alt={post.title}
+                                    data-ai-hint="kumbh mela pilgrimage"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
+                                <div className="space-y-6">
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#E94368]/30 text-[#E94368] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Cultural Deep Dive</Badge>
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Global Scale</Badge>
+                                    </div>
+                                    <h1 className="text-4xl md:text-6xl font-headline font-bold tracking-tighter text-white leading-none">{post.title}</h1>
+                                    <p className="text-lg text-[#9AA1C0] leading-relaxed font-medium">
+                                        {post.excerpt}
+                                    </p>
+                                </div>
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <BookOpen className="w-4 h-4 text-[#E8A33D]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#6E7495]">Written by Team Utsavs</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
+                    </Card>
 
-                        <h2>The Largest Peaceful Gathering on Earth</h2>
-                        <p>The Kumbh Mela is not just a festival; it is the largest peaceful congregation of humanity on the planet, a spiritual spectacle that unfolds on the banks of India's sacred rivers. Recognized by UNESCO as an Intangible Cultural Heritage of Humanity, it is a pilgrimage of immense faith, where millions of devotees gather to bathe in the holy waters, an act believed to cleanse them of all sins and free them from the cycle of rebirth.</p>
+                    <div className="max-w-4xl mx-auto space-y-12">
+                        <article className="prose prose-invert max-w-none text-[#9AA1C0] text-lg leading-relaxed font-medium">
+                            <p className="text-2xl font-serif italic text-white/90 border-l-4 border-[#4FD1C5] pl-8 py-2">
+                                The Kumbh Mela is not just a festival; it is the largest peaceful congregation of humanity on the planet.
+                            </p>
+                            <p>Recognized by UNESCO as an Intangible Cultural Heritage of Humanity, it is a pilgrimage of immense faith, where millions of devotees gather to bathe in the holy waters—an act believed to cleanse them of all sins and free them from the cycle of rebirth.</p>
 
-                        <h2>The Legend of the Nectar of Immortality</h2>
-                        <p>The origin of the Kumbh Mela is rooted in Hindu mythology. It is believed that during a cosmic battle between the gods (Devas) and demons (Asuras) over a pot (Kumbh) of nectar of immortality, a few drops of the precious liquid fell to Earth at four specific locations: Prayagraj (Allahabad), Haridwar, Ujjain, and Nashik. The Mela is held rotationally at these four sites, with the Maha Kumbh Mela occurring every 12 years.</p>
-                        
-                        <h3>Key Aspects of the Kumbh Mela:</h3>
-                        <ul>
-                            <li><strong>The Royal Bath (Shahi Snan):</strong> The most auspicious event of the Mela is the 'Shahi Snan', where various orders of sadhus (holy men) and ascetics lead the bathing ritual. Witnessing this procession of Naga sadhus is a unique and powerful experience.</li>
-                            <li><strong>Spiritual Discourses:</strong> The Mela is a hub of spiritual learning, with countless gurus, saints, and yogis offering discourses (pravachans) and teachings.</li>
-                            <li><strong>A City of Tents:</strong> A massive temporary city of tents springs up on the riverbanks to accommodate the millions of pilgrims, creating a vibrant, self-sufficient metropolis of faith.</li>
-                            <li><strong>Cultural Immersion:</strong> For any traveler seeking to understand the depths of Hindu faith and spirituality, the Kumbh Mela is an unparalleled opportunity. It is an intense, overwhelming, and profoundly moving experience.</li>
-                        </ul>
+                            <h2 className="font-headline text-3xl font-bold text-white mt-12 mb-6">The Legend of the Nectar of Immortality</h2>
+                            <p>The origin of the Kumbh Mela is rooted in Hindu mythology. It is believed that during a cosmic battle between the gods (Devas) and demons (Asuras) over a pot (Kumbh) of nectar of immortality, a few drops of the precious liquid fell to Earth at four specific locations: Prayagraj, Haridwar, Ujjain, and Nashik.</p>
+                            
+                            <h3 className="font-headline text-2xl font-bold text-white mt-12 mb-6">Key Aspects of the Kumbh Mela:</h3>
+                            <ul className="space-y-4 list-none p-0">
+                                <li className="bg-white/5 p-6 rounded-2xl border border-white/10"><strong>The Royal Bath (Shahi Snan):</strong> The most auspicious event, where various orders of sadhus and ascetics lead the bathing ritual.</li>
+                                <li className="bg-white/5 p-6 rounded-2xl border border-white/10"><strong>Spiritual Discourses:</strong> A hub of learning, with countless gurus and yogis offering discourses (pravachans) and teachings.</li>
+                                <li className="bg-white/5 p-6 rounded-2xl border border-white/10"><strong>A City of Tents:</strong> A massive temporary city springs up on the riverbanks to accommodate millions of pilgrims.</li>
+                            </ul>
 
-                        <p>Attending the Kumbh Mela is to witness a tradition that has continued unbroken for centuries, a powerful testament to the enduring power of faith in India.</p>
-                    </article>
-                    <ShareButtons title={post.title} />
-                    <RelatedContent items={relatedContent} />
-                </CardContent>
-            </Card>
+                            <p className="mt-8">Attending the Kumbh Mela is to witness a tradition that has continued unbroken for centuries, a powerful testament to the enduring power of faith in India.</p>
+                        </article>
+
+                        <div className="pt-12 border-t border-white/5">
+                            <ShareButtons title={post.title} />
+                            <RelatedContent items={relatedContent} />
+                        </div>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }

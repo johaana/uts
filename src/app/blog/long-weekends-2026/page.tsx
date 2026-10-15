@@ -1,130 +1,110 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, BookOpen } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { ShareButtons } from "@/components/ShareButtons";
 import type { Metadata } from 'next';
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { Badge } from "@/components/ui/badge";
 
 export const metadata: Metadata = {
-  title: "Long Weekends 2026: Know before you plan.",
-  description: "Long Weekends 2026 are observed in India on Various dates. A holiday for one traveler is a closed office for another. Know which one you are. Same date. Different plans. Different consequences.",
-  openGraph: {
-    title: `Long Weekends 2026: Know before you plan.`,
-    description: "Long Weekends 2026 are observed in India on Various dates. A holiday for one traveler is a closed office for another. Know which one you are. Same date. Different plans. Different consequences.",
-    images: [{ url: "https://i.postimg.cc/VLQf0kKF/long-weekend-1.jpg", width: 1200, height: 630, alt: "Long Weekends 2026" }],
-    type: 'article',
-    publishedTime: new Date('2026-01-01').toISOString(),
-    authors: ['Utsavs'],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: `Long Weekends 2026: Know before you plan.`,
-    description: "Long Weekends 2026 are observed in India on Various dates. A holiday for one traveler is a closed office for another. Know which one you are. Same date. Different plans. Different consequences.",
-    images: ["https://i.postimg.cc/VLQf0kKF/long-weekend-1.jpg"],
-  },
+  title: "Long Weekends: The Ultimate Planning Cheatsheet | Utsavs",
+  description: "Maximize your travel potential! This evergreen guide explores how to strategically plan leaves around global festivals and public holidays.",
 };
 
-export default function SingleBlogPage() {
+const post = {
+    title: "The Long Weekend Cheatsheet: Turn 8 Days Off Into 35 Days of Travel",
+    image: "https://i.postimg.cc/VLQf0kKF/long-weekend-1.jpg",
+    excerpt: "Unlock your travel potential! This guide details how to leverage festival-based long weekends to maximize your vacation time and immerse yourself in cultural journeys."
+}
+
+export default function LongWeekendsBlogPage() {
     return (
-        <div className="container mx-auto px-4 py-12">
-            <div className="relative h-64 md:h-96 w-full mb-8">
-                <Image src="https://i.postimg.cc/VLQf0kKF/long-weekend-1.jpg" alt="Woman enjoying a scenic view on a long weekend trip" layout="fill" objectFit="cover" data-ai-hint="scenic view trip" className="rounded-lg"/>
-            </div>
-            <Card className="overflow-hidden md:-mt-16 relative z-10 md:rounded-t-2xl">
-                <CardContent className="p-6 md:p-10">
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="container mx-auto px-6 py-12 md:py-24">
+                <div className="max-w-6xl mx-auto space-y-12">
                     <div className="mb-8">
                         <Link href="/blog">
-                            <Button variant="outline"><ArrowLeft className="mr-2 h-4 w-4" />Back to Blog</Button>
+                            <Button variant="ghost" className="text-[#9AA1C0] hover:text-white uppercase font-bold text-[10px] tracking-widest p-0">
+                                <ArrowLeft className="mr-2 h-3 w-3" /> Back to Journal
+                            </Button>
                         </Link>
                     </div>
 
-                    <article className="prose max-w-none text-foreground/80">
-                         <div className="text-center mb-8">
-                            <p className="text-sm text-muted-foreground">By Team Utsavs on January 01, 2026</p>
-                            <h1 className="font-headline text-4xl font-bold text-primary mt-2">The 2026 Long Weekend Cheatsheet: Turn 8 Days Off Into 35 Days of Travel</h1>
-                        </div>
-
-                        <p>The year 2026 is a treasure trove for savvy travelers, packed with numerous long weekends just waiting to be claimed. By strategically planning your leaves around India's rich calendar of festivals and holidays, you can transform a few days off into a truly memorable escape. This is your ultimate 2026 long weekend planner, designed to help you maximize your vacation time and immerse yourself in the cultural heartbeat of India. Get ready to pack your bags and explore!</p>
-
-                        <h3>January: Patriotic Pride</h3>
-                        <p><strong>The Weekend:</strong> January 24 (Saturday) to January 26 (Monday). <br/>
-                        <strong>Holidays:</strong> Republic Day (Jan 26, Monday). <br/>
-                        <strong>Plan:</strong> A guaranteed 3-day weekend. <br/>
-                        <strong>Travel Idea:</strong> Witness the grand Republic Day parade in New Delhi for a truly patriotic experience, or enjoy a quick getaway to the nearby hills.</p>
-
-                        <h3>March: A Colorful Break</h3>
-                        <p><strong>The Weekend:</strong> March 20 (Friday) to March 22 (Sunday). <br/>
-                        <strong>Holidays:</strong> Gudi Padwa / Eid-al-Fitr (Mar 20/21). <br/>
-                        <strong>Plan:</strong> Take leave on Friday for a 3-day break. <br/>
-                        <strong>Travel Idea:</strong> Experience the joyous Eid celebrations in cities like Delhi or Lucknow, or witness the traditional Gudi Padwa festivities in Maharashtra.</p>
-                        
-                        <p><strong>The Weekend:</strong> March 27 (Friday) to March 29 (Sunday). <br/>
-                        <strong>Holidays:</strong> Ram Navami (Mar 27, Friday). <br/>
-                        <strong>Plan:</strong> A perfect 3-day spiritual weekend. <br/>
-                        <strong>Travel Idea:</strong> Visit Ayodhya, the birthplace of Lord Rama, to witness the grand Ram Navami celebrations.</p>
-
-                        <div className="not-prose my-10 bg-secondary/30 p-6 rounded-lg">
-                            <h3 className="font-headline text-2xl font-bold mb-4 text-center text-primary">Feeling Adventurous This Weekend?</h3>
-                            <p className="text-center text-muted-foreground mb-6">Can't decide where to go? Let fate choose your next cultural journey. Flykube plans a surprise getaway for you—a thrilling way to discover a new city and maybe even a festival you've never heard of!</p>
-                            <div className="text-center">
-                                <a href="https://www.awin1.com/cread.php?awinmid=85831&awinaffid=2553213&ued=https%3A%2F%2Fflykube.com%2Fen" target="_blank" rel="noopener noreferrer nofollow">
-                                    <Button>Plan a Surprise Trip with Flykube</Button>
-                                </a>
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src={post.image} 
+                                    fill 
+                                    className="object-cover" 
+                                    alt="Travel Planning"
+                                    data-ai-hint="scenic view trip"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
+                                <div className="space-y-6">
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Travel Ideas</Badge>
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Planning Guide</Badge>
+                                    </div>
+                                    <h1 className="text-4xl md:text-6xl font-headline font-bold tracking-tighter text-white leading-none">{post.title}</h1>
+                                    <p className="text-lg text-[#9AA1C0] leading-relaxed font-medium">
+                                        {post.excerpt}
+                                    </p>
+                                </div>
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <BookOpen className="w-4 h-4 text-[#E8A33D]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#6E7495]">Written by Team Utsavs</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
+                    </Card>
 
-                        <h3>April: A Solemn Weekend</h3>
-                        <p><strong>The Weekend:</strong> April 3 (Friday) to April 5 (Sunday). <br/>
-                        <strong>Holidays:</strong> Good Friday (Apr 3). <br/>
-                        <strong>Plan:</strong> A serene 3-day weekend. <br/>
-                        <strong>Travel Idea:</strong> A peaceful retreat to the charming, historic churches and beautiful beaches of Goa or Kerala.</p>
+                    <div className="max-w-4xl mx-auto space-y-12">
+                        <article className="prose prose-invert max-w-none text-[#9AA1C0] text-lg leading-relaxed font-medium">
+                            <p className="text-2xl font-serif italic text-white/90 border-l-4 border-[#E8A33D] pl-8 py-2">
+                                Savvy travelers don't just book trips; they book intelligence. By strategically planning around global calendars, you can transform a few days off into a long-form cultural escape.
+                            </p>
+                            <p>This is your ultimate long weekend planner, designed to help you maximize your vacation time and immerse yourself in the cultural heartbeat of the world. By identifying "bridge days"—those quiet gaps between a public holiday and a weekend—you can unlock extended windows of exploration.</p>
 
-                        <h3>August: Sibling Love and Harvest Joy</h3>
-                        <p><strong>The Weekend:</strong> August 15 (Saturday) to August 17 (Monday, take leave). <br/>
-                        <strong>Holidays:</strong> Independence Day (Aug 15, Saturday).<br/>
-                        <strong>Plan:</strong> Take 1 day off on Monday for a 3-day break. <br/>
-                        <strong>Travel Idea:</strong> Use the time to explore a new city or go on a short trek.</p>
-                        
-                        <p><strong>The Weekend:</strong> August 29 (Saturday) to August 31 (Monday, take leave). <br/>
-                        <strong>Holidays:</strong> Raksha Bandhan (Aug 29, Saturday).<br/>
-                        <strong>Plan:</strong> Take 1 day off on Monday for a 3-day break.<br/>
-                        <strong>Travel Idea:</strong> A perfect opportunity for a family trip to celebrate the bond of siblings.</p>
+                            <h3 className="font-headline text-3xl font-bold text-white mt-12 mb-6">Strategic Monthly Segments</h3>
+                            
+                            <h4 className="text-white font-bold text-xl mt-8 mb-4">The Early Year Segments</h4>
+                            <p>Typically centered around Republic Day or Lunar New Year, these 3-day windows are perfect for high-immersion city breaks or witnessing grand seasonal parades.</p>
 
-                        <h3>September: The Elephant God's Arrival</h3>
-                        <p><strong>The Weekend:</strong> September 5 (Saturday) to September 7 (Monday, take leave).<br/>
-                        <strong>Holidays:</strong> Ganesh Chaturthi (Sep 5, Saturday).<br/>
-                        <strong>Plan:</strong> Take Monday off for a 3-day celebration.<br/>
-                        <strong>Travel Idea:</strong> Head to Mumbai or Pune to witness the grand and vibrant <Link href="/festivals/ganesh-chaturthi" className="text-accent">Ganesh Chaturthi</Link> festivities.</p>
-                        
-                        <h3>October: The Ultimate Festival Month</h3>
-                         <p><strong>The Weekend:</strong> October 2 (Friday) to October 04 (Sunday).<br/>
-                        <strong>Holidays:</strong> Gandhi Jayanti (Oct 2, Friday).<br/>
-                        <strong>Plan:</strong> A guaranteed 3-day weekend. <br/>
-                        <strong>Travel Idea:</strong> A perfect time for a quick trip to reflect and relax.</p>
+                            <h4 className="text-white font-bold text-xl mt-8 mb-4">The Festive Peak</h4>
+                            <p>Periods around Diwali or Easter often create 4 to 5-day stretches. These are maximum-impact windows where you can witness primary cultural events while minimizing the use of personal leave days.</p>
 
-                        <h3>November: The Festival of Lights</h3>
-                        <p><strong>The Weekend:</strong> November 8 (Saturday) to November 10 (Monday, take leave).<br/>
-                        <strong>Holidays:</strong> Diwali (Nov 8, Sunday). <br/>
-                        <strong>Plan:</strong> Take Monday off for a 3-day festival of lights. <br/>
-                        <strong>Travel Idea:</strong> Experience the magic of <Link href="/festivals/diwali" className="text-accent">Diwali</Link> in cities famous for their grand celebrations like Jaipur or Varanasi.</p>
-                        
-                        <p><strong>The Weekend:</strong> November 14 (Saturday) to November 16 (Monday, take leave).<br/>
-                        <strong>Holidays:</strong> Guru Nanak Jayanti (Nov 14, Saturday).<br/>
-                        <strong>Plan:</strong> Take Monday off for a 3-day spiritual retreat.<br/>
-                        <strong>Travel Idea:</strong> Visit the Golden Temple in Amritsar for a deeply moving experience.</p>
-                        
-                        <h3>December: Festive Cheer and a Year-End Escape</h3>
-                        <p><strong>The Christmas Weekend:</strong> December 25 (Friday) to December 27 (Sunday).<br/>
-                        <strong>Holidays:</strong> Christmas (Dec 25).<br/>
-                        <strong>Plan:</strong> A guaranteed 3-day festive break.<br/>
-                        <strong>Travel Idea:</strong> Soak in the Christmas festivities in places with a rich colonial heritage like Goa or Puducherry, or head to the hills of Himachal or Uttarakhand for a chance at a white Christmas.</p>
-                        
-                        <p>With a little planning, 2026 can be your most travel-filled year yet. Use this guide to chart your adventures, book your tickets early, and get ready to create lasting memories. Happy travels!</p>
-                    </article>
-                    <ShareButtons title="The 2026 Long Weekend Cheatsheet" />
-                </CardContent>
-            </Card>
+                            <div className="not-prose my-16 bg-white/5 border border-white/10 rounded-[32px] p-10 text-center space-y-6">
+                                <h3 className="font-headline text-2xl font-bold text-white">Ready to automate your planning?</h3>
+                                <p className="text-[#9AA1C0] max-w-lg mx-auto font-medium">Use our Trip Impact Checker to find every long weekend and bridge opportunity for your specific destination.</p>
+                                <Link href="/date-intelligence">
+                                    <Button className="bg-[#E8A33D] text-[#0F1428] font-bold px-10 h-12 rounded-full uppercase text-xs tracking-widest shadow-xl active:scale-95 transition-all">Launch Explorer →</Button>
+                                </Link>
+                            </div>
+
+                            <h3 className="font-headline text-3xl font-bold text-white mt-12 mb-6">The Golden Rules of Long Weekend Travel</h3>
+                            <ul>
+                                <li><strong>Verify the Bridge:</strong> A holiday on a Tuesday means taking Monday off creates a 4-day block.</li>
+                                <li><strong>Check Jurisdiction:</strong> Regional holidays only trigger closures in specific states—use this to find quieter spots or join the main event.</li>
+                                <li><strong>Book the Insight:</strong> High-precision dates are the foundation of a successful itinerary. Always check for government-declared vs. astronomical estimates.</li>
+                            </ul>
+                        </article>
+
+                        <div className="pt-12 border-t border-white/5">
+                            <ShareButtons title={post.title} />
+                        </div>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }

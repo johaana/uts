@@ -1,15 +1,17 @@
-
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, BookOpen } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { ShareButtons } from "@/components/ShareButtons";
 import type { Metadata } from 'next';
 import { RelatedContent, RelatedItem } from "@/components/RelatedContent";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { Badge } from "@/components/ui/badge";
 
 const post = { 
-    title: "He Refused to Enter Heaven Without His Dog. How That Single Act of Loyalty Created a National Holiday.", 
+    title: "He Refused to Enter Heaven Without His Dog. The Legend of Kukur Tihar.", 
     image: "https://i.postimg.cc/RCcT1Twd/kukur-tihar1.avif",
     excerpt: "A deep dive into the heartwarming festival where dogs are worshipped for their loyalty, based on an ancient myth from the Mahabharata."
 };
@@ -17,20 +19,6 @@ const post = {
 export const metadata: Metadata = {
   title: `${post.title} | Utsavs`,
   description: post.excerpt,
-  openGraph: {
-    title: `${post.title} | Utsavs`,
-    description: post.excerpt,
-    images: [{ url: post.image, width: 1200, height: 630, alt: "A dog being worshipped during Kukur Tihar" }],
-    type: 'article',
-    publishedTime: new Date('2025-10-10').toISOString(),
-    authors: ['Utsavs'],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: `${post.title} | Utsavs`,
-    description: post.excerpt,
-    images: [post.image],
-  },
 };
 
 const relatedContent: RelatedItem[] = [
@@ -44,7 +32,7 @@ const relatedContent: RelatedItem[] = [
     },
     {
         slug: "festivals-that-celebrate-animals",
-        title: "A Guide to Animal Festivals: From Sacred Elephants to Worshipped Dogs",
+        title: "A Guide to Animal Festivals",
         image: "https://i.postimg.cc/yYMqHNjd/animal-fest-blog.png",
         type: "Blog",
         link: "/blog/festivals-that-celebrate-animals",
@@ -52,7 +40,7 @@ const relatedContent: RelatedItem[] = [
     },
     {
         slug: "diwali-regional-variations",
-        title: "You Think You Know Diwali? In Parts of India, the Festival of Lights is Actually a Festival of Ghosts.",
+        title: "The Regional Nuance of Diwali",
         image: "https://i.postimg.cc/mg1bYqXc/Diwali-blog-same-fest.jpg",
         type: "Blog",
         link: "/blog/diwali-regional-variations",
@@ -60,68 +48,99 @@ const relatedContent: RelatedItem[] = [
     }
 ];
 
-export default function SingleBlogPage() {
+export default function KukurTiharBlogPage() {
     return (
-        <div className="container mx-auto px-4 py-12">
-            <div className="relative h-64 md:h-96 w-full mb-8">
-                <Image src={post.image} alt={post.title} layout="fill" objectFit="cover" data-ai-hint="dog worship" className="rounded-lg"/>
-            </div>
-            <Card className="overflow-hidden md:-mt-16 relative z-10 md:rounded-t-2xl">
-                <CardContent className="p-6 md:p-10">
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="container mx-auto px-6 py-12 md:py-24">
+                <div className="max-w-6xl mx-auto space-y-12">
                     <div className="mb-8">
                         <Link href="/blog">
-                            <Button variant="outline"><ArrowLeft className="mr-2 h-4 w-4" />Back to Blog</Button>
+                            <Button variant="ghost" className="text-[#9AA1C0] hover:text-white uppercase font-bold text-[10px] tracking-widest p-0">
+                                <ArrowLeft className="mr-2 h-3 w-3" /> Back to Journal
+                            </Button>
                         </Link>
                     </div>
 
-                    <article className="prose max-w-none text-foreground/80">
-                         <div className="text-center mb-8">
-                            <p className="text-sm text-muted-foreground">By Team Utsavs on October 10, 2025</p>
-                            <h1 className="font-headline text-4xl font-bold text-primary mt-2">{post.title}</h1>
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src={post.image} 
+                                    fill 
+                                    className="object-cover" 
+                                    alt={post.title}
+                                    data-ai-hint="dog worship"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
+                                <div className="space-y-6">
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#E94368]/30 text-[#E94368] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Cultural Deep Dive</Badge>
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Animal Heritage</Badge>
+                                    </div>
+                                    <h1 className="text-4xl md:text-6xl font-headline font-bold tracking-tighter text-white leading-none">{post.title}</h1>
+                                    <p className="text-lg text-[#9AA1C0] leading-relaxed font-medium">
+                                        {post.excerpt}
+                                    </p>
+                                </div>
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <BookOpen className="w-4 h-4 text-[#E8A33D]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#6E7495]">Written by Team Utsavs</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
+                    </Card>
 
-                        <p>In a corner of the world nestled among the Himalayas, the faithful and ancient bond between humans and dogs is celebrated not just with casual affection, but with flowers, food, and profound reverence. This is Kukur Tihar, Nepal's beautiful "Day of the Dogs." It is a day where every dog, from a pampered pet to a humble street stray, is honored as a divine being. This heartwarming festival serves as a powerful reminder of loyalty, companionship, and a spiritual connection that transcends species.</p>
-                        
-                        <h3>What is Tihar? A Festival of Lights and Life</h3>
-                        <p>To understand Kukur Tihar, one must first understand Tihar, the five-day Hindu festival of lights celebrated in Nepal. While it shares some similarities with Diwali in India, Tihar has its own unique and beautiful traditions, with each day dedicated to honoring different beings. This five-day cycle reinforces the interconnectedness of all life:
-                           <ul>
-                                <li><strong>Day 1 - Kaag Tihar:</strong> Worship of crows, believed to be the messengers of Yama, the god of death.</li>
-                                <li><strong>Day 2 - Kukur Tihar:</strong> Worship of dogs, the loyal guardians of the afterlife.</li>
-                                <li><strong>Day 3 - Gai Tihar & Laxmi Puja:</strong> Worship of cows, symbols of prosperity, and the Goddess of Wealth.</li>
-                                <li><strong>Day 4 - Govardhan Puja:</strong> Worship of the ox, a vital partner in agriculture.</li>
-                                <li><strong>Day 5 - Bhai Tika:</strong> A day for brothers and sisters to celebrate their unique bond.</li>
-                           </ul>
-                        This context shows that Kukur Tihar is part of a larger, deeply meaningful celebration of life in all its forms.</p>
+                    <div className="max-w-4xl mx-auto space-y-12">
+                        <article className="prose prose-invert max-w-none text-[#9AA1C0] text-lg leading-relaxed font-medium">
+                            <p className="text-2xl font-serif italic text-white/90 border-l-4 border-[#E94368] pl-8 py-2">
+                                In a corner of the world nestled among the Himalayas, the faithful and ancient bond between humans and dogs is celebrated with profound reverence.
+                            </p>
+                            <p>This is Kukur Tihar, Nepal's beautiful "Day of the Dogs." It is a day where every dog, from a pampered pet to a humble street stray, is honored as a divine being. This heartwarming festival serves as a powerful reminder of loyalty, companionship, and a spiritual connection that transcends species.</p>
+                            
+                            <h3 className="font-headline text-3xl font-bold text-white mt-12 mb-6">What is Tihar? A Festival of Lights and Life</h3>
+                            <p>To understand Kukur Tihar, one must first understand Tihar, the five-day Hindu festival of lights celebrated in Nepal. Each day is dedicated to honoring different beings:
+                               <ul>
+                                    <li><strong>Day 1 - Kaag Tihar:</strong> Worship of crows, believed to be the messengers of Yama.</li>
+                                    <li><strong>Day 2 - Kukur Tihar:</strong> Worship of dogs, the loyal guardians of the afterlife.</li>
+                                    <li><strong>Day 3 - Gai Tihar & Laxmi Puja:</strong> Worship of cows and the Goddess of Wealth.</li>
+                                    <li><strong>Day 4 - Govardhan Puja:</strong> Worship of the ox, a vital partner in agriculture.</li>
+                                    <li><strong>Day 5 - Bhai Tika:</strong> A day for brothers and sisters to celebrate their unique bond.</li>
+                               </ul>
+                            </p>
 
-                        <h3>The Heartwarming Rituals of Kukur Tihar</h3>
-                        <p>On the second day of Tihar, the entire nation turns its attention to its canine friends. The rituals are simple, yet performed with immense love and sincerity.</p>
-                        <ul>
-                            <li><strong>Mala (Flower Garlands):</strong> The first order of the day is to adorn every dog with a beautiful garland of marigold flowers. In Hindu tradition, marigolds are considered auspicious and are often used in worship. Placing a 'mala' on the dog is a mark of respect and dignity, signifying the sacredness of the animal being worshipped.</li>
-                            <li><strong>Tika (Vermillion Mark):</strong> A red tika (a paste made from abir powder, rice, and yogurt) is applied to the dog's forehead. This mark is a powerful blessing and a symbol of their divine role on this special day, wishing them good health and acknowledging them as devotees of the divine.</li>
-                            <li><strong>Delicious Food:</strong> The dogs are then offered a grand feast. This isn't just their regular food; it's a special offering of milk, eggs, meat, or high-quality treats. What makes this festival so incredibly touching is that these rituals are not just for pets. People go out of their way to find and honor stray dogs, ensuring that no dog is left un-worshipped or unfed.</li>
-                        </ul>
-                        
-                        <div className="flex justify-center my-8">
-                           <Image src="https://i.postimg.cc/tTwx8B4m/kukurtihar.webp" alt="A dog with a marigold garland and tika" width={500} height={350} className="rounded-lg shadow-lg" data-ai-hint="dog with garland"/>
+                            <h3 className="font-headline text-3xl font-bold text-white mt-12 mb-6">The Heartwarming Rituals of Kukur Tihar</h3>
+                            <p>On the second day of Tihar, the entire nation turns its attention to its canine friends. The rituals are performed with immense love and sincerity.</p>
+                            <ul>
+                                <li><strong>Mala (Flower Garlands):</strong> Adorning every dog with a beautiful garland of marigold flowers, a mark of respect and dignity.</li>
+                                <li><strong>Tika (Vermillion Mark):</strong> A red tika applied to the dog's forehead, a powerful blessing acknowledging their divine role.</li>
+                                <li><strong>Delicious Food:</strong> Offering a grand feast of milk, eggs, meat, or high-quality treats to pets and strays alike.</li>
+                            </ul>
+                            
+                            <div className="flex justify-center my-12">
+                               <Image src="https://i.postimg.cc/tTwx8B4m/kukurtihar.webp" alt="A dog with a marigold garland and tika" width={600} height={400} className="rounded-2xl shadow-xl" data-ai-hint="dog with garland"/>
+                            </div>
+
+                            <h3 className="font-headline text-3xl font-bold text-white mt-12 mb-6">Mythology and Meaning: The Guardian of the Afterlife</h3>
+                            <p>The reverence for dogs in Hindu mythology is profound. They are considered the messengers of Lord Yama, the god of death. In the epic Mahabharata, a dog faithfully follows prince Yudhishthira on his final journey to heaven. When told the dog cannot enter, Yudhishthira refuses paradise without his loyal companion. At that moment, the dog reveals itself to be the god Yama, testing the prince's righteousness.</p>
+
+                            <blockquote className="bg-white/5 border-white/10 p-8 rounded-2xl italic font-serif text-white/90">
+                                <p>Kukur Tihar is more than just a religious ritual; it is a universal lesson in compassion, a reminder that our world is richer when we treat all living beings with dignity.</p>
+                            </blockquote>
+                        </article>
+
+                        <div className="pt-12 border-t border-white/5">
+                            <ShareButtons title={post.title} />
+                            <RelatedContent items={relatedContent} />
                         </div>
-
-                        <h3>Mythology and Meaning: The Guardian of the Afterlife</h3>
-                        <p>The reverence for dogs in Hindu mythology is profound. They are considered the messengers of Lord Yama, the god of death, and are believed to guard the gates to the afterlife. In the epic Mahabharata, a dog faithfully follows the Pandava prince Yudhishthira on his final journey to heaven. When Yudhishthira reaches the gates of heaven, he is told he may enter, but the dog cannot. Yudhishthira refuses to enter paradise without his loyal companion, choosing the dog over heavenly reward. At that moment, the dog reveals itself to be the god Yama in disguise, testing Yudhishthira's righteousness. By honoring dogs on Kukur Tihar, people believe they are pleasing Yama, ensuring a safe passage for the souls of the deceased. More than that, the festival is a celebration of the qualities dogs embody: loyalty, selflessness, and unconditional love. It’s a day for humans to express their gratitude for this pure and unwavering companionship.</p>
-
-                        <h3>A Global Symbol of Compassion</h3>
-                        <p>In recent years, Kukur Tihar has captured the hearts of people worldwide. Its beautiful imagery often goes viral on social media, sparking a global conversation about animal welfare. In a world where stray animals are often neglected or mistreated, this festival stands as a powerful counter-narrative. It has been adopted by aniampl shelters and welfare organizations outside of Nepal as a day to promote adoption and responsible pet ownership, beautifully blending an ancient tradition with modern compassion.</p>
-                        
-                        <blockquote>
-                            <p>Kukur Tihar is more than just a religious ritual; it is a universal lesson in compassion, a reminder that our world is richer and more beautiful when we treat all living beings with dignity and love.</p>
-                        </blockquote>
-
-                        <p>The festival teaches a simple but profound truth: the bond of love and loyalty is sacred, and every creature, big or small, deserves our respect and gratitude. It's a day that truly celebrates the best friend a human can have.</p>
-
-                    </article>
-                    <ShareButtons title={post.title} />
-                    <RelatedContent items={relatedContent} />
-                </CardContent>
-            </Card>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }
