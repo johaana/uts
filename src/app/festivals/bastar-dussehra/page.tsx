@@ -14,6 +14,13 @@ import { Button } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: "Bastar Dussehra: The World's Longest Festival | Utsavs",
   description: "Discover the unique 75-day celebration of Bastar Dussehra. Learn about the tribal traditions and the worship of Goddess Danteshwari.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/wMVZW9fk/dussehra.jpg', width: 1200, height: 800, alt: 'Bastar Dussehra' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/wMVZW9fk/dussehra.jpg'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [

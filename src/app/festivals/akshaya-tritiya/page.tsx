@@ -14,6 +14,13 @@ import { Button } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: "Akshaya Tritiya: The Day of Eternal Fortune | Utsavs",
   description: "Explore the cultural and spiritual significance of Akshaya Tritiya. Learn about the day of non-diminishing prosperity and traditions of charity and gold.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/Rh92QWRF/dhanteras1.webp', width: 1200, height: 800, alt: 'Akshaya Tritiya' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/Rh92QWRF/dhanteras1.webp'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [

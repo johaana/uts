@@ -14,6 +14,13 @@ import { Button } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: "Boryeong Mud Festival: The World's Messiest Party | Utsavs",
   description: "Get messy with the Boryeong Mud Festival in South Korea. Learn about the mineral-rich mud, the beach parties, and the closing fireworks.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/N0MM9Q6G/boryeong.avif', width: 1200, height: 800, alt: 'Boryeong Mud Festival' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/N0MM9Q6G/boryeong.avif'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [

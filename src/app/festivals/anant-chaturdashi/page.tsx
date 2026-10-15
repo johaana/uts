@@ -14,6 +14,13 @@ import { Button } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: "Anant Chaturdashi: The Grand Farewell | Utsavs",
   description: "Learn about Anant Chaturdashi, the final day of Ganesh Chaturthi and the worship of Lord Vishnu in his eternal form.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/RVSjWnhp/anant-chaturdashi.jpg', width: 1200, height: 800, alt: 'Anant Chaturdashi' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/RVSjWnhp/anant-chaturdashi.jpg'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [

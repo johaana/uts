@@ -12,6 +12,13 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: "Bhagoria: India's Unique Matchmaking Festival | Utsavs",
   description: "Discover the unique matchmaking festival of the Bhil and Bhilala tribes. A vibrant celebration of choice and courtship in Madhya Pradesh.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/zvW3zpnn/Bhagoria.jpg', width: 1200, height: 800, alt: 'Bhagoria Festival' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/zvW3zpnn/Bhagoria.jpg'],
+  }
 };
 
 export default function BhagoriaPage() {

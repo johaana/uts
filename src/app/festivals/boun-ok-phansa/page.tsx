@@ -12,6 +12,13 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: "Boun Ok Phansa: Laos' Festival of Lights | Utsavs",
   description: "Celebrate the end of Buddhist Lent with Boun Ok Phansa. Explore the magical fire boat processions and the spirit of renewal in Laos.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/RF8nJzLN/Boun-Ok-Phansa-Festival-of-Lights.jpg', width: 1200, height: 800, alt: 'Boun Ok Phansa' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/RF8nJzLN/Boun-Ok-Phansa-Festival-of-Lights.jpg'],
+  }
 };
 
 export default function BounOkPhansaPage() {

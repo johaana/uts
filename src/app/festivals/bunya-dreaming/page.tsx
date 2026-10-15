@@ -12,6 +12,13 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: "Bunya Dreaming: A Celebration of First Peoples' Culture | Utsavs",
   description: "Discover Bunya Dreaming, the traditional gathering of Aboriginal groups in Australia. Learn about the sacred Bunya tree and Indigenous heritage.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/RVkPkNyb/The-Bunya-Dreaming-Festival-Australia-1.png', width: 1200, height: 800, alt: 'Bunya Dreaming' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/RVkPkNyb/The-Bunya-Dreaming-Festival-Australia-1.png'],
+  }
 };
 
 export default function BunyaDreamingPage() {

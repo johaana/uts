@@ -14,6 +14,13 @@ import { Button } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: "Bihu: The Rhythmic Pulse of Assam | Utsavs",
   description: "Experience the vibrant spirit of Bihu, Assam's most important festival. Learn about Rongali, Kati, and Magh Bihu cycles.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/k5GJKp5Z/vaisakhi.webp', width: 1200, height: 800, alt: 'Bihu Dance' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/k5GJKp5Z/vaisakhi.webp'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [

@@ -14,6 +14,13 @@ import { Button } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: "Ashadhi Ekadashi: The Great Pilgrimage of Devotion | Utsavs",
   description: "Explore the cultural and spiritual significance of Ashadhi Ekadashi and the great Pandharpur Wari pilgrimage.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/WpCxTcdd/ashadhi-ekadashi.jpg', width: 1200, height: 800, alt: 'Ashadhi Ekadashi' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/WpCxTcdd/ashadhi-ekadashi.jpg'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [

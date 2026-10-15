@@ -14,6 +14,13 @@ import { Button } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: "Arattupuzha Pooram: The Assembly of Gods | Utsavs",
   description: "Experience the oldest and most magnificent temple festival in Kerala. Learn about the divine assembly of 108 deities at Arattupuzha.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/sx9mBPzh/arattupuzha-pooram.webp', width: 1200, height: 800, alt: 'Arattupuzha Pooram' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/sx9mBPzh/arattupuzha-pooram.webp'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [
