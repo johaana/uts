@@ -21,6 +21,13 @@ const post = {
 export const metadata: Metadata = {
   title: `${post.title} | Utsavs`,
   description: post.excerpt,
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/YqXk9YD2/eco-ganesh-1.jpg', width: 1200, height: 800, alt: 'Eco-Friendly Ganesha' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/YqXk9YD2/eco-ganesh-1.jpg'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [

@@ -21,6 +21,13 @@ const post = {
 export const metadata: Metadata = {
   title: `${post.title} | Utsavs`,
   description: post.excerpt,
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/9MXxXQhY/Raksha-Bandhan.jpg', width: 1200, height: 800, alt: 'Raksha Bandhan' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/9MXxXQhY/Raksha-Bandhan.jpg'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [

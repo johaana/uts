@@ -19,6 +19,13 @@ const post = {
 export const metadata: Metadata = {
   title: `${post.title} | Utsavs`,
   description: post.excerpt,
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/GhWjwdnN/Navratri.jpg', width: 1200, height: 800, alt: '9 Avatars of Durga' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/GhWjwdnN/Navratri.jpg'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [
