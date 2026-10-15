@@ -1,116 +1,101 @@
+import type { Metadata } from 'next';
+import { MakarSankrantiPageContent } from "./MakarSankrantiPageContent";
+import { Card } from '@/components/ui/card';
+import { ShareButtons } from '@/components/ShareButtons';
+import { RelatedContent, RelatedItem } from "@/components/RelatedContent";
+import { ShieldCheck, ArrowRight } from 'lucide-react';
+import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
+import Image from 'next/image';
+import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { CheckCircle, BookOpen, Utensils, Sparkles, MessageSquareQuote } from "lucide-react";
-import Link from "next/link";
-import Image from "next/image";
-import { ShareButtons } from "@/components/ShareButtons";
+export const metadata: Metadata = {
+  title: "Makar Sankranti: The Sun's Journey Northward | Utsavs",
+  description: "Explore the traditions of Makar Sankranti, from kite flying to harvest feasts. Learn about the solar transition and the Pan-Indian harvest spirit.",
+};
 
-const recipes = [
-    { name: "Tilgul", link: "/recipes/tilgul" },
-    { name: "Puran Poli", link: "/recipes/puran-poli" },
-    { name: "Khichdi", link: "/recipes/khichdi" },
-]
+const relatedContent: RelatedItem[] = [
+    {
+        slug: "pongal",
+        title: "Pongal",
+        image: "https://i.postimg.cc/bvmpScwr/pongal.jpg",
+        type: "Festival",
+        link: "/festivals/pongal",
+        hint: "pongal dish"
+    },
+    {
+        slug: "lohri",
+        title: "Lohri",
+        image: "https://i.postimg.cc/MGgSRZNM/lohri-1.webp",
+        type: "Festival",
+        link: "/festivals/lohri",
+        hint: "lohri bonfire"
+    }
+];
 
 export default function MakarSankrantiPage() {
     return (
-        <div className="bg-background">
-            <section className="relative h-[50vh] flex items-center justify-center bg-primary/10">
-                 <Image src="https://i.postimg.cc/gJrdvSxD/makar-sankranti.jpg" alt="Makar Sankranti kites" layout="fill" objectFit="cover" className="absolute inset-0 z-0 opacity-30" data-ai-hint="kites festival" />
-                <div className="relative text-center text-primary-foreground">
-                    <h1 className="font-headline text-5xl md:text-7xl font-bold text-primary shadow-lg">Makar Sankranti</h1>
-                    <p className="text-xl md:text-2xl mt-4 text-primary/90 shadow-md">The Sun's Journey Northward</p>
-                </div>
-            </section>
-            
-            <div className="container mx-auto px-4 py-12 -mt-24">
-                <Card className="mb-12">
-                    <CardContent className="p-6 md:p-10">
-                        <Tabs defaultValue="overview">
-                            <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 mb-6 h-auto">
-                                <TabsTrigger value="overview" className="py-2"><BookOpen className="w-4 h-4 mr-2" />Overview</TabsTrigger>
-                                <TabsTrigger value="traditions" className="py-2"><Sparkles className="w-4 h-4 mr-2" />Traditions</TabsTrigger>
-                                <TabsTrigger value="recipes" className="py-2"><Utensils className="w-4 h-4 mr-2" />Recipes</TabsTrigger>
-                                <TabsTrigger value="chants" className="py-2"><MessageSquareQuote className="w-4 h-4 mr-2" />Chants</TabsTrigger>
-                            </TabsList>
-
-                            <TabsContent value="overview">
-                                <h2 className="font-headline text-3xl font-bold mb-4">A Pan-Indian Harvest Celebration</h2>
-                                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                     <p>Makar Sankranti is one of the few ancient Indian festivals observed according to solar cycles, marking the sun's celestial journey into the zodiac sign of Makara (Capricorn). This transition, known as Uttarayana, is deeply significant as it heralds the end of the harsh winter and the beginning of longer, warmer days, symbolizing a period of enlightenment, peace, and prosperity. It's a festival dedicated to the Sun God, Surya, an expression of gratitude for the life-giving energy that sustains all of creation.</p>
-                                    <p>The festival is a beautiful tapestry of diverse traditions across India. It is celebrated as **Pongal** in Tamil Nadu, a four-day harvest festival. In Punjab, it's observed as **Lohri**, with bonfires and folk songs. Assam celebrates it as **Magh Bihu**, with community feasts and traditional games. The Ganga Sagar Mela in West Bengal, one of the largest religious gatherings in India, also culminates on this day. A common thread across all celebrations is the preparation of special sweets made from sesame (til) and jaggery (gud). Sharing these sweets is often accompanied by the saying, "Tilgul ghya, goad goad bola," which means, "Accept this til-gud and speak sweet words," a beautiful message of forgiveness and goodwill.</p>
-                                </div>
-                            </TabsContent>
-                            
-                            <TabsContent value="traditions">
-                                <h2 className="font-headline text-3xl font-bold mb-4">How to Celebrate Makar Sankranti</h2>
-                                <ul className="space-y-4 pl-4">
-                                    <li className="flex items-start">
-                                        <CheckCircle className="w-6 h-6 mr-3 mt-1 text-primary shrink-0"/>
-                                        <div>
-                                            <h4 className="font-bold">Kite Flying</h4>
-                                            <p className="text-foreground/80">In many parts of India, especially Gujarat, the sky is filled with colorful kites as people of all ages participate in kite-flying competitions.</p>
-                                        </div>
-                                    </li>
-                                    <li className="flex items-start">
-                                        <CheckCircle className="w-6 h-6 mr-3 mt-1 text-primary shrink-0"/>
-                                        <div>
-                                            <h4 className="font-bold">Holy Dips</h4>
-                                            <p className="text-foreground/80">Taking a dip in holy rivers like the Ganga is considered auspicious, believed to wash away sins.</p>
-                                        </div>
-                                    </li>
-                                    <li className="flex items-start">
-                                        <CheckCircle className="w-6 h-6 mr-3 mt-1 text-primary shrink-0"/>
-                                        <div>
-                                            <h4 className="font-bold">Bonfires and Feasting</h4>
-                                            <p className="text-foreground/80">Bonfires are lit in the evening, and people gather to sing, dance, and enjoy special sweets made from sesame (til) and jaggery (gud).</p>
-                                        </div>
-                                    </li>
-                                </ul>
-                            </TabsContent>
-
-                            <TabsContent value="recipes">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Harvest Delicacies</h2>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                                    {recipes.map(recipe => (
-                                        <Link href={recipe.link || "#"} key={recipe.name}>
-                                            <Card className="overflow-hidden h-full hover:shadow-xl transition-shadow duration-300">
-                                                <CardContent className="p-4">
-                                                    <h3 className="font-headline text-xl font-bold text-center text-primary h-14 flex items-center justify-center">{recipe.name}</h3>
-                                                </CardContent>
-                                            </Card>
-                                        </Link>
-                                    ))}
-                                </div>
-                            </TabsContent>
-
-                             <TabsContent value="chants">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Prayers to the Sun God</h2>
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="py-12 md:py-20">
+                <div className="container mx-auto px-6 max-w-6xl space-y-16">
+                    
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src="https://i.postimg.cc/gJrdvSxD/makar-sankranti.jpg" 
+                                    fill 
+                                    className="object-cover" 
+                                    alt="Makar Sankranti"
+                                    data-ai-hint="kites festival"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
                                 <div className="space-y-6">
-                                    <Card>
-                                        <CardHeader>
-                                            <CardTitle>Gayatri Mantra</CardTitle>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <p className="text-lg font-serif italic">"Om Bhuur Bhuvah Svah, Tat-savitur Varennyam, Bhargo Devasya Dhiimahi, Dhiyo Yo Nah Pracodayaat."</p>
-                                            <p className="mt-2 text-foreground/80">**Translation:** "We meditate on the glory of the Creator; Who has created the Universe; Who is worthy of Worship; Who is the embodiment of Knowledge and Light; Who is the remover of all Sin and Ignorance; May He enlighten our Intellect." The Gayatri Mantra, a sacred hymn from the Vedas, is often chanted to honor the Sun God (Savitur) and seek his blessings for wisdom and enlightenment.</p>
-                                        </CardContent>
-                                    </Card>
-                                     <Card>
-                                        <CardHeader>
-                                            <CardTitle>Surya Namaskar Chants</CardTitle>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <p className="text-foreground/80">The sequence of 12 yoga poses known as Surya Namaskar (Sun Salutation) is often accompanied by the chanting of 12 different mantras, each praising a different aspect of the Sun God, like "Om Mitraya Namah" (Salutations to the friend of all) and "Om Ravaye Namah" (Salutations to the shining one).</p>
-                                        </CardContent>
-                                    </Card>
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Harvest Festival</Badge>
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Solar Transition</Badge>
+                                    </div>
+                                    <h1 className="text-5xl md:text-8xl font-headline font-bold tracking-tighter text-white leading-none">Makar <br /> Sankranti</h1>
+                                    <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium">
+                                        The Sun's Journey Northward. A pan-Indian celebration of the winter harvest and the arrival of warmer days.
+                                    </p>
                                 </div>
-                            </TabsContent>
-                        </Tabs>
-                        <ShareButtons title="Makar Sankranti" />
-                    </CardContent>
-                </Card>
-            </div>
+                                
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <ShieldCheck className="w-5 h-5 text-[#4FD1C5]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4FD1C5]">Verified Records</span>
+                                    </div>
+                                    <Link href="/date-intelligence">
+                                        <Button variant="ghost" className="text-white uppercase font-bold text-[10px] tracking-widest hover:bg-white/5">
+                                            Check Live Date <ArrowRight className="ml-2 w-4 h-4" />
+                                        </Button>
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </Card>
+
+                    <div className="grid md:grid-cols-12 gap-12 items-start">
+                        <aside className="hidden md:block md:col-span-4 lg:col-span-3">
+                            <div className="sticky top-28">
+                                <MakarSankrantiPageContent />
+                            </div>
+                        </aside>
+                        <main className="md:col-span-8 lg:col-span-9">
+                            <MakarSankrantiPageContent isContent={true} />
+                            <ShareButtons title="Makar Sankranti: The Sun's Journey Northward" />
+                            <RelatedContent items={relatedContent} />
+                        </main>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }

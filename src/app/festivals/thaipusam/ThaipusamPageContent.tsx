@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,13 +12,13 @@ const pageContent = [
         title: "The Story",
         icon: BookOpen,
         content: (
-            <>
-                <h2 className="font-headline text-3xl font-bold mb-4">The God Who Demands a Pound of Flesh</h2>
-                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                    <p>Deep within the heart of Tamil culture lies a festival of such intense faith and physical devotion that it captivates and astounds onlookers from around the world. This is Thaipusam, a vibrant and powerful day dedicated to Lord Murugan, the Hindu god of war, victory, and wisdom. The festival commemorates a divine gift: the moment the goddess Parvati bestowed upon her son Murugan an invincible spear, the 'Vel', to vanquish the formidable demon Soorapadman. This story of divine power and righteousness is the spiritual bedrock of Thaipusam.</p>
-                    <p>The festival is more than just a mythological reenactment. It is a deeply personal journey of penance and thanksgiving. For weeks, devotees cleanse their souls, observing strict fasts and maintaining a state of spiritual purity. They prepare to offer their very bodies as a testament to their faith, a living, breathing prayer for answered vows, for healing, and for spiritual liberation. It is a spectacle of endurance where the lines between the physical and spiritual worlds seem to blur, and the power of human faith is made breathtakingly visible. You can read more about such intense celebrations in our blog, <Link href="/blog/extreme-festivals-of-the-world" className="text-accent hover:underline">Gods, Guts, and Glory: A Journey into the World's Most Extreme Festivals</Link>.</p>
+            <section className="space-y-8">
+                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">The God of Victory</h2>
+                <div className="space-y-6 text-[#9AA1C0] prose max-w-none text-lg leading-relaxed font-medium">
+                    <p>Thaipusam is a vibrant and powerful day dedicated to Lord Murugan, the Hindu god of war, victory, and wisdom. The festival commemorates the divine gift of the 'Vel' (spear) bestowed by Goddess Parvati to vanquish evil.</p>
+                    <p>The festival is more than just a mythological reenactment. It is a deeply personal journey of penance and thanksgiving, where the power of human faith is made breathtakingly visible.</p>
                 </div>
-            </>
+            </section>
         )
     },
     {
@@ -27,13 +26,12 @@ const pageContent = [
         title: "The Ritual",
         icon: Sparkles,
         content: (
-            <>
-                <h2 className="font-headline text-3xl font-bold mb-4">The Kavadi Aattam: A Dance of Burden</h2>
-                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                   <p>The central ritual of Thaipusam is the 'Kavadi Aattam' or 'Burden Dance'. This is where faith takes physical form. Devotees carry a 'kavadi'—a physical burden—on a long pilgrimage to a Murugan temple. In its simplest form, this is a pot of milk or a wooden arch decorated with peacock feathers. But for many, the burden is far more extreme.</p>
-                   <p>In a stunning display of devotion, many participants pierce their skin, cheeks, and tongues with silver skewers and hooks. They attach heavy, ornate structures to their bodies, pulling them for miles. It is believed that their deep meditative state, a trance of pure devotion, protects them from pain and leaves no scars. To the rhythmic, hypnotic beat of drums and the fervent chanting of "Vel! Vel!", these devotees move in a procession, their physical sacrifice a powerful, outward expression of an inner spiritual transformation. It's a raw, visceral, and unforgettable testament to the depths of human belief.</p>
+            <section className="space-y-8">
+                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">The Kavadi Aattam</h2>
+                <div className="space-y-6 text-[#9AA1C0] prose max-w-none text-lg leading-relaxed font-medium">
+                   <p>The central ritual is the 'Kavadi Aattam' or 'Burden Dance'. Devotees carry a physical burden on a pilgrimage, often piercing their skin with silver skewers in a stunning trance-like display of devotion and physical sacrifice.</p>
                 </div>
-            </>
+            </section>
         )
     },
     {
@@ -41,59 +39,49 @@ const pageContent = [
         title: "The Meaning",
         icon: MessageSquareQuote,
         content: (
-            <>
-                <h2 className="font-headline text-3xl font-bold mb-4">Mortifying the Flesh, Freeing the Soul</h2>
-                <div className="space-y-6">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Why Endure Such Pain?</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-foreground/80">To an outsider, the rituals of Thaipusam may seem shocking. But for the devotee, it is a profound act of purification. The physical pain is a way to "mortify the flesh," to subdue the ego and worldly desires, thereby cleansing the soul. By enduring this self-imposed trial, they believe they earn the grace of Lord Murugan, who will forgive their sins and grant their heartfelt prayers. It is a powerful reminder that sometimes, the path to spiritual liberation is through the crucible of physical sacrifice, a journey where faith conquers all fear and pain.</p>
-                        </CardContent>
-                    </Card>
+            <section className="space-y-12">
+                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">Sacrifice & Purification</h2>
+                <Card className="bg-white/5 border-white/10 p-10 rounded-[32px]">
+                    <CardHeader className="p-0 mb-6">
+                        <CardTitle className="text-3xl font-bold text-[#E8A33D]">Faith over Pain</CardTitle>
+                        <p className="text-[10px] text-[#6E7495] uppercase tracking-widest font-bold">SPIRITUAL ASCENT</p>
+                    </CardHeader>
+                    <CardContent className="p-0 text-[#9AA1C0] text-lg font-medium leading-relaxed">
+                        <p>To the devotee, the physical pain is a way to "mortify the flesh," to submerge the ego and cleanse the soul. It is a powerful reminder that faith can conquer all physical fear and pain.</p>
+                    </CardContent>
+                </Card>
+                 <div className="not-prose my-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <ProductCard product={products.indianArtVillaThali} />
+                    <ProductCard product={products.signamioDhoopStand} />
+                    <ProductCard product={products.sandalwoodHavanCups} />
                 </div>
-                 <div className="not-prose my-10 bg-secondary/30 p-6 rounded-lg">
-                    <h3 className="font-headline text-2xl font-bold mb-4 text-center text-primary">Items for Puja (Shop on Amazon)</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                        <ProductCard product={products.indianArtVillaThali} />
-                        <ProductCard product={products.signamioDhoopStand} />
-                        <ProductCard product={products.sandalwoodHavanCups} />
-                    </div>
-                </div>
-            </>
+            </section>
         )
     }
 ];
 
 export function ThaipusamPageContent({ isContent = false }: { isContent?: boolean }) {
-    const pageSections = pageContent.map(item => ({
-        id: item.id,
-        title: item.title,
-        icon: item.icon,
-    }));
-    
     if (isContent) {
         return (
-             <article className="space-y-12">
+             <div className="space-y-24">
                 {pageContent.map((section) => (
-                    <section key={section.id} id={section.id} className="scroll-mt-20">
+                    <div key={section.id} id={section.id} className="scroll-mt-24">
                         {section.content}
-                    </section>
+                    </div>
                 ))}
-            </article>
-        )
+            </div>
+        );
     }
 
     return (
-        <div className="p-4 border-l-4 border-primary bg-primary/5 rounded-r-lg">
-            <h2 className="font-headline text-2xl font-bold mb-4">In This Article</h2>
-            <ul className="space-y-2">
-                {pageSections.map(section => (
+        <div className="p-8 border-l-4 border-[#E8A33D] bg-[#E8A33D]/5 rounded-r-[32px] text-left">
+            <h2 className="font-headline text-2xl font-bold mb-8 text-white">In This Article</h2>
+            <ul className="space-y-6">
+                {pageContent.map(section => (
                     <li key={section.id}>
-                        <a href={`#${section.id}`} className="flex items-center gap-3 text-foreground/80 hover:text-primary transition-colors">
-                            <section.icon className="w-5 h-5 text-accent" />
-                            <span className="font-semibold">{section.title}</span>
+                        <a href={`#${section.id}`} className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                            <section.icon className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                            <span className="font-bold uppercase tracking-widest text-[10px]">{section.title}</span>
                         </a>
                     </li>
                 ))}

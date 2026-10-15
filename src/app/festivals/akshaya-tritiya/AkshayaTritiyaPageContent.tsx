@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,13 +12,13 @@ const pageContent = [
         title: "Overview",
         icon: BookOpen,
         content: (
-            <>
-                <h2 className="font-headline text-3xl font-bold mb-4">The Promise of Never-Diminishing Prosperity</h2>
-                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                    <p>Akshaya Tritiya, celebrated on the third lunar day of the bright half of the Vaishakha month, is revered as one of the most auspicious and powerful days in the Hindu calendar. The very name of the festival holds its promise: 'Akshaya' in Sanskrit means 'never diminishing', 'imperishable', or 'eternal'. The day is believed to be imbued with a unique divine energy that ensures that any venture started, any investment made, or any act of charity performed on this day will be blessed with everlasting prosperity and success. It is a day that is free from all malefic effects, a perfect celestial alignment for new beginnings.</p>
-                    <p>The day is incredibly rich with mythological significance, woven with tales of divine boons and auspicious events. It is celebrated as the birthday of Lord Parashurama, the sixth powerful incarnation of Lord Vishnu. It is also believed to be the day when the Treta Yuga, the second of the four great epochs in Hindu cosmology, began. It was on Akshaya Tritiya that the sacred river Ganga descended to Earth from the heavens. A particularly famous tale associated with this day is that of Lord Krishna and his impoverished childhood friend, Sudama. On this very day, Sudama visited Krishna with a humble gift of puffed rice, the only thing he had to offer. In return for this simple act of devotion, Krishna blessed him with immense and inexhaustible wealth. This story powerfully reinforces the core belief of Akshaya Tritiya: that acts of devotion and charity, no matter how small, yield manifold and unending rewards.</p>
+            <section className="space-y-8">
+                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">The Promise of Prosperity</h2>
+                <div className="space-y-6 text-[#9AA1C0] prose max-w-none text-lg leading-relaxed font-medium">
+                    <p>Akshaya Tritiya is revered as one of the most auspicious and powerful days in the Hindu calendar. The very name of the festival holds its promise: 'Akshaya' in Sanskrit means 'never diminishing', 'imperishable', or 'eternal'.</p>
+                    <p>The day is believed to be imbued with a unique divine energy that ensures that any venture started, any investment made, or any act of charity performed on this day will be blessed with everlasting prosperity and success. It is a day that is free from all malefic effects, a perfect celestial alignment for new beginnings.</p>
                 </div>
-            </>
+            </section>
         )
     },
     {
@@ -28,19 +26,16 @@ const pageContent = [
         title: "Traditions",
         icon: Sparkles,
         content: (
-            <>
-                <h2 className="font-headline text-3xl font-bold mb-4">How to Observe Akshaya Tritiya</h2>
-                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                    <p>One of the most popular traditions is buying gold, as it is believed to symbolize wealth and is thought to never diminish if purchased on this day. The day is also considered perfect for starting new businesses, construction projects, or any significant new beginning. Giving to charity is a key ritual, as it is believed that 'daan' (donations) made on this day brings inexhaustible merit.</p>
+            <section className="space-y-10">
+                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">How to Observe the Day</h2>
+                <div className="space-y-6 text-[#9AA1C0] prose max-w-none text-lg leading-relaxed font-medium">
+                    <p>One of the most popular traditions is buying gold, as it is believed to symbolize wealth and is thought to never diminish if purchased on this day. The day is also considered perfect for starting new businesses or construction projects.</p>
                 </div>
-                 <div className="not-prose my-10 bg-secondary/30 p-6 rounded-lg">
-                    <h3 className="font-headline text-2xl font-bold mb-4 text-center text-primary">Auspicious Purchases (Shop on Amazon)</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-md mx-auto">
-                        <ProductCard product={products.solimoThali} />
-                        <ProductCard product={products.bengalenThali6Inch} />
-                    </div>
+                 <div className="not-prose my-10 grid grid-cols-1 sm:grid-cols-2 gap-8 max-w-4xl">
+                    <ProductCard product={products.solimoThali} />
+                    <ProductCard product={products.bengalenThali6Inch} />
                 </div>
-            </>
+            </section>
         )
     },
     {
@@ -48,26 +43,26 @@ const pageContent = [
         title: "Foods",
         icon: Utensils,
         content: (
-            <>
-                <h2 className="font-headline text-3xl font-bold mb-4">Auspicious Foods</h2>
-                <p className="mb-6 text-foreground/80 prose max-w-none">Foods prepared on Akshaya Tritiya are typically simple, sattvic (pure), and often yellow or white in color, symbolizing prosperity and purity. Sweet Pongal and Payasam are popular choices.</p>
+            <section className="space-y-8">
+                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">Auspicious Flavors</h2>
+                <p className="text-[#9AA1C0] text-lg font-medium">Foods prepared on Akshaya Tritiya are typically simple, pure, and often yellow or white in color, symbolizing prosperity.</p>
                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-6">
                    <Link href="/recipes/sakkarai-pongal">
-                        <Card className="overflow-hidden h-full hover:shadow-xl transition-shadow duration-300">
-                            <CardContent className="p-4">
-                                <h3 className="font-headline text-xl font-bold text-center text-primary h-14 flex items-center justify-center">Sweet Pongal</h3>
+                        <Card className="bg-[#171D3A] border-white/5 hover:border-[#E8A33D]/40 transition-all shadow-lg">
+                            <CardContent className="p-10 flex items-center justify-center min-h-[120px]">
+                                <h3 className="font-headline text-xl font-bold text-center text-white">Sweet Pongal</h3>
                             </CardContent>
                         </Card>
                     </Link>
                     <Link href="/recipes/payasam">
-                        <Card className="overflow-hidden h-full hover:shadow-xl transition-shadow duration-300">
-                            <CardContent className="p-4">
-                                <h3 className="font-headline text-xl font-bold text-center text-primary h-14 flex items-center justify-center">Payasam</h3>
+                        <Card className="bg-[#171D3A] border-white/5 hover:border-[#E8A33D]/40 transition-all shadow-lg">
+                            <CardContent className="p-10 flex items-center justify-center min-h-[120px]">
+                                <h3 className="font-headline text-xl font-bold text-center text-white">Payasam</h3>
                             </CardContent>
                         </Card>
                     </Link>
                 </div>
-            </>
+            </section>
         )
     },
     {
@@ -75,52 +70,45 @@ const pageContent = [
         title: "Chants",
         icon: MessageSquareQuote,
         content: (
-            <>
-                <h2 className="font-headline text-3xl font-bold mb-4">Mantras for Prosperity</h2>
-                <div className="space-y-6">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Lakshmi Mantra</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-lg font-serif italic">"Om Shreem Hreem Shreem Kamale Kamalalaye Praseed Praseed, Om Shreem Hreem Shreem Mahalakshmaye Namah"</p>
-                            <p className="mt-2 text-foreground/80">Chanting mantras dedicated to Goddess Lakshmi, the goddess of wealth, is a common practice to invite prosperity into the home.</p>
-                        </CardContent>
-                    </Card>
-                </div>
-            </>
+            <section className="space-y-8">
+                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">Mantras</h2>
+                <Card className="bg-white/5 border-white/10 p-10 rounded-[32px]">
+                    <CardHeader className="p-0 mb-6">
+                        <CardTitle className="text-3xl font-bold text-[#E8A33D]">Lakshmi Mantra</CardTitle>
+                        <p className="text-[10px] text-[#6E7495] uppercase tracking-widest font-bold">INVOKING ABUNDANCE</p>
+                    </CardHeader>
+                    <CardContent className="p-0">
+                        <p className="text-xl font-serif italic text-white/90 leading-relaxed">"Om Shreem Hreem Shreem Kamale Kamalalaye Praseed Praseed, Om Shreem Hreem Shreem Mahalakshmaye Namah"</p>
+                        <p className="mt-6 text-[#9AA1C0] text-lg leading-relaxed font-medium">Chanting mantras dedicated to Goddess Lakshmi is a common practice to invite prosperity into the home.</p>
+                    </CardContent>
+                </Card>
+            </section>
         )
     }
 ];
 
 export function AkshayaTritiyaPageContent({ isContent = false }: { isContent?: boolean }) {
-    const pageSections = pageContent.map(item => ({
-        id: item.id,
-        title: item.title,
-        icon: item.icon,
-    }));
-
     if (isContent) {
         return (
-             <article className="space-y-12">
+             <div className="space-y-24">
                 {pageContent.map((section) => (
-                    <section key={section.id} id={section.id} className="scroll-mt-20">
+                    <div key={section.id} id={section.id} className="scroll-mt-24">
                         {section.content}
-                    </section>
+                    </div>
                 ))}
-            </article>
-        )
+            </div>
+        );
     }
 
     return (
-        <div className="p-4 border-l-4 border-primary bg-primary/5 rounded-r-lg">
-            <h2 className="font-headline text-2xl font-bold mb-4">In This Article</h2>
-            <ul className="space-y-2">
-                {pageSections.map(section => (
+        <div className="p-8 border-l-4 border-[#E8A33D] bg-[#E8A33D]/5 rounded-r-[32px] text-left">
+            <h2 className="font-headline text-2xl font-bold mb-8 text-white">In This Article</h2>
+            <ul className="space-y-6">
+                {pageContent.map(section => (
                     <li key={section.id}>
-                        <a href={`#${section.id}`} className="flex items-center gap-3 text-foreground/80 hover:text-primary transition-colors">
-                            <section.icon className="w-5 h-5 text-accent" />
-                            <span className="font-semibold">{section.title}</span>
+                        <a href={`#${section.id}`} className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                            <section.icon className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                            <span className="font-bold uppercase tracking-widest text-[10px]">{section.title}</span>
                         </a>
                     </li>
                 ))}

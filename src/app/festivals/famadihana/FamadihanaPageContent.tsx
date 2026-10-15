@@ -1,9 +1,7 @@
-
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BookOpen, Sparkles, MessageSquareQuote } from "lucide-react";
-import Image from "next/image";
 
 const pageContent = [
     {
@@ -11,13 +9,13 @@ const pageContent = [
         title: "The Story",
         icon: BookOpen,
         content: (
-            <>
-                <h2 className="font-headline text-3xl font-bold mb-4">A Celebration of Kinship</h2>
-                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                    <p>Famadihana, or 'the turning of the bones', is a unique and deeply intimate funerary tradition of the Malagasy people in Madagascar. Unlike the somber mood of Western funerals, Famadihana is a joyous celebration, a time for the living to reconnect with their deceased loved ones in a very physical and celebratory way. This festival of kinship is held every five to seven years, bringing together extended families in a grand reunion that honors the ancestors and reinforces family bonds.</p>
-                    <p>The practice is rooted in the belief that the spirits of the dead do not join the world of the ancestors until their bodies have completely decomposed. Famadihana is seen as a crucial step in this process, a way to help the spirits on their journey. It is also a time to show the deceased that they are not forgotten, to update them on family news, and to ask for their blessings.</p>
+            <section className="space-y-8">
+                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">A Celebration of Kinship</h2>
+                <div className="space-y-6 text-[#9AA1C0] prose max-w-none text-lg leading-relaxed font-medium">
+                    <p>Famadihana, or 'the turning of the bones', is a unique and deeply intimate funerary tradition of the Malagasy people. Unlike the somber mood of Western funerals, it is a joyous celebration and a grand reunion that honors the ancestors.</p>
+                    <p>The practice is rooted in the belief that spirits do not join the world of ancestors until their bodies have completely decomposed. It is a time to show the deceased that they are not forgotten and to update them on family news.</p>
                 </div>
-            </>
+            </section>
         )
     },
     {
@@ -25,13 +23,12 @@ const pageContent = [
         title: "The Ritual",
         icon: Sparkles,
         content: (
-            <>
-                <h2 className="font-headline text-3xl font-bold mb-4">Dancing with the Ancestors</h2>
-                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                   <p>The ritual begins with the opening of the family crypt. The bodies of the ancestors are carefully exhumed and brought out into the open. The old burial shrouds are removed, and the remains are lovingly wrapped in new, fine silk shrouds. This is a moment of great emotion and intimacy.</p>
-                   <p>What follows is a joyous celebration. Live music fills the air, and family members hoist the bodies onto their shoulders and dance with them. It's a surreal and powerful sight—a dance between the living and the dead. The atmosphere is festive, with feasting and drinking, as families share memories and stories. Before the sun sets, the bodies are returned to the tomb, along with gifts and money, to rest until the next celebration.</p>
+            <section className="space-y-8">
+                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">Dancing with Ancestors</h2>
+                <div className="space-y-6 text-[#9AA1C0] prose max-w-none text-lg leading-relaxed font-medium">
+                   <p>The remains of ancestors are carefully exhumed and lovingly wrapped in new, fine silk shrouds. This is followed by a joyous celebration where family members dance with the bodies to live music, creating a surreal and powerful sight of communion between the living and the dead.</p>
                 </div>
-            </>
+            </section>
         )
     },
     {
@@ -39,31 +36,30 @@ const pageContent = [
         title: "The Meaning",
         icon: MessageSquareQuote,
         content: (
-            <>
-                <h2 className="font-headline text-3xl font-bold mb-4">A Bridge Between Worlds</h2>
-                <div className="space-y-6">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Love Transcends Death</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-foreground/80">Famadihana is a profound expression of the Malagasy view of life, death, and kinship. It demonstrates a belief that the relationship with family members does not end with death. The festival is a powerful affirmation that love and memory can bridge the gap between the world of the living and the world of the ancestors. While controversial and often misunderstood by outsiders, for the communities that practice it, Famadihana is an essential and beautiful act of honoring their lineage and celebrating the enduring power of family.</p>
-                        </CardContent>
-                    </Card>
-                </div>
-            </>
+            <section className="space-y-12">
+                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">A Bridge Between Worlds</h2>
+                <Card className="bg-white/5 border-white/10 p-10 rounded-[32px]">
+                    <CardHeader className="p-0 mb-6">
+                        <CardTitle className="text-3xl font-bold text-[#E8A33D]">Eternal Love</CardTitle>
+                        <p className="text-[10px] text-[#6E7495] uppercase tracking-widest font-bold">BEYOND DEATH</p>
+                    </CardHeader>
+                    <CardContent className="p-0 text-[#9AA1C0] text-lg font-medium leading-relaxed">
+                        <p>Famadihana is a powerful affirmation that love and memory can bridge the gap between the world of the living and the world of the ancestors. It remains an essential and beautiful act of honoring lineage.</p>
+                    </CardContent>
+                </Card>
+            </section>
         )
     }
 ];
 
 export function FamadihanaPageContent() {
     return (
-        <article className="space-y-12">
+        <div className="space-y-24">
             {pageContent.map((section) => (
-                <section key={section.id} id={section.id} className="scroll-mt-20">
+                <div key={section.id} id={section.id} className="scroll-mt-24">
                     {section.content}
-                </section>
+                </div>
             ))}
-        </article>
+        </div>
     );
 }

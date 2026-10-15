@@ -1,68 +1,74 @@
-
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BookOpen, Sparkles, MessageSquareQuote } from "lucide-react";
-import Image from "next/image";
-import { ShareButtons } from "@/components/ShareButtons";
+
+const pageContent = [
+    {
+        id: "overview",
+        title: "Overview",
+        icon: BookOpen,
+        content: (
+            <section className="space-y-8 text-left">
+                <h2 className="font-headline text-3xl md:text-5xl font-bold text-[#17151A]">A Celebration of New Beginnings</h2>
+                <div className="space-y-6 text-[#6D6870] prose max-w-none text-lg leading-relaxed font-medium">
+                    <p>Chinese New Year, also known as the Spring Festival, is the most important festival in China and for Chinese communities worldwide. It is a time for families to reunite, to honor deities and ancestors, and to welcome a new year with hopes for prosperity.</p>
+                    <p>The festival is steeped in legends, most famously that of the mythical beast Nian, which would come to prey on villagers at the start of each new year. The discovery that Nian was afraid of the color red and loud noises led to the vibrant traditions we see today.</p>
+                </div>
+            </section>
+        )
+    },
+    {
+        id: "traditions",
+        title: "Traditions",
+        icon: Sparkles,
+        content: (
+            <section className="space-y-8 text-left">
+                <h2 className="font-headline text-3xl md:text-5xl font-bold text-[#17151A]">Reunions and Red Envelopes</h2>
+                <div className="grid gap-6">
+                    {[
+                        { title: "Reunion Dinner", text: "A grand feast on New Year's Eve, where family members travel across great distances to be together." },
+                        { title: "Hongbao", text: "The tradition of giving money in red envelopes as a sign of good wishes and prosperity for the younger generation." },
+                        { title: "The Lantern Festival", text: "Marking the end of the 15-day celebration with glowing lanterns and sweet glutinous rice balls." }
+                    ].map((item, idx) => (
+                        <div key={idx} className="p-8 bg-white border border-[#DED9D0] rounded-[24px]">
+                            <h3 className="font-headline text-2xl text-[#E94368] mb-4 font-bold">{item.title}</h3>
+                            <p className="text-[#6D6870] leading-relaxed font-medium">{item.text}</p>
+                        </div>
+                    ))}
+                </div>
+            </section>
+        )
+    },
+    {
+        id: "significance",
+        title: "Significance",
+        icon: MessageSquareQuote,
+        content: (
+            <section className="space-y-12 text-left">
+                <h2 className="font-headline text-3xl md:text-5xl font-bold text-[#17151A]">Family & Renewal</h2>
+                <Card className="bg-[#F7F4EE] border-[#DED9D0] p-10 rounded-[32px] border-none shadow-none">
+                    <CardHeader className="p-0 mb-6 text-left">
+                        <CardTitle className="text-3xl font-bold text-[#E94368]">filial piety</CardTitle>
+                        <p className="text-[10px] text-[#6D6870] uppercase tracking-widest font-bold">CORE CULTURAL VALUES</p>
+                    </CardHeader>
+                    <CardContent className="p-0 text-[#17151A] text-lg font-medium leading-relaxed text-left">
+                        <p>At its heart, Chinese New Year is a celebration of family. The festival reinforces the values of filial piety, respect for elders, and the importance of community. It is a time to let go of past year's troubles and welcome a fresh start.</p>
+                    </CardContent>
+                </Card>
+            </section>
+        )
+    }
+];
 
 export function ChineseNewYearPageContent() {
     return (
-        <div className="bg-background">
-            <section className="relative h-[50vh] flex items-center justify-center bg-red-600/10">
-                <div className="absolute inset-0 z-0 opacity-20">
-                    <Image src="https://i.postimg.cc/TYb4tV14/chinese-new-year.webp" alt="Chinese New Year" layout="fill" objectFit="cover" data-ai-hint="dragon dance" />
+        <div className="space-y-24">
+            {pageContent.map((section) => (
+                <div key={section.id} id={section.id} className="scroll-mt-24">
+                    {section.content}
                 </div>
-                <div className="relative text-center text-primary-foreground z-10 p-4">
-                    <h1 className="font-headline text-4xl md:text-5xl lg:text-7xl font-bold text-red-900 drop-shadow-lg">Chinese New Year</h1>
-                    <p className="text-lg md:text-xl lg:text-2xl mt-4 text-red-800/90 drop-shadow-md">The Spring Festival</p>
-                </div>
-            </section>
-            
-            <div className="container mx-auto px-4 py-12 -mt-24">
-                <Card className="mb-12">
-                    <CardContent className="p-6 md:p-10">
-                        <Tabs defaultValue="overview">
-                            <TabsList className="grid w-full grid-cols-1 md:grid-cols-3 mb-6 h-auto">
-                                <TabsTrigger value="overview" className="py-2"><BookOpen className="w-4 h-4 mr-2" />Overview</TabsTrigger>
-                                <TabsTrigger value="traditions" className="py-2"><Sparkles className="w-4 h-4 mr-2" />Traditions</TabsTrigger>
-                                <TabsTrigger value="significance" className="py-2"><MessageSquareQuote className="w-4 h-4 mr-2" />Significance</TabsTrigger>
-                            </TabsList>
-
-                            <TabsContent value="overview">
-                                <h2 className="font-headline text-3xl font-bold mb-4">A Celebration of New Beginnings</h2>
-                                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                    <p>Chinese New Year, also known as the Spring Festival or Lunar New Year, is the most important festival in China and for Chinese communities worldwide. The festival begins on the first day of the first month in the traditional Chinese lunar calendar and lasts for 15 days. It is a time for families to reunite, to honor deities and ancestors, and to welcome a new year with hopes for prosperity, happiness, and good fortune.</p>
-                                    <p>The festival is steeped in legends, most famously that of the mythical beast Nian, which would come to prey on villagers at the start of each new year. The villagers discovered that Nian was afraid of the color red, loud noises, and fire. These discoveries led to the traditions of using red decorations, lighting firecrackers, and performing lion and dragon dances to ward off evil spirits and usher in good luck.</p>
-                                </div>
-                            </TabsContent>
-                            
-                            <TabsContent value="traditions">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Reunions and Red Envelopes</h2>
-                                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                   <p>Key traditions include the reunion dinner on New Year's Eve, a grand feast with symbolic dishes; thoroughly cleaning the house to sweep away bad luck; decorating windows and doors with red paper-cuts and couplets; and the giving of money in red envelopes ('hongbao') as a sign of good wishes. The 15-day celebration culminates with the Lantern Festival, where people hang glowing lanterns and eat sweet glutinous rice balls.</p>
-                                </div>
-                            </TabsContent>
-
-                             <TabsContent value="significance">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Family, Fortune, and Renewal</h2>
-                                <div className="space-y-6">
-                                    <Card>
-                                        <CardHeader>
-                                            <CardTitle>Strengthening Bonds</CardTitle>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <p className="text-foreground/80">At its heart, Chinese New Year is a celebration of family. It is a time when family members travel, often across great distances, to be together. The festival reinforces the values of filial piety, respect for elders, and the importance of community. It is a time of renewal, of letting go of the past year's troubles and welcoming a fresh start filled with hope and optimism.</p>
-                                        </CardContent>
-                                    </Card>
-                                </div>
-                            </TabsContent>
-                        </Tabs>
-                        <ShareButtons title="Chinese New Year" />
-                    </CardContent>
-                </Card>
-            </div>
+            ))}
         </div>
     );
 }

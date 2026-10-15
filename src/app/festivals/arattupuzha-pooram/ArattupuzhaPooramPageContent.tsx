@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,26 +11,26 @@ const pageContent = [
         title: "Overview",
         icon: BookOpen,
         content: (
-            <>
-                <h2 className="font-headline text-3xl font-bold mb-4">An Ancient Gathering of Deities</h2>
-                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                    <p>Long before the now-famous Thrissur Pooram, there was Arattupuzha Pooram, the oldest and most magnificent temple festival in Kerala. With a history stretching back over 1,400 years, this grand spectacle is rightfully called 'Devamela'—an assembly of the gods. The festival is held at the Sree Sastha Temple in Arattupuzha and is the culmination of a week-long celebration. It is believed that on the final day of the festival, 108 deities from various temples in the region gather to pay their respects to the presiding deity, Lord Ayyappan.</p>
-                    <p>This festival is a breathtaking display of Keralan temple culture, a vibrant testament to the region's deep-rooted traditions. It's a time when the entire village comes alive with devotion, music, and the pageantry of ancient rituals.</p>
+            <section className="space-y-8">
+                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">An Ancient Gathering</h2>
+                <div className="space-y-6 text-[#9AA1C0] prose max-w-none text-lg leading-relaxed font-medium">
+                    <p>Long before the now-famous Thrissur Pooram, there was Arattupuzha Pooram, the oldest and most magnificent temple festival in Kerala. With a history stretching back over 1,400 years, this grand spectacle is rightfully called 'Devamela'—an assembly of the gods.</p>
+                    <p>The festival is held at the Sree Sastha Temple in Arattupuzha and is the culmination of a week-long celebration. It is believed that on the final day, 108 deities from various temples gather to pay their respects to the presiding deity, Lord Ayyappan.</p>
                 </div>
-            </>
+            </section>
         )
     },
     {
         id: "traditions",
-        title: "The Divine Assembly",
+        title: "The Assembly",
         icon: Sparkles,
         content: (
-            <>
-                <h2 className="font-headline text-3xl font-bold mb-4">Elephants, Percussion, and Rituals</h2>
-                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                   <p>The final day of the festival is a sensory explosion. The main event features a grand procession of nearly 70 majestically caparisoned elephants, each representing a different deity from a neighboring temple. The air is filled with the powerful and hypnotic rhythm of the 'panchavadyam', a traditional temple orchestra of five instruments. The highlight is the 'Arattu' ceremony, the ceremonial bath of the deities in the river, performed with great pomp and devotion. The night is lit up by a spectacular display of fireworks, marking a grand finale to this divine gathering.</p>
+            <section className="space-y-8">
+                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">Elephants & Percussion</h2>
+                <div className="space-y-6 text-[#9AA1C0] prose max-w-none text-lg leading-relaxed font-medium">
+                   <p>The final day of the festival is a sensory explosion. The main event features a grand procession of nearly 70 majestically caparisoned elephants, each representing a different deity. The air is filled with the powerful and hypnotic rhythm of the 'panchavadyam', a traditional temple orchestra.</p>
                 </div>
-            </>
+            </section>
         )
     },
     {
@@ -40,60 +38,49 @@ const pageContent = [
         title: "Significance",
         icon: MessageSquareQuote,
         content: (
-            <>
-                <h2 className="font-headline text-3xl font-bold mb-4">A Living Heritage</h2>
-                <div className="space-y-6">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Preserving Ancient Traditions</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-foreground/80">Arattupuzha Pooram is a vital part of Kerala's living heritage. Unlike many festivals that have been modernized, it retains its ancient rituals and traditional purity. It offers a rare and authentic glimpse into the state's rich temple culture and the deep devotion of its people. The festival is a powerful symbol of community and faith, bringing together people from all walks of life in a shared celebration of their cultural identity.</p>
-                        </CardContent>
-                    </Card>
+            <section className="space-y-12">
+                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">A Living Heritage</h2>
+                <Card className="bg-white/5 border-white/10 p-10 rounded-[32px]">
+                    <CardHeader className="p-0 mb-6">
+                        <CardTitle className="text-3xl font-bold text-[#E8A33D]">Preserving Tradition</CardTitle>
+                        <p className="text-[10px] text-[#6E7495] uppercase tracking-widest font-bold">ANCIENT ROOTS</p>
+                    </CardHeader>
+                    <CardContent className="p-0 text-[#9AA1C0] text-lg font-medium leading-relaxed">
+                        <p>Arattupuzha Pooram is a vital part of Kerala's living heritage. Unlike many festivals that have been modernized, it retains its ancient rituals and traditional purity. It offers a rare and authentic glimpse into the state's rich temple culture.</p>
+                    </CardContent>
+                </Card>
+                 <div className="not-prose grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <ProductCard product={products.rajasthanKraftToran} />
+                    <ProductCard product={products.handicraftsParadiseChowki} />
+                    <ProductCard product={products.indianArtVillaThali} />
                 </div>
-                 <div className="not-prose my-10 bg-secondary/30 p-6 rounded-lg">
-                    <h3 className="font-headline text-2xl font-bold mb-4 text-center text-primary">Get Ready for the Festivities (Shop on Amazon)</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                        <ProductCard product={products.rajasthanKraftToran} />
-                        <ProductCard product={products.handicraftsParadiseChowki} />
-                        <ProductCard product={products.indianArtVillaThali} />
-                    </div>
-                </div>
-            </>
+            </section>
         )
     }
 ];
 
 export function ArattupuzhaPooramPageContent({ isContent = false }: { isContent?: boolean }) {
-    const pageSections = pageContent.map(item => ({
-        id: item.id,
-        title: item.title,
-        icon: item.icon,
-    }));
-    
     if (isContent) {
         return (
-             <article className="space-y-12">
+             <div className="space-y-24">
                 {pageContent.map((section) => (
-                    <section key={section.id} id={section.id} className="scroll-mt-20">
+                    <div key={section.id} id={section.id} className="scroll-mt-24">
                         {section.content}
-                    </section>
+                    </div>
                 ))}
-            </article>
-        )
+            </div>
+        );
     }
 
-
     return (
-        <div className="p-4 border-l-4 border-primary bg-primary/5 rounded-r-lg">
-            <h2 className="font-headline text-2xl font-bold mb-4">In This Article</h2>
-            <ul className="space-y-2">
-                {pageSections.map(section => (
+        <div className="p-8 border-l-4 border-[#E8A33D] bg-[#E8A33D]/5 rounded-r-[32px] text-left">
+            <h2 className="font-headline text-2xl font-bold mb-8 text-white">In This Article</h2>
+            <ul className="space-y-6">
+                {pageContent.map(section => (
                     <li key={section.id}>
-                        <a href={`#${section.id}`} className="flex items-center gap-3 text-foreground/80 hover:text-primary transition-colors">
-                            <section.icon className="w-5 h-5 text-accent" />
-                            <span className="font-semibold">{section.title}</span>
+                        <a href={`#${section.id}`} className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                            <section.icon className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                            <span className="font-bold uppercase tracking-widest text-[10px]">{section.title}</span>
                         </a>
                     </li>
                 ))}
