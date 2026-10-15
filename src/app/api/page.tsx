@@ -5,21 +5,16 @@ import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { Button } from "@/components/ui/button";
 import { 
-  ShieldCheck, 
   Globe, 
   Terminal,
-  Code,
   Link as LinkIcon,
   Zap,
-  Activity,
-  Info,
-  Key,
   CheckCircle,
-  ArrowRight,
   Database,
   Lock,
   Layers,
-  Palette
+  Palette,
+  ShieldCheck
 } from "lucide-react";
 import { Card, CardContent } from '@/components/ui/card';
 import Link from 'next/link';
@@ -37,31 +32,27 @@ export default function ApiPage() {
       "id": "RULE_IN_Diwali_dated_2026__2026-11-08",
       "name": "Diwali",
       "category": "public",
+      "guide_url": "https://www.utsavs.com/festivals/diwali",
+      "confidence_score": "high",
       "jurisdiction": {
         "country_code": "IN",
         "country_name": "India",
         "scope": "national"
       },
-      "temporal_kind": "recurring",
-      "state": "confirmed",
-      "confidence_score": "high",
-      "guide_url": "https://www.utsavs.com/festivals/diwali",
       "evidence": {
         "source_name": "DoPT OM F.No.12/2/2023-JCA",
         "last_checked": "2026-09-05"
       },
       "consequences": {
         "implication": "National Holiday. Mandatory commercial shutdown in most states.",
-        "severity": "high",
         "affected_operations": ["banking", "government"]
       }
     }
   ],
   "metadata": {
     "timestamp": "2026-10-01T00:00:00.000Z",
-    "source_connected": true,
-    "version": "4.2.2-stable-aggregator",
-    "now_resolved": "2026-10-01"
+    "version": "4.2.2-stable",
+    "source_connected": true
   }
 }`;
 
@@ -84,16 +75,16 @@ export default function ApiPage() {
         <section className="py-20 md:py-32 border-b border-white/5 relative overflow-hidden bg-[#0F1428]">
           <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(#F4F1E8 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
           <div className="container mx-auto px-6 relative z-10">
-            <div className="max-w-6xl auto grid lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-24 items-center">
+            <div className="max-w-6xl mx-auto grid lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-24 items-center">
                <div className="space-y-8 text-left">
                   <div className="inline-flex items-center gap-3 px-3 py-1 bg-[#4FD1C5]/10 border border-[#4FD1C5]/20 rounded-full">
                      <Terminal className="w-3 h-3 text-[#4FD1C5]" />
                      <span className="text-[10px] font-bold uppercase tracking-widest text-[#4FD1C5]">Utsavs Core API v1.0</span>
                   </div>
-                  <h1 className="text-5xl md:text-8xl font-headline font-medium leading-[0.95] tracking-tighter text-left text-white">
+                  <h1 className="text-5xl md:text-8xl font-headline font-medium leading-[0.95] tracking-tighter text-white">
                     Temporal data <br/>with integrity.
                   </h1>
-                  <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium text-left max-w-xl">
+                  <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium max-w-xl">
                     The Utsavs API provides high-precision, story-aware holiday intelligence. Build with a deterministic engine that connects dates to culture.
                   </p>
                   <div className="pt-4 flex flex-col sm:flex-row gap-4">
@@ -161,7 +152,7 @@ export default function ApiPage() {
                  </div>
                  <div className="space-y-6 text-left">
                     <div className="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center text-purple-400">
-                       <Lock className="w-6 h-6" />
+                       <ShieldCheck className="w-6 h-6" />
                     </div>
                     <h3 className="text-xl font-bold font-headline text-white">Traceable</h3>
                     <p className="text-sm text-[#9AA1C0] leading-relaxed">Every record exposes its source evidence and confidence score, providing a professional audit trail for compliance.</p>

@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
+import Image from 'next/image';
+import placeholderImages from '@/app/lib/placeholder-images.json';
 
 export default function BuiltForPage() {
   const useCases = [
@@ -25,6 +27,7 @@ export default function BuiltForPage() {
       title: "Leisure Travel",
       subtitle: "When to go",
       icon: Plane,
+      img: placeholderImages.travelerHero,
       description: "Understand the cultural intensity and operational state of your destination. Flag festivals that drive high-density migration or unexpected closures.",
       impact: "A holiday is a signal for crowds and immersion, not just a day off.",
       theme: "from-blue-500/10 to-transparent",
@@ -34,6 +37,7 @@ export default function BuiltForPage() {
       title: "Education Partners",
       subtitle: "When to arrive",
       icon: GraduationCap,
+      img: placeholderImages.studentHero,
       description: "Put institutional calendars and arrival timing around your dates. Align visa interviews and orientation with verified host-country intelligence.",
       impact: "A holiday can mean a university admissions office is offline for 48 hours.",
       theme: "from-purple-500/10 to-transparent",
@@ -43,6 +47,7 @@ export default function BuiltForPage() {
       title: "Global HR & Fintech",
       subtitle: "When to operate",
       icon: Building2,
+      img: placeholderImages.corporateHero,
       description: "Manage global workforce calendars with precision. Identify local regional holidays that affect payroll, meetings, and office availability.",
       impact: "A holiday means cross-border settlement latency and modified office hours.",
       theme: "from-gold/10 to-transparent",
@@ -80,9 +85,16 @@ export default function BuiltForPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {useCases.map((uc, i) => (
                 <Card key={i} className="bg-[#171D3A] border-white/10 rounded-3xl overflow-hidden group hover:border-white/20 transition-all shadow-xl text-left flex flex-col">
-                  <div className={`relative h-44 w-full bg-gradient-to-br ${uc.theme} flex items-center justify-center overflow-hidden shrink-0`}>
-                    <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '32px 32px' }}></div>
-                    <uc.icon className={`w-24 h-24 ${uc.iconColor} opacity-20 transform -rotate-12 group-hover:rotate-0 transition-transform duration-700`} />
+                  <div className={`relative h-44 w-full flex items-center justify-center overflow-hidden shrink-0`}>
+                    <Image 
+                      src={uc.img.url} 
+                      fill 
+                      className="object-cover grayscale-[40%] group-hover:grayscale-0 transition-all duration-700 opacity-60" 
+                      alt={uc.title}
+                      data-ai-hint={uc.img.hint}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#171D3A] via-[#171D3A]/20 to-transparent" />
+                    <div className={cn("absolute inset-0 opacity-10 bg-gradient-to-br", uc.theme)}></div>
                     <uc.icon className={`absolute w-12 h-12 ${uc.iconColor} drop-shadow-[0_0_15px_rgba(255,255,255,0.2)]`} />
                   </div>
                   
