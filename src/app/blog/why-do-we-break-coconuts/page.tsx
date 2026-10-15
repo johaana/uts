@@ -1,36 +1,24 @@
-
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, BookOpen, Heart } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { ShareButtons } from "@/components/ShareButtons";
 import type { Metadata } from 'next';
 import { RelatedContent, RelatedItem } from "@/components/RelatedContent";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { Badge } from "@/components/ui/badge";
 
 const post = { 
     title: "Cracking the Code: The Hidden Meaning Behind Breaking a Coconut", 
     image: "https://i.postimg.cc/dVF0D97h/coconut.webp",
-    excerpt: "Uncover the deep spiritual symbolism behind the common practice of breaking a coconut. From shattering the ego to its representation as the 'fruit of the gods,' explore the meaning of this sacred act."
+    excerpt: "Uncover the deep spiritual symbolism behind the common practice of breaking a coconut. From shattering the ego to its representation as the 'fruit of the gods.'"
 };
 
 export const metadata: Metadata = {
   title: `${post.title} | Utsavs`,
   description: post.excerpt,
-  openGraph: {
-    title: `${post.title} | Utsavs`,
-    description: post.excerpt,
-    images: [{ url: post.image, width: 1200, height: 630, alt: post.title }],
-    type: 'article',
-    publishedTime: new Date('2025-08-11').toISOString(),
-    authors: ['Utsavs'],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: `${post.title} | Utsavs`,
-    description: post.excerpt,
-    images: [post.image],
-  },
 };
 
 const relatedContent: RelatedItem[] = [
@@ -44,65 +32,85 @@ const relatedContent: RelatedItem[] = [
     },
     {
         slug: "home-puja-guide-for-beginners",
-        title: "A 5-Minute Guide to Setting Up a Home Puja (for Absolute Beginners)",
+        title: "Setting Up a Home Puja",
         image: "https://i.postimg.cc/brM9vjDZ/Diya-diwali.webp",
         type: "Blog",
         link: "/blog/home-puja-guide-for-beginners",
         hint: "home altar"
-    },
-    {
-        slug: "narali-purnima",
-        title: "Narali Purnima",
-        image: "https://i.postimg.cc/4xz5DrcR/Narali-purnima.avif",
-        type: "Festival",
-        link: "/festivals/narali-purnima",
-        hint: "coconut offering sea"
     }
 ];
 
-export default function SingleBlogPage() {
+export default function BreakingCoconutsBlogPage() {
     return (
-        <div className="container mx-auto px-4 py-12">
-            <div className="relative h-64 md:h-96 w-full mb-8">
-                <Image src={post.image} alt={post.title} layout="fill" objectFit="cover" data-ai-hint="coconut ritual" className="rounded-lg"/>
-            </div>
-            <Card className="overflow-hidden md:-mt-16 relative z-10 md:rounded-t-2xl">
-                <CardContent className="p-6 md:p-10">
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="container mx-auto px-6 py-12 md:py-24 text-left">
+                <div className="max-w-6xl mx-auto space-y-12">
                     <div className="mb-8">
                         <Link href="/blog">
-                            <Button variant="outline"><ArrowLeft className="mr-2 h-4 w-4" />Back to Blog</Button>
+                            <Button variant="ghost" className="text-[#9AA1C0] hover:text-white uppercase font-bold text-[10px] tracking-widest p-0">
+                                <ArrowLeft className="mr-2 h-3 w-3" /> Back to Journal
+                            </Button>
                         </Link>
                     </div>
 
-                    <article className="prose max-w-none text-foreground/80">
-                         <div className="text-center mb-8">
-                            <p className="text-sm text-muted-foreground">By Team Utsavs on August 11, 2025</p>
-                            <h1 className="font-headline text-4xl font-bold text-primary mt-2">{post.title}</h1>
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src={post.image} 
+                                    fill 
+                                    className="object-cover" 
+                                    alt={post.title}
+                                    data-ai-hint="coconut ritual"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
+                                <div className="space-y-6">
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#E94368]/30 text-[#E94368] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Cultural Deep Dive</Badge>
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Sacred Science</Badge>
+                                    </div>
+                                    <h1 className="text-4xl md:text-6xl font-headline font-bold tracking-tighter text-white leading-none">{post.title}</h1>
+                                    <p className="text-lg text-[#9AA1C0] leading-relaxed font-medium">
+                                        {post.excerpt}
+                                    </p>
+                                </div>
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <BookOpen className="w-4 h-4 text-[#E8A33D]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#6E7495]">Written by Team Utsavs</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
+                    </Card>
 
-                        <p>From inaugurating a new business to starting a journey or celebrating a festival, the act of breaking a coconut is a familiar and integral part of many Hindu rituals. But have you ever wondered about the meaning behind this powerful practice? Smashing a coconut is not a random superstition; it is a profound symbolic act, deeply rooted in Hindu philosophy and tradition. Let's delve into the layers of meaning behind this sacred ritual.</p>
+                    <div className="max-w-4xl mx-auto space-y-12">
+                        <article className="prose prose-invert max-w-none text-[#9AA1C0] text-lg leading-relaxed font-medium">
+                            <p>From starting a journey to celebrating a festival, the act of breaking a coconut is a profound symbolic act deeply rooted in Hindu philosophy. Smashing a coconut is not a random superstition; it is a physical prayer of surrender.</p>
 
-                        <h3>The Symbol of the Ego</h3>
-                        <p>The most important philosophical interpretation of breaking a coconut is its representation of shattering the human ego. In Hindu thought, the ego ('ahamkara') is seen as the primary obstacle to self-realization and connecting with the divine. The hard, outer shell of the coconut represents this rigid ego, our false identification with our body, our achievements, and our material possessions.</p>
-                        <p>By smashing the coconut before a deity, a devotee is symbolically offering up their ego at the feet of the divine. It is an act of complete surrender, a powerful prayer that says, "I break my false self and my ignorance, so that the purity within me may be revealed." The breaking of the coconut signifies the destruction of one's ego and the humble submission to a higher power.</p>
+                            <h3 className="font-headline text-3xl font-bold text-white mt-12 mb-6">The Symbol of the Ego</h3>
+                            <p>The most important interpretation is the shattering of the human ego ('ahamkara'). The hard, outer shell represents the rigid ego—our false identification with the physical self. By breaking it, a devotee symbolically offers up their pride at the feet of the divine, asking for the purity within to be revealed.</p>
+                            
+                            <div className="p-8 bg-white/5 border border-white/10 rounded-[32px] my-12 space-y-4">
+                                <Heart className="w-8 h-8 text-[#E94368]" />
+                                <h4 className="text-xl font-bold text-white">Inner Purity</h4>
+                                <p className="text-sm">The white flesh represents the mind, and the sweet water represents spiritual consciousness. The three marks on the coconut are likened to the three eyes of Lord Shiva—the eyes of wisdom.</p>
+                            </div>
 
-                        <h3>The Three Eyes and Inner Purity</h3>
-                        <p>The coconut itself is seen as a symbol of our being. The hard shell represents the physical body, the white flesh (copra) inside symbolizes the mind and inner purity, and the water held within represents our innate spiritual consciousness or soul. The three marks on the coconut are often likened to the three eyes of Lord Shiva, representing the inner eye of wisdom or intuition.</p>
-                        <p>When the coconut is broken, the sweet, pure water is released, symbolizing the devotee's pure intentions and the divine blessings that flow from a surrendered ego. The white flesh is then often distributed as prasad, representing the sharing of these divine blessings with the community.</p>
+                            <p>Ultimately, the coconut serves as a 'sattvic' (pure) offering, representing the human head without the need for sacrifice, making it a worthy gift for the gods.</p>
+                        </article>
 
-                        <h3>The "Fruit of the Gods" and a Pure Offering</h3>
-                        <p>Historically, ancient Hindu traditions sometimes involved animal sacrifice. It is widely believed that the great sage Adi Shankaracharya, a social reformer, advocated for the practice of offering a coconut to the deities as a humane and symbolic alternative. The coconut, being a 'fruit' and not a living creature, was seen as a pure or 'sattvic' offering.</p>
-                        <p>Unlike other fruits, a coconut's water is sealed away from the outside world, considered pure and untouched. This makes it a worthy offering for the gods, symbolizing a pure and unblemished heart offered by the devotee. It also represents the human head, with the husk as hair, the hard shell as the skull, and the water as blood. Offering a coconut thus became a symbolic offering of oneself without actual sacrifice.</p>
-                        
-                        <blockquote>
-                            <p>The next time you witness a coconut being broken in a puja, you'll know it's more than just a tradition. It is a powerful, physical prayer—an act of humility, surrender, and the quest for inner purity.</p>
-                        </blockquote>
-
-                    </article>
-                    <ShareButtons title={post.title} />
-                    <RelatedContent items={relatedContent} />
-                </CardContent>
-            </Card>
+                        <div className="pt-12 border-t border-white/5">
+                            <ShareButtons title={post.title} />
+                            <RelatedContent items={relatedContent} />
+                        </div>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }

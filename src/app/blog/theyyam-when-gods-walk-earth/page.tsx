@@ -1,22 +1,30 @@
-
 import { Card, CardContent } from "@/components/ui/card";
-import { ShareButtons } from "@/components/ShareButtons";
-import { RelatedContent, RelatedItem } from "@/components/RelatedContent";
-import { BookOpen, MessageSquareQuote, Drama } from "lucide-react";
-import Image from "next/image";
+import { ArrowLeft, BookOpen, Drama } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import { ShareButtons } from "@/components/ShareButtons";
 import type { Metadata } from 'next';
+import { RelatedContent, RelatedItem } from "@/components/RelatedContent";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { Badge } from "@/components/ui/badge";
 
 const post = { 
     title: "When Gods Walk the Earth: The Ancient Ritual of Theyyam", 
     image: "https://i.postimg.cc/HW7r9WfV/Theyyam.jpg",
-    excerpt: "Explore the ancient ritual of Theyyam, where men transform into gods in a stunning display of devotion, art, and tradition that bridges the gap between the human and the divine."
+    excerpt: "Explore the ancient ritual of Theyyam, where men transform into gods in a stunning display of devotion, art, and tradition."
+};
+
+export const metadata: Metadata = {
+  title: `${post.title} | Utsavs`,
+  description: post.excerpt,
 };
 
 const relatedContent: RelatedItem[] = [
     {
         slug: "extreme-festivals-of-the-world",
-        title: "Gods, Guts, and Glory: The World's Most Extreme Festivals",
+        title: "World's Most Extreme Festivals",
         image: "https://i.postimg.cc/Hx8kz3vf/theemithi.jpg",
         type: "Blog",
         link: "/blog/extreme-festivals-of-the-world",
@@ -24,67 +32,85 @@ const relatedContent: RelatedItem[] = [
     },
     {
         slug: "thaipusam",
-        title: "The Burden of Faith: Unpacking Thaipusam",
+        title: "The Burden of Faith: Thaipusam",
         image: "https://i.postimg.cc/cJbJfPhR/thaipusam.webp",
         type: "Festival",
         link: "/festivals/thaipusam",
         hint: "kavadi"
-    },
-     {
-        slug: "onam",
-        title: "Onam",
-        image: "https://i.postimg.cc/0564g0S7/nandu-menon-h-GHldb-Cg-YDA-unsplash.jpg",
-        type: "Festival",
-        link: "/festivals/onam",
-        hint: "onam feast"
     }
 ];
 
-export const metadata: Metadata = {
-  title: `${post.title} | Utsavs`,
-  description: post.excerpt,
-  openGraph: {
-    title: `${post.title} | Utsavs`,
-    description: post.excerpt,
-    images: [{ url: post.image, width: 1200, height: 630, alt: post.title }],
-    type: 'article',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: `${post.title} | Utsavs`,
-    description: post.excerpt,
-    images: [post.image],
-  },
-};
-
 export default function TheyyamBlogPage() {
-
     return (
-        <div className="bg-background">
-             <div className="container mx-auto px-4 py-12">
-                <Card className="mb-12 overflow-hidden">
-                    <Image src={post.image} alt="Theyyam festival" width={1200} height={400} className="w-full h-48 md:h-64 object-cover" data-ai-hint="theyyam dancer" />
-                    <div className="p-6 md:p-10 text-center">
-                        <h1 className="font-headline text-4xl md:text-7xl font-bold text-primary">{post.title}</h1>
-                        <p className="text-xl md:text-2xl mt-2 text-muted-foreground">The Divine Dance of Kerala</p>
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="container mx-auto px-6 py-12 md:py-24 text-left">
+                <div className="max-w-6xl mx-auto space-y-12">
+                    <div className="mb-8">
+                        <Link href="/blog">
+                            <Button variant="ghost" className="text-[#9AA1C0] hover:text-white uppercase font-bold text-[10px] tracking-widest p-0">
+                                <ArrowLeft className="mr-2 h-3 w-3" /> Back to Journal
+                            </Button>
+                        </Link>
                     </div>
-                    <CardContent className="p-6 md:p-10 pt-0">
-                       <article className="prose max-w-none text-foreground/80">
-                            <p>In the vibrant, lush landscapes of Northern Kerala, a sacred drama unfolds that defies the boundaries between the mortal and the divine. This is Theyyam, an ancient and powerful ritual where for a few intense hours, a man ceases to be human. Adorned in spectacular costumes and otherworldly makeup, he becomes a living vessel for a god, his body a conduit for cosmic energy. The community gathers not to watch a performance, but to witness a divine visitation, to speak to their gods, seek blessings, and find justice.</p>
-                            <p>With a pantheon of over 450 distinct Theyyams—from fierce goddesses and epic heroes to ancestral spirits and animal deities—this 'dance of the gods' is the pulsating heart of Malabar's village life. Celebrated annually between December and April, it's a raw, visceral form of worship that offers a rare and profound glimpse into a world where the sacred is made manifest. For more such stories, see our guide to the <Link href="/blog/extreme-festivals-of-the-world" className="text-accent hover:underline">world's most extreme festivals</Link>.</p>
-                            
-                            <h3>The Divine Transformation</h3>
-                            <p>The transformation of the performer is a meticulous and sacred process. The artist, who invariably belongs to a specific lower-caste community, undergoes weeks of intense spiritual and physical preparation. This includes strict fasting, prayer, and a deep meditation on the deity he is to embody. The makeup and costume are incredibly elaborate and symbolic. The face becomes a canvas for intricate designs drawn with natural pigments, erasing the human features beneath. The headgear ('mudi') can be toweringly large, a complex structure of bamboo and cloth that seems to touch the heavens.</p>
-                            <p>As the ritual begins, to the hypnotic and thunderous rhythm of the 'chenda' (drum) and other traditional instruments, the dancer enters the sacred space. The dance starts slowly, a gradual shedding of the mortal coil, building in intensity until he enters a trance-like state—the divine possession. At this sacred moment, he is no longer a man; he *is* the god. He moves with divine authority, speaks with a divine voice, offering prophecies, arbitrating disputes, and giving comfort to the devotees who approach with awe and reverence. Some Theyyams perform astonishing acts, like walking on fire, as a testament to the divine power they now channel.</p>
 
-                            <h3>A Social and Spiritual Bridge</h3>
-                            <p>Theyyam is not just a spiritual event; it is a powerful socio-political act. The fact that the performers are from marginalized communities gives them a temporary but absolute spiritual authority. For a few days, a man considered 'low-caste' becomes the mouthpiece of a god, worshipped and revered by all, including those from the highest castes. This ritualistic inversion of the social hierarchy is a form of social justice, a powerful and visceral reminder that divinity resides in all people, regardless of birth or status. It is a living, breathing tradition that continues to be a vital cultural and spiritual force in Kerala.</p>
-                       </article>
-                       <ShareButtons title={post.title} />
-                       <RelatedContent items={relatedContent} />
-                    </CardContent>
-                </Card>
-            </div>
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src={post.image} 
+                                    fill 
+                                    className="object-cover" 
+                                    alt={post.title}
+                                    data-ai-hint="theyyam dancer"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
+                                <div className="space-y-6">
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#E94368]/30 text-[#E94368] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Cultural Deep Dive</Badge>
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Malabar Heritage</Badge>
+                                    </div>
+                                    <h1 className="text-4xl md:text-6xl font-headline font-bold tracking-tighter text-white leading-none">{post.title}</h1>
+                                    <p className="text-lg text-[#9AA1C0] leading-relaxed font-medium">
+                                        {post.excerpt}
+                                    </p>
+                                </div>
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <BookOpen className="w-4 h-4 text-[#E8A33D]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#6E7495]">Written by Team Utsavs</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </Card>
+
+                    <div className="max-w-4xl mx-auto space-y-12">
+                        <article className="prose prose-invert max-w-none text-[#9AA1C0] text-lg leading-relaxed font-medium">
+                            <p>In the vibrant, lush landscapes of Northern Kerala, a sacred drama unfolds that defies the boundaries between the mortal and the divine. This is Theyyam—an ancient ritual where a man ceases to be human and becomes a living vessel for a god.</p>
+
+                            <h3 className="font-headline text-3xl font-bold text-white mt-12 mb-6">The Divine Transformation</h3>
+                            <p>The transformation is meticulous. The artist undergoes weeks of spiritual preparation, including strict fasting and meditation. The makeup is an intricate design of natural pigments, erasing human features to reveal the deity within. As the ritual begins to the thunderous rhythm of 'chenda' drums, the dancer enters a trance—the divine possession.</p>
+                            
+                            <div className="p-8 bg-white/5 border border-white/10 rounded-[32px] my-12 space-y-4">
+                                <Drama className="w-8 h-8 text-[#E8A33D]" />
+                                <h4 className="text-xl font-bold text-white">Social Justice in Ritual</h4>
+                                <p className="text-sm">Theyyam is a powerful socio-political act. Performers from marginalized communities gain absolute spiritual authority for a few days, becoming a god worshipped by all, regardless of caste.</p>
+                            </div>
+
+                            <p>With over 450 distinct Theyyams, this 'dance of the gods' remains the pulsating heart of village life in the Malabar region, offering a rare and profound glimpse into a world where the sacred is made manifest.</p>
+                        </article>
+
+                        <div className="pt-12 border-t border-white/5">
+                            <ShareButtons title={post.title} />
+                            <RelatedContent items={relatedContent} />
+                        </div>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }

@@ -1,12 +1,14 @@
-
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, BookOpen, Music } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { ShareButtons } from "@/components/ShareButtons";
 import type { Metadata } from 'next';
 import { RelatedContent, RelatedItem } from "@/components/RelatedContent";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { Badge } from "@/components/ui/badge";
 
 const post = { 
     title: "Sula Fest: A Guide to India's Premier Vineyard Music Festival", 
@@ -17,20 +19,6 @@ const post = {
 export const metadata: Metadata = {
   title: `${post.title} | Utsavs`,
   description: post.excerpt,
-  openGraph: {
-    title: `${post.title} | Utsavs`,
-    description: post.excerpt,
-    images: [{ url: post.image, width: 1200, height: 630, alt: post.title }],
-    type: 'article',
-    publishedTime: new Date('2025-06-02').toISOString(),
-    authors: ['Utsavs'],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: `${post.title} | Utsavs`,
-    description: post.excerpt,
-    images: [post.image],
-  },
 };
 
 const relatedContent: RelatedItem[] = [
@@ -49,58 +37,85 @@ const relatedContent: RelatedItem[] = [
         type: "Festival",
         link: "/festivals/oktoberfest",
         hint: "beer festival"
-    },
-    {
-        slug: "zomaland",
-        title: "Zomaland",
-        image: "https://i.postimg.cc/y8Yj3p5m/zomaland.avif",
-        type: "Festival",
-        link: "/festivals/zomaland",
-        hint: "food festival"
     }
 ];
 
-export default function SingleBlogPage() {
+export default function SulaFestBlogPage() {
     return (
-        <div className="container mx-auto px-4 py-12">
-            <div className="relative h-64 md:h-96 w-full mb-8">
-                <Image src={post.image} alt="Sula Fest" layout="fill" objectFit="cover" data-ai-hint="sula vineyards" className="rounded-lg"/>
-            </div>
-            <Card className="overflow-hidden md:-mt-16 relative z-10 md:rounded-t-2xl">
-                <CardContent className="p-6 md:p-10">
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="container mx-auto px-6 py-12 md:py-24 text-left">
+                <div className="max-w-6xl mx-auto space-y-12">
                     <div className="mb-8">
                         <Link href="/blog">
-                            <Button variant="outline"><ArrowLeft className="mr-2 h-4 w-4" />Back to Blog</Button>
+                            <Button variant="ghost" className="text-[#9AA1C0] hover:text-white uppercase font-bold text-[10px] tracking-widest p-0">
+                                <ArrowLeft className="mr-2 h-3 w-3" /> Back to Journal
+                            </Button>
                         </Link>
                     </div>
 
-                    <article className="prose max-w-none text-foreground/80">
-                         <div className="text-center mb-8">
-                            <p className="text-sm text-muted-foreground">By Team Utsavs on June 02, 2025</p>
-                            <h1 className="font-headline text-4xl font-bold text-primary mt-2">{post.title}</h1>
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src={post.image} 
+                                    fill 
+                                    className="object-cover" 
+                                    alt={post.title}
+                                    data-ai-hint="sula vineyards"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
+                                <div className="space-y-6">
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Travel Ideas</Badge>
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Modern Culture</Badge>
+                                    </div>
+                                    <h1 className="text-4xl md:text-6xl font-headline font-bold tracking-tighter text-white leading-none">{post.title}</h1>
+                                    <p className="text-lg text-[#9AA1C0] leading-relaxed font-medium">
+                                        {post.excerpt}
+                                    </p>
+                                </div>
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <BookOpen className="w-4 h-4 text-[#E8A33D]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#6E7495]">Written by Team Utsavs</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
+                    </Card>
 
-                        <h2>Where Wine, Music, and Culture Converge</h2>
-                        <p>Sula Fest is one of India's coolest and most popular modern festivals, offering a unique blend of music, wine, food, and fashion. Held annually at the scenic Sula Vineyards near Nashik, India's leading winery, this festival has become a must-visit event for music lovers and culture enthusiasts. Since its inception in 2007, Sula Fest has grown into a multi-genre music festival that attracts top Indian and international artists.</p>
+                    <div className="max-w-4xl mx-auto space-y-12">
+                        <article className="prose prose-invert max-w-none text-[#9AA1C0] text-lg leading-relaxed font-medium">
+                            <p>Sula Fest is one of India's coolest modern festivals, offering a unique blend of music, wine, and fashion. Held at the scenic Sula Vineyards near Nashik, it has become a must-visit event for those looking to unwind in style.</p>
 
-                        <h2>A Multi-Sensory Experience</h2>
-                        <p>The festival is more than just a music concert; it's a complete weekend experience set against the beautiful backdrop of rolling vineyards. It offers a perfect getaway for those looking to unwind and indulge in a variety of activities.</p>
+                            <h3 className="font-headline text-3xl font-bold text-white mt-12 mb-6">A Multi-Sensory Experience</h3>
+                            <div className="p-8 bg-white/5 border border-white/10 rounded-[32px] my-12 grid grid-cols-1 sm:grid-cols-2 gap-8">
+                                <div className="space-y-3">
+                                    <Music className="w-6 h-6 text-[#4FD1C5]" />
+                                    <h4 className="font-bold text-white">Live Music</h4>
+                                    <p className="text-sm">An impressive lineup of artists across rock, folk, blues, and electronic genres.</p>
+                                </div>
+                                <div className="space-y-3">
+                                    <Badge variant="secondary" className="bg-[#E8A33D]/10 text-[#E8A33D] uppercase text-[9px]">Gourmet</Badge>
+                                    <h4 className="font-bold text-white">Wine & Food</h4>
+                                    <p className="text-sm">Indulge in grape stomping and taste a wide variety of award-winning local wines.</p>
+                                </div>
+                            </div>
 
-                        <h3>What to Enjoy at Sula Fest:</h3>
-                        <ul>
-                            <li><strong>Live Music:</strong> The festival boasts an impressive lineup of artists across genres like rock, folk, blues, electronic, and reggae, performing on multiple stages.</li>
-                            <li><strong>Wine Tasting:</strong> As the festival is hosted by Sula, attendees have the opportunity to taste a wide variety of wines, including new launches.</li>
-                            <li><strong>Grape Stomping:</strong> A fun and iconic activity, grape stomping is a highlight for many visitors.</li>
-                            <li><strong>Gourmet Food:</strong> A dedicated food village offers a wide range of culinary delights, from gourmet food stalls to local delicacies.</li>
-                            <li><strong>Fashion and Shopping:</strong> A bustling market area features pop-up shops selling clothes, accessories, and unique handicrafts.</li>
-                        </ul>
-                        
-                        <p>Sula Fest provides a relaxed, vibrant, and sophisticated atmosphere, making it a unique and sought-after event in India's festival calendar. It's a celebration of the good life, combining great music with the pleasures of food and wine.</p>
-                    </article>
-                    <ShareButtons title={post.title} />
-                     <RelatedContent items={relatedContent} />
-                </CardContent>
-            </Card>
+                            <p>Since its inception, Sula Fest has evolved from a small gathering into a multi-genre music festival that attracts top Indian and international artists, offering a relaxed and sophisticated atmosphere amidst the rolling vineyards.</p>
+                        </article>
+
+                        <div className="pt-12 border-t border-white/5">
+                            <ShareButtons title={post.title} />
+                            <RelatedContent items={relatedContent} />
+                        </div>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }
