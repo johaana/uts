@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -21,9 +22,12 @@ import {
   Palette as PaletteIcon
 } from 'lucide-react';
 import Image from 'next/image';
-import placeholderImages from '@/app/lib/placeholder-images.json';
+import placeholderImagesRaw from '@/app/lib/placeholder-images.json';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+
+// Safety wrapper for JSON data
+const placeholderImages = placeholderImagesRaw as Record<string, { url: string; hint: string }>;
 
 export default function UiLabPage() {
   const [activeTab, setActiveTab] = useState<'look' | 'logic' | 'sharing' | 'stories'>('stories');
@@ -86,7 +90,7 @@ export default function UiLabPage() {
                     <div className="flex flex-col lg:flex-row items-stretch">
                         <div className="lg:w-[60%] relative min-h-[400px] overflow-hidden">
                             <Image 
-                                src={placeholderImages.diwali.url} 
+                                src={placeholderImages.diwali?.url || "/placeholder.jpg"} 
                                 fill 
                                 className="object-cover group-hover:scale-105 transition-transform duration-1000" 
                                 alt="Diwali"
@@ -119,16 +123,16 @@ export default function UiLabPage() {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                      {[
-                        { title: "Holi", cat: "Spring Festival", img: placeholderImages.holi.url, hint: "holi celebration" },
-                        { title: "Onam", cat: "Harvest Festival", img: placeholderImages.onam.url, hint: "onam feast" },
-                        { title: "Ganesh Chaturthi", cat: "Public Holiday", img: placeholderImages.ganeshChaturthi.url, hint: "ganesha idol" },
-                        { title: "Navratri", cat: "9-Night Cycle", img: placeholderImages.navratri.url, hint: "garba dance" },
-                        { title: "Makar Sankranti", cat: "Solar Transition", img: placeholderImages.makarSankranti.url, hint: "kites festival" },
-                        { title: "Bihu", cat: "Assamese Heartbeat", img: placeholderImages.regionNortheast.url, hint: "bihu dance" }
+                        { title: "Holi", cat: "Spring Festival", img: placeholderImages.holi?.url, hint: "holi celebration" },
+                        { title: "Onam", cat: "Harvest Festival", img: placeholderImages.onam?.url, hint: "onam feast" },
+                        { title: "Ganesh Chaturthi", cat: "Public Holiday", img: placeholderImages.ganeshChaturthi?.url, hint: "ganesha idol" },
+                        { title: "Navratri", cat: "9-Night Cycle", img: placeholderImages.navratri?.url, hint: "garba dance" },
+                        { title: "Makar Sankranti", cat: "Solar Transition", img: placeholderImages.makarSankranti?.url, hint: "kites festival" },
+                        { title: "Bihu", cat: "Assamese Heartbeat", img: placeholderImages.regionNortheast?.url, hint: "bihu dance" }
                      ].map((item, idx) => (
                         <Card key={idx} className="bg-[#171D3A] border-white/5 rounded-[32px] overflow-hidden group hover:border-[#4FD1C5]/30 transition-all duration-500 shadow-xl text-left border-none">
                            <div className="relative aspect-[16/10] overflow-hidden">
-                              <Image src={item.img} fill className="object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700" alt={item.title} data-ai-hint={item.hint} />
+                              {item.img && <Image src={item.img} fill className="object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700" alt={item.title} data-ai-hint={item.hint} />}
                               <div className="absolute inset-0 bg-gradient-to-t from-[#171D3A] via-transparent to-transparent" />
                            </div>
                            <CardContent className="p-8 space-y-4 pt-0">
@@ -157,15 +161,15 @@ export default function UiLabPage() {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                      {[
-                        { title: "Carnival", loc: "Rio · Brazil", img: placeholderImages.carnival.url, hint: "brazil carnival" },
-                        { title: "St. Patrick's Day", loc: "Ireland · Global", img: placeholderImages.stPatricks.url, hint: "irish parade" },
-                        { title: "La Tomatina", loc: "Buñol · Spain", img: placeholderImages.laTomatina.url, hint: "tomato fight" },
-                        { title: "Oktoberfest", loc: "Munich · Germany", img: placeholderImages.oktoberfest.url, hint: "beer festival" }
+                        { title: "Carnival", loc: "Rio · Brazil", img: placeholderImages.carnival?.url, hint: "brazil carnival" },
+                        { title: "St. Patrick's Day", loc: "Ireland · Global", img: placeholderImages.stPatricks?.url, hint: "irish parade" },
+                        { title: "La Tomatina", loc: "Buñol · Spain", img: placeholderImages.laTomatina?.url, hint: "tomato fight" },
+                        { title: "Oktoberfest", loc: "Munich · Germany", img: placeholderImages.oktoberfest?.url, hint: "beer festival" }
                      ].map((item, idx) => (
                         <Card key={idx} className="bg-[#171D3A] border-white/5 rounded-[32px] overflow-hidden group hover:border-[#E8A33D]/30 transition-all duration-500 shadow-xl text-left border-none">
                            <div className="flex items-stretch h-full">
                               <div className="w-[40%] relative min-h-[200px]">
-                                 <Image src={item.img} fill className="object-cover grayscale-[30%] group-hover:grayscale-0 transition-all duration-700" alt={item.title} data-ai-hint={item.hint} />
+                                 {item.img && <Image src={item.img} fill className="object-cover grayscale-[30%] group-hover:grayscale-0 transition-all duration-700" alt={item.title} data-ai-hint={item.hint} />}
                                  <div className="absolute inset-0 bg-gradient-to-r from-transparent to-[#171D3A]/20" />
                               </div>
                               <div className="w-[60%] p-8 flex flex-col justify-center space-y-3">
@@ -200,7 +204,7 @@ export default function UiLabPage() {
                   <div className="flex flex-col lg:flex-row items-stretch">
                      <div className="lg:w-[45%] relative min-h-[400px]">
                         <Image 
-                           src={placeholderImages.diwali.url} 
+                           src={placeholderImages.diwali?.url || "/placeholder.jpg"} 
                            fill 
                            className="object-cover" 
                            alt="Diwali"
