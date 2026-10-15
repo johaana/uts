@@ -2,10 +2,11 @@
 
 import React from 'react';
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Info, Calendar, MapPin, ShieldCheck, ExternalLink, Landmark } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Info, Calendar, MapPin, ShieldCheck, ExternalLink, Landmark, ArrowRight } from "lucide-react";
 import { DateIntelligenceRecord } from '@/lib/operational/types';
 import { cn } from '@/lib/utils';
+import Link from 'next/link';
 
 interface OperationalResultCardProps {
   record: DateIntelligenceRecord;
@@ -21,6 +22,9 @@ export function OperationalResultCard({ record }: OperationalResultCardProps) {
   if (record.evidence?.source_name) metaParts.push("SOURCED");
 
   const hasClickableUrl = record.evidence?.source_url && record.evidence.source_url.trim().length > 0;
+  
+  const isBlog = record.category === 'global_expansion' || record.id.startsWith('BLOG_');
+  const linkLabel = isBlog ? "Read the Story →" : "Explore Guide →";
 
   return (
     <Card className="mb-4 border-l-4 border-l-primary overflow-hidden shadow-sm hover:shadow-md transition-shadow text-left">
@@ -62,12 +66,23 @@ export function OperationalResultCard({ record }: OperationalResultCardProps) {
       </CardHeader>
       <CardContent className="p-6 pt-2 space-y-4">
         <div className="p-4 bg-primary/5 rounded-lg border border-primary/10">
-          <h4 className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary mb-2 flex items-center gap-2">
-            <Info className="w-3 h-3" /> {record.temporal_kind === 'standing' ? 'Policy implication' : 'What this means for your trip'}
-          </h4>
-          <p className="text-sm font-medium leading-relaxed text-foreground/90">
-            {record.consequences.implication}
-          </p>
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+             <div className="flex-1 space-y-2">
+                <h4 className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary mb-2 flex items-center gap-2">
+                  <Info className="w-3 h-3" /> {record.temporal_kind === 'standing' ? 'Policy implication' : 'What this means for your trip'}
+                </h4>
+                <p className="text-sm font-medium leading-relaxed text-foreground/90">
+                  {record.consequences.implication}
+                </p>
+             </div>
+             {record.link && (
+               <Link href={record.link} className="shrink-0 pt-2">
+                  <Button size="sm" className="bg-[#E8A33D] text-[#0F1428] font-bold text-[10px] uppercase tracking-widest h-9 px-4 rounded-xl">
+                    {linkLabel}
+                  </Button>
+               </Link>
+             )}
+          </div>
         </div>
         
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 text-[10px] text-muted-foreground border-t pt-4 border-dashed">

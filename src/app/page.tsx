@@ -211,10 +211,19 @@ export default function HomePage() {
                               {expandedGlobal === item.id ? <ChevronUp className="w-4 h-4 text-muted-dim shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-dim shrink-0" />}
                            </button>
                            {expandedGlobal === item.id && (
-                             <div className="px-5 pb-5 space-y-3 animate-in slide-in-from-top-2 duration-300">
+                             <div className="px-5 pb-5 space-y-4 animate-in slide-in-from-top-2 duration-300">
                                 <p className="text-[12.5px] text-[#9AA1C0] leading-snug font-medium border-l border-[#4FD1C5]/30 pl-3 italic">
                                    "{item.consequences.implication}"
                                 </p>
+                                {item.link && (
+                                  <div className="pl-3">
+                                     <Link href={item.link}>
+                                        <button className="flex items-center gap-2 text-[10px] font-bold text-[#E8A33D] uppercase tracking-widest hover:translate-x-1 transition-transform">
+                                           Explore Guide <ArrowRight className="w-3 h-3" />
+                                        </button>
+                                     </Link>
+                                  </div>
+                                )}
                                 <div className="pt-2 border-t border-white/5 flex items-center justify-between">
                                   <span className="text-[9px] font-bold text-muted-dim uppercase tracking-widest">Source: {item.evidence.source_name || 'Authoritative'}</span>
                                   <div className="flex items-center gap-1 text-green-500/60">
@@ -252,10 +261,19 @@ export default function HomePage() {
                                  </button>
                                  
                                  {showNextAdvice && (
-                                   <div className="pt-2.5 animate-in slide-in-from-top-2 duration-300">
+                                   <div className="pt-2.5 space-y-4 animate-in slide-in-from-top-2 duration-300">
                                       <p className="text-[12px] text-[#9AA1C0] leading-relaxed font-medium italic border-l border-[#E8A33D]/30 pl-3">
                                          "{nextEvent.consequences.implication}"
                                       </p>
+                                      {nextEvent.link && (
+                                        <div className="pl-3">
+                                           <Link href={nextEvent.link}>
+                                              <button className="flex items-center gap-2 text-[10px] font-bold text-[#E8A33D] uppercase tracking-widest hover:translate-x-1 transition-transform">
+                                                 Explore Guide <ArrowRight className="w-3 h-3" />
+                                              </button>
+                                           </Link>
+                                        </div>
+                                      )}
                                    </div>
                                  )}
                               </div>
@@ -411,9 +429,20 @@ export default function HomePage() {
                         {expandedRecord === r.id && (
                           <div className="pb-8 space-y-5 animate-in slide-in-from-top-2 duration-300 px-5 md:px-20">
                              <div className="p-4 bg-white/5 border-l-2 border-gold-soft rounded-r-lg">
-                                <p className="text-[13px] font-medium leading-relaxed italic text-paper/90">
-                                  "{r.consequences.implication}"
-                                </p>
+                                <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                                   <div className="flex-1">
+                                      <p className="text-[13px] font-medium leading-relaxed italic text-paper/90">
+                                        "{r.consequences.implication}"
+                                      </p>
+                                   </div>
+                                   {r.link && (
+                                     <Link href={r.link} className="shrink-0">
+                                        <button className="flex items-center gap-2 text-[10px] font-bold text-[#E8A33D] uppercase tracking-widest hover:translate-x-1 transition-transform">
+                                           Explore Guide <ArrowRight className="w-3 h-3" />
+                                        </button>
+                                     </Link>
+                                   )}
+                                </div>
                              </div>
                              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[9.5px] font-bold text-muted-dim uppercase tracking-[0.2em] pt-3 border-t border-white/5">
                                 <div className="flex items-center gap-1.5">
@@ -565,7 +594,7 @@ export default function HomePage() {
                       <span className="text-[10px] font-bold uppercase tracking-widest text-[#4FD1C5]">Verified Date Intelligence</span>
                    </div>
                    <h2 className="font-headline text-3xl md:text-5xl font-medium text-left">Source-backed intelligence. Human-verified.</h2>
-                   <p className="text-[#9AA1C0] text-lg max-w-2xl font-medium text-left">
+                   <p className="text-[#9AA1C0] text-lg font-medium text-left">
                       Records carry a verification status and, where available, an authoritative source reference. Utsavs keeps the underlying process and status visible.
                    </p>
                 </div>
