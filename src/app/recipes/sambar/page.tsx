@@ -1,62 +1,58 @@
+'use client';
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
-import Image from "next/image";
-import { ShareButtons } from "@/components/ShareButtons";
 
 export default function SambarPage() {
+    const title = "Sambar";
+    const story = "The aromatic cornerstone of South Indian feasts. A tangy and flavorful lentil-based vegetable stew, perfected by the slow-release of tamarind and hand-ground spices.";
+    const ingredientsSummary = ["Toor Dal", "Tamarind", "Sambar Powder", "Assorted Veggies", "Curry Leaves"];
+
     return (
-        <div className="container mx-auto px-4 py-12">
-            <Card>
-                <CardHeader className="p-6 md:p-10">
-                    <CardTitle className="font-headline text-4xl mb-4">Sambar</CardTitle>
-                    <div className="flex flex-col md:flex-row gap-6">
-                        <div className="md:w-2/3">
-                            <p className="text-lg text-muted-foreground">A staple in South Indian cuisine, Sambar is a flavorful and tangy lentil-based vegetable stew, an essential component of the Onam Sadya.</p>
-                        </div>
-                        <div className="md:w-1/3">
-                           <Image src="https://i.postimg.cc/Th86vnRv/Sambar-Recipe.jpg" alt="Sambar" width={400} height={250} className="rounded-lg shadow-lg" data-ai-hint="lentil vegetable stew"/>
-                        </div>
-                    </div>
-                </CardHeader>
-                <CardContent className="p-6 md:p-10 pt-0">
-                    <div className="grid md:grid-cols-3 gap-8">
-                        <div className="md:col-span-1">
-                            <h3 className="font-headline text-2xl font-bold mb-4">Ingredients</h3>
-                            <ul className="space-y-2">
-                                <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1 cup Toor dal (split pigeon peas)</li>
-                                <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>2 cups Mixed vegetables, cubed (drumstick, pumpkin, carrots, brinjal)</li>
-                                <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1 small Onion, quartered</li>
-                                <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1 Tomato, chopped</li>
-                                <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>Small lemon-sized Tamarind ball, soaked in water</li>
-                                <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>2-3 tbsp Sambar powder</li>
-                                <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1/2 tsp Turmeric powder</li>
-                                <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>Salt to taste</li>
-                                <h4 className="font-bold pt-2">For Tempering:</h4>
-                                <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1 tbsp Oil</li>
-                                <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1 tsp Mustard seeds</li>
-                                <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>2 Dry red chilies</li>
-                                <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1 sprig Curry leaves</li>
-                                <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>A pinch of Asafoetida (hing)</li>
+        <RecipeCardLayout recipeName={title}>
+            <RecipeHeader 
+                title={title}
+                image="https://i.postimg.cc/Th86vnRv/Sambar-Recipe.jpg"
+                hint="lentil vegetable stew"
+                story={story}
+                ingredientsSummary={ingredientsSummary}
+            />
+            <RecipeBody recipeName={title}>
+                <div className="grid md:grid-cols-3 gap-12 text-left">
+                    <div className="md:col-span-1 space-y-8">
+                        <div className="space-y-4">
+                            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">Ingredients List</h3>
+                            <ul className="space-y-2 text-[#9AA1C0] text-sm font-medium">
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 cup Toor dal (pigeon peas)</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 2 cups Mixed cubed vegetables</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 Lemon-sized tamarind ball</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 2-3 tbsp Sambar powder</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 tbsp Ghee or oil</li>
                             </ul>
                         </div>
-                        <div className="md:col-span-2">
-                            <h3 className="font-headline text-2xl font-bold mb-4">Instructions</h3>
-                            <ol className="space-y-4 list-decimal list-inside text-foreground/80">
-                                <li>Pressure cook the toor dal with turmeric powder and a few drops of oil until mushy. Whisk it well and keep aside.</li>
-                                <li>In a pot, cook the mixed vegetables and onion with some water and salt until they are tender.</li>
-                                <li>Add the chopped tomato and cook for a few more minutes.</li>
-                                <li>Extract the juice from the soaked tamarind and add it to the pot.</li>
-                                <li>Add the sambar powder and let it boil for 5-7 minutes for the raw smell to go away.</li>
-                                <li>Now add the cooked dal to the pot. Mix well and adjust the consistency by adding water if needed. Simmer for 10 minutes.</li>
-                                <li>For the tempering, heat oil in a small pan. Add mustard seeds. When they splutter, add dry red chilies, curry leaves, and asafoetida.</li>
-                                <li>Pour the tempering over the sambar and mix. Garnish with coriander leaves and serve hot.</li>
-                            </ol>
-                        </div>
                     </div>
-                    <ShareButtons title="Sambar Recipe" />
-                </CardContent>
-            </Card>
-        </div>
+                    <div className="md:col-span-2 space-y-8">
+                        <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">The Method</h3>
+                        <ol className="space-y-8 list-none p-0">
+                            {[
+                                { t: "The Lentil Base", d: "Pressure cook toor dal with a pinch of turmeric until completely mushy. Whisk thoroughly until the dal is smooth and creamy; set aside." },
+                                { t: "The Tamarind Extract", d: "Soak tamarind in warm water for 15 minutes. Squeeze to extract the juice, discarding the pulp. This tanginess is the foundation of the flavor profile." },
+                                { t: "Vegetable Simmer", d: "Boil the mixed vegetables with the tamarind extract and sambar powder. Simmer until the vegetables are tender but have not lost their structural integrity." },
+                                { t: "Merging the Layers", d: "Add the whisked dal to the boiling vegetables. Adjust the consistency with warm water. Let the sambar simmer for 10 minutes to allow the spices to penetrate." },
+                                { t: "The Tadka", d: "Heat ghee in a small pan. Splutter mustard seeds, dried red chilies, and fresh curry leaves. Pour the sizzling tempering over the sambar and cover immediately." }
+                            ].map((step, i) => (
+                                <li key={i} className="flex gap-6 items-start group">
+                                    <span className="font-mono text-xl font-bold text-[#E8A33D]/40 group-hover:text-[#E8A33D] transition-colors">{String(i + 1).padStart(2, '0')}</span>
+                                    <div className="space-y-1">
+                                        <h4 className="font-bold text-white text-lg">{step.t}</h4>
+                                        <p className="text-[#9AA1C0] leading-relaxed font-medium">{step.d}</p>
+                                    </div>
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
+                </div>
+            </RecipeBody>
+        </RecipeCardLayout>
     );
 }

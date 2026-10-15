@@ -1,55 +1,65 @@
-
 'use client';
+
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
-import Image from "next/image";
 
 export default function AvialPage() {
+    const title = "Avial";
+    const story = "The undisputed star of the Onam Sadya. A brilliant medley of seasonal vegetables cooked in a creamy, tangy ground coconut and yogurt gravy, finished with virgin coconut oil.";
+    const ingredientsSummary = ["Mixed Vegetables", "Grated Coconut", "Yogurt", "Coconut Oil", "Curry Leaves"];
+
     return (
-        <RecipeCardLayout recipeName="Avial">
-            <RecipeHeader>
-                 <div className="relative h-64 md:h-96">
-                    <Image src="https://i.postimg.cc/MpJpjw6X/Aviyal.webp" alt="Avial" layout="fill" objectFit="cover" className="object-center" data-ai-hint="vegetable stew"/>
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
-                    <div className="absolute bottom-0 left-0 p-6 md:p-10">
-                        <h1 className="font-headline text-4xl md:text-6xl text-white font-bold drop-shadow-lg">Avial</h1>
+        <RecipeCardLayout recipeName={title}>
+            <RecipeHeader 
+                title={title}
+                image="https://i.postimg.cc/MpJpjw6X/Aviyal.webp"
+                hint="vegetable stew"
+                story={story}
+                ingredientsSummary={ingredientsSummary}
+            />
+            <RecipeBody recipeName={title}>
+                <div className="grid md:grid-cols-3 gap-12 text-left">
+                    <div className="md:col-span-1 space-y-8">
+                        <div className="space-y-4">
+                            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">Ingredients List</h3>
+                            <div className="space-y-6">
+                                <div className="space-y-2">
+                                    <p className="text-[11px] font-bold text-white/40 uppercase">The Produce</p>
+                                    <ul className="space-y-2 text-[#9AA1C0] text-sm font-medium">
+                                        <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 2 cups Mixed veggies (Yam, Carrot, Drumstick, Raw Banana)</li>
+                                        <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1/2 tsp Turmeric powder</li>
+                                        <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1/2 cup Thick whisked yogurt</li>
+                                    </ul>
+                                </div>
+                                <div className="space-y-2">
+                                    <p className="text-[11px] font-bold text-white/40 uppercase">The Coconut Base</p>
+                                    <ul className="space-y-2 text-[#9AA1C0] text-sm font-medium">
+                                        <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 cup Fresh grated coconut</li>
+                                        <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 3 Green chilies</li>
+                                        <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 tsp Cumin seeds</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                </div>
-                <div className="p-6 md:p-10">
-                    <div className="prose max-w-none text-lg text-muted-foreground">
-                        <p>Avial is the undisputed star of the Onam Sadya, a beautiful and wholesome stew that perfectly encapsulates the spirit of Kerala's harvest. It is a brilliant medley of various seasonal vegetables, all cut into uniform strips, cooked to perfection, and brought together in a creamy, tangy gravy of ground coconut and yogurt. This dish is a testament to the region's agricultural bounty, a celebration of colors, textures, and flavors on a single plate.</p>
-                        <p>The genius of Avial lies in its balance. No single vegetable overpowers the other; instead, they all contribute to a harmonious whole. From the earthiness of yam and the sweetness of carrots to the subtle notes of raw banana and drumsticks, every bite is a new discovery. The final touch—a generous drizzle of fragrant, virgin coconut oil and a sprig of fresh curry leaves—elevates the dish to a divine status. It’s a dish that is not just cooked, but lovingly assembled, a culinary embodiment of unity in diversity, much like the festival of Onam itself.</p>
-                    </div>
-                </div>
-            </RecipeHeader>
-            <RecipeBody recipeName="Avial">
-                <div className="grid md:grid-cols-3 gap-8">
-                    <div className="md:col-span-1">
-                        <h3 className="font-headline text-2xl font-bold mb-4">Ingredients</h3>
-                        <ul className="space-y-2">
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>2 cups Mixed vegetables, cut into strips (yam, carrots, beans, drumsticks, raw banana)</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1/2 tsp Turmeric powder</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>Salt to taste</li>
-                            <h4 className="font-bold pt-2">To Grind:</h4>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1 cup Grated coconut</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>2-3 Green chilies</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1 tsp Cumin seeds</li>
-                            <h4 className="font-bold pt-2">For Tempering:</h4>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1/2 cup Yogurt, whisked</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>2 tbsp Coconut oil</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1 sprig Curry leaves</li>
-                        </ul>
-                    </div>
-                    <div className="md:col-span-2">
-                        <h3 className="font-headline text-2xl font-bold mb-4">Instructions</h3>
-                        <ol className="space-y-4 list-decimal list-inside text-foreground/80 prose">
-                            <li>Cook the mixed vegetables with turmeric powder and salt in a little water until they are tender but still firm.</li>
-                            <li>Grind the coconut, green chilies, and cumin seeds to a coarse paste without adding much water.</li>
-                            <li>Add the ground coconut paste to the cooked vegetables and mix gently. Cook for 5 minutes until the raw smell of the coconut disappears.</li>
-                            <li>Turn off the heat. Add the whisked yogurt and mix well. Do not boil after adding yogurt.</li>
-                            <li>In a separate small pan, heat the coconut oil. Add the curry leaves and let them splutter.</li>
-                            <li>Pour this tempering over the Avial.</li>
-                            <li>Cover and let it sit for a few minutes for the flavors to meld. Serve hot.</li>
+                    <div className="md:col-span-2 space-y-8">
+                        <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">The Method</h3>
+                        <ol className="space-y-8 list-none p-0">
+                            {[
+                                { t: "Uniform Cut", d: "Slice all vegetables into uniform strips (2 inches long). This ensures they cook evenly and gives Avial its traditional structured look." },
+                                { t: "The Cook", d: "Boil the vegetables with turmeric and salt in minimal water. They should be tender but hold their shape firmly; do not overcook into a mash." },
+                                { t: "The Grinding", d: "Grind coconut, green chilies, and cumin into a coarse, dry paste. Use the pulse mode; do not add water." },
+                                { t: "The Fusion", d: "Add the coconut paste to the cooked vegetables. Mix very gently and cook on low heat for 5 minutes until the raw aroma of cumin vanishes." },
+                                { t: "The Finish", d: "Turn off the heat. Fold in the whisked yogurt and immediately drizzle with virgin coconut oil and fresh curry leaves. Cover for 5 minutes before serving." }
+                            ].map((step, i) => (
+                                <li key={i} className="flex gap-6 items-start group">
+                                    <span className="font-mono text-xl font-bold text-[#E8A33D]/40 group-hover:text-[#E8A33D] transition-colors">{String(i + 1).padStart(2, '0')}</span>
+                                    <div className="space-y-1">
+                                        <h4 className="font-bold text-white text-lg">{step.t}</h4>
+                                        <p className="text-[#9AA1C0] leading-relaxed font-medium">{step.d}</p>
+                                    </div>
+                                </li>
+                            ))}
                         </ol>
                     </div>
                 </div>
@@ -57,5 +67,3 @@ export default function AvialPage() {
         </RecipeCardLayout>
     );
 }
-
-    
