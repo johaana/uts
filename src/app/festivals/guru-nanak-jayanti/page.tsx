@@ -1,122 +1,101 @@
+import type { Metadata } from 'next';
+import { GuruNanakJayantiPageContent } from "./GuruNanakJayantiPageContent";
+import { Card } from '@/components/ui/card';
+import { ShareButtons } from '@/components/ShareButtons';
+import { RelatedContent, RelatedItem } from "@/components/RelatedContent";
+import { ShieldCheck, ArrowRight } from 'lucide-react';
+import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
+import Image from 'next/image';
+import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { CheckCircle, BookOpen, Utensils, Sparkles, MessageSquareQuote } from "lucide-react";
-import Link from "next/link";
-import Image from "next/image";
-import { ShareButtons } from "@/components/ShareButtons";
+export const metadata: Metadata = {
+  title: "Guru Nanak Jayanti: Celebrating the Light of Equality | Utsavs",
+  description: "Commemorate the birth of Guru Nanak Dev Ji, the founder of Sikhism. Learn about his teachings of peace and the tradition of Langar.",
+};
 
-const recipes = [
-    { name: "Karah Prasad", link: "/recipes/karah-prasad" },
-    { name: "Langar Dal", link: "/recipes/langar-dal" },
-    { name: "Aloo Gobi", link: "/recipes/aloo-gobi" },
-]
+const relatedContent: RelatedItem[] = [
+    {
+        slug: "karah-prasad",
+        title: "Karah Prasad Recipe",
+        image: "https://i.postimg.cc/zXgfBv19/karah-prasad.jpg",
+        type: "Recipe",
+        link: "/recipes/karah-prasad",
+        hint: "wheat pudding"
+    },
+    {
+        slug: "hola-mohalla",
+        title: "Hola Mohalla",
+        image: "https://i.postimg.cc/XvpjNQWp/hola-mohalla3.jpg",
+        type: "Festival",
+        link: "/festivals/hola-mohalla",
+        hint: "sikh warriors"
+    }
+];
 
 export default function GuruNanakJayantiPage() {
     return (
-        <div className="bg-background">
-            <section className="relative h-[50vh] flex items-center justify-center bg-primary/10">
-                <div className="relative text-center text-primary-foreground">
-                    <h1 className="font-headline text-4xl md:text-5xl lg:text-7xl font-bold text-primary shadow-lg">Guru Nanak Jayanti</h1>
-                    <p className="text-lg md:text-xl lg:text-2xl mt-4 text-primary/90 shadow-md">Celebrating the Founder of Sikhism</p>
-                </div>
-            </section>
-            
-            <div className="container mx-auto px-4 py-12 -mt-24">
-                <Card className="mb-12">
-                    <CardContent className="p-6 md:p-10">
-                        <Tabs defaultValue="overview">
-                            <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 mb-6 h-auto">
-                                <TabsTrigger value="overview" className="py-2"><BookOpen className="w-4 h-4 mr-2" />Overview</TabsTrigger>
-                                <TabsTrigger value="traditions" className="py-2"><Sparkles className="w-4 h-4 mr-2" />Traditions</TabsTrigger>
-                                <TabsTrigger value="recipes" className="py-2"><Utensils className="w-4 h-4 mr-2" />Recipes</TabsTrigger>
-                                <TabsTrigger value="hymns" className="py-2"><MessageSquareQuote className="w-4 h-4 mr-2" />Hymns</TabsTrigger>
-                            </TabsList>
-
-                            <TabsContent value="overview">
-                                <div className="flex flex-col md:flex-row gap-8 items-center">
-                                    <div className="md:order-2 md:w-1/3">
-                                        <Image src="https://i.postimg.cc/029q7BWf/guru-nanak-jayanti.webp" alt="Guru Nanak Dev Ji" width={400} height={400} className="rounded-lg shadow-lg w-full" data-ai-hint="sikh guru"/>
-                                    </div>
-                                    <div className="md:order-1 md:w-2/3">
-                                        <h2 className="font-headline text-3xl font-bold mb-4">The Life and Teachings of Guru Nanak Dev Ji</h2>
-                                        <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                            <p>Guru Nanak Jayanti, also known as Gurpurab, is one of the most sacred festivals in Sikhism, a day of profound reverence celebrating the birth of the first Sikh Guru, Guru Nanak Dev Ji. Born in 1469 in the village of Talwandi (now Nankana Sahib, Pakistan), Guru Nanak was a revolutionary spiritual teacher whose wisdom illuminated a path of truth and equality for all of humanity. He preached a simple yet powerful message of 'Ik Onkar' (One God), emphasizing that the same divine light resides in every person, regardless of their caste, creed, or gender.</p>
-                                            <p>At a time of great social and religious strife, Guru Nanak challenged the rigid structures of society, speaking out against the oppressive caste system, meaningless rituals, and religious hypocrisy. His teachings, which form the bedrock of Sikhism, are enshrined in the holy scripture, the Guru Granth Sahib. He was not a Guru who stayed in one place; instead, he undertook four long and arduous spiritual journeys, known as 'Udasis', traveling thousands of miles on foot across Asia to spread his message of peace, compassion, and selfless service. The celebration of his birth is a time for Sikhs and admirers worldwide to reflect on his timeless teachings, to remember his life of humble service, and to recommit themselves to the path of spiritual wisdom and social responsibility that he so beautifully laid down.</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </TabsContent>
-                            
-                            <TabsContent value="traditions">
-                                <h2 className="font-headline text-3xl font-bold mb-4">How to Celebrate Gurpurab</h2>
-                                <ul className="space-y-4 pl-4">
-                                    <li className="flex items-start">
-                                        <CheckCircle className="w-6 h-6 mr-3 mt-1 text-primary shrink-0"/>
-                                        <div>
-                                            <h4 className="font-bold">Akhand Path</h4>
-                                            <p className="text-foreground/80">Two days before the festival, a forty-eight-hour non-stop reading of the Guru Granth Sahib, the holy book of the Sikhs, is held in Gurdwaras.</p>
-                                        </div>
-                                    </li>
-                                    <li className="flex items-start">
-                                        <CheckCircle className="w-6 h-6 mr-3 mt-1 text-primary shrink-0"/>
-                                        <div>
-                                            <h4 className="font-bold">Nagar Kirtan</h4>
-                                            <p className="text-foreground/80">A day before the birthday, a procession known as Nagar Kirtan is organized, led by the Panj Pyare (Five Beloved Ones), carrying the Sikh flag and the Guru Granth Sahib in a palanquin.</p>
-                                        </div>
-                                    </li>
-                                    <li className="flex items-start">
-                                        <CheckCircle className="w-6 h-6 mr-3 mt-1 text-primary shrink-0"/>
-                                        <div>
-                                            <h4 className="font-bold">Langar (Community Kitchen)</h4>
-                                            <p className="text-foreground/80">Special community lunches are organized at Gurdwaras, where people from all backgrounds are served free meals by volunteers. This embodies the principle of selfless service and equality.</p>
-                                        </div>
-                                    </li>
-                                </ul>
-                            </TabsContent>
-
-                            <TabsContent value="recipes">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Langar Delicacies</h2>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                                    {recipes.map(recipe => (
-                                        <Link href={recipe.link || "#"} key={recipe.name}>
-                                            <Card className="overflow-hidden h-full hover:shadow-xl transition-shadow duration-300">
-                                                <CardContent className="p-4">
-                                                    <h3 className="font-headline text-xl font-bold text-center text-primary h-14 flex items-center justify-center">{recipe.name}</h3>
-                                                </CardContent>
-                                            </Card>
-                                        </Link>
-                                    ))}
-                                </div>
-                            </TabsContent>
-
-                             <TabsContent value="hymns">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Shabads & Hymns</h2>
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="py-12 md:py-20">
+                <div className="container mx-auto px-6 max-w-6xl space-y-16">
+                    
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src="https://i.postimg.cc/029q7BWf/guru-nanak-jayanti.webp" 
+                                    fill 
+                                    className="object-cover" 
+                                    alt="Guru Nanak Jayanti"
+                                    data-ai-hint="sikh guru"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
                                 <div className="space-y-6">
-                                    <Card>
-                                        <CardHeader>
-                                            <CardTitle>Gurbani Kirtan</CardTitle>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <p className="text-foreground/80">On the day of Gurpurab, the celebrations begin early with the singing of Asa-di-Var (morning hymns), followed by the singing of Shabads (hymns) from the Sikh scriptures in praise of the Guru. This devotional music, known as Kirtan, fills the Gurdwaras with a peaceful and spiritual atmosphere.</p>
-                                        </CardContent>
-                                    </Card>
-                                    <Card>
-                                        <CardHeader>
-                                            <CardTitle>Mool Mantar</CardTitle>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <p className="text-lg font-serif italic">"Ik Onkar, Satnam, Karta Purakh, Nirbhau, Nirvair, Akal Murat, Ajuni Saibhang, Gur Prasad."</p>
-                                            <p className="mt-2 text-foreground/80">The Mool Mantar, the opening lines of the Guru Granth Sahib composed by Guru Nanak, encapsulates the core tenets of Sikh philosophy about the nature of God. It is one of the most important compositions in Sikhism.</p>
-                                        </CardContent>
-                                    </Card>
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Religious Festival</Badge>
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Lunisolar Cycle</Badge>
+                                    </div>
+                                    <h1 className="text-5xl md:text-8xl font-headline font-bold tracking-tighter text-white leading-none">Guru Nanak <br /> Jayanti</h1>
+                                    <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium">
+                                        The Light of Equality. A sacred celebration of the first Sikh Guru's birth and his timeless message of universal brotherhood.
+                                    </p>
                                 </div>
-                            </TabsContent>
-                        </Tabs>
-                        <ShareButtons title="Guru Nanak Jayanti" />
-                    </CardContent>
-                </Card>
-            </div>
+                                
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <ShieldCheck className="w-5 h-5 text-[#4FD1C5]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4FD1C5]">Verified Records</span>
+                                    </div>
+                                    <Link href="/date-intelligence">
+                                        <Button variant="ghost" className="text-white uppercase font-bold text-[10px] tracking-widest hover:bg-white/5">
+                                            Check Live Date <ArrowRight className="ml-2 w-4 h-4" />
+                                        </Button>
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </Card>
+
+                    <div className="grid md:grid-cols-12 gap-12 items-start">
+                        <aside className="hidden md:block md:col-span-4 lg:col-span-3">
+                            <div className="sticky top-28">
+                                <GuruNanakJayantiPageContent />
+                            </div>
+                        </aside>
+                        <main className="md:col-span-8 lg:col-span-9">
+                            <GuruNanakJayantiPageContent isContent={true} />
+                            <ShareButtons title="Guru Nanak Jayanti: Celebrating the Light of Equality" />
+                            <RelatedContent items={relatedContent} />
+                        </main>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }

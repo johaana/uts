@@ -1,80 +1,101 @@
+import type { Metadata } from 'next';
+import { GuruGobindSinghJayantiPageContent } from "./GuruGobindSinghJayantiPageContent";
+import { Card } from '@/components/ui/card';
+import { ShareButtons } from '@/components/ShareButtons';
+import { RelatedContent, RelatedItem } from "@/components/RelatedContent";
+import { ShieldCheck, ArrowRight } from 'lucide-react';
+import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
+import Image from 'next/image';
+import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BookOpen, Sparkles, MessageSquareQuote } from "lucide-react";
-import Image from "next/image";
-import { ShareButtons } from "@/components/ShareButtons";
-import { ProductCard } from "@/components/ProductCard";
-import { products } from "@/lib/product-data";
+export const metadata: Metadata = {
+  title: "Guru Gobind Singh Jayanti: Celebrating the Tenth Guru | Utsavs",
+  description: "Explore the life and legacy of Guru Gobind Singh Ji, the warrior-poet who established the Khalsa.",
+};
 
-const pageSections = [
-    { id: "overview", title: "Overview", icon: BookOpen },
-    { id: "legacy", title: "Legacy", icon: Sparkles },
+const relatedContent: RelatedItem[] = [
+    {
+        slug: "guru-nanak-jayanti",
+        title: "Guru Nanak Jayanti",
+        image: "https://i.postimg.cc/029q7BWf/guru-nanak-jayanti.webp",
+        type: "Festival",
+        link: "/festivals/guru-nanak-jayanti",
+        hint: "sikh guru"
+    },
+    {
+        slug: "hola-mohalla",
+        title: "Hola Mohalla",
+        image: "https://i.postimg.cc/XvpjNQWp/hola-mohalla3.jpg",
+        type: "Festival",
+        link: "/festivals/hola-mohalla",
+        hint: "sikh warriors"
+    }
 ];
 
 export default function GuruGobindSinghJayantiPage() {
     return (
-        <div className="bg-background">
-            <section className="relative h-[50vh] flex items-center justify-center bg-orange-500/10">
-                <div className="absolute inset-0 z-0 opacity-20">
-                    <Image src="https://i.postimg.cc/3x9jQJr3/Guru-Gobind-Singh-jayanti.jpg" alt="Guru Gobind Singh" layout="fill" objectFit="cover" data-ai-hint="sikh guru" />
-                </div>
-                <div className="relative text-center text-primary-foreground z-10 p-4">
-                    <h1 className="font-headline text-4xl md:text-5xl lg:text-7xl font-bold text-orange-900 drop-shadow-lg">Guru Gobind Singh Jayanti</h1>
-                    <p className="text-lg md:text-xl lg:text-2xl mt-4 text-orange-800/90 drop-shadow-md">Celebrating the Tenth Sikh Guru</p>
-                </div>
-            </section>
-            
-            <div className="container mx-auto px-4 py-12 -mt-24">
-                <Card className="mb-12">
-                    <CardContent className="p-6 md:p-10">
-                        <div className="mb-10 p-4 border-l-4 border-primary bg-primary/5">
-                            <h2 className="font-headline text-2xl font-bold mb-4">In This Article</h2>
-                            <ul className="space-y-2">
-                                {pageSections.map(section => (
-                                    <li key={section.id}>
-                                        <a href={`#${section.id}`} className="flex items-center gap-3 text-foreground/80 hover:text-primary transition-colors">
-                                            <section.icon className="w-5 h-5 text-accent" />
-                                            <span className="font-semibold">{section.title}</span>
-                                        </a>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-
-                        <article className="space-y-12">
-                             <section id="overview">
-                                <h2 className="font-headline text-3xl font-bold mb-4">A Warrior, Poet, and Philosopher</h2>
-                                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                    <p>Guru Gobind Singh Jayanti celebrates the birth of the tenth Sikh Guru, a revered spiritual master, warrior, poet, and philosopher. He was a pivotal figure in Sikh history, known for his immense courage and his contributions to the faith. He established the Khalsa, a warrior community, and introduced the Five Ks, the articles of faith that Sikhs wear. His life was dedicated to fighting against oppression and upholding justice and equality.</p>
-                                </div>
-                            </section>
-                            
-                             <section id="legacy">
-                                <h2 className="font-headline text-3xl font-bold mb-4">The Eternal Guru</h2>
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="py-12 md:py-20">
+                <div className="container mx-auto px-6 max-w-6xl space-y-16">
+                    
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src="https://i.postimg.cc/3x9jQJr3/Guru-Gobind-Singh-jayanti.jpg" 
+                                    fill 
+                                    className="object-cover" 
+                                    alt="Guru Gobind Singh"
+                                    data-ai-hint="sikh guru"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
                                 <div className="space-y-6">
-                                    <Card>
-                                        <CardHeader>
-                                            <CardTitle>The Guru Granth Sahib</CardTitle>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <p className="text-foreground/80">One of Guru Gobind Singh's most significant acts was declaring the Guru Granth Sahib, the holy scripture of Sikhism, as the eternal living Guru for the Sikhs. Celebrations on his Jayanti include prayer meetings, processions (Nagar Kirtan), and the singing of devotional hymns (kirtan) in Gurdwaras. His teachings on bravery, compassion, and devotion continue to inspire millions.</p>
-                                        </CardContent>
-                                    </Card>
-                                </div>
-                                <div className="not-prose my-10">
-                                    <h3 className="font-headline text-2xl font-bold mb-4 text-center text-primary">Gurpurab Essentials</h3>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-md mx-auto">
-                                        <ProductCard product={products.bengalenThali8Inch} />
-                                        <ProductCard product={products.spillboxThali} />
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Religious Festival</Badge>
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Lunisolar Cycle</Badge>
                                     </div>
+                                    <h1 className="text-5xl md:text-8xl font-headline font-bold tracking-tighter text-white leading-none">Guru <br /> Gobind Singh</h1>
+                                    <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium">
+                                        The Tenth Master. A powerful celebration of the life of a warrior-poet who defined the spirit of the Khalsa.
+                                    </p>
                                 </div>
-                            </section>
-                        </article>
-                        
-                        <ShareButtons title="Guru Gobind Singh Jayanti" />
-                    </CardContent>
-                </Card>
-            </div>
+                                
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <ShieldCheck className="w-5 h-5 text-[#4FD1C5]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4FD1C5]">Verified Records</span>
+                                    </div>
+                                    <Link href="/date-intelligence">
+                                        <Button variant="ghost" className="text-white uppercase font-bold text-[10px] tracking-widest hover:bg-white/5">
+                                            Check Live Date <ArrowRight className="ml-2 w-4 h-4" />
+                                        </Button>
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </Card>
+
+                    <div className="grid md:grid-cols-12 gap-12 items-start">
+                        <aside className="hidden md:block md:col-span-4 lg:col-span-3">
+                            <div className="sticky top-28">
+                                <GuruGobindSinghJayantiPageContent />
+                            </div>
+                        </aside>
+                        <main className="md:col-span-8 lg:col-span-9">
+                            <GuruGobindSinghJayantiPageContent isContent={true} />
+                            <ShareButtons title="Guru Gobind Singh Jayanti: Celebrating the Tenth Guru" />
+                            <RelatedContent items={relatedContent} />
+                        </main>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }
