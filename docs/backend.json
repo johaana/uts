@@ -39,6 +39,20 @@
         "status": { "type": "string", "enum": ["open", "in_review", "resolved", "rejected"] }
       }
     },
+    "InstitutionalInquiry": {
+      "title": "Institutional Inquiry",
+      "description": "Bulk manifest and group logic tracking.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "agencyId": { "type": "string" },
+        "title": { "type": "string" },
+        "type": { "type": "string", "enum": ["student_cohort", "corporate_mice", "sports_tour", "major_event"] },
+        "status": { "type": "string", "enum": ["pending", "reviewing", "completed", "action_required"] },
+        "rowCount": { "type": "number" },
+        "fileMetadata": { "type": "object" }
+      }
+    },
     "PortalUser": {
       "title": "Portal User",
       "description": "Identity record.",
@@ -72,6 +86,7 @@
     "/agencies/{agencyId}": { "schema": { "$ref": "#/backend/entities/Agency" }, "description": "Partner registry." },
     "/policy_ledger/{txId}": { "schema": { "$ref": "#/backend/entities/PolicyRecord" }, "description": "Financial ledger." },
     "/support_requests/{id}": { "schema": { "$ref": "#/backend/entities/SupportRequest" }, "description": "Claims tracking." },
-    "/agencyWidgets/{id}": { "schema": { "$ref": "#/backend/entities/AgencyWidget" }, "description": "Distribution keys." }
+    "/agencyWidgets/{id}": { "schema": { "$ref": "#/backend/entities/AgencyWidget" }, "description": "Distribution keys." },
+    "/institutional_inquiries/{id}": { "schema": { "$ref": "#/backend/entities/InstitutionalInquiry" }, "description": "Bulk manifests." }
   }
 }

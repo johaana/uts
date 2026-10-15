@@ -31,6 +31,11 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    match /institutional_inquiries/{id} {
+      allow read: if isAdmin() || (myAgency() != null && resource.data.agencyId == myAgency());
+      allow write: if false;
+    }
+
     match /intelligence_records/{recordId} {
       allow read: if resource.data.status == 'published' || isAdmin();
       allow write: if isAdmin();

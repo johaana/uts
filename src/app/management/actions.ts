@@ -38,22 +38,59 @@ const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 const isValidRate = (r: unknown): r is number =>
   typeof r === 'number' && Number.isFinite(r) && r >= 0 && r <= 1;
 
-function validateOnboarding(payload: { name: string; email: string; website?: string }) {
-  if (payload?.website) return { name: '', email: '', isBot: true }; // Honeypot
-  const name = String(payload?.name ?? '').trim();
-  const email = String(payload?.email ?? '').trim().toLowerCase();
-  if (name.length < 2 || name.length > 80) throw new Error('VALIDATION_ERROR: Agency name required.');
-  if (!EMAIL_RE.test(email)) throw new Error('VALIDATION_ERROR: Valid email required.');
-  return { name, email, isBot: false };
+/**
+ * Creates a new Institutional Inquiry.
+ * Privacy Standard: Manifest PII is never stored in Firestore.
+ */
+export async function createInstitutionalInquiry(sessionToken: string, payload: {
+  title: string;
+  type: 'student_cohort' | 'corporate_mice' | 'sports_tour' | 'major_event';
+  manifestRaw?: string;
+}) {
+  try {
+    const { uid, user } = await requireActiveUser(sessionToken);
+    if (!user.agencyId) throw new Error('UNAUTHORIZED');
+
+    const title = String(payload?.title ?? '').trim();
+    if (title.length < 2) throw new Error('VALIDATION_ERROR: Title required.');
+
+    // Simulated Privacy-First Validation
+    let rowCount = 0;
+    if (payload.manifestRaw) {
+      const rows = payload.manifestRaw.split('\n').filter(r => r.trim().length > 0);
+      rowCount = Math.max(0, rows.length - 1); // Subtracting header
+    }
+
+    const ref = adminDb.collection('institutional_inquiries').doc();
+    await ref.set({
+      id: ref.id,
+      agencyId: user.agencyId,
+      requestedBy: uid,
+      title,
+      type: payload.type,
+      status: 'pending',
+      rowCount,
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp()
+    });
+
+    return { success: true, inquiryId: ref.id };
+  } catch (error: any) {
+    return { success: false, error: safeError(error) };
+  }
 }
 
-async function agencyWithEmailExists(email: string) {
-  const snap = await adminDb.collection('agencies')
-    .where('contactEmail', '==', email)
-    .where('status', 'in', ['pending_review', 'active'])
-    .limit(1)
-    .get();
-  return !snap.empty;
+export async function updateInquiryStatus(sessionToken: string, inquiryId: string, status: 'reviewing' | 'completed' | 'action_required') {
+  try {
+    await requireAdmin(sessionToken);
+    await adminDb.collection('institutional_inquiries').doc(inquiryId).update({
+      status,
+      updatedAt: FieldValue.serverTimestamp()
+    });
+    return { success: true };
+  } catch (error: any) {
+    return { success: false, error: safeError(error) };
+  }
 }
 
 export async function createAgencyUser(sessionToken: string, payload: { email: string; agencyId: string | null; role: 'agency_owner' | 'agency_staff' | 'admin' }) {
@@ -357,4 +394,22 @@ export async function revokeAgencyWidget(sessionToken: string, widgetId: string)
   } catch (error: any) {
     return { success: false, error: safeError(error) };
   }
+}
+
+function validateOnboarding(payload: { name: string; email: string; website?: string }) {
+  if (payload?.website) return { name: '', email: '', isBot: true }; // Honeypot
+  const name = String(payload?.name ?? '').trim();
+  const email = String(payload?.email ?? '').trim().toLowerCase();
+  if (name.length < 2 || name.length > 80) throw new Error('VALIDATION_ERROR: Agency name required.');
+  if (!EMAIL_RE.test(email)) throw new Error('VALIDATION_ERROR: Valid email required.');
+  return { name, email, isBot: false };
+}
+
+async function agencyWithEmailExists(email: string) {
+  const snap = await adminDb.collection('agencies')
+    .where('contactEmail', '==', email)
+    .where('status', 'in', ['pending_review', 'active'])
+    .limit(1)
+    .get();
+  return !snap.empty;
 }

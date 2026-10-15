@@ -39,7 +39,10 @@ import {
   AlertTriangle,
   X,
   Eye,
-  Key
+  Key,
+  Building2,
+  FileUp,
+  AlertCircle
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -56,7 +59,9 @@ import {
   updateSupportRequestStatus,
   updateAgencyDomains,
   createAgencyWidget,
-  createAgencyUser
+  createAgencyUser,
+  createInstitutionalInquiry,
+  updateInquiryStatus
 } from "./actions";
 import { issuePolicyAuthenticated, getQuotesAuthenticated } from "@/app/international-insurance/orchestrator";
 import { getSource } from "@/lib/operational/source";
@@ -64,7 +69,7 @@ import type { NormalizedPlan } from "@/app/international-insurance/actions";
 import { COUNTRY_LABELS } from "@/lib/calendar-intelligence";
 import { format, startOfToday, addDays, isAfter } from "date-fns";
 
-type Tab = 'radar' | 'portfolio' | 'performance' | 'sales' | 'service' | 'widgets' | 'agencies';
+type Tab = 'radar' | 'portfolio' | 'performance' | 'sales' | 'service' | 'widgets' | 'agencies' | 'institutional';
 
 export default function ManagementPortalPage() {
   const { toast } = useToast();
@@ -110,6 +115,13 @@ export default function ManagementPortalPage() {
   const [serviceType, setServiceType] = useState<'refund' | 'claim' | 'amendment'>('refund');
   const [serviceMessage, setServiceMessage] = useState("");
   const [isResolving, setIsResolving] = useState<string | null>(null);
+
+  // Institutional Desk
+  const [isInquiryModalOpen, setIsInquiryModalOpen] = useState(false);
+  const [inquiryTitle, setInquiryTitle] = useState("");
+  const [inquiryType, setInquiryType] = useState<'student_cohort' | 'corporate_mice' | 'sports_tour' | 'major_event'>('student_cohort');
+  const [manifestText, setManifestText] = useState("");
+  const [isSubmittingInquiry, setIsSubmittingInquiry] = useState(false);
 
   // Network & Admin
   const [approveRates, setApproveRates] = useState<Record<string, string>>({});
@@ -305,6 +317,22 @@ export default function ManagementPortalPage() {
     setIsSubmittingService(false);
   };
 
+  const handleCreateInquiry = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmittingInquiry(true);
+    const token = await user!.getIdToken();
+    const res = await createInstitutionalInquiry(token, { title: inquiryTitle, type: inquiryType, manifestRaw: manifestText });
+    if (res.success) {
+      toast({ title: "Inquiry Created", description: "Metadata processed successfully. PII discarded per privacy policy." });
+      setInquiryTitle("");
+      setManifestText("");
+      setIsInquiryModalOpen(false);
+    } else {
+      toast({ title: "Error", description: res.error, variant: "destructive" });
+    }
+    setIsSubmittingInquiry(false);
+  };
+
   const widgetQuery = useMemo(() => {
     if (!db || portalRole !== 'admin') return null;
     return query(collection(db, "agencyWidgets"), orderBy("createdAt", "desc"));
@@ -327,6 +355,15 @@ export default function ManagementPortalPage() {
   }, [db, user, portalRole, assignedAgencyId]);
 
   const { data: supportRequests } = useCollection(supportQuery);
+
+  const inquiryQuery = useMemo(() => {
+    if (!db || !user || !portalRole) return null;
+    const base = collection(db, "institutional_inquiries");
+    if (portalRole === 'admin') return query(base, orderBy("createdAt", "desc"));
+    return query(base, where("agencyId", "==", assignedAgencyId), orderBy("createdAt", "desc"));
+  }, [db, user, portalRole, assignedAgencyId]);
+
+  const { data: inquiries } = useCollection(inquiryQuery);
 
   if (authLoading) return <div className="min-h-screen flex items-center justify-center bg-[#0F1428]"><Loader2 className="animate-spin text-[#E8A33D]" /></div>;
 
@@ -420,6 +457,55 @@ export default function ManagementPortalPage() {
         </div>
       )}
 
+      {/* INSTITUTIONAL INQUIRY MODAL */}
+      {isInquiryModalOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-black/80 backdrop-blur-sm animate-in fade-in duration-300">
+           <Card className="w-full max-w-2xl bg-[#171D3A] border-white/10 shadow-3xl rounded-[32px] overflow-hidden text-left relative">
+              <button onClick={() => setIsInquiryModalOpen(false)} className="absolute top-6 right-6 p-2 text-[#6E7495] hover:text-white transition-colors"><X className="w-5 h-5" /></button>
+              <form onSubmit={handleCreateInquiry} className="p-10 space-y-8">
+                 <div className="space-y-4">
+                    <div className="w-14 h-14 bg-[#4FD1C5]/10 rounded-2xl flex items-center justify-center text-[#4FD1C5] border border-[#4FD1C5]/20">
+                       <Building2 className="w-7 h-7" />
+                    </div>
+                    <h3 className="text-3xl font-serif font-bold text-white">Institutional Desk Inquiry</h3>
+                    <p className="text-sm text-[#9AA1C0] leading-relaxed">Submit a bulk manifest for internal review. <b>Privacy Standard:</b> PII data from manifests is never saved to our database.</p>
+                 </div>
+
+                 <div className="grid md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                       <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Inquiry Title</Label>
+                       <Input value={inquiryTitle} onChange={e => setInquiryTitle(e.currentTarget.value)} required placeholder="e.g. Student Cohort - London" className="bg-[#0F1428] border-white/10 h-12" />
+                    </div>
+                    <div className="space-y-2">
+                       <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Inquiry Type</Label>
+                       <select value={inquiryType} onChange={e => setInquiryType(e.currentTarget.value as any)} className="w-full h-12 bg-[#0F1428] border border-white/10 rounded-xl px-3 text-sm text-white">
+                          <option value="student_cohort">Student Cohort</option>
+                          <option value="corporate_mice">Corporate / MICE</option>
+                          <option value="sports_tour">Sports Tour</option>
+                          <option value="major_event">Major Event</option>
+                       </select>
+                    </div>
+                 </div>
+
+                 <div className="space-y-2">
+                    <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Manifest Data (CSV format)</Label>
+                    <textarea 
+                      value={manifestText} 
+                      onChange={e => setManifestText(e.currentTarget.value)} 
+                      placeholder="Name,Passport,DOB,Departure..." 
+                      className="w-full h-40 bg-[#0F1428] border border-white/10 rounded-xl p-4 font-mono text-xs text-white"
+                    />
+                    <p className="text-[9px] text-[#6E7495] uppercase font-bold flex items-center gap-1.5"><ShieldCheck className="w-3 h-3" /> Data is parsed in-memory; only row counts are stored.</p>
+                 </div>
+
+                 <Button type="submit" disabled={isSubmittingInquiry} className="w-full h-14 bg-[#4FD1C5] text-[#0F1428] font-bold text-sm uppercase tracking-widest shadow-xl">
+                    {isSubmittingInquiry ? <Loader2 className="animate-spin" /> : "Submit Private Manifest"}
+                 </Button>
+              </form>
+           </Card>
+        </div>
+      )}
+
       <main className="flex-1 py-12">
         <div className="container mx-auto px-6 max-w-7xl space-y-10">
           
@@ -442,6 +528,7 @@ export default function ManagementPortalPage() {
             <aside className="space-y-1">
                {[
                  { id: 'radar', label: 'Radar (Pulse)', icon: Activity },
+                 { id: 'institutional', label: 'Institutional Desk', icon: Building2 },
                  { id: 'performance', label: 'Performance', icon: BarChart3 },
                  { id: 'portfolio', label: 'Portfolio', icon: FileText },
                  { id: 'sales', label: 'Sales Desk', icon: DollarSign },
@@ -475,6 +562,59 @@ export default function ManagementPortalPage() {
                            <p className="text-xs text-[#9AA1C0] leading-relaxed italic">"{event.consequences.implication}"</p>
                         </Card>
                       ))}
+                   </div>
+                </div>
+              )}
+
+              {activeTab === 'institutional' && (
+                <div className="space-y-10 animate-in fade-in slide-in-from-right-4">
+                   <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                      <div className="space-y-2">
+                        <h2 className="text-3xl font-serif font-bold">Institutional Desk</h2>
+                        <p className="text-[#9AA1C0]">Private bulk manifests and group-logic assessments.</p>
+                      </div>
+                      <Button onClick={() => setIsInquiryModalOpen(true)} className="bg-[#4FD1C5] text-[#0F1428] font-bold h-12 px-8 rounded-full uppercase tracking-widest text-[10px] shadow-xl">
+                        <FileUp className="w-4 h-4 mr-2" /> New Bulk Inquiry
+                      </Button>
+                   </div>
+
+                   <div className="space-y-6">
+                      {inquiries && inquiries.length > 0 ? inquiries.map((inquiry: any) => (
+                        <Card key={inquiry.id} className="bg-[#171D3A] border-white/10 p-8 flex flex-col md:flex-row justify-between gap-8 hover:border-white/20 transition-all">
+                           <div className="space-y-4 flex-1">
+                              <div className="flex items-center gap-3">
+                                 <Badge variant="outline" className="bg-white/5 border-white/10 text-[#6E7495] uppercase text-[9px] font-bold px-3 py-1">{inquiry.type}</Badge>
+                                 <span className="text-[10px] font-mono text-[#6E7495]">ID: {inquiry.id}</span>
+                              </div>
+                              <h3 className="text-2xl font-bold font-serif text-white">{inquiry.title}</h3>
+                              <div className="flex items-center gap-6 text-[11px] font-medium text-[#9AA1C0]">
+                                 <span className="flex items-center gap-2"><Users className="w-3.5 h-3.5" /> {inquiry.rowCount} Rows</span>
+                                 <span className="flex items-center gap-2"><Clock className="w-3.5 h-3.5" /> {inquiry.createdAt?.toDate().toLocaleDateString()}</span>
+                              </div>
+                           </div>
+                           <div className="flex items-center gap-4 shrink-0">
+                              <div className="text-right space-y-1">
+                                 <p className="text-[9px] font-bold uppercase tracking-widest text-[#6E7495]">Status</p>
+                                 <Badge className={cn("uppercase text-[10px] font-bold h-7 px-4", inquiry.status === 'pending' ? "bg-yellow-500/10 text-yellow-500" : "bg-[#4FD1C5]/10 text-[#4FD1C5]")}>
+                                    {inquiry.status}
+                                 </Badge>
+                              </div>
+                              <div className="h-12 w-px bg-white/5 mx-2" />
+                              {portalRole === 'admin' && inquiry.status === 'pending' && (
+                                <Button onClick={() => updateInquiryStatus(user.getIdToken(), inquiry.id, 'reviewing')} className="bg-white/5 hover:bg-white/10 border-white/10 text-[9px] uppercase font-bold h-10 px-4">Begin Review</Button>
+                              )}
+                           </div>
+                        </Card>
+                      )) : (
+                        <div className="p-24 border-2 border-dashed border-white/10 rounded-[40px] text-center space-y-8 bg-white/5 opacity-60">
+                           <Building2 className="w-16 h-16 text-[#6E7495] mx-auto" />
+                           <div className="space-y-2">
+                             <h3 className="text-2xl font-bold font-serif">No Active Inquiries</h3>
+                             <p className="text-[#9AA1C0] max-w-sm mx-auto">The Institutional Desk is for managing bulk group data under strict privacy protocols.</p>
+                           </div>
+                           <Button onClick={() => setIsInquiryModalOpen(true)} variant="outline" className="border-white/10 text-[10px] uppercase font-bold h-12 px-10 rounded-full">New Submission</Button>
+                        </div>
+                      )}
                    </div>
                 </div>
               )}
@@ -693,7 +833,7 @@ export default function ManagementPortalPage() {
                          <div className="space-y-6">
                             <h3 className="text-xl font-bold flex items-center gap-2"><UserPlus className="w-5 h-5" /> Create Access</h3>
                             <form onSubmit={handleCreateUser} className="space-y-4">
-                               <div className="space-y-1.5"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Professional Email</Label><Input value={newUserEmail} onChange={setNewUserEmail} required className="bg-[#0F1428] border-white/10 h-11" /></div>
+                               <div className="space-y-1.5"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Professional Email</Label><Input value={newUserEmail} onChange={e => setNewUserEmail(e.currentTarget.value)} required className="bg-[#0F1428] border-white/10 h-11" /></div>
                                <div className="space-y-1.5"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Role</Label><select className="w-full bg-[#0F1428] border border-white/10 rounded-xl h-11 px-3 text-sm text-white" value={newUserRole} onChange={e => setNewUserRole(e.currentTarget.value as any)}><option value="agency_staff">Agency Staff</option><option value="agency_owner">Agency Owner</option><option value="admin">Principal Admin</option></select></div>
                                {newUserRole !== 'admin' && (
                                  <div className="space-y-1.5"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Agency ID</Label><Input value={newUserAgencyId} onChange={e => setNewUserAgencyId(e.currentTarget.value.toUpperCase())} required placeholder="AG_..." className="bg-[#0F1428] border-white/10 h-11" /></div>
