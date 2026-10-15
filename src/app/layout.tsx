@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: 'Utsavs Global Intelligence',
     images: [{
-      url: '/og/utsavs-share.png',
+      url: 'https://i.postimg.cc/bwJWCywk/Accessories-for-Airport-Travel.jpg',
       width: 1200,
       height: 630,
       alt: 'Utsavs Global Holiday Intelligence',
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: siteTitle,
     description: siteDescription,
-    images: ['/og/utsavs-share.png'],
+    images: ['https://i.postimg.cc/bwJWCywk/Accessories-for-Airport-Travel.jpg'],
   }
 };
 

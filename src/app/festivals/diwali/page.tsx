@@ -15,6 +15,13 @@ import Link from 'next/link';
 export const metadata: Metadata = {
   title: "Diwali: The Festival of Lights | Global Cultural Intelligence",
   description: "Explore the cultural and spiritual significance of Diwali. Understand the traditions of the Festival of Lights, from Lakshmi Puja to the triumph of light over darkness.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/TYs5B2K4/lakshmi_puja.webp', width: 1200, height: 800, alt: 'Diwali' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/TYs5B2K4/lakshmi_puja.webp'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [

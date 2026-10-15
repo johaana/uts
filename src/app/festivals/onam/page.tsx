@@ -15,6 +15,13 @@ import { Button } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: "Onam: Kerala's Spirit & Harvest Festival | Utsavs",
   description: "Experience the vibrant heart of Kerala. Learn about the homecoming of King Mahabali, the grand Onasadya feast, and the iconic Pookalam floral carpets.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/0564g0S7/nandu-menon-h-GHldb-Cg-YDA-unsplash.jpg', width: 1200, height: 800, alt: 'Onam' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/0564g0S7/nandu-menon-h-GHldb-Cg-YDA-unsplash.jpg'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [
@@ -79,7 +86,7 @@ export default function OnamPage() {
                                 <div className="pt-8 border-t border-white/5 flex items-center justify-between">
                                     <div className="flex items-center gap-3">
                                         <ShieldCheck className="w-5 h-5 text-[#4FD1C5]" />
-                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4FD1C5]">Verified Records</span>
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4FD1C5]">Verified Source Records</span>
                                     </div>
                                     <Link href="/date-intelligence">
                                         <Button variant="ghost" className="text-white uppercase font-bold text-[10px] tracking-widest hover:bg-white/5">

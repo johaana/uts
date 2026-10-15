@@ -10,15 +10,22 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { Badge } from "@/components/ui/badge";
 
+export const metadata: Metadata = {
+  title: "The Deep Symbolism of the Diwali Diya | Utsavs",
+  description: "Discover the deep cultural and spiritual meaning behind lighting diyas during the festival of lights. From symbolizing the victory of good over evil to welcoming the goddess Lakshmi.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/brM9vjDZ/Diya-diwali.webp', width: 1200, height: 800, alt: 'Diwali Lamps' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/brM9vjDZ/Diya-diwali.webp'],
+  }
+};
+
 const post = {
     title: "More Than a Lamp: The Deep Symbolism of the Diwali Diya",
     image: "https://i.postimg.cc/brM9vjDZ/Diya-diwali.webp",
     excerpt: "Discover the deep cultural and spiritual meaning behind lighting diyas during the festival of lights. From symbolizing the victory of good over evil to welcoming the goddess Lakshmi."
-};
-
-export const metadata: Metadata = {
-  title: `${post.title} | Utsavs`,
-  description: post.excerpt,
 };
 
 const relatedContent: RelatedItem[] = [
