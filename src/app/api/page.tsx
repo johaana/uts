@@ -32,16 +32,9 @@ export default function ApiPage() {
     "date": "2026-11-08",
     "purpose": "travel"
   },
-  "metadata": {
-    "timestamp": "2026-10-01T00:00:00.000Z",
-    "source_connected": true,
-    "version": "4.2.0-static-first",
-    "now_resolved": "2026-10-01"
-  },
   "records": [
     {
       "id": "RULE_IN_Diwali_dated_2026__2026-11-08",
-      "rule_id": "RULE_IN_Diwali_dated_2026",
       "name": "Diwali",
       "category": "public",
       "jurisdiction": {
@@ -51,18 +44,25 @@ export default function ApiPage() {
       },
       "temporal_kind": "recurring",
       "state": "confirmed",
-      "confidence": "high",
+      "confidence_score": "high",
+      "guide_url": "https://www.utsavs.com/festivals/diwali",
       "evidence": {
         "source_name": "DoPT OM F.No.12/2/2023-JCA",
-        "source_url": "https://example.com/holidays.pdf",
         "last_checked": "2026-09-05"
       },
       "consequences": {
         "implication": "National Holiday. Mandatory commercial shutdown in most states.",
-        "severity": "high"
+        "severity": "high",
+        "affected_operations": ["banking", "government"]
       }
     }
-  ]
+  ],
+  "metadata": {
+    "timestamp": "2026-10-01T00:00:00.000Z",
+    "source_connected": true,
+    "version": "4.2.2-stable-aggregator",
+    "now_resolved": "2026-10-01"
+  }
 }`;
 
   const scrollToDocs = () => {
@@ -90,13 +90,13 @@ export default function ApiPage() {
                      <Terminal className="w-3 h-3 text-[#4FD1C5]" />
                      <span className="text-[10px] font-bold uppercase tracking-widest text-[#4FD1C5]">Utsavs Core API v1.0</span>
                   </div>
-                  <h1 className="text-5xl md:text-8xl font-headline font-medium leading-[0.95] tracking-tighter text-left">
+                  <h1 className="text-5xl md:text-8xl font-headline font-medium leading-[0.95] tracking-tighter text-left text-white">
                     Temporal data <br/>with integrity.
                   </h1>
                   <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium text-left max-w-xl">
-                    The Utsavs API provides high-precision, source-aware holiday and institutional closures. Build with a deterministic engine, not probabilistic guesses.
+                    The Utsavs API provides high-precision, story-aware holiday intelligence. Build with a deterministic engine that connects dates to culture.
                   </p>
-                  <div className="pt-4 flex flex-col sm:row gap-4">
+                  <div className="pt-4 flex flex-col sm:flex-row gap-4">
                     <Button 
                       onClick={openChat}
                       className="bg-[#E8A33D] text-[#0F1428] hover:bg-[#F0C888] font-bold px-12 h-16 rounded-full shadow-2xl uppercase tracking-widest text-xs transition-all active:scale-95"
@@ -149,22 +149,22 @@ export default function ApiPage() {
                     <div className="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center text-[#4FD1C5]">
                        <Database className="w-6 h-6" />
                     </div>
-                    <h3 className="text-xl font-bold font-headline">Deterministic</h3>
+                    <h3 className="text-xl font-bold font-headline text-white">Deterministic</h3>
                     <p className="text-sm text-[#9AA1C0] leading-relaxed">Unlike AI guesses, our engine uses codified jurisdictional rules verified against primary source gazettes.</p>
                  </div>
                  <div className="space-y-6 text-left">
                     <div className="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center text-[#E8A33D]">
                        <Layers className="w-6 h-6" />
                     </div>
-                    <h3 className="text-xl font-bold font-headline">Purpose-Aware</h3>
-                    <p className="text-sm text-[#9AA1C0] leading-relaxed">A holiday can affect a student, a bank, and a port differently. Our schema maps impacts to specific operational intents.</p>
+                    <h3 className="text-xl font-bold font-headline text-white">Story-Aware</h3>
+                    <p className="text-sm text-[#9AA1C0] leading-relaxed">Returns direct links to the Utsavs cultural library. Connect high-precision dates to their underlying human narratives.</p>
                  </div>
                  <div className="space-y-6 text-left">
                     <div className="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center text-purple-400">
                        <Lock className="w-6 h-6" />
                     </div>
-                    <h3 className="text-xl font-bold font-headline">Traceable</h3>
-                    <p className="text-sm text-[#9AA1C0] leading-relaxed">Every record exposes its source evidence and verification status, providing an audit trail for your compliance needs.</p>
+                    <h3 className="text-xl font-bold font-headline text-white">Traceable</h3>
+                    <p className="text-sm text-[#9AA1C0] leading-relaxed">Every record exposes its source evidence and confidence score, providing a professional audit trail for compliance.</p>
                  </div>
               </div>
            </div>
@@ -176,13 +176,13 @@ export default function ApiPage() {
               <div className="max-w-6xl mx-auto space-y-16">
                  <div className="text-left space-y-4">
                     <span className="text-[11px] font-mono text-[#E8A33D] font-bold uppercase tracking-[0.4em]">Developer Guide</span>
-                    <h2 className="text-3xl font-headline font-medium">Core API Reference</h2>
+                    <h2 className="text-3xl font-headline font-medium text-white">Core API Reference</h2>
                  </div>
 
                  <div className="grid lg:grid-cols-[1fr_1.2fr] gap-12 lg:gap-24">
                     <div className="space-y-12 text-left">
                        <div className="space-y-6">
-                          <h3 className="text-2xl font-bold font-headline flex items-center gap-3">
+                          <h3 className="text-2xl font-bold font-headline flex items-center gap-3 text-white">
                              <CheckCircle className="w-6 h-6 text-[#4FD1C5]" /> 01. Authentication
                           </h3>
                           <p className="text-[#9AA1C0] font-medium leading-relaxed">
@@ -191,7 +191,7 @@ export default function ApiPage() {
                        </div>
 
                        <div className="space-y-6">
-                          <h3 className="text-2xl font-bold font-headline flex items-center gap-3">
+                          <h3 className="text-2xl font-bold font-headline flex items-center gap-3 text-white">
                              <Globe className="w-6 h-6 text-[#4FD1C5]" /> 02. Parameters
                           </h3>
                           <div className="space-y-4">
@@ -230,7 +230,7 @@ export default function ApiPage() {
                           </div>
                        </Card>
                        
-                       <div className="p-8 border border-white/10 rounded-3xl bg-white/[0.01] space-y-4">
+                       <div className="p-8 border border-white/10 rounded-3xl bg-white/[0.01] space-y-4 text-left">
                           <h4 className="text-xs font-bold uppercase tracking-widest text-[#E8A33D]">Rate Limiting</h4>
                           <p className="text-sm text-[#9AA1C0] leading-relaxed">Standard Partner Tier: 5,000 requests per month. Enterprise tiers available for high-volume platforms.</p>
                        </div>
@@ -246,13 +246,13 @@ export default function ApiPage() {
               <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-20 items-center">
                  <div className="space-y-8 text-left">
                     <span className="text-[11px] font-mono text-[#4FD1C5] font-bold uppercase tracking-[0.4em]">No-Code Integration</span>
-                    <h2 className="text-3xl md:text-6xl font-headline font-medium tracking-tight">The Widget Loader</h2>
+                    <h2 className="text-3xl md:text-6xl font-headline font-medium tracking-tight text-white leading-tight">The Widget Loader</h2>
                     <p className="text-lg text-[#9AA1C0] leading-relaxed font-medium">
                        Deploy the Utsavs experience on your site with a single script tag. The loader handles secure authentication, cross-domain iframes, and responsive layouts automatically.
                     </p>
                     
                     <div className="space-y-6 pt-4">
-                       <h4 className="text-xl font-bold font-headline flex items-center gap-3">
+                       <h4 className="text-xl font-bold font-headline flex items-center gap-3 text-white">
                           <Palette className="w-5 h-5 text-[#E8A33D]" /> Widget Customization
                        </h4>
                        <p className="text-sm text-[#9AA1C0] leading-relaxed">
@@ -271,7 +271,7 @@ export default function ApiPage() {
                     </div>
 
                     <div className="pt-4">
-                       <Button asChild variant="outline" className="border-white/10 hover:bg-white/5 font-bold uppercase tracking-widest text-xs h-12 px-8 rounded-full">
+                       <Button asChild variant="outline" className="border-white/10 hover:bg-white/5 font-bold uppercase tracking-widest text-xs h-12 px-8 rounded-full text-white">
                           <Link href="/partners">See Widgets in Action</Link>
                        </Button>
                     </div>

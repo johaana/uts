@@ -1,4 +1,3 @@
-
 import { NextRequest, NextResponse } from 'next/server';
 import { getOperationalImpact } from '@/lib/operational/adapter';
 import { UserPurpose } from '@/lib/operational/types';
@@ -139,14 +138,35 @@ export async function GET(req: NextRequest) {
 
   try {
     // 6. Query the Temporal Engine (Single Source of Truth)
-    const result = await getOperationalImpact({
+    const rawResult = await getOperationalImpact({
       destination: jurisdiction,
       startDate: date,
       endDate: date,
       purpose: purpose
     });
 
-    // 7. Success Response with Cache Headers
+    // 7. Enriched Mapping (Public API Layer)
+    const enrichedRecords = rawResult.records.map(record => ({
+      id: record.id,
+      name: record.name,
+      category: record.category,
+      jurisdiction: record.jurisdiction,
+      temporal_kind: record.temporal_kind,
+      state: record.state,
+      confidence_score: record.confidence,
+      guide_url: record.link ? `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.utsavs.com'}${record.link}` : null,
+      evidence: {
+        source_name: record.evidence.source_name,
+        last_checked: record.evidence.last_checked
+      },
+      consequences: {
+        implication: record.consequences.implication,
+        severity: record.consequences.severity,
+        affected_operations: record.consequences.affected_operations
+      }
+    }));
+
+    // 8. Success Response with Cache Headers
     const response = NextResponse.json({
       status: "success",
       query: {
@@ -154,7 +174,8 @@ export async function GET(req: NextRequest) {
         date,
         purpose
       },
-      ...result
+      records: enrichedRecords,
+      metadata: rawResult.metadata
     }, { status: 200 });
 
     // private cache ensures data is not shared across different API key owners at the edge
