@@ -1,69 +1,113 @@
-
-'use client';
-
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BookOpen, Sparkles, MessageSquareQuote } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { BookOpen, Sparkles, MessageSquareQuote, ShieldCheck, ArrowRight } from "lucide-react";
 import Image from "next/image";
 import { ShareButtons } from "@/components/ShareButtons";
+import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
+import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Boun Ok Phansa: Laos' Festival of Lights | Utsavs",
+  description: "Celebrate the end of Buddhist Lent with Boun Ok Phansa. Explore the magical fire boat processions and the spirit of renewal in Laos.",
+};
 
 export default function BounOkPhansaPage() {
     return (
-        <div className="bg-background">
-            <section className="relative h-[50vh] flex items-center justify-center bg-blue-800/10">
-                <div className="absolute inset-0 z-0 opacity-30">
-                    <Image src="https://i.postimg.cc/RF8nJzLN/Boun-Ok-Phansa-Festival-of-Lights.jpg" alt="Boun Ok Phansa" layout="fill" objectFit="cover" data-ai-hint="laos light festival" />
-                </div>
-                <div className="relative text-center text-primary-foreground z-10 p-4">
-                    <h1 className="font-headline text-4xl md:text-5xl lg:text-7xl font-bold text-blue-900 drop-shadow-lg">Boun Ok Phansa</h1>
-                    <p className="text-lg md:text-xl lg:text-2xl mt-4 text-blue-800/90 drop-shadow-md">Laos' Festival of Lights</p>
-                </div>
-            </section>
-            
-            <div className="container mx-auto px-4 py-12 -mt-24">
-                <Card className="mb-12">
-                    <CardContent className="p-6 md:p-10">
-                        <Tabs defaultValue="overview">
-                            <TabsList className="grid w-full grid-cols-1 md:grid-cols-3 mb-6 h-auto">
-                                <TabsTrigger value="overview" className="py-2"><BookOpen className="w-4 h-4 mr-2" />Overview</TabsTrigger>
-                                <TabsTrigger value="traditions" className="py-2"><Sparkles className="w-4 h-4 mr-2" />Traditions</TabsTrigger>
-                                <TabsTrigger value="significance" className="py-2"><MessageSquareQuote className="w-4 h-4 mr-2" />Significance</TabsTrigger>
-                            </TabsList>
-
-                            <TabsContent value="overview">
-                                <h2 className="font-headline text-3xl font-bold mb-4">The End of Buddhist Lent</h2>
-                                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                    <p>Boun Ok Phansa is a beautiful and serene festival in Laos that marks the end of the three-month Buddhist Lent, which coincides with the rainy season. Held on the full moon day of the eleventh lunar month (usually in October), this festival is a time of great joy and spiritual significance. During Lent, Buddhist monks remain in their monasteries for study and meditation, and laypeople observe more devout practices. Boun Ok Phansa, which means "Leaving the Rains-retreat," celebrates the monks' return to their normal community duties.</p>
-                                    <p>The festival is a day of offerings and celebration, but it is the evening that holds the most magical spectacle. As darkness falls, the festival transforms into a breathtaking 'festival of lights', illuminating the rivers and towns of Laos with a gentle, spiritual glow.</p>
-                                </div>
-                            </TabsContent>
-                            
-                            <TabsContent value="traditions">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Boats of Light and Fire</h2>
-                                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                   <p>In the morning, devotees visit temples to make offerings of food, flowers, and donations to the monks. The most captivating ritual, however, is 'Lai Heua Fai', which means 'to float the fire boats'. In the evening, people gather on the banks of rivers, especially the Mekong, and release small, beautifully crafted boats made from banana leaves or trunks. These boats are decorated with flowers, incense, and candles. This stunning procession of light is a symbolic gesture to pay respect to the river spirits and to send away all negativity, illness, and bad luck with the current.</p>
-                                   <p>In larger towns like Luang Prabang, the festival is even more spectacular, featuring a grand procession of large, intricately designed, and illuminated boats that are paraded through the town before being set afloat on the river.</p>
-                                </div>
-                            </TabsContent>
-
-                             <TabsContent value="significance">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Letting Go of Negativity</h2>
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="py-12 md:py-20">
+                <div className="container mx-auto px-6 max-w-6xl space-y-16">
+                    
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src="https://i.postimg.cc/RF8nJzLN/Boun-Ok-Phansa-Festival-of-Lights.jpg" 
+                                    fill 
+                                    className="object-cover" 
+                                    alt="Boun Ok Phansa"
+                                    data-ai-hint="laos light festival"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
                                 <div className="space-y-6">
-                                    <Card>
-                                        <CardHeader>
-                                            <CardTitle>A Symbolic Cleansing</CardTitle>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <p className="text-foreground/80">Boun Ok Phansa is a deeply symbolic festival. The act of releasing the illuminated boats on the water represents a spiritual cleansing. It is a way of letting go of past grievances, anger, and all negative emotions, allowing them to float away. It is also an act of gratitude to the Naga (mythical serpent) believed to reside in the rivers, and a prayer for good fortune and a prosperous life. The festival beautifully combines spiritual devotion with a stunning visual display, reflecting the gentle and reverent culture of Laos.</p>
-                                        </CardContent>
-                                    </Card>
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Religious Festival</Badge>
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Lunar Cycle</Badge>
+                                    </div>
+                                    <h1 className="text-5xl md:text-8xl font-headline font-bold tracking-tighter text-white leading-none">Boun Ok <br /> Phansa</h1>
+                                    <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium">
+                                        Laos' Festival of Lights. A serene celebration marking the end of Buddhist Lent with glowing fire boats and a collective letting go.
+                                    </p>
                                 </div>
-                            </TabsContent>
-                        </Tabs>
-                        <ShareButtons title="Boun Ok Phansa (Festival of Lights)" />
-                    </CardContent>
-                </Card>
-            </div>
+                                
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <ShieldCheck className="w-5 h-5 text-[#4FD1C5]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4FD1C5]">Verified Records</span>
+                                    </div>
+                                    <Link href="/date-intelligence">
+                                        <Button variant="ghost" className="text-white uppercase font-bold text-[10px] tracking-widest hover:bg-white/5">
+                                            Check Live Date <ArrowRight className="ml-2 w-4 h-4" />
+                                        </Button>
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </Card>
+
+                    <div className="grid md:grid-cols-12 gap-12 items-start text-left">
+                        <aside className="hidden md:block md:col-span-4 lg:col-span-3">
+                            <div className="sticky top-28">
+                                <div className="p-8 border-l-4 border-[#E8A33D] bg-[#E8A33D]/5 rounded-r-[32px] text-left">
+                                    <h2 className="font-headline text-2xl font-bold mb-8 text-white">In This Article</h2>
+                                    <ul className="space-y-6">
+                                        <li>
+                                            <a href="#overview" className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                                                <BookOpen className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                                                <span className="font-bold uppercase tracking-widest text-[10px]">Overview</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#traditions" className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                                                <Sparkles className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                                                <span className="font-bold uppercase tracking-widest text-[10px]">Traditions</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </aside>
+                        <main className="md:col-span-8 lg:col-span-9 space-y-24">
+                            <section id="overview" className="scroll-mt-24 space-y-8">
+                                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">The End of Buddhist Lent</h2>
+                                <div className="space-y-6 text-[#9AA1C0] text-lg leading-relaxed font-medium prose max-w-none">
+                                    <p>Boun Ok Phansa is a beautiful festival in Laos that marks the end of the three-month Buddhist Lent, coinciding with the rainy season. It is a time of great joy and spiritual significance, celebrating the monks' return to their normal community duties after a period of intense study and meditation.</p>
+                                    <p>The festival transforms into a breathtaking 'festival of lights', illuminating the Mekong and towns with a gentle, spiritual glow as darkness falls.</p>
+                                </div>
+                            </section>
+
+                            <section id="traditions" className="scroll-mt-24 space-y-8">
+                                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">Boats of Light</h2>
+                                <div className="space-y-6 text-[#9AA1C0] text-lg leading-relaxed font-medium">
+                                   <p>The most captivating ritual is 'Lai Heua Fai', where devotees release beautifully crafted boats made from banana leaves. Decorated with flowers, incense, and candles, these boats are a symbolic gesture to pay respect to the river spirits and to send away negativity and bad luck.</p>
+                                   <div className="p-10 bg-white/5 border border-white/10 rounded-[32px] space-y-4">
+                                      <MessageSquareQuote className="w-8 h-8 text-[#E8A33D]" />
+                                      <p className="text-xl font-serif italic text-white/90">"A symbolic cleansing, letting go of past grievances to welcome a fresh start."</p>
+                                   </div>
+                                </div>
+                            </section>
+
+                            <ShareButtons title="Boun Ok Phansa: Laos' Festival of Lights" />
+                        </main>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }

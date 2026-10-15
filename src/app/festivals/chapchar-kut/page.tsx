@@ -1,64 +1,121 @@
-
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BookOpen, Sparkles, Music } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { BookOpen, Sparkles, Music, ShieldCheck, ArrowRight } from "lucide-react";
 import Image from "next/image";
 import { ShareButtons } from "@/components/ShareButtons";
+import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
+import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Chapchar Kut: Mizoram's Biggest Spring Festival | Utsavs",
+  description: "Experience the vibrant spirit of Chapchar Kut. Learn about the Mizo harvest traditions and the mesmerizing bamboo dance.",
+};
+
+const pageSections = [
+    { id: "overview", title: "Overview", icon: BookOpen },
+    { id: "traditions", title: "Rituals", icon: Sparkles },
+    { id: "music", title: "Bamboo Dance", icon: Music },
+];
 
 export default function ChapcharKutPage() {
     return (
-        <div className="bg-background">
-            <section className="relative h-[50vh] flex items-center justify-center bg-green-700/10">
-                <div className="relative text-center z-10 p-4">
-                    <h1 className="font-headline text-5xl md:text-7xl font-bold text-green-900 drop-shadow-lg">Chapchar Kut</h1>
-                    <p className="text-xl md:text-2xl mt-4 text-green-800/90 drop-shadow-md">Mizoram's Biggest Spring Festival</p>
-                </div>
-                 <Image src="https://i.postimg.cc/G2NRzFY1/chapchar-kut1.jpg" alt="Chapchar Kut Festival" layout="fill" objectFit="cover" className="absolute inset-0 z-0 opacity-30" data-ai-hint="mizo dance" />
-            </section>
-            
-            <div className="container mx-auto px-4 py-12 -mt-24">
-                <Card className="mb-12">
-                    <CardContent className="p-6 md:p-10">
-                        <Tabs defaultValue="overview">
-                            <TabsList className="grid w-full grid-cols-1 md:grid-cols-3 mb-6 h-auto">
-                                <TabsTrigger value="overview" className="py-2"><BookOpen className="w-4 h-4 mr-2" />Overview</TabsTrigger>
-                                <TabsTrigger value="traditions" className="py-2"><Sparkles className="w-4 h-4 mr-2" />Celebrations</TabsTrigger>
-                                <TabsTrigger value="music" className="py-2"><Music className="w-4 h-4 mr-2" />Music & Dance</TabsTrigger>
-                            </TabsList>
-
-                            <TabsContent value="overview">
-                                <h2 className="font-headline text-3xl font-bold mb-4">A Festival of Joyful Harvest</h2>
-                                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                    <p>Chapchar Kut is the most important and joyous festival of the Mizo people in the northeastern state of Mizoram. It is a vibrant spring festival celebrated in March, after the completion of 'jhum' cultivation—a traditional form of slash-and-burn agriculture. This period marks a brief moment of rest and respite for farmers before they begin the arduous task of sowing seeds. The festival is a time of immense thanksgiving for the hard work of clearing the forests and a collective prayer for a bountiful harvest ahead. It's a grand showcase of Mizo culture, where people of all ages, dressed in their magnificent, colorful traditional attire, come together to celebrate life, nature, and community.</p>
-                                    <p>The festival is a symbol of Mizo unity and cultural pride, a time when social bonds are renewed and strengthened. It's an event filled with infectious energy, where the sounds of traditional music, the sight of graceful dances, and the joy of community feasting create an unforgettable atmosphere. Chapchar Kut is a beautiful expression of the symbiotic relationship between the Mizo people and the natural world they inhabit.</p>
-                                </div>
-                            </TabsContent>
-                            
-                            <TabsContent value="traditions">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Feasting and Festivities</h2>
-                                <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                   <p>Chapchar Kut is celebrated with great enthusiasm across Mizoram. The festivities are marked by a grand community feast where traditional Mizo delicacies are prepared and shared. The event also features impressive exhibitions of indigenous crafts, showcasing the intricate handloom and bamboo work of the Mizo artisans. It is a time for forgiveness, for reconciliation, and for celebrating the vibrant and resilient spirit of the Mizo community, fostering a deep sense of belonging and cultural identity.</p>
-                                </div>
-                            </TabsContent>
-
-                             <TabsContent value="music">
-                                <h2 className="font-headline text-3xl font-bold mb-4">The Famous Cheraw (Bamboo Dance)</h2>
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="py-12 md:py-20">
+                <div className="container mx-auto px-6 max-w-6xl space-y-16">
+                    
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src="https://i.postimg.cc/G2NRzFY1/chapchar-kut1.jpg" 
+                                    fill 
+                                    className="object-cover" 
+                                    alt="Chapchar Kut"
+                                    data-ai-hint="mizo dance"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
                                 <div className="space-y-6">
-                                    <Card>
-                                        <CardHeader>
-                                            <CardTitle>Cheraw Dance</CardTitle>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <p className="text-foreground/80">The undisputed highlight and main attraction of Chapchar Kut is the 'Cheraw', famously known as the bamboo dance. It is a mesmerizing and rhythmic performance that requires incredible skill, timing, and grace. In this dance, men sit on the ground and tap long pairs of bamboo staves in a grid-like formation, opening and closing them in a rhythmic beat. Women, in their vibrant traditional dresses, gracefully step in and out of the moving bamboos, their movements perfectly synchronized with the beat. The Cheraw is not just a dance; it's a spectacle of Mizo culture, a beautiful symbol of community and coordination.</p>
-                                        </CardContent>
-                                    </Card>
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Harvest Festival</Badge>
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Solar Cycle</Badge>
+                                    </div>
+                                    <h1 className="text-5xl md:text-8xl font-headline font-bold tracking-tighter text-white leading-none">Chapchar <br /> Kut</h1>
+                                    <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium">
+                                        Mizoram's Spring Pulse. A jubilant thanksgiving for the clearing of forests and a collective prayer for the new season.
+                                    </p>
                                 </div>
-                            </TabsContent>
-                        </Tabs>
-                        <ShareButtons title="Chapchar Kut" />
-                    </CardContent>
-                </Card>
-            </div>
+                                
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <ShieldCheck className="w-5 h-5 text-[#4FD1C5]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4FD1C5]">Verified Records</span>
+                                    </div>
+                                    <Link href="/date-intelligence">
+                                        <Button variant="ghost" className="text-white uppercase font-bold text-[10px] tracking-widest hover:bg-white/5">
+                                            Check Live Date <ArrowRight className="ml-2 w-4 h-4" />
+                                        </Button>
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </Card>
+
+                    <div className="grid md:grid-cols-12 gap-12 items-start text-left">
+                        <aside className="hidden md:block md:col-span-4 lg:col-span-3">
+                            <div className="sticky top-28">
+                                <div className="p-8 border-l-4 border-[#E8A33D] bg-[#E8A33D]/5 rounded-r-[32px] text-left">
+                                    <h2 className="font-headline text-2xl font-bold mb-8 text-white">In This Article</h2>
+                                    <ul className="space-y-6">
+                                        {pageSections.map(section => (
+                                            <li key={section.id}>
+                                                <a href={`#${section.id}`} className="flex items-center gap-3 text-[#9AA1C0] hover:text-white transition-colors group">
+                                                    <section.icon className="w-5 h-5 text-[#E8A33D] group-hover:scale-110 transition-transform" />
+                                                    <span className="font-bold uppercase tracking-widest text-[10px]">{section.title}</span>
+                                                </a>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            </div>
+                        </aside>
+                        <main className="md:col-span-8 lg:col-span-9 space-y-24">
+                            <section id="overview" className="scroll-mt-24 space-y-8">
+                                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">A Joyful Harvest</h2>
+                                <div className="space-y-6 text-[#9AA1C0] text-lg leading-relaxed font-medium prose max-w-none">
+                                    <p>Chapchar Kut is the most important festival of the Mizo people. It is celebrated after the completion of 'jhum' cultivation, marking a brief respite for farmers before sowing.</p>
+                                    <p>It's a grand showcase of Mizo culture, where people of all ages dress in vibrant traditional attire to celebrate nature and community.</p>
+                                </div>
+                            </section>
+
+                            <section id="traditions" className="scroll-mt-24 space-y-8">
+                                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">Feasting and Pride</h2>
+                                <div className="space-y-6 text-[#9AA1C0] text-lg leading-relaxed font-medium">
+                                   <p>The festivities feature a grand community feast with traditional Mizo delicacies and exhibitions of indigenous handloom and bamboo work. It is a time for forgiveness and strengthening social bonds.</p>
+                                </div>
+                            </section>
+
+                            <section id="music" className="scroll-mt-24 space-y-8">
+                                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">The Cheraw Dance</h2>
+                                <div className="p-10 bg-white/5 border border-white/10 rounded-[32px] space-y-6">
+                                    <h3 className="font-headline text-2xl font-bold text-[#4FD1C5]">Rhythm of the Bamboo</h3>
+                                    <p className="text-[#9AA1C0] text-lg leading-relaxed font-medium">
+                                        The main attraction is the 'Cheraw', or bamboo dance. Men tap bamboo staves in a rhythmic beat, while women in vibrant dresses gracefully step in and out of the moving grid. It is a breathtaking symbol of coordination and unity.
+                                    </p>
+                                </div>
+                            </section>
+
+                            <ShareButtons title="Chapchar Kut: Mizoram's Spring Pulse" />
+                        </main>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }
