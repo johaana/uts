@@ -14,6 +14,13 @@ import { Button } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: "Christmas Eve: The Night of Anticipation | Utsavs",
   description: "Learn about the spiritual significance and traditions of Christmas Eve, the prelude to the global celebration of Christmas.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/Gpnmy6SQ/christmas-eve.jpg', width: 1200, height: 800, alt: 'Christmas Eve' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/Gpnmy6SQ/christmas-eve.jpg'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [

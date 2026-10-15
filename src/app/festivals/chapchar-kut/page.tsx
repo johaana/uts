@@ -12,6 +12,13 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: "Chapchar Kut: Mizoram's Biggest Spring Festival | Utsavs",
   description: "Experience the vibrant spirit of Chapchar Kut. Learn about the Mizo harvest traditions and the mesmerizing bamboo dance.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/G2NRzFY1/chapchar-kut1.jpg', width: 1200, height: 800, alt: 'Chapchar Kut' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/G2NRzFY1/chapchar-kut1.jpg'],
+  }
 };
 
 const pageSections = [

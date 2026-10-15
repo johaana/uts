@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Gajar Ka Halwa: Decadent North Indian Carrot Pudding Recipe | Utsavs",
+  description: "Learn to make the perfect winter queen of desserts. A rich carrot pudding with reduced milk, pure ghee, and roasted nuts.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/FHNTRfLR/gajar-halwa.jpg', width: 1200, height: 800, alt: 'Gajar Ka Halwa' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/FHNTRfLR/gajar-halwa.jpg'],
+  }
+};
 
 export default function GajarKaHalwaPage() {
     const title = "Gajar Ka Halwa";

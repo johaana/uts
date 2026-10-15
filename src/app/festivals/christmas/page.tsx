@@ -14,6 +14,13 @@ import { Button } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: "Christmas: A Global Celebration of Peace & Joy | Utsavs",
   description: "Explore the cultural and spiritual significance of Christmas. From the story of the Nativity to global traditions of gifting and feasting.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/rpDTKRn2/Christmas.webp', width: 1200, height: 800, alt: 'Christmas' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/rpDTKRn2/Christmas.webp'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [

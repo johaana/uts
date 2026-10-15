@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Coconut Barfi: Simple & Snowy Festive Sweet Recipe | Utsavs",
+  description: "Make delicious, milky Nariyal Barfi at home. A perfect sweet offering for Raksha Bandhan and other celebrations.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/V5QmM9c2/Coconut-Burfi.jpg', width: 1200, height: 800, alt: 'Coconut Barfi' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/V5QmM9c2/Coconut-Burfi.jpg'],
+  }
+};
 
 export default function CoconutBarfiPage() {
     const title = "Coconut Barfi";

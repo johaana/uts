@@ -14,6 +14,13 @@ import { Button } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: "Dussehra: The Victory of Good over Evil | Cultural Intelligence",
   description: "Explore the traditions of Dussehra, from Ramlila performances to the symbolic Ravan Dahan. Understand the cultural significance of Vijayadashami.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/wMVZW9fk/dussehra.jpg', width: 1200, height: 800, alt: 'Dussehra' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/wMVZW9fk/dussehra.jpg'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [

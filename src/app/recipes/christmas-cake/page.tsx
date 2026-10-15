@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Traditional Christmas Cake Recipe: Rich, Moist & Festive | Utsavs",
+  description: "Bake the perfect Christmas cake. Packed with orange-soaked dried fruits, crunchy walnuts, and warm winter spices.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/rFWd0JRW/christmas-cake.jpg', width: 1200, height: 800, alt: 'Christmas Cake' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/rFWd0JRW/christmas-cake.jpg'],
+  }
+};
 
 export default function ChristmasCakePage() {
     const title = "Traditional Christmas Cake";

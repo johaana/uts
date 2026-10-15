@@ -12,6 +12,13 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: "Cherry Blossom Festival (Hanami): Japan's Fleeting Beauty | Utsavs",
   description: "Experience the magic of Hanami. Learn about the Japanese tradition of appreciating the transient beauty of sakura blossoms.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/htb3BK98/cherry-blossom-festival.jpg', width: 1200, height: 800, alt: 'Cherry Blossom Festival' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/htb3BK98/cherry-blossom-festival.jpg'],
+  }
 };
 
 const pageSections = [

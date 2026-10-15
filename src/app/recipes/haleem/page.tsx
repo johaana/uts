@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Haleem: The Silken Meat & Grain Stew Recipe | Utsavs",
+  description: "Experience the soul of the Ramadan table. A rich, slow-cooked masterpiece of shredded meat and pounded grains.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/FFYkmm9T/HALEEM.webp', width: 1200, height: 800, alt: 'Haleem' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/FFYkmm9T/HALEEM.webp'],
+  }
+};
 
 export default function HaleemPage() {
     const title = "Haleem";

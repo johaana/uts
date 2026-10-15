@@ -12,6 +12,13 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: "Shivaji Jayanti: Celebrating the Birth of a Great King | Utsavs",
   description: "Honor the birth anniversary of Chhatrapati Shivaji Maharaj. Learn about the legacy of the visionary Maratha warrior king.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/K8yV37rF/chhatrapati-shivaji-maharaj-jayanti.webp', width: 1200, height: 800, alt: 'Shivaji Jayanti' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/K8yV37rF/chhatrapati-shivaji-maharaj-jayanti.webp'],
+  }
 };
 
 const pageSections = [

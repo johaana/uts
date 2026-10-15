@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Dalma: Nutritious Odia Lentil & Vegetable Stew Recipe | Utsavs",
+  description: "Learn how to make authentic Dalma. A staple of Lord Jagannath's Mahaprasad, balancing raw vegetables with robust ginger and ghee.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/1XjZgd9K/Dalma-jpg.webp', width: 1200, height: 800, alt: 'Dalma' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/1XjZgd9K/Dalma-jpg.webp'],
+  }
+};
 
 export default function DalmaPage() {
     const title = "Dalma";

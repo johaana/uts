@@ -12,6 +12,13 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: "Carnival: The World's Biggest Party | Cultural Intelligence",
   description: "Experience the explosive joy of Carnival. From Rio's Sambadrome to global street parties, explore the traditions of this spectacular farewell to the flesh.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/0r1MZd3v/Carnival.jpg', width: 1200, height: 800, alt: 'Rio Carnival' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/0r1MZd3v/Carnival.jpg'],
+  }
 };
 
 export default function CarnivalPage() {

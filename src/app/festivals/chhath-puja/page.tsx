@@ -12,6 +12,13 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: "Chhath Puja: The Vedic Sun Festival | Utsavs",
   description: "Explore Chhath Puja, the ancient solar festival of gratitude and devotion. Learn about the four days of rituals and the worship of Surya.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/KYmDZCCg/chath-puja-festival1.webp', width: 1200, height: 800, alt: 'Chhath Puja' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/KYmDZCCg/chath-puja-festival1.webp'],
+  }
 };
 
 const pageSections = [

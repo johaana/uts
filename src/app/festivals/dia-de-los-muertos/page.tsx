@@ -14,6 +14,13 @@ import { Button } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: "Día de los Muertos: The Day of the Dead | Utsavs",
   description: "Explore the vibrant and life-affirming traditions of Día de los Muertos in Mexico. A celebration of memory, family, and the cycle of life.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/05F4GWkS/Dia-de-los-Muertos-Day-of-the-Dead-3.avif', width: 1200, height: 800, alt: 'Dia de los Muertos' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/05F4GWkS/Dia-de-los-Muertos-Day-of-the-Dead-3.avif'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [

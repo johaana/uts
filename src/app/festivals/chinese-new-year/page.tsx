@@ -14,6 +14,13 @@ import { Button } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: "Chinese New Year: The Spring Festival | Utsavs",
   description: "Celebrate the arrival of the Lunar New Year. Explore the traditions of reunions, red envelopes, and the legend of Nian.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/TYb4tV14/chinese-new-year.webp', width: 1200, height: 800, alt: 'Chinese New Year' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/TYb4tV14/chinese-new-year.webp'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [
