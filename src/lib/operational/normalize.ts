@@ -153,7 +153,7 @@ export function getCanonicalRules(): CanonicalRule[] {
       if (!date) return;
       const evidence: SourceEvidence = rule.evidence ?? { source_name: null, source_url: "" };
       const confidence = (evidence.source_name) ? (rule.confidence || 'medium') : 'unsourced';
-      const defaultAdvice = "Public holiday. Expect government office and bank closures.";
+      const defaultAdvice = "Authoritative public holiday. Expect mandatory commercial and administrative shutdowns across the jurisdiction.";
       
       const link = LIBRARY_MAP[rule.name] || null;
 

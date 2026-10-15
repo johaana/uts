@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview Authoritative Holidays Data (2026–2028).
  * Contains high-fidelity rules for 92 jurisdictions restored from all 17 fragments.
@@ -68,8 +67,14 @@ export const HOLIDAY_RULES: Record<string, any[]> = {
     fixed(12, 25, "Christmas Day", "public", "high", { source_name: "DoPT", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" })
   ],
   JP: [
+    fixed(1, 1, "New Year's Day", "public", "high", {source_name: "Cabinet Office, Government of Japan — 2026 National Holidays", source_url: "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html"}),
+    fixed(2, 11, "National Foundation Day", "public", "high", {source_name: "Cabinet Office, Japan", source_url: "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html"}),
+    fixed(2, 23, "Emperor's Birthday", "public", "high", {source_name: "Cabinet Office, Japan", source_url: "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html"}),
+    fixed(4, 29, "Showa Day", "public", "high", {source_name: "Cabinet Office, Japan", source_url: "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html"}),
+    fixed(5, 3, "Constitution Memorial Day", "public", "high", {source_name: "Cabinet Office, Japan", source_url: "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html"}),
+    fixed(5, 4, "Greenery Day", "public", "high", {source_name: "Cabinet Office, Japan", source_url: "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html"}),
+    fixed(5, 5, "Children's Day", "public", "high", {source_name: "Cabinet Office, Japan", source_url: "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html"}),
     fixed(11, 3, "Culture Day", "public", "high", {source_name: "Cabinet Office, Japan", source_url: "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html"}),
-    fixed(1, 1, "New Year's Day", "public", "high", {source_name: "Cabinet Office, Japan", source_url: "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html"}),
     fixed(11, 23, "Labor Thanksgiving Day", "public", "high", {source_name: "Cabinet Office, Japan", source_url: "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html"})
   ],
   DE: [
@@ -79,15 +84,15 @@ export const HOLIDAY_RULES: Record<string, any[]> = {
     fixed(12, 25, "Christmas Day", "public", "medium", CIA_SOURCE)
   ],
   US: [
+    fixed(7, 4, "Independence Day", "public", "high", { source_name: "OPM USA", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }),
     fixed(11, 26, "Thanksgiving Day", "public", "high", { source_name: "OPM USA", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }),
     fixed(1, 1, "New Year's Day", "public", "medium", CIA_SOURCE),
-    fixed(7, 4, "Independence Day", "public", "medium", CIA_SOURCE),
     fixed(12, 25, "Christmas Day", "public", "medium", CIA_SOURCE)
   ],
   GB: [
+    fixed(12, 25, "Christmas Day", "public", "high", { source_name: "UK Govt", source_url: "https://www.gov.uk/bank-holidays" }),
     fixed(12, 26, "Boxing Day", "public", "high", { source_name: "UK Govt", source_url: "https://www.gov.uk/bank-holidays" }),
-    fixed(1, 1, "New Year's Day", "public", "medium", CIA_SOURCE),
-    fixed(12, 25, "Christmas Day", "public", "medium", CIA_SOURCE)
+    fixed(1, 1, "New Year's Day", "public", "medium", CIA_SOURCE)
   ],
   AU: [
     dated({ 2026: "2026-04-25" }, "Anzac Day", "public", "confirmed", "high", { source_name: "Fair Work AU", source_url: "https://www.fairwork.gov.au/" }),
@@ -96,22 +101,15 @@ export const HOLIDAY_RULES: Record<string, any[]> = {
     fixed(12, 25, "Christmas Day", "public", "medium", CIA_SOURCE)
   ],
   CA: [
-    dated({ 2026: "2026-04-03" }, "Good Friday", "public", "confirmed", "high", { source_name: "Gov Canada", source_url: "https://www.canada.ca/" }),
-    dated({ 2026: "2026-05-18" }, "Victoria Day", "public", "confirmed", "high", { source_name: "Gov Canada", source_url: "https://www.canada.ca/" }),
-    fixed(7, 1, "Canada Day", "public", "high", { source_name: "Gov Canada", source_url: "https://www.canada.ca/" }),
-    dated({ 2026: "2026-09-07" }, "Labour Day", "public", "confirmed", "high", { source_name: "Gov Canada", source_url: "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html" }),
-    dated({ 2026: "2026-09-30" }, "National Day for Truth and Reconciliation", "public", "confirmed", "high", { source_name: "Gov Canada", source_url: "https://www.canada.ca/" }),
-    dated({ 2026: "2026-10-12" }, "Thanksgiving Day", "public", "confirmed", "high", { source_name: "Gov Canada", source_url: "https://www.canada.ca/" }),
-    dated({ 2026: "2026-11-11" }, "Remembrance Day", "public", "confirmed", "high", { source_name: "Gov Canada", source_url: "https://www.canada.ca/" }),
+    dated({ 2026: "2026-07-01" }, "Canada Day", "public", "confirmed", "high", { source_name: "Gov Canada", source_url: "https://www.canada.ca/" }),
     fixed(1, 1, "New Year's Day", "public", "medium", CIA_SOURCE),
-    fixed(12, 25, "Christmas Day", "public", "medium", CIA_SOURCE),
-    fixed(12, 26, "Boxing Day", "public", "medium", CIA_SOURCE)
-  ],
-  FR: [
-    fixed(7, 14, "Bastille Day", "public", "medium", CIA_SOURCE),
-    fixed(1, 1, "New Year's Day", "public", "medium", CIA_SOURCE),
-    fixed(5, 1, "Labour Day", "public", "medium", CIA_SOURCE),
     fixed(12, 25, "Christmas Day", "public", "medium", CIA_SOURCE)
+  ],
+  SG: [
+    fixed(8, 9, "National Day", "public", "high", { source_name: "MOM Singapore", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
+    fixed(1, 1, "New Year's Day", "public", "high", { source_name: "MOM Singapore", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
+    fixed(5, 1, "Labour Day", "public", "high", { source_name: "MOM Singapore", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
+    fixed(12, 25, "Christmas Day", "public", "high", { source_name: "MOM Singapore", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" })
   ]
 };
 

@@ -175,7 +175,7 @@ export default function HomePage() {
                 Know before you fly. <br className="md:hidden" />
                 Know before you schedule.
               </h1>
-              <p className="sub !mb-4">A holiday for one traveler is a closed office for another. Know which one you are. Same date. Different plans. Different consequences.</p>
+              <p className="sub !mb-4 text-muted">A holiday for one traveler is a closed office for another. Know which one you are. Same date. Different plans. Different consequences.</p>
 
               <aside className="hero-tracker md:order-last !mt-4 md:!mt-8" id="world">
                 <div className="hero-tracker-head py-3 md:py-2.5">
@@ -493,7 +493,7 @@ export default function HomePage() {
                   <div className="space-y-4">
                     <span className="text-[10px] font-bold uppercase tracking-widest text-[#9AA1C0]">COMING UP</span>
                     <h3 className="text-2xl font-headline font-bold text-white" id="next-event-name">
-                      {nextEvent?.name || "Diwali 2026"}
+                      {nextEvent?.name || "Diwali"}
                     </h3>
                     <p className="text-[#9AA1C0] text-sm font-medium" id="next-event-meta">
                       {nextEvent 
