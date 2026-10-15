@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -9,7 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { 
   Loader2, 
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Repeat
 } from "lucide-react";
 import { getOperationalImpact } from '@/lib/operational/adapter';
 import { getSource } from '@/lib/operational/source';
@@ -37,17 +39,18 @@ const DOMAIN_GUIDANCE: Record<string, string> = {
 export default function DateIntelligencePage() {
   const [canonicalRules, setCanonicalRules] = useState<CanonicalRule[]>([]);
   const [query, setQuery] = useState<OperationalQuery>({
-    destination: 'IN',
-    startDate: '', // Empty initially for hydration safety
-    endDate: '',   // Empty initially for hydration safety
+    destination: 'US', // Default Destination
+    startDate: '', 
+    endDate: '',   
     purpose: 'travel'
   });
+  const [origin, setOrigin] = useState('IN'); // Default Origin
   const [result, setResult] = useState<OperationalResult | null>(null);
   const [isSearching, setIsSearching] = useState(false);
   const [activeLens, setActiveLens] = useState('all');
 
   useEffect(() => {
-    // Correct hydration safety: initialize dates on the client only
+    // Hydration safety: initialize dates on the client only
     const today = format(startOfToday(), 'yyyy-MM-dd');
     setQuery(prev => ({ ...prev, startDate: today, endDate: today }));
     
@@ -68,8 +71,23 @@ export default function DateIntelligencePage() {
     setIsSearching(true);
     setTimeout(async () => {
       try {
+        // Combined impact for both Origin and Destination
         const impact = await getOperationalImpact(q);
-        setResult(impact);
+        const originImpact = await getOperationalImpact({
+            ...q,
+            destination: origin
+        });
+
+        // Merge records but keep them distinct by jurisdiction
+        const combinedRecords = [
+            ...originImpact.records.map(r => ({ ...r, originContext: true })),
+            ...impact.records
+        ];
+
+        setResult({
+            ...impact,
+            records: combinedRecords
+        });
       } catch (e) {
         console.error(e);
       } finally {
@@ -83,11 +101,10 @@ export default function DateIntelligencePage() {
     if (query.startDate) {
       handleSearch();
     }
-  }, [query.startDate]);
+  }, [query.startDate, origin]);
 
   const changeDate = (days: number) => {
     if (!query.startDate) return;
-    // Force interpretation as local time
     const current = new Date(query.startDate + 'T00:00:00');
     const target = addDays(current, days);
     const dateStr = format(target, 'yyyy-MM-dd');
@@ -111,18 +128,18 @@ export default function DateIntelligencePage() {
         <div className="container mx-auto px-6">
           <div className="max-w-4xl mx-auto space-y-12">
             
-            <div className="space-y-4">
-              <div className="text-[12.5px] font-mono text-[#F0C888] tracking-widest uppercase">★ Date intelligence</div>
-              <h1 className="text-3xl md:text-5xl font-headline font-medium leading-tight">What happens on this date?</h1>
+            <div className="space-y-4 text-left">
+              <div className="text-[12.5px] font-mono text-[#F0C888] tracking-widest uppercase">★ Journey intelligence</div>
+              <h1 className="text-3xl md:text-5xl font-headline font-medium leading-tight">From Origin to Destination.</h1>
               <p className="text-[#9AA1C0] leading-relaxed max-w-2xl font-medium">
-                One place for the calendar fact, travel signals and institution-specific evidence around a date — with the scope and source kept visible.
+                Identify the planning friction between two jurisdictions. Track holidays, travel signals and institutional evidence in a single view.
               </p>
             </div>
 
             <div className="border border-white/18 rounded-2xl bg-[#171D3A] overflow-hidden shadow-2xl">
               {/* Controls */}
-              <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-4 p-6 bg-[#1E2650] border-b border-white/10 items-end">
-                <div className="space-y-2">
+              <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] gap-4 p-6 bg-[#1E2650] border-b border-white/10 items-end">
+                <div className="space-y-2 text-left">
                   <label className="block text-[10.5px] font-mono text-[#6E7495] uppercase tracking-wider">Date</label>
                   <Input 
                     type="date" 
@@ -134,8 +151,19 @@ export default function DateIntelligencePage() {
                     className="bg-[#0F1428] border-white/10 h-11"
                   />
                 </div>
-                <div className="space-y-2">
-                  <label className="block text-[10.5px] font-mono text-[#6E7495] uppercase tracking-wider">Place</label>
+                <div className="space-y-2 text-left">
+                  <label className="block text-[10.5px] font-mono text-[#6E7495] uppercase tracking-wider">Origin</label>
+                  <Select value={origin} onValueChange={(v) => setOrigin(v)}>
+                    <SelectTrigger className="bg-[#0F1428] border-white/10 h-11"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {allAvailableCountries.map(code => (
+                        <SelectItem key={code} value={code}>{COUNTRY_LABELS[code] || code}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2 text-left">
+                  <label className="block text-[10.5px] font-mono text-[#6E7495] uppercase tracking-wider">Destination</label>
                   <Select value={query.destination} onValueChange={(v) => setQuery({...query, destination: v})}>
                     <SelectTrigger className="bg-[#0F1428] border-white/10 h-11"><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -175,34 +203,29 @@ export default function DateIntelligencePage() {
                 {/* Left: Date context */}
                 <div className="p-6 md:p-8 space-y-6 border-b md:border-b-0 md:border-r border-white/10">
                    <div className="space-y-1">
-                      <p className="text-[10.5px] font-mono text-[#4FD1C5] uppercase tracking-widest">Date context</p>
+                      <p className="text-[10.5px] font-mono text-[#4FD1C5] uppercase tracking-widest">Journey Context</p>
                       <h2 className="text-2xl md:text-3xl font-headline font-medium text-[#F4F1E8] flex items-baseline gap-3">
                         {query.startDate ? new Date(query.startDate + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Loading...'}
-                        {query.startDate && query.startDate === format(startOfToday(), 'yyyy-MM-dd') && (
-                          <span className="text-[10px] font-mono text-[#4FD1C5] border border-[#4FD1C5]/30 rounded-full px-2 py-0.5 uppercase">Today</span>
-                        )}
                       </h2>
-                      <p className="text-[13px] text-[#9AA1C0]">
-                        {COUNTRY_LABELS[query.destination] || query.destination} · {query.startDate ? new Date(query.startDate + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long' }) : '—'}
-                      </p>
+                      <div className="flex items-center gap-2 text-[13px] text-[#9AA1C0] font-medium">
+                        <span>{COUNTRY_LABELS[origin]}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                        <span>{COUNTRY_LABELS[query.destination]}</span>
+                      </div>
                    </div>
 
-                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-px bg-white/10 border border-white/10 rounded-xl overflow-hidden">
+                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-white/10 border border-white/10 rounded-xl overflow-hidden">
                       <div className="bg-[#1E2650] p-4 space-y-1">
-                        <span className="text-[10px] font-mono text-[#6E7495] uppercase">Calendar</span>
+                        <span className="text-[10px] font-mono text-[#6E7495] uppercase">Origin Pulse</span>
                         <p className="text-sm font-headline font-medium">
-                          {result?.records.filter(r => r.category === 'holiday' || r.category === 'regional').length || 0} events
+                          {result?.records.filter(r => (r as any).originContext).length || 0} alerts
                         </p>
                       </div>
                       <div className="bg-[#1E2650] p-4 space-y-1">
-                        <span className="text-[10px] font-mono text-[#6E7495] uppercase">Planning Signals</span>
+                        <span className="text-[10px] font-mono text-[#6E7495] uppercase">Destination Pulse</span>
                         <p className="text-sm font-headline font-medium">
-                          {result?.records.length || 0} items
+                          {result?.records.filter(r => !(r as any).originContext).length || 0} alerts
                         </p>
-                      </div>
-                      <div className="bg-[#1E2650] p-4 space-y-1">
-                        <span className="text-[10px] font-mono text-[#6E7495] uppercase">Schedule status</span>
-                        <p className="text-sm font-headline font-medium">{result?.records.length ? 'Modified' : 'Regular'}</p>
                       </div>
                    </div>
 
@@ -210,18 +233,18 @@ export default function DateIntelligencePage() {
                       {isSearching ? (
                         <div className="flex items-center gap-3 text-[#9AA1C0] py-4">
                            <Loader2 className="w-5 h-5 animate-spin" />
-                           <span className="text-sm font-medium italic">Evaluating planning implications...</span>
+                           <span className="text-sm font-medium italic">Reconciling cross-border calendars...</span>
                         </div>
                       ) : result && result.records.length > 0 ? (
                         <div className="p-6 border border-primary/20 bg-primary/5 rounded-xl">
                           <p className="text-sm font-medium leading-relaxed text-left">
-                            We found {result.records.length} record(s) that may affect your planning for this date and location.
+                            We identified {result.records.length} significant temporal or operational signal(s) for this specific journey.
                           </p>
                         </div>
                       ) : (
                         <div className="p-6 text-center border border-dashed border-white/10 rounded-xl">
                           <p className="text-sm text-[#9AA1C0] italic font-medium text-left">
-                            No holiday or observance is currently recorded for this place and date in Utsavs.
+                            No major mismatches or holidays are currently recorded for this pair of jurisdictions on this date.
                           </p>
                         </div>
                       )}
@@ -231,7 +254,7 @@ export default function DateIntelligencePage() {
                 {/* Right: Operational signals */}
                 <div className="p-6 md:p-8 space-y-6 bg-white/5 text-left">
                    <div className="space-y-1">
-                      <p className="text-[10.5px] font-mono text-[#4FD1C5] uppercase tracking-widest">What affects this date?</p>
+                      <p className="text-[10.5px] font-mono text-[#4FD1C5] uppercase tracking-widest">Operational Signals</p>
                    </div>
                    
                    <div className="space-y-4">
@@ -244,7 +267,12 @@ export default function DateIntelligencePage() {
                            {result.records
                              .filter(r => activeLens === 'all' || r.category === activeLens || (activeLens === 'government' && (r.category === 'holiday' || r.category === 'regional')))
                              .map(record => (
-                               <OperationalResultCard key={record.id} record={record} />
+                               <div key={record.id} className="relative">
+                                  {(record as any).originContext && (
+                                     <span className="absolute -top-2 left-4 px-2 py-0.5 bg-[#E8A33D] text-[#0F1428] text-[8px] font-bold uppercase rounded-sm z-10">Origin Alert</span>
+                                  )}
+                                  <OperationalResultCard record={record} />
+                               </div>
                              ))}
                         </div>
                       ) : (
@@ -255,7 +283,7 @@ export default function DateIntelligencePage() {
                                    <p className="text-[11px] font-mono text-[#6E7495] uppercase tracking-wider">{label}</p>
                                    <p className="text-sm font-medium text-[#9AA1C0]">{DOMAIN_GUIDANCE[key] || "No specific operational impact recorded."}</p>
                                 </div>
-                                <span className="text-[10px] font-mono text-[#6E7495] px-2 py-0.5 border border-dashed border-white/10 rounded-full">NONE</span>
+                                <span className="text-[10px] font-mono text-[#6E7495] px-2 py-0.5 border border-dashed border-white/10 rounded-full">REGULAR</span>
                              </div>
                            ))}
                         </div>
@@ -266,8 +294,8 @@ export default function DateIntelligencePage() {
 
               {/* Foot */}
               <div className="p-4 md:px-6 bg-[#1E2650] border-t border-white/10 text-[11.5px] text-[#6E7495] leading-relaxed text-left">
-                <b>Reading the page:</b> the calendar tells you what the date is; institutional rows show published institution-level planning considerations; 
-                the movement row adds a live public advisory when available. No closure is inferred from a holiday or weekend alone.
+                <b>Utsavs Temporal Engine:</b> Reconciling deterministic jurisdictional rules against secondary institutional schedules. 
+                All data is human-verified before being promoted to the authoritative index.
               </div>
             </div>
 
@@ -279,3 +307,4 @@ export default function DateIntelligencePage() {
     </div>
   );
 }
+

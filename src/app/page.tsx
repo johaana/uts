@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -23,10 +24,8 @@ export default function HomePage() {
   const [allRecords, setAllRecords] = useState<DateIntelligenceRecord[]>([]);
   const [canonicalRules, setCanonicalRules] = useState<CanonicalRule[]>([]);
   const [mode, setMode] = useState<'traveler' | 'study' | 'corporate'>('traveler');
-  const [isComparing, setIsComparing] = useState(false);
-  const [country, setCountry] = useState('IN');
-  const [compA, setCompA] = useState('IN');
-  const [compB, setCompB] = useState('JP');
+  const [compA, setCompA] = useState('IN'); // Origin Default
+  const [compB, setCompB] = useState('US'); // Destination Default
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [todayKey, setTodayKey] = useState('');
@@ -51,6 +50,12 @@ export default function HomePage() {
       setCanonicalRules(rules);
     });
   }, []);
+
+  const openChat = () => {
+    if (typeof window !== 'undefined' && (window as any).$crisp) {
+      (window as any).$crisp.push(['do', 'chat:open']);
+    }
+  };
 
   const filteredCountries = useMemo(() => {
     if (canonicalRules.length === 0) return [];
@@ -104,7 +109,7 @@ export default function HomePage() {
     }
 
     return [{
-      text: "Standard Global business day · 92 jurisdictions verified.",
+      text: "Standard global working day · 92 jurisdictions verified.",
       isLive: true
     }];
   }, [isMounted, todayKey, allRecords]);
@@ -112,7 +117,7 @@ export default function HomePage() {
   const checkerData = useMemo(() => {
     if (!startDate || !endDate || canonicalRules.length === 0) return { records: [], count: 0, nextDays: '—', longestRun: 0, nextImplication: '' };
     
-    const targetCountries = isComparing ? [compA, compB] : [country];
+    const targetCountries = [compA, compB];
     const purposeMap: Record<string, any> = { traveler: 'travel', study: 'study', corporate: 'business' };
     
     let matches: DateIntelligenceRecord[] = [];
@@ -155,13 +160,7 @@ export default function HomePage() {
     if (currentSeq >= 3 && currentSeq > maxOffSequence) maxOffSequence = currentSeq;
 
     return { records: uniqueMatches, count, nextDays, longestRun: maxOffSequence, nextImplication };
-  }, [country, compA, compB, startDate, endDate, canonicalRules, mode, todayKey, isComparing]);
-
-  const openChat = () => {
-    if (typeof window !== 'undefined' && (window as any).$crisp) {
-      (window as any).$crisp.push(['do', 'chat:open']);
-    }
-  };
+  }, [compA, compB, startDate, endDate, canonicalRules, mode, todayKey]);
 
   return (
     <div className="bg-ink text-paper min-h-screen font-sans">
@@ -317,14 +316,11 @@ export default function HomePage() {
 
             <div className="checker text-left order-1 !p-5 md:!p-7 shadow-2xl">
               <div className="checker-top">
-                <h3 className="font-serif">Trip impact checker</h3>
-                <button 
-                  onClick={() => setIsComparing(!isComparing)}
-                  className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-teal hover:text-white transition-colors"
-                >
+                <h3 className="font-serif">Journey Intelligence</h3>
+                <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-teal">
                   <Repeat className="w-3.5 h-3.5" />
-                  <span>Add Origin</span>
-                </button>
+                  <span>Origin-Destination Match</span>
+                </div>
               </div>
 
               <div className="mode-toggle !mb-3">
@@ -341,37 +337,24 @@ export default function HomePage() {
               </div>
 
               <div className="space-y-3">
-                {isComparing ? (
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="checker-field">
-                      <label>Origin</label>
-                      <select value={compA} onChange={e => setCompA(e.target.value)}>
-                        {filteredCountries.map(code => (
-                          <option key={code} value={code}>{COUNTRY_LABELS[code] || code}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="checker-field">
-                      <label>Destination</label>
-                      <select value={compB} onChange={e => setCompB(e.target.value)}>
-                        {filteredCountries.map(code => (
-                          <option key={code} value={code}>{COUNTRY_LABELS[code] || code}</option>
-                        ))}
-                      </select>
-                    </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="checker-field">
+                    <label>Origin</label>
+                    <select value={compA} onChange={e => setCompA(e.target.value)}>
+                      {filteredCountries.map(code => (
+                        <option key={code} value={code}>{COUNTRY_LABELS[code] || code}</option>
+                      ))}
+                    </select>
                   </div>
-                ) : (
-                  <div className="checker-row !mb-0" id="single-country-row">
-                    <div className="checker-field">
-                      <label>Destination / Jurisdiction</label>
-                      <select value={country} onChange={e => setCountry(e.target.value)}>
-                        {filteredCountries.map(code => (
-                          <option key={code} value={code}>{COUNTRY_LABELS[code] || code}</option>
-                        ))}
-                      </select>
-                    </div>
+                  <div className="checker-field">
+                    <label>Destination</label>
+                    <select value={compB} onChange={e => setCompB(e.target.value)}>
+                      {filteredCountries.map(code => (
+                        <option key={code} value={code}>{COUNTRY_LABELS[code] || code}</option>
+                      ))}
+                    </select>
                   </div>
-                )}
+                </div>
 
                 <div className="grid grid-cols-2 gap-3 date-row">
                   <div className="checker-field">
@@ -385,7 +368,7 @@ export default function HomePage() {
                 </div>
 
                 <div className="pt-2 space-y-1 border-b border-white/10 pb-2 text-center">
-                  <div className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-[#4FD1C5]">FOR YOUR JOURNEY</div>
+                  <div className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-[#4FD1C5]">CROSS-BORDER IMPACT</div>
                   <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10 md:gap-32">
                     <div className="flex flex-col items-center">
                       <b className="font-serif text-[32px] text-gold-soft">{checkerData.count}</b>
