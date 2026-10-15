@@ -1,36 +1,24 @@
-
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Globe } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { ShareButtons } from "@/components/ShareButtons";
 import type { Metadata } from 'next';
 import { RelatedContent, RelatedItem } from "@/components/RelatedContent";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { Badge } from "@/components/ui/badge";
 
 const post = { 
-    title: "You Think You Know Diwali? In Parts of India, the Festival of Lights is Actually a Festival of Ghosts.", 
+    title: "One Season, Many Lights: How Diwali is Celebrated Across the World", 
     image: "https://i.postimg.cc/mg1bYqXc/Diwali-blog-same-fest.jpg",
-    excerpt: "Discover how Diwali (and related festivals like Nepal’s Tihar) is celebrated differently across regions — from worshipping ghosts to honoring dogs."
+    excerpt: "Diwali is a constellation of rituals, myths, and community habits. Discover how the 'Festival of Lights' is refracted into different local logics across regions."
 };
 
 export const metadata: Metadata = {
   title: `${post.title} | Utsavs`,
   description: post.excerpt,
-  openGraph: {
-    title: `${post.title} | Utsavs`,
-    description: post.excerpt,
-    images: [{ url: post.image, width: 1200, height: 630, alt: post.title }],
-    type: 'article',
-    publishedTime: new Date('2025-10-15').toISOString(),
-    authors: ['Utsavs'],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: `${post.title} | Utsavs`,
-    description: post.excerpt,
-    images: [post.image],
-  },
 };
 
 const relatedContent: RelatedItem[] = [
@@ -43,14 +31,6 @@ const relatedContent: RelatedItem[] = [
         hint: "diwali celebration"
     },
     {
-        slug: "durga-puja",
-        title: "Durga Puja Festival Guide",
-        image: "https://i.postimg.cc/nL3Jwd9d/East-India-festivals.webp",
-        type: "Festival",
-        link: "/festivals/durga-puja",
-        hint: "durga idol"
-    },
-     {
         slug: "kukur-tihar",
         title: "Kukur Tihar: Nepal's 'Day of the Dogs'",
         image: "https://i.postimg.cc/RCcT1Twd/kukur-tihar1.avif",
@@ -60,86 +40,88 @@ const relatedContent: RelatedItem[] = [
     }
 ];
 
-export default function SingleBlogPage() {
+export default function DiwaliVariationsBlogPage() {
     return (
-        <div className="container mx-auto px-4 py-12">
-            <div className="relative h-64 md:h-96 w-full mb-8">
-                <Image src={post.image} alt={post.title} layout="fill" objectFit="cover" data-ai-hint="diwali collage" className="rounded-lg"/>
-            </div>
-            <Card className="overflow-hidden md:-mt-16 relative z-10 md:rounded-t-2xl">
-                <CardContent className="p-6 md:p-10">
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="container mx-auto px-6 py-12 md:py-24">
+                <div className="max-w-6xl mx-auto space-y-12">
                     <div className="mb-8">
                         <Link href="/blog">
-                            <Button variant="outline"><ArrowLeft className="mr-2 h-4 w-4" />Back to Blog</Button>
+                            <Button variant="ghost" className="text-[#9AA1C0] hover:text-white uppercase font-bold text-[10px] tracking-widest p-0">
+                                <ArrowLeft className="mr-2 h-3 w-3" /> Back to Journal
+                            </Button>
                         </Link>
                     </div>
 
-                    <article className="prose max-w-none text-foreground/80">
-                         <div className="text-center mb-8">
-                            <p className="text-sm text-muted-foreground">By Team Utsavs on October 15, 2025</p>
-                            <h1 className="font-headline text-4xl font-bold text-primary mt-2">{post.title}</h1>
-                        </div>
-
-                        <p>Diwali is famous as the “Festival of Lights,” but calling it a single festival is a little like calling the English language “one word.” Across South Asia and the diaspora, the same season of lights is a constellation of rituals, myths, community habits, and sensory textures. From the oil-bathed dawns of Tamil households to Nepal’s affectionate <Link href="/festivals/kukur-tihar" className="text-accent">Kukur Tihar</Link> (festival of dogs), the heart of Diwali is recognition—light over darkness, order over chaos—but its expressions vary widely. For culturally curious readers and travelers, knowing these regional flavors turns a holiday into a cultural itinerary.</p>
-                        
-                        <h3>A Quick Map of Diwali Season in India</h3>
-                        <p><strong>North India:</strong> Here, Diwali’s central story is usually Rama’s return to Ayodhya. Lakshmi puja (worship of the goddess of wealth) on the new-moon night is common. Families light lamps, exchange sweets, gamble lightly, and set off fireworks.</p>
-                        <p><strong>South India:</strong> Many households centre on Naraka Chaturdashi (celebrating Krishna’s defeat of Narakasura) with pre-dawn oil baths (abhyanga snāna) and sweet feasts. Ritual priorities shift—less about Lakshmi in some regions, more about cleansing, seasonal rites, and community kitchens.</p>
-                        <p><strong>Eastern India (Bengal):</strong> For Bengalis, Diwali night often becomes <Link href="/festivals/durga-puja" className="text-accent">Kali Puja</Link>, a fierce, ecstatic worship of the goddess Kali rather than the gentle Lakshmi imagery common elsewhere.</p>
-                        
-                        <blockquote className="my-8">
-                           <p>The small differences mean a lot. A handful of everyday practices decisively shape the festival experience.</p>
-                        </blockquote>
-
-                        <h3>Global Diwali: A Celebration Across Continents</h3>
-                        
-                        <h4>Nepal (Tihar)</h4>
-                        <div className="flex flex-col md:flex-row gap-6 my-8">
-                            <div className="md:w-1/2">
-                                <p>In Nepal, Diwali is known as Tihar. It's a unique five-day festival with distinct animal-focused days—Kaag (crows), <Link href="/festivals/kukur-tihar" className="text-accent">Kukur (dogs)</Link>, Gai/Lakshmi (cows and wealth), Govardhan/Mha Puja (self/household), and Bhai Tika (sibling blessings). Kukur Tihar is especially famous, where pet and street dogs alike are adorned with garlands, tika, and feasts.</p>
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src={post.image} 
+                                    fill 
+                                    className="object-cover" 
+                                    alt={post.title}
+                                    data-ai-hint="diwali collage"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
                             </div>
-                            <div className="md:w-1/2">
-                                <Image src="https://i.postimg.cc/nVTcpq9L/Diwali-celebrations-in-Nepal.webp" alt="Diwali in Nepal" width={400} height={250} className="rounded-lg shadow-lg w-full" data-ai-hint="dog worship"/>
-                            </div>
-                        </div>
-
-                        <h4>Singapore & Malaysia</h4>
-                        <p>In Tamil-origin communities, Diwali appears as Deepavali with spectacular public light-ups. Little India in Singapore becomes a vibrant hub with festive bazaars, exhibitions, and open-air concerts. Tekka Market is a popular spot for purchasing traditional attire and puja essentials.</p>
-
-                        <h4>United Arab Emirates</h4>
-                        <div className="flex flex-col md:flex-row gap-6 my-8">
-                             <div className="md:w-1/2 md:order-2">
-                                <p>Dubai hosts some of the most spectacular Diwali celebrations. The Burj Khalifa puts on a magnificent light and sound show, while destinations like Dubai Creek and The Pointe at Palm Jumeirah feature dazzling fireworks. For a traditional feel, Al Seef offers diya lighting ceremonies, henna counters, and Bollywood performances.</p>
-                            </div>
-                            <div className="md:w-1/2 md:order-1">
-                                <Image src="https://i.postimg.cc/BvWJMgkm/Diwali-celebrations-in-UAE.webp" alt="Diwali in UAE" width={400} height={250} className="rounded-lg shadow-lg w-full" data-ai-hint="dubai diwali"/>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
+                                <div className="space-y-6">
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Cultural Deep Dive</Badge>
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Global Perspective</Badge>
+                                    </div>
+                                    <h1 className="text-4xl md:text-6xl font-headline font-bold tracking-tighter text-white leading-none">{post.title}</h1>
+                                    <p className="text-lg text-[#9AA1C0] leading-relaxed font-medium">
+                                        {post.excerpt}
+                                    </p>
+                                </div>
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <Globe className="w-4 h-4 text-[#4FD1C5]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#6E7495]">Written by Team Utsavs</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
+                    </Card>
 
-                        <h4>United Kingdom</h4>
-                        <p>Despite the chilly weather, the Indian diaspora in the UK celebrates with immense enthusiasm. Leicester hosts one of the largest Diwali celebrations outside India, featuring a giant Ferris wheel called the 'Diwali Wheel of Light'. London's Trafalgar Square also hosts a grand fiesta with dance performances, cookery demonstrations, and cultural shows.</p>
+                    <div className="max-w-4xl mx-auto space-y-12">
+                        <article className="prose prose-invert max-w-none text-[#9AA1C0] text-lg leading-relaxed font-medium">
+                            <p className="text-2xl font-serif italic text-white/90 border-l-4 border-[#4FD1C5] pl-8 py-2">
+                                Diwali is famous as the “Festival of Lights,” but across South Asia and the diaspora, the same season is a constellation of varied rituals and habits.
+                            </p>
+                            
+                            <h3 className="text-white font-headline text-3xl font-bold mt-12 mb-6">Regional Nuance in India</h3>
+                            <p><strong>North India:</strong> Here, the central story is usually Rama’s return to Ayodhya. Families light lamps, exchange sweets, and participate in Lakshmi puja.</p>
+                            <p><strong>South India:</strong> Many households centre on Naraka Chaturdashi, celebrating Krishna’s defeat of Narakasura with pre-dawn oil baths and sweet feasts.</p>
+                            <p><strong>Eastern India:</strong> For Bengalis, Diwali night often becomes Kali Puja, a fierce and ecstatic worship of the goddess Kali.</p>
+                            
+                            <h3 className="text-white font-headline text-3xl font-bold mt-12 mb-6">Global Celebrations</h3>
+                            
+                            <h4 className="text-white font-bold text-xl mt-8 mb-4">Nepal (Tihar)</h4>
+                            <p>Known as Tihar, it's a unique five-day festival with days focused on crows, dogs (Kukur Tihar), cows, the self, and sibling blessings.</p>
 
-                        <h4>USA</h4>
-                        <div className="flex flex-col md:flex-row gap-6 my-8">
-                            <div className="md:w-1/2">
-                                <p>With a large Indian diaspora, Diwali is celebrated with zeal across the United States. New York City recently declared it a public school holiday. The annual fireworks at the Hudson River are a major attraction, and events in places like Times Square often feature famous performers. Temples organize prayers and communal feasts, while universities host cultural events.</p>
-                            </div>
-                            <div className="md:w-1/2">
-                                <Image src="https://i.postimg.cc/Yq929jQz/Diwali-celebrations-in-USA.webp" alt="Diwali in USA" width={400} height={250} className="rounded-lg shadow-lg w-full" data-ai-hint="usa diwali"/>
-                            </div>
+                            <h4 className="text-white font-bold text-xl mt-8 mb-4">Singapore & Malaysia</h4>
+                            <p>Little India in Singapore becomes a vibrant hub with Deepavali light-ups, festive bazaars, and open-air concerts, reflecting Tamil traditions.</p>
+
+                            <h4 className="text-white font-bold text-xl mt-8 mb-4">United States & UK</h4>
+                            <p>From New York to Leicester, the diaspora celebrates with immence zeal. Major landmarks are illuminated, and community festivals bring the spirit of Diwali to the West.</p>
+
+                            <blockquote className="bg-white/5 border-white/10 p-8 rounded-2xl italic font-serif text-white/90 mt-12">
+                                <p>Diwali season is a lesson in cultural pluralism: one season of rituals, refracted into many local logics. The trick for modern celebrants is to keep the light and adapt the practice.</p>
+                            </blockquote>
+                        </article>
+
+                        <div className="pt-12 border-t border-white/5">
+                            <ShareButtons title={post.title} />
+                            <RelatedContent items={relatedContent} />
                         </div>
-
-                        <h3>Modern Pressures and Creative Adaptations</h3>
-                        <p>Urban realities—air pollution, noise regulations, and public health—are reshaping Diwali. Many Indian cities have banned or heavily restricted fireworks, experimenting with laser and drone light-shows as low-emission alternatives. These shifts create friction between tradition and collective well-being, but they also open creative new spectacles.</p>
-
-                        <h3>Conclusion: Pluralism as the Festival’s Deeper Gift</h3>
-                        <p>Diwali season is a lesson in cultural pluralism: one season of rituals, refracted into many local logics. Whether you want the domestic intimacy of Lakshmi puja, the playful dog-adoration of Kukur Tihar, or the public spectacle of Singapore’s Deepavali light-up, the festival invites curiosity. The trick for modern celebrants is to keep the light—and lose the smoke: preserving meaning while adapting practice.</p>
-
-                    </article>
-                    <ShareButtons title={post.title} />
-                    <RelatedContent items={relatedContent} />
-                </CardContent>
-            </Card>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }

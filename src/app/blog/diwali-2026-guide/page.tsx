@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Gift, Lightbulb, Sparkles } from "lucide-react";
+import { ArrowLeft, Sparkles, Lightbulb, Gift } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
@@ -7,16 +7,19 @@ import { ShareButtons } from "@/components/ShareButtons";
 import { RelatedContent, RelatedItem } from "@/components/RelatedContent";
 import { ProductCard } from "@/components/ProductCard";
 import { products } from "@/lib/product-data";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { Badge } from "@/components/ui/badge";
 
 export const metadata = {
-  title: "Diwali 2026: Know before you plan.",
-  description: "Diwali is observed in India on 29 Oct 2026. A holiday for one traveler is a closed office for another. Know which one you are. Same date. Different plans. Different consequences.",
+  title: "Diwali Ritual & Muhurat Guide | Utsavs",
+  description: "Your ultimate guide to Diwali! Find auspicious Lakshmi Puja timings, step-by-step puja vidhi, and stunning decoration ideas.",
 };
 
 const post = { 
-    title: "Diwali 2026: Your Guide to Lakshmi Puja Muhurat, Rituals, and Decor", 
+    title: "Diwali Rituals: Your Comprehensive Guide to Lakshmi Puja and Decor", 
     image: "https://i.postimg.cc/TYs5B2K4/lakshmi_puja.webp",
-    excerpt: "Your ultimate guide to Diwali 2026! Find the auspicious Lakshmi Puja timings, step-by-step puja vidhi, and stunning decoration ideas to make your celebration shine."
+    excerpt: "Understand the core rituals of the Festival of Lights. From the auspicious Lakshmi Puja sequence to creative home decoration ideas."
 };
 
 const relatedContent: RelatedItem[] = [
@@ -30,97 +33,104 @@ const relatedContent: RelatedItem[] = [
     },
     {
         slug: "significance-of-diyas-in-diwali",
-        title: "More Than a Lamp: The Deep Symbolism of the Diwali Diya",
+        title: "The Deep Symbolism of the Diwali Diya",
         image: "https://i.postimg.cc/brM9vjDZ/Diya-diwali.webp",
         type: "Blog",
         link: "/blog/significance-of-diyas-in-diwali",
         hint: "diwali lamps"
-    },
-    {
-        slug: "celebrate-with-conscience-eco-friendly-festivals",
-        title: "Love Festivals, Hate Waste? Your Ultimate Guide to a Green Celebration",
-        image: "https://i.postimg.cc/XNyGGLXt/eco-friendly.jpg",
-        type: "Blog",
-        link: "/blog/celebrate-with-conscience-eco-friendly-festivals",
-        hint: "eco-friendly decor"
     }
 ];
 
-export default function Diwali2026GuidePage() {
+export default function DiwaliRitualsBlogPage() {
     return (
-        <div className="container mx-auto px-4 py-12">
-            <div className="relative h-64 md:h-96 w-full mb-8">
-                <Image src={post.image} alt={post.title} layout="fill" objectFit="cover" data-ai-hint="lakshmi ganesh puja" className="rounded-lg"/>
-            </div>
-            <Card className="overflow-hidden md:-mt-16 relative z-10 md:rounded-t-2xl">
-                <CardContent className="p-6 md:p-10">
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="container mx-auto px-6 py-12 md:py-24">
+                <div className="max-w-6xl mx-auto space-y-12">
                     <div className="mb-8">
                         <Link href="/blog">
-                            <Button variant="outline"><ArrowLeft className="mr-2 h-4 w-4" />Back to Blog</Button>
+                            <Button variant="ghost" className="text-[#9AA1C0] hover:text-white uppercase font-bold text-[10px] tracking-widest p-0">
+                                <ArrowLeft className="mr-2 h-3 w-3" /> Back to Journal
+                            </Button>
                         </Link>
                     </div>
 
-                    <article className="prose max-w-none text-foreground/80">
-                         <div className="text-center mb-8">
-                            <h1 className="font-headline text-4xl font-bold text-primary mt-2">{post.title}</h1>
-                        </div>
-
-                        <p>Diwali, the festival of lights, is the most anticipated celebration in the Hindu calendar. As 2026 approaches, it's time to prepare for the most important ritual: Lakshmi Puja. This guide provides the auspicious timings and a step-by-step vidhi to ensure you welcome the Goddess of Wealth with perfect devotion.</p>
-
-                        <h2 className="font-headline text-3xl text-primary">Lakshmi Puja 2026: Shubh Muhurat & Vidhi</h2>
-                        <p>The heart of Diwali lies in the Lakshmi Puja performed on the Amavasya (new moon) night. It is crucial to perform the puja during the 'Pradosh Kaal', which starts after sunset.</p>
-                        
-                        <Card className="my-8 bg-primary/10 border-primary/20">
-                            <CardHeader>
-                                <CardTitle className="text-primary flex items-center gap-2"><Sparkles />Diwali Lakshmi Puja Muhurat 2026</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <p><strong>Date:</strong> October 29, 2026 (Thursday)</p>
-                                <p><strong>Amavasya Tithi Begins:</strong> 08:20 AM on Oct 29, 2026</p>
-                                <p><strong>Amavasya Tithi Ends:</strong> 10:29 AM on Oct 30, 2026</p>
-                                <p><strong>Pradosh Kaal:</strong> 05:38 PM to 08:11 PM</p>
-                                <p className="font-bold text-lg text-primary">Lakshmi Puja Muhurat: 05:38 PM to 07:34 PM (Duration: 1 Hour 56 Mins)</p>
-                            </CardContent>
-                        </Card>
-
-                        <h3 className="font-headline text-2xl">Step-by-Step Puja Vidhi</h3>
-                        <ol className="list-decimal space-y-2 pl-5">
-                            <li><strong>Sthapana (Setup):</strong> Place a red cloth on a raised platform (chowki). Create a lotus with rice grains. Place idols of Goddess Lakshmi and Lord Ganesha on it.</li>
-                            <li><strong>Kalash Sthapana:</strong> Place a kalash filled with water, a betel nut, flower, coin, and rice grains. Arrange five mango leaves on the kalash and place a coconut on top.</li>
-                            <li><strong>Puja:</strong> Begin by worshipping Lord Ganesha. Then, invoke Goddess Lakshmi. Offer flowers, fruits, and sweets. Recite the Lakshmi Chalisa or other mantras.</li>
-                            <li><strong>Aarti:</strong> Conclude the puja with the Lakshmi Aarti, ringing bells and showering flowers.</li>
-                        </ol>
-
-                        <h2 className="font-headline text-3xl text-primary mt-12">Stunning Decoration Ideas for 2026</h2>
-                        <div className="grid md:grid-cols-2 gap-6 my-8 not-prose">
-                            <Card>
-                                <CardContent className="p-4">
-                                    <Lightbulb className="w-8 h-8 text-accent mb-2"/>
-                                    <h4 className="font-bold">Eco-Friendly Diyas & Lights</h4>
-                                    <p className="text-sm">Embrace traditional clay diyas. For electric lights, choose energy-saving LEDs. Create beautiful patterns on your balcony and entrance.</p>
-                                </CardContent>
-                            </Card>
-                             <Card>
-                                <CardContent className="p-4">
-                                    <Gift className="w-8 h-8 text-accent mb-2"/>
-                                    <h4 className="font-bold">Floating Rangoli</h4>
-                                    <p className="text-sm">Create a centerpiece by floating flowers and diyas in a large bowl of water (urli). It's simple, elegant, and looks stunning in your living room.</p>
-                                </CardContent>
-                            </Card>
-                        </div>
-                         <div className="not-prose my-10 bg-secondary/30 p-6 rounded-lg">
-                            <h3 className="font-headline text-2xl font-bold mb-4 text-center text-primary">Diwali Gifting Ideas on Amazon</h3>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                                <ProductCard product={products.omayFoodsWonderful} />
-                                <ProductCard product={products.indianArtVillaCopperSet} />
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src={post.image} 
+                                    fill 
+                                    className="object-cover" 
+                                    alt={post.title}
+                                    data-ai-hint="lakshmi ganesh puja"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
+                                <div className="space-y-6">
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">How-To Guide</Badge>
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Diwali Specials</Badge>
+                                    </div>
+                                    <h1 className="text-4xl md:text-6xl font-headline font-bold tracking-tighter text-white leading-none">{post.title}</h1>
+                                    <p className="text-lg text-[#9AA1C0] leading-relaxed font-medium">
+                                        {post.excerpt}
+                                    </p>
+                                </div>
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <Sparkles className="w-4 h-4 text-[#E8A33D]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#6E7495]">Written by Team Utsavs</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
+                    </Card>
 
-                    </article>
-                    <ShareButtons title={post.title} />
-                    <RelatedContent items={relatedContent} />
-                </CardContent>
-            </Card>
+                    <div className="max-w-4xl mx-auto space-y-12">
+                        <article className="prose prose-invert max-w-none text-[#9AA1C0] text-lg leading-relaxed font-medium">
+                            <p>Diwali, the festival of lights, is the most anticipated celebration in the Hindu calendar. The heart of the festival lies in the Lakshmi Puja performed on the Amavasya night. It is crucial to perform the rituals with devotion and according to traditional timings.</p>
+
+                            <h2 className="text-white font-headline text-3xl font-bold mt-12 mb-6">Lakshmi Puja: Step-by-Step Vidhi</h2>
+                            <ol className="list-decimal space-y-4 pl-6">
+                                <li><strong>Sthapana (Setup):</strong> Place a red cloth on a raised platform (chowki). Create a lotus with rice grains and place idols of Goddess Lakshmi and Lord Ganesha on it.</li>
+                                <li><strong>Kalash Sthapana:</strong> Place a kalash filled with water, a betel nut, flower, and coin. Arrange five mango leaves on the kalash and place a coconut on top.</li>
+                                <li><strong>Puja:</strong> Begin by worshipping Lord Ganesha, the remover of obstacles. Then, invoke Goddess Lakshmi. Offer flowers, fruits, and sweets while reciting mantras.</li>
+                                <li><strong>Aarti:</strong> Conclude the ceremony with the Lakshmi Aarti, ringing bells and showering flowers in devotion.</li>
+                            </ol>
+
+                            <h2 className="text-white font-headline text-3xl font-bold mt-12 mb-6">Stunning Decoration Ideas</h2>
+                            <div className="grid md:grid-cols-2 gap-8 not-prose">
+                                <Card className="bg-white/5 border-white/10 p-8 rounded-3xl">
+                                    <Lightbulb className="w-8 h-8 text-[#E8A33D] mb-4" />
+                                    <h4 className="text-xl font-bold text-white mb-2">Eco-Friendly Lights</h4>
+                                    <p className="text-sm text-[#9AA1C0]">Embrace traditional clay diyas. For electric accents, choose energy-saving LEDs and create lacy patterns on your balcony.</p>
+                                </Card>
+                                <Card className="bg-white/5 border-white/10 p-8 rounded-3xl">
+                                    <Sparkles className="w-8 h-8 text-[#4FD1C5] mb-4" />
+                                    <h4 className="text-xl font-bold text-white mb-2">Floating Rangoli</h4>
+                                    <p className="text-sm text-[#9AA1C0]">Create a centerpiece by floating petals and tea-lights in a large brass bowl (urli). It's simple, elegant, and timeless.</p>
+                                </Card>
+                            </div>
+
+                            <div className="not-prose my-16 bg-white/5 border border-white/10 rounded-[32px] p-10">
+                                <h3 className="font-headline text-2xl font-bold mb-8 text-center text-white">Diwali Gifting Intelligence</h3>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 max-w-2xl mx-auto">
+                                    <ProductCard product={products.omayFoodsWonderful} />
+                                    <ProductCard product={products.indianArtVillaCopperSet} />
+                                </div>
+                            </div>
+                        </article>
+
+                        <div className="pt-12 border-t border-white/5">
+                            <ShareButtons title={post.title} />
+                            <RelatedContent items={relatedContent} />
+                        </div>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }
