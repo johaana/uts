@@ -1,125 +1,101 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { CheckCircle, BookOpen, Utensils, Sparkles, MessageSquareQuote } from "lucide-react";
-import Link from "next/link";
-import Image from "next/image";
-import { ShareButtons } from "@/components/ShareButtons";
+import type { Metadata } from 'next';
+import { BihuPageContent } from './BihuPageContent';
+import { Card } from '@/components/ui/card';
+import { ShareButtons } from '@/components/ShareButtons';
+import { RelatedContent, RelatedItem } from "@/components/RelatedContent";
+import { ShieldCheck, ArrowRight } from 'lucide-react';
+import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
+import Image from 'next/image';
+import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
-export const metadata = {
-  title: "Bihu: Know before you plan.",
-  description: "Bihu is observed in India from 14 Apr 2026. A holiday for one traveler is a closed office for another. Know which one you are. Same date. Different plans. Different consequences.",
+export const metadata: Metadata = {
+  title: "Bihu: The Rhythmic Pulse of Assam | Utsavs",
+  description: "Experience the vibrant spirit of Bihu, Assam's most important festival. Learn about Rongali, Kati, and Magh Bihu cycles.",
 };
 
-const recipes = [
-    { name: "Pitha", link: "/recipes/pitha" },
-    { name: "Laru", link: "/recipes/laru" },
-    { name: "Fish Curry with Joha Rice", link: "/recipes/fish-curry" },
-]
+const relatedContent: RelatedItem[] = [
+    {
+        slug: "pitha",
+        title: "Til Pitha Recipe",
+        image: "https://i.postimg.cc/PqWh6K4t/pitha.png",
+        type: "Recipe",
+        link: "/recipes/pitha",
+        hint: "sesame rice cakes"
+    },
+    {
+        slug: "pongal",
+        title: "Pongal",
+        image: "https://i.postimg.cc/bvmpScwr/pongal.jpg",
+        type: "Festival",
+        link: "/festivals/pongal",
+        hint: "pongal dish"
+    }
+];
 
 export default function BihuPage() {
     return (
-        <div className="bg-background">
-            <section className="relative h-[50vh] flex items-center justify-center bg-green-600/10">
-                <div className="relative text-center text-primary-foreground p-4">
-                    <h1 className="font-headline text-5xl md:text-7xl font-bold text-green-900 drop-shadow-lg">Bihu</h1>
-                    <p className="text-xl md:text-2xl mt-4 text-green-800/90 drop-shadow-md">The Heartbeat of Assam</p>
-                </div>
-            </section>
-            
-            <div className="container mx-auto px-4 py-12 -mt-24">
-                <Card className="mb-12">
-                    <CardContent className="p-6 md:p-10">
-                        <Tabs defaultValue="overview">
-                            <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 mb-6 h-auto">
-                                <TabsTrigger value="overview" className="py-2"><BookOpen className="w-4 h-4 mr-2" />Overview</TabsTrigger>
-                                <TabsTrigger value="traditions" className="py-2"><Sparkles className="w-4 h-4 mr-2" />Traditions</TabsTrigger>
-                                <TabsTrigger value="recipes" className="py-2"><Utensils className="w-4 h-4 mr-2" />Recipes</TabsTrigger>
-                                <TabsTrigger value="chants" className="py-2"><MessageSquareQuote className="w-4 h-4 mr-2" />Chants</TabsTrigger>
-                            </TabsList>
-
-                            <TabsContent value="overview">
-                                 <div className="flex flex-col md:flex-row gap-8 items-center">
-                                    <div className="md:w-2/3">
-                                        <h2 className="font-headline text-3xl font-bold mb-4">The Spirit of Bihu</h2>
-                                        <div className="space-y-4 text-foreground/80 prose max-w-none">
-                                           <p>Bihu is not just one festival; it's the very soul of Assam, a vibrant and rhythmic celebration of nature, life, and the changing seasons. It's a set of three distinct yet interconnected festivals, each marking a crucial phase in the agricultural calendar and deeply rooting the people to the land they cultivate. The three Bihus—Bohag Bihu, Kati Bihu, and Magh Bihu—together form a beautiful cycle of celebration that perfectly mirrors the rhythm of Assamese life.</p>
-                                            <p><strong>Bohag Bihu (or Rongali Bihu):</strong> Celebrated in mid-April, this is the most important and joyous of the three, marking the Assamese New Year and the vibrant arrival of spring. The word 'Rongali' means 'joy', and the festival is a true embodiment of it. It's a time of immense merriment, where the air fills with the lively sounds of the dhol (drum) and pepa (a buffalo hornpipe). This Bihu is a celebration of fertility and new life, as farmers prepare their fields for cultivation. It is a time for young men and women to don their traditional Muga silk attire and perform the energetic and graceful Bihu dance, a spectacle of youthful passion and immense cultural pride.</p>
-                                            <p><strong>Kati Bihu (or Kongali Bihu):</strong> Observed in mid-October, this is a more somber and reflective festival. 'Kongali' means 'poor' or 'meager', as this Bihu is marked by a sense of scarcity. The granaries are usually empty at this time, and the paddy is still growing in the fields. The rituals are centered around prayer and hope, lighting lamps to protect the maturing crops from pests and ill fortune. Earthen lamps are lit in homes, in the granaries, and on bamboo poles in the paddy fields, creating a solemn and beautiful sight, a silent prayer for a bountiful harvest.</p>
-                                            <p><strong>Magh Bihu (or Bhogali Bihu):</strong> Celebrated in mid-January, this Bihu marks the glorious end of the harvesting season. As the name 'Bhogali' (from 'bhog', meaning feast) suggests, this is a time of feasting and community merrymaking. The granaries are full, and the community comes together to celebrate the rewards of their hard work. The festival is characterized by grand community feasts, traditional games like buffalo fighting and egg fighting, and the burning of 'mejis'—bonfires made of bamboo and thatch—around which people sing, dance, and offer prayers to Agni, the fire god, in gratitude.</p>
-                                        </div>
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="py-12 md:py-20">
+                <div className="container mx-auto px-6 max-w-6xl space-y-16">
+                    
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src="https://i.postimg.cc/k5GJKp5Z/vaisakhi.webp" 
+                                    fill 
+                                    className="object-cover" 
+                                    alt="Bihu Dance"
+                                    data-ai-hint="bihu dance"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
+                                <div className="space-y-6">
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Harvest Festival</Badge>
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Solar Cycle</Badge>
                                     </div>
-                                    <div className="md:w-1/3">
-                                        <Image src="https://i.postimg.cc/k5GJKp5Z/vaisakhi.webp" alt="Bihu Dance" width={400} height={400} className="rounded-lg shadow-lg" data-ai-hint="bihu dance"/>
+                                    <h1 className="text-5xl md:text-8xl font-headline font-bold tracking-tighter text-white leading-none">Bihu</h1>
+                                    <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium">
+                                        The soul of Assam. A rhythmic cycle of three festivals celebrating nature, life, and the changing seasons of the land.
+                                    </p>
+                                </div>
+                                
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <ShieldCheck className="w-5 h-5 text-[#4FD1C5]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4FD1C5]">Verified Source Records</span>
                                     </div>
-                                </div>
-                            </TabsContent>
-                            
-                            <TabsContent value="traditions">
-                                <h2 className="font-headline text-3xl font-bold mb-4">How to Celebrate Bihu</h2>
-                                <ul className="space-y-4 pl-4">
-                                    <li className="flex items-start">
-                                        <CheckCircle className="w-6 h-6 mr-3 mt-1 text-primary shrink-0"/>
-                                        <div>
-                                            <h4 className="font-bold">Build a Meji</h4>
-                                            <p className="text-foreground/80">A 'Meji' (bonfire) is built with bamboo, thatch, and dried leaves. It's lit on the day of the festival, and people gather around it to sing and dance.</p>
-                                        </div>
-                                    </li>
-                                    <li className="flex items-start">
-                                        <CheckCircle className="w-6 h-6 mr-3 mt-1 text-primary shrink-0"/>
-                                        <div>
-                                            <h4 className="font-bold">Community Feasting</h4>
-                                            <p className="text-foreground/80">Bihu is all about 'Bhog' or feasting. People cook traditional dishes and share them with the community, strengthening social bonds.</p>
-                                        </div>
-                                    </li>
-                                    <li className="flex items-start">
-                                        <CheckCircle className="w-6 h-6 mr-3 mt-1 text-primary shrink-0"/>
-                                        <div>
-                                            <h4 className="font-bold">Traditional Games</h4>
-                                            <p className="text-foreground/80">Engage in traditional Assamese games like buffalo fighting (now largely symbolic), egg fighting (tekeli bhonga), and cock fighting.</p>
-                                        </div>
-                                    </li>
-                                </ul>
-                            </TabsContent>
-
-                            <TabsContent value="recipes">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Festival Foods & Delicacies</h2>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                                    {recipes.map(recipe => (
-                                       <Link href={recipe.link || "#"} key={recipe.name}>
-                                            <Card className="overflow-hidden h-full hover:shadow-xl transition-shadow duration-300">
-                                                <CardContent className="p-4">
-                                                    <h3 className="font-headline text-xl font-bold text-center text-primary h-14 flex items-center justify-center">{recipe.name}</h3>
-                                                </CardContent>
-                                            </Card>
-                                        </Link>
-                                    ))}
-                                </div>
-                                 <div className="text-center mt-6">
-                                    <Link href="/recipes" className="text-accent hover:underline font-semibold">
-                                        Find more Bihu recipes &rarr;
+                                    <Link href="/date-intelligence">
+                                        <Button variant="ghost" className="text-white uppercase font-bold text-[10px] tracking-widest hover:bg-white/5">
+                                            Check Live Date <ArrowRight className="ml-2 w-4 h-4" />
+                                        </Button>
                                     </Link>
                                 </div>
-                            </TabsContent>
+                            </div>
+                        </div>
+                    </Card>
 
-                             <TabsContent value="chants">
-                                <h2 className="font-headline text-3xl font-bold mb-4">Bihu Geet</h2>
-                                <div className="space-y-6">
-                                    <Card>
-                                        <CardHeader>
-                                            <CardTitle>The Soul of the Festival</CardTitle>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <p className="text-lg font-serif italic">"Husori geet, Bihu geet, bongeet... O mur apunar dekh..."</p>
-                                            <p className="mt-2 text-foreground/80">Bihu is incomplete without its traditional folk songs, known as 'Bihu Geet'. These songs, accompanied by the beats of the dhol (drum) and pepa (a buffalo hornpipe), speak of love, nature, and the Assamese way of life. They are the heart and soul of the Bihu celebration, filling the air with vibrant energy and joy.</p>
-                                        </CardContent>
-                                    </Card>
-                                </div>
-                            </TabsContent>
-                        </Tabs>
-                        <ShareButtons title="Bihu" />
-                    </CardContent>
-                </Card>
-            </div>
+                    <div className="grid md:grid-cols-12 gap-12 items-start">
+                        <aside className="hidden md:block md:col-span-4 lg:col-span-3">
+                            <div className="sticky top-28">
+                                <BihuPageContent isSideNav={true} />
+                            </div>
+                        </aside>
+                        <main className="md:col-span-8 lg:col-span-9">
+                            <BihuPageContent isContent={true} />
+                            <ShareButtons title="Bihu: The Rhythmic Pulse of Assam" />
+                            <RelatedContent items={relatedContent} />
+                        </main>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }
