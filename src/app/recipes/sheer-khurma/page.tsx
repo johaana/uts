@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Sheer Khurma: Luxurious Eid Vermicelli Pudding Recipe | Utsavs",
+  description: "Mark the end of Ramadan with Sheer Khurma. A rich symphony of slow-simmered milk, dates, and golden-fried nuts.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/Hk9V3k2k/sheer-kurma.jpg', width: 1200, height: 800, alt: 'Sheer Khurma' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/Hk9V3k2k/sheer-kurma.jpg'],
+  }
+};
 
 export default function SheerKhurmaPage() {
     const title = "Sheer Khurma";

@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Thandai: Aromatic Cold Festive Beverage Recipe | Utsavs",
+  description: "The official drink of Holi. Learn how to make refreshing Thandai with a blend of almonds, fennel, melon seeds, and rose petals.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/Y04CQqLL/Thandai.webp', width: 1200, height: 800, alt: 'Thandai' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/Y04CQqLL/Thandai.webp'],
+  }
+};
 
 export default function ThandaiPage() {
     const title = "Thandai";

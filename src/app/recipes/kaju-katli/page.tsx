@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Kaju Katli: Premium Cashew Fudge Recipe | Utsavs",
+  description: "Learn how to make the perfect, melt-in-the-mouth Kaju Katli at home. A classic Diwali sweet using the traditional method.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/3ND3dSzg/Kaju-Katli.webp', width: 1200, height: 800, alt: 'Kaju Katli' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/3ND3dSzg/Kaju-Katli.webp'],
+  }
+};
 
 export default function KajuKatliPage() {
     const title = "Kaju Katli";

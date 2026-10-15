@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Medu Vada: Crispy Savory South Indian Fritter Recipe | Utsavs",
+  description: "Learn the secrets to perfectly crispy and fluffy Medu Vadas. A savory Pongal favorite served with sambar and chutney.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/BZRLnyb4/Medu-Vada.jpg', width: 1200, height: 800, alt: 'Medu Vada' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/BZRLnyb4/Medu-Vada.jpg'],
+  }
+};
 
 export default function MeduVadaPage() {
     const title = "Medu Vada";

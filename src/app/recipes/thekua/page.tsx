@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Thekua: Traditional Chhath Puja Cookie Recipe | Utsavs",
+  description: "Learn to make Thekua, the rustic and hearty fried cookie from Bihar. An essential Chhath Puja offering made with wheat flour and jaggery.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/d1N07T3K/thekua1.webp', width: 1200, height: 800, alt: 'Thekua' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/d1N07T3K/thekua1.webp'],
+  }
+};
 
 export default function ThekuaPage() {
     const title = "Thekua";

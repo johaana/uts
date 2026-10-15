@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Poda Pitha: Sacred Baked Rice Cake Recipe | Utsavs",
+  description: "Learn to make Lord Jagannath's favorite Poda Pitha. A traditional slow-cooked, baked rice cake from Odisha with the signature 'burnt' edges.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/zXQJ3yv1/podapitha.jpg', width: 1200, height: 800, alt: 'Poda Pitha' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/zXQJ3yv1/podapitha.jpg'],
+  }
+};
 
 export default function PodaPithaPage() {
     const title = "Poda Pitha";

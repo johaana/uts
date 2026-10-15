@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Rasia Kheer: Sacred Chhath Puja Rice Pudding Recipe | Utsavs",
+  description: "Learn to make Rasia, the essential jaggery rice pudding prepared for Kharna. A rich, earthy caramel-colored offering for Chhath Puja.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/d1N07T3K/thekua1.webp', width: 1200, height: 800, alt: 'Rasia Kheer' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/d1N07T3K/thekua1.webp'],
+  }
+};
 
 export default function RasiaKheerPage() {
     const title = "Rasia Kheer";

@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Karah Prasad: The Sacred Sikh Offering Recipe | Utsavs",
+  description: "Learn to make Karah Prasad, the rich wheat flour halwa served in Gurdwaras. A symbol of equality and devotion with a traditional 1:1:1 ratio.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/zXgfBv19/karah-prasad.jpg', width: 1200, height: 800, alt: 'Karah Prasad' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/zXgfBv19/karah-prasad.jpg'],
+  }
+};
 
 export default function KarahPrasadPage() {
     const title = "Karah Prasad";

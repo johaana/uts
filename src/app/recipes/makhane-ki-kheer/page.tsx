@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Makhane ki Kheer: Nourishing Fox Nut Pudding Recipe | Utsavs",
+  description: "The ultimate festive fasting treat. Learn to make creamy Makhane ki Kheer with slow-simmered milk, saffron, and roasted fox nuts.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/bwLZb5xc/Makhane-ki-kheer.jpg', width: 1200, height: 800, alt: 'Makhane ki Kheer' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/bwLZb5xc/Makhane-ki-kheer.jpg'],
+  }
+};
 
 export default function MakhaneKiKheerPage() {
     const title = "Makhane ki Kheer";

@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Bhoger Khichuri: Bengali Temple Style Khichdi Recipe | Utsavs",
+  description: "Authentic Bhoger Khichuri recipe as served during Durga Puja. A sacred, no-onion, no-garlic mix of roasted moong dal and Gobindobhog rice.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/GmnJ5kP3/nilendrajyoti-halder-v32-Ac-NJ4-Q-Q-unsplash.jpg', width: 1200, height: 800, alt: 'Bhoger Khichuri' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/GmnJ5kP3/nilendrajyoti-halder-v32-Ac-NJ4-Q-Q-unsplash.jpg'],
+  }
+};
 
 export default function KhichuriPage() {
     const title = "Bhoger Khichuri";

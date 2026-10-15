@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Ras Malai: Royal Bengali Milk Sweet Recipe | Utsavs",
+  description: "Make the perfect Ras Malai at home. Learn to prepare spongy cheese discs soaked in fragrant, saffron-infused reduced milk.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/d1pWt42P/Rasmalai.webp', width: 1200, height: 800, alt: 'Ras Malai' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/d1pWt42P/Rasmalai.webp'],
+  }
+};
 
 export default function RasMalaiPage() {
     const title = "Ras Malai";

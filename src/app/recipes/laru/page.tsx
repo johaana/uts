@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Narikol Laru: Assamese Sweet Coconut Ball Recipe | Utsavs",
+  description: "Savor the sweetness of Bihu. Learn how to make traditional Narikol Laru—snow-white coconut balls made with fresh coconut and sugar.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/MpjzBzff/laru.jpg', width: 1200, height: 800, alt: 'Narikol Laru' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/MpjzBzff/laru.jpg'],
+  }
+};
 
 export default function LaruPage() {
     const title = "Narikol Laru";

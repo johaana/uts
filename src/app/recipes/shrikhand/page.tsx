@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Shrikhand: Creamy Saffron Yogurt Dessert Recipe | Utsavs",
+  description: "Learn to make authentic Shrikhand. A lush, creamy dessert from Western India made from strained yogurt and flavored with saffron.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/BbQqPD2J/shrikhand.webp', width: 1200, height: 800, alt: 'Shrikhand' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/BbQqPD2J/shrikhand.webp'],
+  }
+};
 
 export default function ShrikhandPage() {
     const title = "Shrikhand";

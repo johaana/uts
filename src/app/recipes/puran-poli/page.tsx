@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Puran Poli: Traditional Maharashtrian Sweet Flatbread Recipe | Utsavs",
+  description: "Learn the secrets to paper-thin Puran Poli. A festive sweet flatbread stuffed with a luscious mixture of chana dal and jaggery.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/jj8gBsCj/puranpoli.jpg', width: 1200, height: 800, alt: 'Puran Poli' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/jj8gBsCj/puranpoli.jpg'],
+  }
+};
 
 export default function PuranPoliPage() {
     const title = "Puran Poli";

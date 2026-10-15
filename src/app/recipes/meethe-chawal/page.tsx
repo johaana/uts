@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Meethe Chawal: Fragrant Saffron Sweet Pulao Recipe | Utsavs",
+  description: "Celebrate Vasant Panchami with the golden scent of spring. Learn to make Meethe Chawal—a saffron-infused sweet pulao with ghee and roasted nuts.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/fWdSc7PG/Zarda-pulao.jpg', width: 1200, height: 800, alt: 'Meethe Chawal' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/fWdSc7PG/Zarda-pulao.jpg'],
+  }
+};
 
 export default function MeetheChawalPage() {
     const title = "Meethe Chawal";

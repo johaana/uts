@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Sambar: Authentic South Indian Lentil Stew Recipe | Utsavs",
+  description: "Master the aromatic cornerstone of South Indian feasts. A tangy and flavorful toor dal stew with tamarind and hand-ground spices.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/Th86vnRv/Sambar-Recipe.jpg', width: 1200, height: 800, alt: 'Sambar' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/Th86vnRv/Sambar-Recipe.jpg'],
+  }
+};
 
 export default function SambarPage() {
     const title = "Sambar";

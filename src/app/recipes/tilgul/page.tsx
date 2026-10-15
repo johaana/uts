@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Tilgul Ladoo: Sweet Makar Sankranti Sesame Balls Recipe | Utsavs",
+  description: "Celebrate Makar Sankranti with Tilgul Ladoos. A classic mixture of roasted sesame and jaggery, shared with the message of speaking sweet words.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/hGMcQJ0V/tilgul.webp', width: 1200, height: 800, alt: 'Tilgul Ladoo' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/hGMcQJ0V/tilgul.webp'],
+  }
+};
 
 export default function TilgulPage() {
     const title = "Tilgul Ladoo";

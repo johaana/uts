@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Kerala Roast Chicken: Fragrant Christmas Centerpiece Recipe | Utsavs",
+  description: "Make the perfect Keralan Christmas Roast Chicken. Infused with coconut oil, curry leaves, and a robust blend of local spices.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/JnR8SJ6j/Kerala-chicken-roast.jpg', width: 1200, height: 800, alt: 'Kerala Roast Chicken' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/JnR8SJ6j/Kerala-chicken-roast.jpg'],
+  }
+};
 
 export default function KeralaRoastChickenPage() {
     const title = "Kerala Roast Chicken";

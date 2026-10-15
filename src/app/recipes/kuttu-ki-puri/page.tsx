@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Kuttu ki Puri: Gluten-Free Fasting Bread Recipe | Utsavs",
+  description: "The spiritual bread of festive fasting. Learn how to make crispy, puffed Kuttu puris using buckwheat flour and boiled potatoes.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/RV76Chq0/kuttu-ki-puri.jpg', width: 1200, height: 800, alt: 'Kuttu ki Puri' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/RV76Chq0/kuttu-ki-puri.jpg'],
+  }
+};
 
 export default function KuttuKiPuriPage() {
     const title = "Kuttu ki Puri";

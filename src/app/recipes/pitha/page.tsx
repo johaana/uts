@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Til Pitha: Sweet Assamese Sesame Rice Cake Recipe | Utsavs",
+  description: "A quintessential Bihu delicacy. Learn to make Til Pitha—pan-fried rice cakes filled with roasted black sesame and jaggery.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/PqWh6K4t/pitha.png', width: 1200, height: 800, alt: 'Til Pitha' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/PqWh6K4t/pitha.png'],
+  }
+};
 
 export default function PithaPage() {
     const title = "Til Pitha";

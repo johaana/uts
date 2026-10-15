@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Kaddu Bhaat: Sacred Chhath Puja Meal Recipe | Utsavs",
+  description: "Learn how to prepare Kaddu Bhaat, the traditional Nahay Khay meal. A simple, pure, and ritualistic pumpkin curry with steamed rice.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/KYmDZCCg/chath-puja-festival1.webp', width: 1200, height: 800, alt: 'Kaddu Bhaat' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/KYmDZCCg/chath-puja-festival1.webp'],
+  }
+};
 
 export default function KadduBhaatPage() {
     const title = "Kaddu Bhaat";

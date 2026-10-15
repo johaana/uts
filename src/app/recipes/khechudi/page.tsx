@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Khechudi: Fragrant Odia Rice & Lentil Offering Recipe | Utsavs",
+  description: "Learn to make authentic Khechudi, the golden rice and roasted moong dal staple of Puri's Jagannath Temple Mahaprasad.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/wvFzzvZZ/khechudi.jpg', width: 1200, height: 800, alt: 'Khechudi' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/wvFzzvZZ/khechudi.jpg'],
+  }
+};
 
 export default function KhechudiPage() {
     const title = "Khechudi";

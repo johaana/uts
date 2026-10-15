@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Ven Pongal: Savory South Indian Rice & Lentil Recipe | Utsavs",
+  description: "Master the comforting Ven Pongal. A savory rice and moong dal dish tempered with ghee, black pepper, cumin, and crunchy cashews.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/5001BxPT/Ven-Pongal.webp', width: 1200, height: 800, alt: 'Ven Pongal' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/5001BxPT/Ven-Pongal.webp'],
+  }
+};
 
 export default function VenPongalPage() {
     const title = "Ven Pongal";

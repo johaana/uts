@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Ukadiche Modak: Steamed Sweet Dumpling Recipe | Utsavs",
+  description: "The favorite offering of Lord Ganesha. Master the art of making perfectly steamed rice-flour modaks filled with coconut and jaggery.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/ZYv7DzmT/ukadiche-modak-recipe.jpg', width: 1200, height: 800, alt: 'Ukadiche Modak' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/ZYv7DzmT/ukadiche-modak-recipe.jpg'],
+  }
+};
 
 export default function ModakPage() {
     const title = "Ukadiche Modak";

@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Sakkarai Pongal: Sweet Harvest Rice Pudding Recipe | Utsavs",
+  description: "Learn to make the soul of the Tamil harvest. A rich sweet rice and moong dal pudding offered to Surya, the Sun God.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/j2nb1MYh/sakkarai-pongal.webp', width: 1200, height: 800, alt: 'Sakkarai Pongal' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/j2nb1MYh/sakkarai-pongal.webp'],
+  }
+};
 
 export default function SakkaraiPongalPage() {
     const title = "Sakkarai Pongal";

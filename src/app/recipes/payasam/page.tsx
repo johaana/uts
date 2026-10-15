@@ -1,7 +1,18 @@
-'use client';
-
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Semiya Payasam: Creamy South Indian Vermicelli Pudding Recipe | Utsavs",
+  description: "Experience the celebratory bowl of South India. Learn to make creamy Semiya Payasam with slow-simmered milk, ghee-roasted nuts, and golden raisins.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/59n9d7My/payasam.jpg', width: 1200, height: 800, alt: 'Semiya Payasam' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/59n9d7My/payasam.jpg'],
+  }
+};
 
 export default function PayasamPage() {
     const title = "Semiya Payasam";
