@@ -1,90 +1,103 @@
-
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Palette, Sparkles } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { ShareButtons } from "@/components/ShareButtons";
 import type { Metadata } from 'next';
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { Badge } from "@/components/ui/badge";
 
 const post = {
-    title: "The Language of Color: How a Saffron Kurta and a Red Saree Tell a Deeper Story",
+    title: "The Language of Color: A Guide to Traditional Indian Festive Attire",
     image: "https://i.postimg.cc/Kj45FYzX/festive-Indian-attire.png",
-    excerpt: "From vibrant sarees and lehengas to elegant kurtas and sherwanis, find inspiration for your festive wardrobe. We explore the significance of different colors and fabrics in Indian festive wear."
+    excerpt: "From vibrant sarees and lehengas to elegant kurtas and sherwanis, find inspiration for your festive wardrobe. Explore the significance of colors and fabrics."
 };
 
 export const metadata: Metadata = {
   title: `${post.title} | Utsavs`,
   description: post.excerpt,
-  openGraph: {
-    title: `${post.title} | Utsavs`,
-    description: post.excerpt,
-    images: [{ url: post.image, width: 1200, height: 630, alt: post.title }],
-    type: 'article',
-    publishedTime: new Date('2025-07-05').toISOString(),
-    authors: ['Utsavs'],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: `${post.title} | Utsavs`,
-    description: post.excerpt,
-    images: [post.image],
-  },
 };
 
-export default function SingleBlogPage() {
+export default function FestiveFashionBlogPage() {
     return (
-        <div className="container mx-auto px-4 py-12">
-            <div className="relative h-64 md:h-96 w-full mb-8">
-                <Image src={post.image} alt={post.title} layout="fill" objectFit="cover" data-ai-hint="indian fashion" className="rounded-lg"/>
-            </div>
-            <Card className="overflow-hidden md:-mt-16 relative z-10 md:rounded-t-2xl">
-                <CardContent className="p-6 md:p-10">
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="container mx-auto px-6 py-12 md:py-24">
+                <div className="max-w-6xl mx-auto space-y-12">
                     <div className="mb-8">
                         <Link href="/blog">
-                            <Button variant="outline"><ArrowLeft className="mr-2 h-4 w-4" />Back to Blog</Button>
+                            <Button variant="ghost" className="text-[#9AA1C0] hover:text-white uppercase font-bold text-[10px] tracking-widest p-0">
+                                <ArrowLeft className="mr-2 h-3 w-3" /> Back to Journal
+                            </Button>
                         </Link>
                     </div>
 
-                    <article className="prose max-w-none text-foreground/80">
-                         <div className="text-center mb-8">
-                            <p className="text-sm text-muted-foreground">By Team Utsavs on July 05, 2025</p>
-                            <h1 className="font-headline text-4xl font-bold text-primary mt-2">{post.title}</h1>
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src={post.image} 
+                                    fill 
+                                    className="object-cover" 
+                                    alt={post.title}
+                                    data-ai-hint="indian fashion"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
+                                <div className="space-y-6">
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">How-To Guide</Badge>
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Cultural Art</Badge>
+                                    </div>
+                                    <h1 className="text-4xl md:text-6xl font-headline font-bold tracking-tighter text-white leading-none">{post.title}</h1>
+                                    <p className="text-lg text-[#9AA1C0] leading-relaxed font-medium">
+                                        {post.excerpt}
+                                    </p>
+                                </div>
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <Palette className="w-4 h-4 text-[#4FD1C5]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#6E7495]">Written by Team Utsavs</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        
-                        <p>Indian festivals are a feast for the senses, and dressing up in traditional attire is an integral part of the celebration. The vibrant colors, rich fabrics, and intricate designs are not just about aesthetics; they are a reflection of our rich cultural heritage. Whether it's the elegance of a saree or the regal charm of a sherwani, festive wear is about expressing joy and reverence. Here’s a guide to help you navigate the beautiful world of Indian festive fashion.</p>
+                    </Card>
 
-                        <h2>For Women: Grace and Elegance</h2>
-                        <ul>
-                            <li><strong>The Saree:</strong> An timeless choice, the saree is the epitome of Indian grace. Different regions boast unique weaves, each with its own story. For grand occasions like Diwali or weddings, a lustrous Banarasi or a rich Kanjeevaram silk saree is perfect. For more understated celebrations, a lighter Chanderi or a vibrant Bandhani saree works beautifully.</li>
-                            <li><strong>The Lehenga-Choli:</strong> This three-piece outfit, consisting of a skirt, a blouse, and a dupatta, is a popular choice for festivals like Navratri and weddings. The swirling skirts are perfect for Garba and Dandiya nights.</li>
-                            <li><strong>The Salwar Kameez & Anarkali:</strong> For comfort without compromising on style, the Salwar Kameez is a versatile option. The Anarkali suit, with its long, frock-style top, offers a more regal and formal look, perfect for Eid or family gatherings.</li>
-                        </ul>
+                    <div className="max-w-4xl mx-auto space-y-12 text-left">
+                        <article className="prose prose-invert max-w-none text-[#9AA1C0] text-lg leading-relaxed font-medium">
+                            <p>Indian festivals are a feast for the senses, and dressing up in traditional attire is an integral part of the celebration. The vibrant colors and intricate designs are a reflection of our rich cultural heritage.</p>
 
-                        <h2>For Men: Royalty and Sophistication</h2>
-                         <ul>
-                            <li><strong>The Kurta-Pajama:</strong> This is the classic, go-to outfit for men during any festival. It's comfortable, elegant, and can be dressed up or down. A simple cotton kurta is great for a daytime puja, while a silk or brocade kurta is ideal for evening celebrations.</li>
-                            <li><strong>The Sherwani & Bandhgala:</strong> For more formal occasions like a wedding or a grand Diwali party, a Sherwani or a Bandhgala jacket adds a touch of royalty. These are often made from luxurious fabrics and feature intricate embroidery.</li>
-                            <li><strong>The Nehru Jacket:</strong> A versatile addition to any wardrobe, the Nehru jacket can be worn over a simple kurta to instantly elevate the look, adding a layer of sophistication.</li>
-                        </ul>
+                            <h2 className="text-white font-headline text-3xl font-bold mt-12 mb-6">For Women: Grace and Elegance</h2>
+                            <ul>
+                                <li><strong>The Saree:</strong> A timeless choice, the saree is the epitome of Indian grace. For grand occasions like Diwali, a lustrous Banarasi or Kanjeevaram silk is perfect.</li>
+                                <li><strong>The Lehenga-Choli:</strong> Popular for festivals like Navratri, the swirling skirts are perfect for Garba and Dandiya nights.</li>
+                            </ul>
 
+                            <h2 className="text-white font-headline text-3xl font-bold mt-12 mb-6">For Men: Royalty and Sophistication</h2>
+                             <ul>
+                                <li><strong>The Kurta-Pajama:</strong> The classic, go-to outfit. A simple cotton kurta is great for a daytime puja, while a silk version is ideal for evening celebrations.</li>
+                                <li><strong>The Nehru Jacket:</strong> A versatile addition that can be worn over a simple kurta to instantly elevate the look.</li>
+                            </ul>
 
-                        <h2>The Language of Colors</h2>
-                        <p>Colors play a hugely significant role in festive attire. Choosing the right color can add a deeper layer of meaning to your celebration.</p>
-                        <ul>
-                            <li><strong>Red:</strong> The color of choice for brides and many auspicious occasions, red symbolizes purity, love, and celebration.</li>
-                            <li><strong>Yellow:</strong> Associated with Lord Vishnu and turmeric, yellow represents auspiciousness, happiness, and knowledge. It's a popular color for spring festivals like Vasant Panchami.</li>
-                            <li><strong>Green:</strong> The color of new beginnings, nature, and harvest. Green is often worn during harvest festivals and Teej.</li>
-                            <li><strong>Saffron/Orange:</strong> A sacred color representing fire and sacrifice, it is associated with purity and spiritual enlightenment.</li>
-                        </ul>
-                        <blockquote>
-                            <p>Your festive attire is a canvas to express your joy and connect with the spirit of the celebration.</p>
-                        </blockquote>
-                        <p>Ultimately, festive fashion is about celebrating your heritage and feeling good. So, embrace the colors, the fabrics, and the traditions, and let your attire reflect the joy in your heart.</p>
-                    </article>
-                    <ShareButtons title={post.title} />
-                </CardContent>
-            </Card>
+                            <h2 className="text-white font-headline text-3xl font-bold mt-12 mb-6">The Language of Colors</h2>
+                            <ul>
+                                <li><strong>Red:</strong> Symbolizes purity, love, and celebration.</li>
+                                <li><strong>Yellow:</strong> Associated with knowledge and auspiciousness.</li>
+                                <li><strong>Saffron:</strong> A sacred color representing purity and spiritual enlightenment.</li>
+                            </ul>
+                        </article>
+
+                        <div className="pt-12 border-t border-white/5">
+                            <ShareButtons title={post.title} />
+                        </div>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }

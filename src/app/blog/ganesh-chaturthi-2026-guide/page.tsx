@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, CheckCircle, Palette, Sparkles } from "lucide-react";
+import { ArrowLeft, Palette, Sparkles, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
@@ -7,16 +7,19 @@ import { ShareButtons } from "@/components/ShareButtons";
 import { RelatedContent, RelatedItem } from "@/components/RelatedContent";
 import { ProductCard } from "@/components/ProductCard";
 import { products } from "@/lib/product-data";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { Badge } from "@/components/ui/badge";
 
 export const metadata = {
-  title: "Ganesh Chaturthi 2026: Know before you plan.",
-  description: "Ganesh Chaturthi is observed in India on 15 Sep 2026. A holiday for one traveler is a closed office for another. Know which one you are. Same date. Different plans. Different consequences.",
+  title: "Ganesh Chaturthi Rituals: The Ultimate Celebration Guide | Utsavs",
+  description: "Discover stunning murti designs, creative home decoration ideas, and the significance of Ganesh Visarjan rituals.",
 };
 
 const post = { 
-    title: "Ganesh Chaturthi 2026: Best Murti Designs, Decoration Ideas & Visarjan Dates", 
+    title: "Ganesh Chaturthi Rituals: The Ultimate Celebration Guide", 
     image: "https://i.postimg.cc/SNGxJ8VJ/ganesh-chaturthi-festival.jpg",
-    excerpt: "Your complete guide to celebrating Ganesh Chaturthi 2026! Discover stunning murti designs, creative home decoration ideas, and the all-important visarjan dates."
+    excerpt: "Everything from choosing the right murti to beautiful decoration ideas and the spiritual significance of the final visarjan."
 };
 
 const relatedContent: RelatedItem[] = [
@@ -46,72 +49,85 @@ const relatedContent: RelatedItem[] = [
     }
 ];
 
-export default function GaneshChaturthi2026GuidePage() {
+export default function GaneshChaturthiGuideBlogPage() {
     return (
-        <div className="container mx-auto px-4 py-12">
-            <div className="relative h-64 md:h-96 w-full mb-8">
-                <Image src={post.image} alt={post.title} layout="fill" objectFit="cover" data-ai-hint="ganesha idol" className="rounded-lg"/>
-            </div>
-            <Card className="overflow-hidden md:-mt-16 relative z-10 md:rounded-t-2xl">
-                <CardContent className="p-6 md:p-10">
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+            <Header />
+            <main className="container mx-auto px-6 py-12 md:py-24">
+                <div className="max-w-6xl mx-auto space-y-12">
                     <div className="mb-8">
                         <Link href="/blog">
-                            <Button variant="outline"><ArrowLeft className="mr-2 h-4 w-4" />Back to Blog</Button>
+                            <Button variant="ghost" className="text-[#9AA1C0] hover:text-white uppercase font-bold text-[10px] tracking-widest p-0">
+                                <ArrowLeft className="mr-2 h-3 w-3" /> Back to Journal
+                            </Button>
                         </Link>
                     </div>
 
-                    <article className="prose max-w-none text-foreground/80">
-                         <div className="text-center mb-8">
-                            <h1 className="font-headline text-4xl font-bold text-primary mt-2">{post.title}</h1>
+                    <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
+                        <div className="flex flex-col lg:flex-row items-stretch">
+                            <div className="lg:w-[45%] relative min-h-[400px]">
+                                <Image 
+                                    src={post.image} 
+                                    fill 
+                                    className="object-cover" 
+                                    alt={post.title}
+                                    data-ai-hint="ganesha idol"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                            </div>
+                            <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
+                                <div className="space-y-6">
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">How-To Guide</Badge>
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Regional Rituals</Badge>
+                                    </div>
+                                    <h1 className="text-4xl md:text-6xl font-headline font-bold tracking-tighter text-white leading-none">{post.title}</h1>
+                                    <p className="text-lg text-[#9AA1C0] leading-relaxed font-medium">
+                                        {post.excerpt}
+                                    </p>
+                                </div>
+                                <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <Sparkles className="w-4 h-4 text-[#E8A33D]" />
+                                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#6E7495]">Written by Team Utsavs</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
+                    </Card>
 
-                        <p>Ganesh Chaturthi is a time of immense joy, devotion, and creativity. As we prepare to welcome Lord Ganesha in 2026, planning the perfect celebration is key. This guide covers everything from choosing the right murti to beautiful decoration ideas and the all-important visarjan dates.</p>
+                    <div className="max-w-4xl mx-auto space-y-12 text-left">
+                        <article className="prose prose-invert max-w-none text-[#9AA1C0] text-lg leading-relaxed font-medium">
+                            <p>Ganesh Chaturthi is a time of immense joy, devotion, and creativity. Planning the perfect celebration is key to capturing the spiritual essence of the festival. This guide covers everything from selecting the murti to the final immersion.</p>
 
-                        <h2 className="font-headline text-3xl text-primary">Best Murti Designs for 2026</h2>
-                        <p>The heart of the celebration is the Ganesha idol. This year, the trend is moving towards devotion combined with artistry and sustainability.</p>
-                        
-                        <div className="not-prose my-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                            <ProductCard product={products.ecoFriendlyGanesha} />
-                            <ProductCard product={products.tiedRibbonsGanesha} />
-                            <ProductCard product={products.saudeepMittiGanesh} />
+                            <h2 className="text-white font-headline text-3xl font-bold mt-12 mb-6">Artistic Murti Designs</h2>
+                            <p>The heart of the celebration is the Ganesha idol. Trends are moving towards a blend of traditional craftsmanship and modern sustainability.</p>
+                            
+                            <div className="not-prose my-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                                <ProductCard product={products.ecoFriendlyGanesha} />
+                                <ProductCard product={products.tiedRibbonsGanesha} />
+                                <ProductCard product={products.saudeepMittiGanesh} />
+                            </div>
+                            
+                            <h2 className="text-white font-headline text-3xl font-bold mt-12 mb-6">Creative Home Decor</h2>
+                            <div className="not-prose my-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                                <ProductCard product={products.ganpatiDecorStand} />
+                                <ProductCard product={products.rajasthanKraftToran} />
+                                <ProductCard product={products.divyakoshLotusHanging} />
+                            </div>
+
+                            <h2 className="text-white font-headline text-3xl font-bold mt-12 mb-6">The Spirit of Visarjan</h2>
+                            <p>The immersion represents Ganesha's return to his parents on Mount Kailash. It is a poignant ritual that reminds us of the cycle of birth, life, and rebirth.</p>
+                        </article>
+
+                        <div className="pt-12 border-t border-white/5">
+                            <ShareButtons title={post.title} />
+                            <RelatedContent items={relatedContent} />
                         </div>
-                        
-                        <ul className="list-none p-0 space-y-4">
-                          <li className="flex items-start gap-4"><Palette className="w-6 h-6 text-accent shrink-0"/><div><span className="font-bold">Eco-Friendly Seed Ganesha:</span> Idols made of clay with seeds inside, which can be grown into a plant after immersion. A beautiful way to symbolize rebirth.</div></li>
-                          <li className="flex items-start gap-4"><Palette className="w-6 h-6 text-accent shrink-0"/><div><span className="font-bold">Artistic Clay Murtis:</span> Handcrafted idols with intricate details and non-toxic paints are gaining popularity for their beauty and eco-consciousness.</div></li>
-                          <li className="flex items-start gap-4"><Palette className="w-6 h-6 text-accent shrink-0"/><div><span className="font-bold">DIY Clay Ganesha:</span> For a personal touch, making your own Ganesha with a DIY kit can be a wonderful family activity.</div></li>
-                        </ul>
-
-                        <h2 className="font-headline text-3xl text-primary mt-12">Creative Home Decoration Ideas</h2>
-                        <p>Create a divine atmosphere with these simple yet elegant decoration ideas.</p>
-                         <div className="not-prose my-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                            <ProductCard product={products.ganpatiDecorStand} />
-                            <ProductCard product={products.rajasthanKraftToran} />
-                             <ProductCard product={products.divyakoshLotusHanging} />
-                        </div>
-                        <ul className="list-none p-0 space-y-4">
-                          <li className="flex items-start gap-4"><Sparkles className="w-6 h-6 text-accent shrink-0"/><div><span className="font-bold">Flower Power:</span> Use fresh marigold, hibiscus, and mango leaves to create a traditional and fragrant backdrop.</div></li>
-                          <li className="flex items-start gap-4"><Sparkles className="w-6 h-6 text-accent shrink-0"/><div><span className="font-bold">Light and Shadow:</span> Use string lights behind a white curtain or a jaali backdrop to create a divine, glowing effect for your mandap.</div></li>
-                        </ul>
-
-
-                        <h2 className="font-headline text-3xl text-primary mt-12">Ganesh Visarjan 2026 Dates</h2>
-                        <p>The immersion of the Ganesha idol can take place after 1.5, 3, 5, 7, or 10 days. The festival begins on **September 5th, 2026**.</p>
-                        
-                         <Card className="my-8 bg-primary/10 border-primary/20">
-                            <CardHeader>
-                                <CardTitle className="text-primary">Anant Chaturdashi (10th Day Visarjan)</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <p><strong>The final and grandest day for visarjan is Anant Chaturdashi on September 15, 2026.</strong></p>
-                            </CardContent>
-                        </Card>
-
-                    </article>
-                    <ShareButtons title={post.title} />
-                    <RelatedContent items={relatedContent} />
-                </CardContent>
-            </Card>
+                    </div>
+                </div>
+            </main>
+            <Footer />
         </div>
     );
 }
