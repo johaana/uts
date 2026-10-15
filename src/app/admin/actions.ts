@@ -2,6 +2,7 @@
 /**
  * @fileOverview Administrative Server Actions for Date Intelligence
  * Implements strict claim verification and Admin SDK writes.
+ * Added Source Monitor Phase 1: Reachability Checker.
  */
 
 import { adminDb, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
@@ -70,4 +71,56 @@ export async function syncCanonical(token: string) {
   }
   
   return { success: true, count: rules.length };
+}
+
+/**
+ * Source Monitor Phase 1: Reachability Checker
+ * Performs an in-memory health check of authoritative URLs.
+ */
+export async function checkSourceHealth(token: string) {
+  await requireAdmin(token);
+  const rules = getCanonicalRules();
+  
+  // Extract unique URLs with source names
+  const sourceMap = new Map<string, string>();
+  rules.forEach(r => {
+    if (r.evidence.source_url && r.evidence.source_name) {
+      sourceMap.set(r.evidence.source_url, r.evidence.source_name);
+    }
+  });
+
+  const urls = Array.from(sourceMap.keys()).slice(0, 15); // Limit for prototype
+
+  const results = await Promise.all(urls.map(async (url) => {
+    const name = sourceMap.get(url)!;
+    try {
+      const start = Date.now();
+      const res = await fetch(url, { 
+        method: 'HEAD', 
+        headers: { 'User-Agent': 'UtsavsMonitor/1.0' },
+        signal: AbortSignal.timeout(5000) 
+      });
+      const end = Date.now();
+      
+      return { 
+        url, 
+        name,
+        status: res.status, 
+        ok: res.ok, 
+        latency: end - start,
+        timestamp: new Date().toISOString()
+      };
+    } catch (e: any) {
+      return { 
+        url, 
+        name,
+        status: 0, 
+        ok: false, 
+        error: e.name === 'TimeoutError' ? 'TIMEOUT' : 'FAILED',
+        timestamp: new Date().toISOString()
+      };
+    }
+  }));
+
+  return results;
 }

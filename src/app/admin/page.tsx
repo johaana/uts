@@ -14,12 +14,16 @@ import {
   CheckCircle,
   RefreshCw,
   Zap,
-  Loader2
+  Loader2,
+  Globe,
+  AlertCircle,
+  Link as LinkIcon
 } from "lucide-react";
 import { useUser } from "@/firebase";
-import { listDrafts, publishRecord as publishAction, syncCanonical } from "./actions";
+import { listDrafts, publishRecord as publishAction, syncCanonical, checkSourceHealth } from "./actions";
 import { COUNTRY_LABELS } from "@/lib/calendar-intelligence";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 
 export default function AdminGatePage() {
   const { user, loading: authLoading } = useUser();
@@ -27,6 +31,9 @@ export default function AdminGatePage() {
   const [drafts, setDrafts] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [syncLoading, setSyncLoading] = useState(false);
+  const [healthResults, setHealthResults] = useState<any[]>([]);
+  const [isMonitoring, setIsMonitoring] = useState(false);
+
   const [stats] = useState({
     canonical: 416,
     deterministic: 1091,
@@ -38,7 +45,6 @@ export default function AdminGatePage() {
       setIsAuthenticated(false);
       return;
     }
-    // Verify admin claim on the client for routing; server actions re-verify on every call
     user.getIdTokenResult(true).then(r => {
       setIsAuthenticated(r.claims.role === 'admin');
     });
@@ -47,6 +53,7 @@ export default function AdminGatePage() {
   useEffect(() => {
     if (isAuthenticated) {
       fetchDrafts();
+      runHealthCheck();
     }
   }, [isAuthenticated]);
 
@@ -61,6 +68,20 @@ export default function AdminGatePage() {
       console.error("Error fetching drafts");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const runHealthCheck = async () => {
+    if (!user) return;
+    setIsMonitoring(true);
+    try {
+      const token = await user.getIdToken();
+      const results = await checkSourceHealth(token);
+      setHealthResults(results);
+    } catch (e) {
+      console.error("Health check failed");
+    } finally {
+      setIsMonitoring(false);
     }
   };
 
@@ -129,7 +150,7 @@ export default function AdminGatePage() {
     <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans flex flex-col">
       <Header />
       <main className="flex-1 py-12 md:py-24 text-left">
-        <div className="container mx-auto px-6 space-y-12">
+        <div className="container mx-auto px-6 space-y-20">
           
           <div className="max-w-4xl mx-auto space-y-4">
             <div className="flex items-center gap-3">
@@ -160,7 +181,7 @@ export default function AdminGatePage() {
              ))}
           </div>
 
-          <div className="max-w-4xl mx-auto grid md:grid-cols-1 gap-12">
+          <div className="max-w-4xl mx-auto space-y-12">
               <div className="space-y-6">
                   <div className="flex items-center justify-between border-b border-white/10 pb-4">
                      <h3 className="text-xl font-bold font-serif flex items-center gap-2">
@@ -216,6 +237,66 @@ export default function AdminGatePage() {
                         <Button variant="ghost" onClick={fetchDrafts} className="text-[10px] font-bold uppercase tracking-widest text-[#4FD1C5]">Refresh Registry</Button>
                     </div>
                   )}
+              </div>
+
+              {/* SOURCE MONITOR SECTION */}
+              <div className="space-y-8 pt-12 border-t border-white/10">
+                  <div className="flex items-center justify-between">
+                     <div className="space-y-1">
+                        <h3 className="text-xl font-bold font-serif flex items-center gap-2">
+                          <Globe className="w-5 h-5 text-[#4FD1C5]" /> Source Monitor
+                        </h3>
+                        <p className="text-xs text-[#6E7495] font-medium">Automatic reachability check for 92 jurisdictions.</p>
+                     </div>
+                     <Button 
+                       onClick={runHealthCheck} 
+                       disabled={isMonitoring}
+                       variant="outline" 
+                       className="border-white/10 text-[10px] uppercase font-bold tracking-widest h-10 px-6 rounded-full"
+                     >
+                       {isMonitoring ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-2" /> : <RefreshCw className="w-3.5 h-3.5 mr-2" />}
+                       {isMonitoring ? 'Pinging...' : 'Verify Sources'}
+                     </Button>
+                  </div>
+
+                  <div className="grid gap-3">
+                     {healthResults.length > 0 ? healthResults.map((res, idx) => (
+                       <div key={idx} className="bg-white/[0.02] border border-white/5 p-5 rounded-xl flex items-center justify-between gap-6 group hover:bg-white/[0.04] transition-all">
+                          <div className="flex-1 space-y-1 min-w-0">
+                             <div className="flex items-center gap-3">
+                                <h4 className="font-bold text-sm text-white truncate">{res.name}</h4>
+                                <span className={cn(
+                                  "text-[8px] font-mono font-bold px-1.5 py-0.5 rounded-sm uppercase",
+                                  res.ok ? "bg-green-500/10 text-green-500" : "bg-red-500/10 text-red-500"
+                                )}>
+                                  {res.ok ? 'Active' : 'Offline'}
+                                </span>
+                             </div>
+                             <p className="text-[10px] text-[#6E7495] truncate font-mono">{res.url}</p>
+                          </div>
+                          <div className="flex items-center gap-6 shrink-0">
+                             <div className="text-right">
+                                <p className="text-[9px] font-bold text-[#6E7495] uppercase">Latency</p>
+                                <p className={cn("text-xs font-mono font-bold", res.latency > 1000 ? "text-yellow-500" : "text-[#4FD1C5]")}>
+                                  {res.status === 0 ? '—' : `${res.latency}ms`}
+                                </p>
+                             </div>
+                             <div className="text-right">
+                                <p className="text-[9px] font-bold text-[#6E7495] uppercase">Code</p>
+                                <p className="text-xs font-mono font-bold text-white">{res.status || 'ERR'}</p>
+                             </div>
+                             <a href={res.url} target="_blank" rel="noopener noreferrer" className="p-2 bg-white/5 rounded-lg text-[#6E7495] hover:text-white hover:bg-white/10 transition-all">
+                                <ExternalLink className="w-4 h-4" />
+                             </a>
+                          </div>
+                       </div>
+                     )) : (
+                       <div className="py-12 border border-dashed border-white/10 rounded-2xl flex flex-col items-center justify-center space-y-3 opacity-40">
+                          <Activity className="w-6 h-6 text-[#6E7495]" />
+                          <p className="text-[10px] uppercase font-bold tracking-widest">No recent monitoring data</p>
+                       </div>
+                     )}
+                  </div>
               </div>
 
               <div className="pt-12 border-t border-white/10 space-y-6">
