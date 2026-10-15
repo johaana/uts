@@ -7,10 +7,18 @@ import { Footer } from "@/components/footer";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import type { Metadata } from 'next';
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Gandhi Jayanti: The Legacy of Non-Violence | Utsavs",
   description: "Explore the life and philosophy of Mahatma Gandhi. A national day of remembrance and a global celebration of peace and truth.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/bJ1Ktx1W/gandhi-jayanti.webp', width: 1200, height: 800, alt: 'Mahatma Gandhi' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/bJ1Ktx1W/gandhi-jayanti.webp'],
+  }
 };
 
 export default function GandhiJayantiPage() {
@@ -104,7 +112,7 @@ export default function GandhiJayantiPage() {
                             </section>
 
                             <section id="philosophy" className="scroll-mt-24 space-y-12">
-                                <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">The Ideals of Truth</h2>
+                                <h2 className="font-headline text-3xl font-bold text-white">The Ideals of Truth</h2>
                                 <Card className="bg-white/5 border-white/10 p-10 rounded-[32px]">
                                     <p className="text-xl font-serif italic text-white/90 leading-relaxed mb-6">
                                         "Satyagraha: Insistence on Truth."

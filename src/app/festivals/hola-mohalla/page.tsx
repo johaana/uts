@@ -14,6 +14,13 @@ import { Button } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: "Hola Mohalla: The Sikh Festival of Valor | Utsavs",
   description: "Discover the martial traditions of Hola Mohalla. Learn about the legacy of Guru Gobind Singh and the spirit of Chardi Kala.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/XvpjNQWp/hola-mohalla3.jpg', width: 1200, height: 800, alt: 'Hola Mohalla' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/XvpjNQWp/hola-mohalla3.jpg'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [

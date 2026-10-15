@@ -14,6 +14,13 @@ import { Button } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: "Karva Chauth: A Vow of Love and Devotion | Utsavs",
   description: "Explore the deep spiritual meaning of Karva Chauth. Learn about the day-long fast and the sacred traditions of the moonrise vigil.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/k500G1RW/karva-chauth.webp', width: 1200, height: 800, alt: 'Karva Chauth' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/k500G1RW/karva-chauth.webp'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [
@@ -57,7 +64,7 @@ export default function KarvaChauthPage() {
                             <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
                                 <div className="space-y-6">
                                     <div className="flex flex-wrap gap-3">
-                                        <Badge variant="outline" className="border-[#E94368]/30 text-[#E94368] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Religious Festival</Badge>
+                                        <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Religious Festival</Badge>
                                         <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Lunisolar Cycle</Badge>
                                     </div>
                                     <h1 className="text-5xl md:text-8xl font-headline font-bold tracking-tighter text-white leading-none">Karva <br /> Chauth</h1>

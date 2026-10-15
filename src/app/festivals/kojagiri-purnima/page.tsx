@@ -14,6 +14,13 @@ import { Button } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: "Kojagiri Purnima: The Harvest Moon Festival | Utsavs",
   description: "Learn about the traditions of Kojagiri Purnima. Explore the significance of the midnight vigil and the moon-infused masala milk.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/L8BWtqNP/kojagiri-purnima.webp', width: 1200, height: 800, alt: 'Kojagiri Purnima' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/L8BWtqNP/kojagiri-purnima.webp'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [

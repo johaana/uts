@@ -14,6 +14,13 @@ import { Button } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: "Eid al-Fitr: The Festival of Breaking the Fast | Utsavs",
   description: "Learn about the significance of Eid al-Fitr, marking the end of the holy month of Ramadan. Explore traditions of prayer, feasting, and community.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/1tMsX8bp/eid-al-fitr.avif', width: 1200, height: 800, alt: 'Eid al-Fitr' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/1tMsX8bp/eid-al-fitr.avif'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [

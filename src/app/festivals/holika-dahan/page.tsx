@@ -7,10 +7,18 @@ import { Footer } from "@/components/footer";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import type { Metadata } from 'next';
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Holika Dahan: The Sacred Bonfire of Truth | Utsavs",
   description: "Understand the legend of Prahlada and the ritual of Holika Dahan. A sacred bonfire symbolizing the triumph of good over evil.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/qBzWPvvf/holika-dahan.webp', width: 1200, height: 800, alt: 'Holika Dahan' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/qBzWPvvf/holika-dahan.webp'],
+  }
 };
 
 export default function HolikaDahanPage() {

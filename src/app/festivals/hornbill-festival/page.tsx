@@ -7,10 +7,18 @@ import { Footer } from "@/components/footer";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import type { Metadata } from 'next';
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Hornbill Festival: The Festival of Festivals | Utsavs",
   description: "Experience the vibrant cultural heritage of Nagaland. A grand celebration of the 16 major tribes at the Naga Heritage Village.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/6pL9wGsd/Hornbill-Festival.webp', width: 1200, height: 800, alt: 'Hornbill Festival' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/6pL9wGsd/Hornbill-Festival.webp'],
+  }
 };
 
 export default function HornbillFestivalPage() {

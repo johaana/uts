@@ -14,6 +14,13 @@ import { Button } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: "Hareli Festival: Chhattisgarh's Green Harvest | Utsavs",
   description: "Discover the unique harvest traditions of Chhattisgarh. Learn about the worship of farm tools and the vibrant spirit of Hareli.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/MZCMpRL4/hareli.png', width: 1200, height: 800, alt: 'Hareli Festival' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/MZCMpRL4/hareli.png'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [

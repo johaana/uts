@@ -10,10 +10,18 @@ import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import placeholderImages from '@/app/lib/placeholder-images.json';
 
 export const metadata: Metadata = {
   title: "Janmashtami: Celebrating the Lord of Hope | Utsavs",
   description: "Explore the cultural and spiritual significance of Janmashtami. Learn about the birth of Lord Krishna and the boisterous Dahi Handi tradition.",
+  openGraph: {
+    images: [{ url: placeholderImages.janmashtami.url, width: 1200, height: 800, alt: 'Janmashtami' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: [placeholderImages.janmashtami.url],
+  }
 };
 
 const relatedContent: RelatedItem[] = [
@@ -46,7 +54,7 @@ export default function JanmashtamiPage() {
                         <div className="flex flex-col lg:flex-row items-stretch">
                             <div className="lg:w-[45%] relative min-h-[400px]">
                                 <Image 
-                                    src="https://i.postimg.cc/T3ccXCRv/dahi-handi.jpg" 
+                                    src={placeholderImages.janmashtami.url} 
                                     fill 
                                     className="object-cover" 
                                     alt="Janmashtami"

@@ -16,6 +16,13 @@ import { Button } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: "Holi: The Festival of Colors | Cultural Intelligence Hub",
   description: "Discover the exuberant celebration of Holi. Learn about the victory of Prahlada, the ritual of Holika Dahan, and the vibrant traditions of the Festival of Colors.",
+  openGraph: {
+    images: [{ url: placeholderImages.holi.url, width: 1200, height: 800, alt: 'Holi Celebration' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: [placeholderImages.holi.url],
+  }
 };
 
 const recipes = [

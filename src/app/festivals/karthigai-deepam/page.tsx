@@ -14,6 +14,13 @@ import { Button } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: "Karthigai Deepam: The Tamil Festival of Lights | Utsavs",
   description: "Explore the ancient traditions of Karthigai Deepam. Learn about the Mahadeepam fire and the spiritual significance of the oil lamps.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/Y26HGH30/karthigai-deepam.jpg', width: 1200, height: 800, alt: 'Karthigai Deepam' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/Y26HGH30/karthigai-deepam.jpg'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [

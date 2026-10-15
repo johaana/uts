@@ -14,6 +14,13 @@ import { Button } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: "Hemis Tsechu: The Masked Dances of Ladakh | Utsavs",
   description: "Experience the magic of Hemis Tsechu. Learn about the sacred Cham dances and the spiritual legacy of Guru Padmasambhava in Ladakh.",
+  openGraph: {
+    images: [{ url: 'https://picsum.photos/seed/hemis/1200/800', width: 1200, height: 800, alt: 'Hemis Tsechu' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://picsum.photos/seed/hemis/1200/800'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [

@@ -14,6 +14,13 @@ import { Button } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: "Hanuman Jayanti: Celebrating the Mighty Ape-God | Utsavs",
   description: "Explore the cultural and spiritual significance of Hanuman Jayanti. Learn about the embodiment of devotion, strength, and selfless service.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/9fCpCJPR/hanuman-jayanti3.jpg', width: 1200, height: 800, alt: 'Lord Hanuman' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/9fCpCJPR/hanuman-jayanti3.jpg'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [

@@ -14,6 +14,13 @@ import { Button } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: "Eid al-Adha: The Festival of Sacrifice | Utsavs",
   description: "Explore the deep spiritual meaning of Eid al-Adha. Learn about the story of Prophet Ibrahim and the traditions of sacrifice and charity.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/KYWZNDkY/eid-al-adha.webp', width: 1200, height: 800, alt: 'Eid al-Adha' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/KYWZNDkY/eid-al-adha.webp'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [

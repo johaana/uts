@@ -7,10 +7,18 @@ import { Footer } from "@/components/footer";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import type { Metadata } from 'next';
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Inti Raymi: The Incan Festival of the Sun | Utsavs",
   description: "Experience the ancient solar ritual of Peru. A grand theatrical reenactment of the Incan winter solstice ceremony in Cusco.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/Y2yDxX37/Inti-Raymi-Festival-of-the-Sun.jpg', width: 1200, height: 800, alt: 'Inti Raymi' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/Y2yDxX37/Inti-Raymi-Festival-of-the-Sun.jpg'],
+  }
 };
 
 export default function IntiRaymiPage() {

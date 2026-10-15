@@ -14,6 +14,13 @@ import { Button } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: "Hartalika Teej: A Vow of Marital Devotion | Utsavs",
   description: "Explore the intense traditions of Hartalika Teej. Learn about the legend of Parvati's penance and the strict rituals of the Nirjala fast.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/509nqn6d/Hartalika-Teej.webp', width: 1200, height: 800, alt: 'Hartalika Teej' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/509nqn6d/Hartalika-Teej.webp'],
+  }
 };
 
 const relatedContent: RelatedItem[] = [

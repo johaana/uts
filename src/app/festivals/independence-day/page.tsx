@@ -7,10 +7,18 @@ import { Footer } from "@/components/footer";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import type { Metadata } from 'next';
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Independence Day: Celebrating Freedom and Sovereignty | Utsavs",
   description: "Commemorate the achievement of Indian independence. A day of national pride, flag hoisting, and reflection on the journey to democracy.",
+  openGraph: {
+    images: [{ url: 'https://i.postimg.cc/W4kyBGYz/independence-day.avif', width: 1200, height: 800, alt: 'Independence Day' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://i.postimg.cc/W4kyBGYz/independence-day.avif'],
+  }
 };
 
 export default function IndependenceDayPage() {
