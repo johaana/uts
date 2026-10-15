@@ -1,60 +1,58 @@
-
 'use client';
-import { ShareButtons } from "@/components/ShareButtons";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
-import Image from "next/image";
 
 export default function MalpuaPage() {
+    const title = "Malpua";
+    const story = "The syrupy pancake of the gods. These soft, fluffy discs are fried in ghee and soaked in saffron syrup, representing the ultimate festive indulgence for Holi.";
+    const ingredientsSummary = ["All-purpose Flour", "Semolina", "Full-fat Milk", "Saffron", "Cardamom"];
+
     return (
-        <div className="container mx-auto px-4 py-12">
-            <Card>
-                <CardHeader className="p-6 md:p-10">
-                    <CardTitle className="font-headline text-4xl mb-4">Malpua</CardTitle>
-                    <div className="flex flex-col md:flex-row gap-6">
-                        <div className="md:w-2/3">
-                            <p className="text-lg text-muted-foreground">Soft, fluffy, and syrupy Indian pancakes, often enjoyed during festivals like Holi and Diwali. They are deep-fried and then soaked in sugar syrup for a rich, decadent treat.</p>
-                        </div>
-                        <div className="md:w-1/3">
-                            <Image src="https://i.postimg.cc/TwLLHn3W/malpua.jpg" alt="Malpua" width={400} height={250} className="rounded-lg shadow-lg" data-ai-hint="sweet pancake" />
-                        </div>
-                    </div>
-                </CardHeader>
-                <CardContent className="p-6 md:p-10 pt-0">
-                    <div className="border-b-2 border-dashed border-border pb-6 mb-6">
-                        <div className="grid md:grid-cols-3 gap-8">
-                            <div className="md:col-span-1">
-                                <h3 className="font-headline text-2xl font-bold mb-4">Ingredients</h3>
-                                <ul className="space-y-2">
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1 cup All-purpose flour (maida)</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1/4 cup Semolina (sooji)</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1 cup Milk</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1/2 cup Khoya (mawa), grated</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1 tsp Fennel seeds (saunf)</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />Ghee for deep frying</li>
-                                    <h4 className="font-bold pt-2">For Sugar Syrup:</h4>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1 cup Sugar</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1/2 cup Water</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />A few strands of Saffron</li>
-                                </ul>
-                            </div>
-                            <div className="md:col-span-2">
-                                <h3 className="font-headline text-2xl font-bold mb-4">Instructions</h3>
-                                <ol className="space-y-4 list-decimal list-inside text-foreground/80 prose">
-                                    <li><strong>Prepare the batter:</strong> In a bowl, whisk together flour, semolina, khoya, and fennel seeds. Gradually add milk to make a smooth, thick, flowing batter without any lumps. Let it rest for 30 minutes.</li>
-                                    <li><strong>Prepare the syrup:</strong> While the batter rests, combine sugar, water, and saffron in a saucepan. Bring to a boil and simmer until the syrup reaches a one-string consistency. Keep it warm.</li>
-                                    <li><strong>Fry the Malpuas:</strong> Heat ghee in a wide, shallow pan on medium heat. Pour a small ladleful of the batter into the hot ghee to form a small pancake.</li>
-                                    <li>Fry on low-medium heat until the edges are golden and crisp. Flip and fry the other side.</li>
-                                    <li>Remove the fried malpua from the ghee, drain excess oil, and immediately immerse it in the warm sugar syrup for 1-2 minutes.</li>
-                                    <li>Take it out of the syrup and place it on a plate. Garnish with chopped pistachios or rabri.</li>
-                                    <li>Serve warm.</li>
-                                </ol>
-                            </div>
+        <RecipeCardLayout recipeName={title}>
+            <RecipeHeader 
+                title={title}
+                image="https://i.postimg.cc/TwLLHn3W/malpua.jpg"
+                hint="sweet pancake"
+                story={story}
+                ingredientsSummary={ingredientsSummary}
+            />
+            <RecipeBody recipeName={title}>
+                <div className="grid md:grid-cols-3 gap-12 text-left">
+                    <div className="md:col-span-1 space-y-8">
+                        <div className="space-y-4">
+                            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">Ingredients List</h3>
+                            <ul className="space-y-2 text-[#9AA1C0] text-sm font-medium">
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 cup All-purpose flour</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1/4 cup Semolina (Sooji)</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 cup Whole milk</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 cup Sugar for syrup</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> Ghee for frying</li>
+                            </ul>
                         </div>
                     </div>
-                    <ShareButtons title="Malpua Recipe" />
-                </CardContent>
-            </Card>
-        </div>
+                    <div className="md:col-span-2 space-y-8">
+                        <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">The Method</h3>
+                        <ol className="space-y-8 list-none p-0">
+                            {[
+                                { t: "The Batter", d: "Whisk flour, semolina, and fennel seeds with milk. Aim for a thick, lump-free pouring consistency. Let it rest for 1 hour to hydrate." },
+                                { t: "Syrup Clarity", d: "Boil sugar with 1/2 cup water and saffron until it reaches a half-string consistency. Keep this syrup warm on the side." },
+                                { t: "The Sizzle", d: "Heat ghee in a flat shallow pan. Pour a small ladleful of batter into the center; it should naturally spread into a circular pancake." },
+                                { t: "Golden Crisp", d: "Fry on medium-low heat until the edges are lacy and golden brown. Flip and cook until the center is soft but set." },
+                                { t: "The Soak", d: "Immediately dip the hot malpua into the warm syrup. Let it soak for 2 minutes, ensuring it is fully glazed but still holds its shape." }
+                            ].map((step, i) => (
+                                <li key={i} className="flex gap-6 items-start group">
+                                    <span className="font-mono text-xl font-bold text-[#E8A33D]/40 group-hover:text-[#E8A33D] transition-colors">{String(i + 1).padStart(2, '0')}</span>
+                                    <div className="space-y-1">
+                                        <h4 className="font-bold text-white text-lg">{step.t}</h4>
+                                        <p className="text-[#9AA1C0] leading-relaxed font-medium">{step.d}</p>
+                                    </div>
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
+                </div>
+            </RecipeBody>
+        </RecipeCardLayout>
     );
 }

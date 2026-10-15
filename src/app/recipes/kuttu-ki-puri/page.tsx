@@ -1,57 +1,58 @@
-
 'use client';
-import { ShareButtons } from "@/components/ShareButtons";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
-import Image from "next/image";
 
 export default function KuttuKiPuriPage() {
+    const title = "Kuttu ki Puri";
+    const story = "The spiritual bread of fasting. Made from buckwheat flour, these crispy, puffed puris are a staple of Hindu Vrat rituals, offering a gluten-free and energy-dense meal.";
+    const ingredientsSummary = ["Buckwheat Flour", "Boiled Potatoes", "Rock Salt", "Ghee", "Black Pepper"];
+
     return (
-        <div className="container mx-auto px-4 py-12">
-            <Card>
-                <CardHeader className="p-6 md:p-10">
-                    <CardTitle className="font-headline text-4xl mb-4">Kuttu ki Puri</CardTitle>
-                    <div className="flex flex-col md:flex-row gap-6">
-                        <div className="md:w-2/3">
-                            <p className="text-lg text-muted-foreground">A popular fasting (vrat) food, these puris are made from buckwheat flour and are perfect for festivals like Navratri and Maha Shivaratri.</p>
-                        </div>
-                        <div className="md:w-1/3">
-                            <Image src="https://i.postimg.cc/RV76Chq0/kuttu-ki-puri.jpg" alt="Kuttu ki Puri" width={400} height={250} className="rounded-lg shadow-lg" data-ai-hint="buckwheat bread" />
-                        </div>
-                    </div>
-                </CardHeader>
-                <CardContent className="p-6 md:p-10 pt-0">
-                    <div className="border-b-2 border-dashed border-border pb-6 mb-6">
-                        <div className="grid md:grid-cols-3 gap-8">
-                            <div className="md:col-span-1">
-                                <h3 className="font-headline text-2xl font-bold mb-4">Ingredients</h3>
-                                <ul className="space-y-2">
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1 cup Kuttu ka atta (buckwheat flour)</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />2 medium Potatoes, boiled and mashed</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1 tsp Sendha namak (rock salt)</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1/2 tsp Black pepper powder</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />Warm water, if needed</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />Ghee or oil for deep frying</li>
-                                </ul>
-                            </div>
-                            <div className="md:col-span-2">
-                                <h3 className="font-headline text-2xl font-bold mb-4">Instructions</h3>
-                                <ol className="space-y-4 list-decimal list-inside text-foreground/80 prose">
-                                    <li>In a bowl, combine the buckwheat flour, mashed potatoes, rock salt, and pepper powder.</li>
-                                    <li>Mix and knead into a smooth dough. The moisture from the potatoes should be enough, but add a little warm water if the dough is too dry.</li>
-                                    <li>Divide the dough into small, equal-sized balls.</li>
-                                    <li>Grease your palms and a rolling surface with a little ghee. Roll out each ball into a small puri (disc).</li>
-                                    <li>Heat ghee or oil in a kadai for deep frying.</li>
-                                    <li>Gently slide a puri into the hot oil. Press it down gently with a slotted spoon, and it will puff up.</li>
-                                    <li>Fry until golden brown on both sides.</li>
-                                    <li>Drain on paper towels and serve hot with aloo ki sabzi or yogurt.</li>
-                                </ol>
-                            </div>
+        <RecipeCardLayout recipeName={title}>
+            <RecipeHeader 
+                title={title}
+                image="https://i.postimg.cc/RV76Chq0/kuttu-ki-puri.jpg"
+                hint="buckwheat bread"
+                story={story}
+                ingredientsSummary={ingredientsSummary}
+            />
+            <RecipeBody recipeName={title}>
+                <div className="grid md:grid-cols-3 gap-12 text-left">
+                    <div className="md:col-span-1 space-y-8">
+                        <div className="space-y-4">
+                            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">Ingredients List</h3>
+                            <ul className="space-y-2 text-[#9AA1C0] text-sm font-medium">
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 cup Kuttu ka atta</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 2 medium Boiled potatoes</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 tsp Sendha Namak</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1/2 tsp Black pepper</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> Ghee for frying</li>
+                            </ul>
                         </div>
                     </div>
-                     <ShareButtons title="Kuttu ki Puri Recipe" />
-                </CardContent>
-            </Card>
-        </div>
+                    <div className="md:col-span-2 space-y-8">
+                        <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">The Method</h3>
+                        <ol className="space-y-8 list-none p-0">
+                            {[
+                                { t: "The Binding", d: "Mash boiled potatoes until completely smooth. Combine with buckwheat flour and rock salt. The potato moisture binds the flour." },
+                                { t: "The Dough", d: "Knead into a firm, pliable dough. Do not add water unless absolutely necessary; Kuttu dough becomes sticky very quickly." },
+                                { t: "The Shaping", d: "Grease your palms with ghee. Roll out small, slightly thick discs. Avoid using excess dry flour to prevent burning in the hot oil." },
+                                { t: "The Puff", d: "Slide into smoking hot ghee. Press gently with a ladle until it puffs up like a balloon. Flip and cook until both sides are crisp." },
+                                { t: "The Serve", d: "Drain on paper and serve immediately with dahi aloo or plain yogurt for a cooling contrast." }
+                            ].map((step, i) => (
+                                <li key={i} className="flex gap-6 items-start group">
+                                    <span className="font-mono text-xl font-bold text-[#E8A33D]/40 group-hover:text-[#E8A33D] transition-colors">{String(i + 1).padStart(2, '0')}</span>
+                                    <div className="space-y-1">
+                                        <h4 className="font-bold text-white text-lg">{step.t}</h4>
+                                        <p className="text-[#9AA1C0] leading-relaxed font-medium">{step.d}</p>
+                                    </div>
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
+                </div>
+            </RecipeBody>
+        </RecipeCardLayout>
     );
 }

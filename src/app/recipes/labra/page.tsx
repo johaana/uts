@@ -1,52 +1,54 @@
-
 'use client';
+
 import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
-import Image from "next/image";
 
 export default function LabraPage() {
+    const title = "Labra";
+    const story = "The architectural medley of Bengal. This complex mixed vegetable curry uses 'Panch Phoron' and mustard oil to unify diverse textures into a singular, celebratory offering.";
+    const ingredientsSummary = ["Pumpkin", "Eggplant", "Sweet Potato", "Mustard Oil", "Panch Phoron"];
+
     return (
-        <RecipeCardLayout recipeName="Labra (Bengali Mixed Veg)">
-            <RecipeHeader>
-                <div className="relative h-64 md:h-96">
-                    <Image src="https://i.postimg.cc/GmnJ5kP3/nilendrajyoti-halder-v32-Ac-NJ4-Q-Q-unsplash.jpg" alt="Labra" layout="fill" objectFit="cover" className="object-center" data-ai-hint="mixed vegetable curry"/>
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
-                    <div className="absolute bottom-0 left-0 p-6 md:p-10">
-                        <h1 className="font-headline text-4xl md:text-6xl text-white font-bold drop-shadow-lg">Labra (Bengali Mixed Veg)</h1>
+        <RecipeCardLayout recipeName={title}>
+            <RecipeHeader 
+                title={title}
+                image="https://i.postimg.cc/GmnJ5kP3/nilendrajyoti-halder-v32-Ac-NJ4-Q-Q-unsplash.jpg"
+                hint="mixed vegetable curry"
+                story={story}
+                ingredientsSummary={ingredientsSummary}
+            />
+            <RecipeBody recipeName={title}>
+                <div className="grid md:grid-cols-3 gap-12 text-left">
+                    <div className="md:col-span-1 space-y-8">
+                        <div className="space-y-4">
+                            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">Ingredients List</h3>
+                            <ul className="space-y-2 text-[#9AA1C0] text-sm font-medium">
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 3 cups Mixed cubed veggies</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 2 tbsp Mustard oil</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 tsp Panch Phoron</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 tbsp Ginger paste</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 tsp Cumin powder</li>
+                            </ul>
+                        </div>
                     </div>
-                </div>
-                <div className="p-6 md:p-10">
-                    <p className="text-lg text-muted-foreground max-w-3xl">A quintessential part of Durga Puja 'bhog', Labra is a medley of various vegetables cooked together with Bengali five-spice (panch phoron). It's a delightful semi-dry curry.</p>
-                </div>
-            </RecipeHeader>
-            <RecipeBody recipeName="Labra (Bengali Mixed Veg)">
-                <div className="grid md:grid-cols-3 gap-8">
-                    <div className="md:col-span-1">
-                        <h3 className="font-headline text-2xl font-bold mb-4">Ingredients</h3>
-                        <ul className="space-y-2">
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>3 cups Mixed vegetables, cubed (pumpkin, potato, eggplant, radish, raw banana)</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>2 tbsp Mustard oil</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1 tsp Panch phoron</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>2 Dry red chilies</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1 Bay leaf</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1 tbsp Ginger paste</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1 tsp Turmeric powder</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1 tsp Cumin powder</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>Salt to taste</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1 tsp Sugar</li>
-                            <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1 tbsp Ghee</li>
-                        </ul>
-                    </div>
-                    <div className="md:col-span-2">
-                        <h3 className="font-headline text-2xl font-bold mb-4">Instructions</h3>
-                        <ol className="space-y-4 list-decimal list-inside text-foreground/80 prose">
-                            <li>Heat mustard oil in a kadai or pan. Add panch phoron, dry red chilies, and bay leaf. Let them crackle.</li>
-                            <li>Add the cubed vegetables and sauté for 5-7 minutes.</li>
-                            <li>Add the ginger paste, turmeric powder, cumin powder, salt, and sugar. Mix everything well.</li>
-                            <li>Cover the pan and cook on a low flame until the vegetables are tender. Stir occasionally. Sprinkle a little water if needed to prevent sticking.</li>
-                            <li>The vegetables should be soft but hold their shape. The curry should be semi-dry.</li>
-                            <li>Turn off the heat and drizzle ghee on top.</li>
-                            <li>Mix gently and let it stand for a few minutes before serving. Labra is traditionally served with Khichuri.</li>
+                    <div className="md:col-span-2 space-y-8">
+                        <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">The Method</h3>
+                        <ol className="space-y-8 list-none p-0">
+                            {[
+                                { t: "The Tempering", d: "Heat mustard oil until it smokes. Add panch phoron and whole red chilies. The pungent oil is the base of the Labra flavor." },
+                                { t: "The Sauté", d: "Add the hardest vegetables first (potatoes, raw banana). Sauté for 5 minutes before adding the softer ones like pumpkin and eggplant." },
+                                { t: "Spice Infusion", d: "Add ginger paste, turmeric, and cumin powder. Mix well, ensuring each vegetable piece is glazed in the spice-infused oil." },
+                                { t: "The Slow Steam", d: "Cover and cook on the lowest possible flame. The vegetables should release their own moisture; avoid adding extra water." },
+                                { t: "The Mash", d: "Once tender, mash a few pieces of pumpkin to thicken the sauce. Finish with a drizzle of ghee and a sprinkle of sugar for balance." }
+                            ].map((step, i) => (
+                                <li key={i} className="flex gap-6 items-start group">
+                                    <span className="font-mono text-xl font-bold text-[#E8A33D]/40 group-hover:text-[#E8A33D] transition-colors">{String(i + 1).padStart(2, '0')}</span>
+                                    <div className="space-y-1">
+                                        <h4 className="font-bold text-white text-lg">{step.t}</h4>
+                                        <p className="text-[#9AA1C0] leading-relaxed font-medium">{step.d}</p>
+                                    </div>
+                                </li>
+                            ))}
                         </ol>
                     </div>
                 </div>
@@ -54,5 +56,3 @@ export default function LabraPage() {
         </RecipeCardLayout>
     );
 }
-
-    

@@ -1,59 +1,58 @@
-
 'use client';
-import { ShareButtons } from "@/components/ShareButtons";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
-import Image from "next/image";
 
 export default function MeetheChawalPage() {
+    const title = "Meethe Chawal";
+    const story = "The golden scent of spring. This saffron-infused sweet pulao (Zarda) is a signature of Vasant Panchami, celebrating the blooming yellow fields with the richness of ghee and nuts.";
+    const ingredientsSummary = ["Basmati Rice", "Saffron milk", "Pure Ghee", "Cardamom", "Cashews"];
+
     return (
-        <div className="container mx-auto px-4 py-12">
-            <Card>
-                <CardHeader className="p-6 md:p-10">
-                    <CardTitle className="font-headline text-4xl mb-4">Meethe Chawal (Zarda Pulao)</CardTitle>
-                    <div className="flex flex-col md:flex-row gap-6">
-                        <div className="md:w-2/3">
-                            <p className="text-lg text-muted-foreground">A fragrant and sweet rice dish, often yellow in color from saffron or turmeric, made during Vasant Panchami and other auspicious occasions in North India.</p>
-                        </div>
-                        <div className="md:w-1/3">
-                            <Image src="https://i.postimg.cc/fWdSc7PG/Zarda-pulao.jpg" alt="Meethe Chawal" width={400} height={250} className="rounded-lg shadow-lg" data-ai-hint="sweet rice" />
-                        </div>
-                    </div>
-                </CardHeader>
-                <CardContent className="p-6 md:p-10 pt-0">
-                    <div className="border-b-2 border-dashed border-border pb-6 mb-6">
-                        <div className="grid md:grid-cols-3 gap-8">
-                            <div className="md:col-span-1">
-                                <h3 className="font-headline text-2xl font-bold mb-4">Ingredients</h3>
-                                <ul className="space-y-2">
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1 cup Basmati rice, soaked for 30 minutes</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />3/4 cup Sugar</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />4 tbsp Ghee</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />A generous pinch of Saffron, soaked in warm milk</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />1/4 cup mixed Nuts (almonds, cashews)</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />2 tbsp Raisins</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />Whole spices: 2 green cardamoms, 2 cloves, 1-inch cinnamon stick</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5" />2 cups Water</li>
-                                </ul>
-                            </div>
-                            <div className="md:col-span-2">
-                                <h3 className="font-headline text-2xl font-bold mb-4">Instructions</h3>
-                                <ol className="space-y-4 list-decimal list-inside text-foreground/80 prose">
-                                    <li>In a pot, bring the 2 cups of water to a boil. Add the soaked and drained rice. Cook until the rice is 80% done. Drain and set aside.</li>
-                                    <li>In a heavy-bottomed pan, heat the ghee. Fry the nuts until golden, then add raisins and fry until they plump up. Remove from pan and set aside.</li>
-                                    <li>In the same ghee, add the whole spices (cardamom, cloves, cinnamon). Sauté for a few seconds until fragrant.</li>
-                                    <li>Add the sugar and 1/4 cup of water. Cook until the sugar dissolves to form a syrup.</li>
-                                    <li>Add the saffron-infused milk to the syrup.</li>
-                                    <li>Gently add the par-cooked rice to the pan. Mix very gently so as not to break the grains.</li>
-                                    <li>Cover the pan and cook on a very low flame ('dum') for 10-15 minutes, until the rice has absorbed all the syrup and is fully cooked.</li>
-                                    <li>Garnish with the fried nuts and raisins before serving.</li>
-                                </ol>
-                            </div>
+        <RecipeCardLayout recipeName={title}>
+            <RecipeHeader 
+                title={title}
+                image="https://i.postimg.cc/fWdSc7PG/Zarda-pulao.jpg"
+                hint="sweet saffron rice"
+                story={story}
+                ingredientsSummary={ingredientsSummary}
+            />
+            <RecipeBody recipeName={title}>
+                <div className="grid md:grid-cols-3 gap-12 text-left">
+                    <div className="md:col-span-1 space-y-8">
+                        <div className="space-y-4">
+                            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">Ingredients List</h3>
+                            <ul className="space-y-2 text-[#9AA1C0] text-sm font-medium">
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 cup Long-grain basmati</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 3/4 cup Sugar</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 2 tbsp Pure Ghee</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> Saffron in warm milk</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 2 whole Cloves & Cardamom</li>
+                            </ul>
                         </div>
                     </div>
-                    <ShareButtons title="Meethe Chawal Recipe" />
-                </CardContent>
-            </Card>
-        </div>
+                    <div className="md:col-span-2 space-y-8">
+                        <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">The Method</h3>
+                        <ol className="space-y-8 list-none p-0">
+                            {[
+                                { t: "Rice Par-boil", d: "Cook basmati rice with whole spices in boiling water until it is exactly 80% done. It must have a firm center to handle the later sugar-syrup stage." },
+                                { t: "The Syrup Base", d: "Heat ghee in a wide pan. Add sugar and a splash of water. Simmer until the sugar is fully dissolved and the syrup starts to bubble." },
+                                { t: "Golden Infusion", d: "Stir in the saffron milk. The vibrant yellow color is the hallmark of the dish, symbolizing the mustard fields of Vasant Panchami." },
+                                { t: "The Integration", d: "Gently fold the rice into the syrup. Use a flat spatula to avoid breaking the delicate grains. The rice will absorb the sugar and turn glossy." },
+                                { t: "The Dum", d: "Cover tightly and cook on the lowest heat (Dum) for 10 minutes. This slow-infusion ensures every grain is perfectly sweetened and separated." }
+                            ].map((step, i) => (
+                                <li key={i} className="flex gap-6 items-start group">
+                                    <span className="font-mono text-xl font-bold text-[#E8A33D]/40 group-hover:text-[#E8A33D] transition-colors">{String(i + 1).padStart(2, '0')}</span>
+                                    <div className="space-y-1">
+                                        <h4 className="font-bold text-white text-lg">{step.t}</h4>
+                                        <p className="text-[#9AA1C0] leading-relaxed font-medium">{step.d}</p>
+                                    </div>
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
+                </div>
+            </RecipeBody>
+        </RecipeCardLayout>
     );
 }
