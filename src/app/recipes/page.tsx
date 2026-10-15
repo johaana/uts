@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -5,11 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, RotateCcw, Utensils } from "lucide-react";
+import { Search, RotateCcw, Utensils, Zap, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { Badge } from '@/components/ui/badge';
+import { cn } from "@/lib/utils";
 
 const allRecipes = [
     { name: "Meethe Chawal (Zarda Pulao)", festival: "Vasant Panchami", region: "North", description: "Fragrant sweet rice with saffron and nuts, celebrating spring's arrival.", link: "/recipes/meethe-chawal" },
@@ -93,80 +95,86 @@ export default function RecipesPage() {
     }, [searchTerm, selectedFestival, sortOrder]);
 
     return (
-        <div className="bg-[#F4F1E8] text-[#17151A] min-h-screen font-sans">
+        <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans selection:bg-[#E8A33D] selection:text-[#0F1428]">
             <Header />
-            <div className="container mx-auto px-4 py-8 md:py-16">
+            <div className="container mx-auto px-6 py-12 md:py-24">
                 <div className="text-left mb-16 space-y-6 max-w-4xl">
-                    <div className="flex items-center gap-4">
-                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-[#E94368]">SACRED FLAVORS</span>
-                        <div className="h-px flex-1 bg-[#17151A]/10"></div>
+                    <div className="flex items-center gap-3">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 bg-green-500/10 border border-green-500/20 rounded-full">
+                            <Zap className="w-3 h-3 text-green-400 fill-current" />
+                            <span className="text-[10px] font-bold uppercase tracking-widest text-green-400">The Kitchen</span>
+                        </div>
+                        <h1 className="font-headline text-4xl md:text-8xl font-bold tracking-tighter leading-[0.95] text-white">Sacred Flavors.</h1>
                     </div>
-                    <h1 className="font-headline text-4xl md:text-7xl font-bold tracking-tighter leading-none">The Utsavs Recipe Library</h1>
-                    <p className="text-xl text-[#6D6870] font-medium leading-relaxed">
+                    <p className="text-xl text-[#9AA1C0] font-medium leading-relaxed max-w-2xl">
                         Savor the authentic tastes of global traditions. High-precision instructions for sacred offerings and festive feasts.
                     </p>
                 </div>
 
-                <div className="grid md:grid-cols-[1fr_3fr] gap-12">
-                    <aside className="space-y-8 h-fit sticky top-32">
-                        <div className="space-y-4">
-                            <label className="text-[10px] font-bold uppercase tracking-widest text-[#6D6870]">Search recipes</label>
-                            <div className="relative">
-                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6D6870]" />
-                                <Input 
-                                    placeholder="Search library..." 
-                                    className="pl-10 bg-white/50 border-[#17151A]/10"
-                                    value={searchTerm}
-                                    onChange={(e) => setSearchTerm(e.target.value)}
-                                />
+                <div className="grid md:grid-cols-[280px_1fr] gap-12 items-start">
+                    <aside className="space-y-8 sticky top-28 z-30 bg-[#0F1428]/80 backdrop-blur-md p-6 rounded-2xl border border-white/5">
+                        <div className="space-y-6">
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Search library</label>
+                                <div className="relative group">
+                                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6E7495] group-focus-within:text-[#E8A33D] transition-colors" />
+                                    <Input 
+                                        placeholder="Recipe name..." 
+                                        className="pl-10 bg-[#171D3A] border-white/10 text-white placeholder:text-[#6E7495] h-12 rounded-xl focus:ring-0 focus:border-[#E8A33D]"
+                                        value={searchTerm}
+                                        onChange={(e) => setSearchTerm(e.target.value)}
+                                    />
+                                </div>
                             </div>
-                        </div>
 
-                         <div className="space-y-4">
-                            <label className="text-[10px] font-bold uppercase tracking-widest text-[#6D6870]">Festival</label>
-                            <Select value={selectedFestival} onValueChange={setSelectedFestival}>
-                                <SelectTrigger className="bg-white/50 border-[#17151A]/10">
-                                    <SelectValue placeholder="All Festivals" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">All Festivals</SelectItem>
-                                    {festivals.map(festival => (
-                                        <SelectItem key={festival} value={festival}>{festival}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
+                             <div className="space-y-2">
+                                <label className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Festival</label>
+                                <Select value={selectedFestival} onValueChange={setSelectedFestival}>
+                                    <SelectTrigger className="bg-[#171D3A] border-white/10 text-white h-12 rounded-xl">
+                                        <SelectValue placeholder="All Festivals" />
+                                    </SelectTrigger>
+                                    <SelectContent className="bg-[#171D3A] border-white/10 text-white">
+                                        <SelectItem value="all">All Festivals</SelectItem>
+                                        {festivals.map(festival => (
+                                            <SelectItem key={festival} value={festival}>{festival}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
 
-                        <Button variant="ghost" onClick={resetFilters} className="w-full text-[#6D6870] hover:text-[#17151A] text-xs font-bold uppercase tracking-widest pt-4 border-t border-[#17151A]/10">
-                            <RotateCcw className="mr-2 h-3 w-3" /> Reset Filters
-                        </Button>
+                            <Button variant="ghost" onClick={resetFilters} className="w-full text-[#6E7495] hover:text-[#E8A33D] text-[10px] font-bold uppercase tracking-widest pt-6 border-t border-white/5">
+                                <RotateCcw className="mr-2 h-3.5 w-3.5" /> Reset Filters
+                            </Button>
+                        </div>
                     </aside>
 
-                    <main className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <main className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                         {filteredAndSortedRecipes.length > 0 ? filteredAndSortedRecipes.map((recipe) => (
                             <Link href={recipe.link} key={recipe.name} className="group">
-                                <Card className="h-full bg-white border-[#17151A]/5 hover:border-[#17151A]/20 hover:shadow-lg transition-all duration-500 rounded-sm">
-                                    <CardHeader className="p-8 pb-4">
-                                        <div className="flex items-center gap-2 mb-3">
-                                            <Badge variant="secondary" className="bg-primary/10 text-primary hover:bg-primary/20 text-[9px] font-bold uppercase tracking-widest px-2 py-0.5">
+                                <Card className="h-full bg-[#171D3A] border-white/5 hover:border-[#E8A33D]/30 transition-all duration-500 rounded-[32px] overflow-hidden shadow-xl text-left border-none relative">
+                                    <div className="absolute -top-12 -right-12 w-24 h-24 bg-[#E8A33D]/10 blur-[60px] opacity-20" />
+                                    <CardHeader className="p-8 pb-4 relative z-10">
+                                        <div className="flex items-center gap-2 mb-4">
+                                            <Badge variant="outline" className="bg-[#E8A33D]/10 text-[#E8A33D] border-[#E8A33D]/20 text-[9px] font-bold uppercase tracking-widest px-3 py-1">
                                                 {recipe.festival}
                                             </Badge>
                                         </div>
-                                        <CardTitle className="font-headline text-2xl font-bold group-hover:text-[#E94368] transition-colors leading-tight">
+                                        <CardTitle className="font-headline text-3xl font-bold text-white group-hover:text-[#E8A33D] transition-colors leading-tight tracking-tight">
                                             {recipe.name}
                                         </CardTitle>
                                     </CardHeader>
-                                    <CardContent className="p-8 pt-0">
-                                        <p className="text-sm text-[#6D6870] font-medium leading-relaxed mb-6">{recipe.description}</p>
-                                        <div className="flex items-center gap-2 text-[10px] font-bold text-[#17151A] uppercase tracking-widest">
-                                            View Recipe →
+                                    <CardContent className="p-8 pt-0 relative z-10 flex flex-col justify-between h-fit">
+                                        <p className="text-sm text-[#9AA1C0] font-medium leading-relaxed mb-10 line-clamp-2">{recipe.description}</p>
+                                        <div className="flex items-center gap-3 text-[11px] font-bold text-[#E8A33D] uppercase tracking-[0.2em]">
+                                            Explore Guide <ArrowRight className="w-4 h-4 group-hover:translate-x-2 transition-transform" />
                                         </div>
                                     </CardContent>
                                 </Card>
                             </Link>
                         )) : (
-                            <div className="col-span-full py-24 text-center border-2 border-dashed border-[#17151A]/10 rounded-lg">
-                                <p className="text-[#6D6870] italic">No recipes found matching your criteria.</p>
+                            <div className="col-span-full py-32 text-center border-2 border-dashed border-white/10 rounded-[32px] bg-white/[0.02]">
+                                <Utensils className="w-12 h-12 text-[#6E7495] mx-auto mb-4 opacity-40" />
+                                <p className="text-[#6E7495] font-display italic text-lg">No recipes found in the library index.</p>
                             </div>
                         )}
                     </main>
