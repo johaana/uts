@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { Card, CardContent } from '@/components/ui/card';
@@ -14,178 +14,206 @@ import {
   Info,
   Calendar,
   Zap,
-  Globe
+  Globe,
+  Link as LinkIcon,
+  Share2
 } from 'lucide-react';
 import Image from 'next/image';
 import placeholderImages from '@/app/lib/placeholder-images.json';
 import { cn } from '@/lib/utils';
+import Link from 'next/link';
 
 export default function UiLabPage() {
+  const [activeTab, setActiveTab] = useState<'look' | 'logic' | 'sharing'>('look');
+
   return (
     <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans selection:bg-[#E8A33D] selection:text-[#0F1428]">
       <Header />
       
       <main className="py-20 md:py-32">
-        <div className="container mx-auto px-6 max-w-6xl space-y-32">
+        <div className="container mx-auto px-6 max-w-6xl space-y-20">
           
           {/* INTRO */}
           <div className="max-w-3xl space-y-6 text-left">
             <div className="flex items-center gap-3">
-              <div className="w-2 h-2 rounded-full bg-[#E8A33D] animate-pulse"></div>
-              <span className="text-[10px] font-mono font-bold uppercase tracking-[0.4em] text-[#E8A33D]">Design Lab · Idea 3</span>
+              <div className="w-2 h-2 rounded-full bg-[#4FD1C5] animate-pulse"></div>
+              <span className="text-[10px] font-mono font-bold uppercase tracking-[0.4em] text-[#4FD1C5]">Operational UI · V4.0</span>
             </div>
             <h1 className="text-4xl md:text-7xl font-headline font-bold tracking-tighter leading-[0.95]">
-              Editorial Card <br /> Prototypes.
+              The Record <br /> Aesthetic.
             </h1>
             <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium">
-              Transitioning from "Web backgrounds" to "Structured Records." 
-              High-impact imagery meets deterministic data in a framed, performance-optimized layout.
+              Solving the "dullness" of dark mode by treating content as high-value data objects. 
+              High-contrast framing, purposeful typography, and integrated intelligence bridges.
             </p>
           </div>
 
-          {/* OPTION 1: THE FEATURE CARD */}
-          <section className="space-y-10">
-            <div className="flex items-baseline justify-between border-b border-white/10 pb-4">
-               <h2 className="text-2xl font-headline font-bold italic">01. The Wide Feature</h2>
-               <span className="text-[10px] font-mono text-[#6E7495] uppercase font-bold tracking-widest">Type: Header Module</span>
-            </div>
-            
-            <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none">
-               <div className="flex flex-col lg:flex-row items-stretch">
-                  <div className="lg:w-[45%] relative min-h-[400px]">
-                     <Image 
-                        src={placeholderImages.diwali.url} 
-                        fill 
-                        className="object-cover" 
-                        alt="Diwali"
-                        data-ai-hint="lakshmi ganesh puja"
-                     />
-                     <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
-                  </div>
-                  <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
-                     <div className="space-y-6">
-                        <div className="flex flex-wrap gap-3">
-                           <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">National Holiday</Badge>
-                           <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Lunisolar · 2026</Badge>
-                        </div>
-                        <h3 className="text-5xl md:text-7xl font-headline font-bold tracking-tighter text-white">Diwali</h3>
-                        <p className="text-lg text-[#9AA1C0] leading-relaxed font-medium">
-                           The Festival of Lights. In 2026, the national observance falls on 8 November. Expect a 4-day bridge effect across most corporate and government jurisdictions.
-                        </p>
-                     </div>
-                     
-                     <div className="pt-8 border-t border-white/5 flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                           <ShieldCheck className="w-5 h-5 text-[#4FD1C5]" />
-                           <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4FD1C5]">Verified Source Attached</span>
-                        </div>
-                        <Button variant="ghost" className="text-white uppercase font-bold text-[10px] tracking-widest hover:bg-white/5">
-                           View Full Intelligence <ArrowRight className="ml-2 w-4 h-4" />
-                        </Button>
-                     </div>
-                  </div>
+          {/* TABS */}
+          <div className="flex bg-[#171D3A] p-1 rounded-xl w-fit border border-white/5">
+            {[
+              { id: 'look', label: '1. The Look', icon: PaletteIcon },
+              { id: 'logic', label: '2. Smart Linking', icon: LinkIcon },
+              { id: 'sharing', label: '3. Image Integrity', icon: Share2 }
+            ].map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setActiveTab(t.id as any)}
+                className={cn(
+                  "flex items-center gap-2 px-6 py-2 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all",
+                  activeTab === t.id ? "bg-[#E8A33D] text-[#0F1428]" : "text-[#9AA1C0] hover:text-white"
+                )}
+              >
+                <t.icon className="w-3.5 h-3.5" />
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          {/* 01. THE LOOK */}
+          {activeTab === 'look' && (
+            <section className="space-y-12 animate-in fade-in duration-700">
+               <div className="space-y-2 text-left">
+                  <h2 className="text-2xl font-headline font-bold">Contrast & Depth</h2>
+                  <p className="text-sm text-[#9AA1C0]">We use secondary background layers and precision borders to ensure records "pop" against the deep Ink.</p>
                </div>
-            </Card>
-          </section>
-
-          {/* OPTION 2: THE BENTO GRID (TECHNICAL) */}
-          <section className="space-y-10">
-            <div className="flex items-baseline justify-between border-b border-white/10 pb-4">
-               <h2 className="text-2xl font-headline font-bold italic">02. The Bento Intelligence Hub</h2>
-               <span className="text-[10px] font-mono text-[#6E7495] uppercase font-bold tracking-widest">Type: Data Explorer</span>
-            </div>
-
-            <div className="grid md:grid-cols-12 gap-4">
-               {/* Main Narrative */}
-               <Card className="md:col-span-8 bg-[#171D3A] border-white/5 rounded-[32px] p-10 flex flex-col justify-between text-left">
-                  <div className="space-y-8">
-                     <span className="text-[9px] font-mono font-bold uppercase tracking-[0.4em] text-[#E8A33D]">THE CONTEXT</span>
-                     <h3 className="text-3xl md:text-4xl font-headline font-bold text-white leading-tight">A holiday for one traveler is a closed office for another.</h3>
-                     <p className="text-[#9AA1C0] font-medium leading-relaxed">
-                        Diwali marks the spiritual victory of light over darkness. Operationally, it triggers a mandatory commercial shutdown in 24 out of 28 Indian states.
-                     </p>
-                  </div>
-                  <div className="pt-10">
-                     <Button className="bg-white text-black font-bold h-12 px-8 rounded-full uppercase tracking-widest text-[10px]">Read Case Study</Button>
+               
+               <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none">
+                  <div className="flex flex-col lg:flex-row items-stretch">
+                     <div className="lg:w-[45%] relative min-h-[400px]">
+                        <Image 
+                           src={placeholderImages.diwali.url} 
+                           fill 
+                           className="object-cover" 
+                           alt="Diwali"
+                           data-ai-hint="lakshmi ganesh puja"
+                        />
+                        {/* THE GRADIENT: Moves from image to dark panel seamlessly */}
+                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
+                     </div>
+                     <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">
+                        <div className="space-y-6">
+                           <div className="flex flex-wrap gap-3">
+                              <Badge variant="outline" className="border-[#E8A33D]/30 text-[#E8A33D] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">National Holiday</Badge>
+                              <Badge variant="outline" className="border-[#4FD1C5]/30 text-[#4FD1C5] text-[9px] font-mono font-bold uppercase tracking-widest px-3 py-1">Lunisolar Cycle</Badge>
+                           </div>
+                           <h3 className="text-5xl md:text-7xl font-headline font-bold tracking-tighter text-white">Diwali</h3>
+                           <p className="text-lg text-[#9AA1C0] leading-relaxed font-medium">
+                              High-precision operational signals for the national observance. 
+                              Expect a mandatory commercial shutdown across 24 jurisdictions.
+                           </p>
+                        </div>
+                        
+                        <div className="pt-8 border-t border-white/5 flex items-center justify-between">
+                           <div className="flex items-center gap-3">
+                              <ShieldCheck className="w-5 h-5 text-[#4FD1C5]" />
+                              <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4FD1C5]">Source Verified</span>
+                           </div>
+                           <Button variant="ghost" className="text-white uppercase font-bold text-[10px] tracking-widest hover:bg-white/5">
+                              Open Intelligence <ArrowRight className="ml-2 w-4 h-4" />
+                           </Button>
+                        </div>
+                     </div>
                   </div>
                </Card>
+            </section>
+          )}
 
-               {/* Precision Stats */}
-               <Card className="md:col-span-4 bg-[#1E2650] border-white/5 rounded-[32px] p-10 space-y-8 text-left">
-                  <span className="text-[9px] font-mono font-bold uppercase tracking-[0.4em] text-[#4FD1C5]">METRICS</span>
-                  <div className="space-y-8">
-                     <div className="space-y-1">
-                        <b className="text-5xl font-headline text-[#4FD1C5]">92</b>
-                        <p className="text-[10px] font-bold text-[#6E7495] uppercase tracking-widest">Jurisdictions</p>
-                     </div>
-                     <div className="space-y-1">
-                        <b className="text-5xl font-headline text-[#F0C888]">100%</b>
-                        <p className="text-[10px] font-bold text-[#6E7495] uppercase tracking-widest">Verification</p>
-                     </div>
+          {/* 02. LOGIC: SMART LINKING */}
+          {activeTab === 'logic' && (
+            <section className="space-y-12 animate-in fade-in duration-700">
+               <div className="space-y-2 text-left">
+                  <h2 className="text-2xl font-headline font-bold">Dynamic Intelligence Bridges</h2>
+                  <p className="text-sm text-[#9AA1C0]">The feed automatically detects if a record exists in our library. "Diwali" is a link; "Bank Holiday" is data.</p>
+               </div>
+
+               <div className="bg-[#171D3A] border border-white/10 rounded-[32px] overflow-hidden shadow-2xl">
+                  <div className="p-8 border-b border-white/5 bg-white/5 flex items-center gap-3">
+                     <Zap className="w-4 h-4 text-[#4FD1C5]" />
+                     <span className="text-[10px] font-mono font-bold uppercase tracking-[0.4em]">Live Signal Feed</span>
                   </div>
-               </Card>
-
-               {/* Impact Map (Mock) */}
-               <Card className="md:col-span-12 bg-white/5 border border-dashed border-white/10 rounded-[32px] p-8">
-                  <div className="flex items-center gap-6 overflow-x-auto pb-2 scrollbar-hide">
-                     {['Mumbai', 'Delhi', 'Bangalore', 'London', 'Singapore', 'Dubai'].map(city => (
-                        <div key={city} className="flex items-center gap-3 shrink-0">
-                           <div className="w-1.5 h-1.5 rounded-full bg-green-500"></div>
-                           <span className="text-[11px] font-bold uppercase tracking-widest">{city}</span>
+                  <div className="divide-y divide-white/5 text-left">
+                     {[
+                        { name: "Diwali (Lakshmi Puja)", hasStory: true, note: "Clickable: Linked to cultural directory" },
+                        { name: "RBI Bank Holiday (Maharashtra)", hasStory: false, note: "Static: Pure operational intelligence" },
+                        { name: "Janmashtami", hasStory: true, note: "Clickable: Linked to cultural directory" }
+                     ].map((item, idx) => (
+                        <div key={idx} className="p-8 flex items-center justify-between group hover:bg-white/[0.02] transition-all">
+                           <div className="space-y-1">
+                              {item.hasStory ? (
+                                 <Link href="#" className="text-2xl font-bold font-headline text-[#E8A33D] hover:underline decoration-[#E8A33D]/30 underline-offset-8">
+                                    {item.name}
+                                 </Link>
+                              ) : (
+                                 <span className="text-2xl font-bold font-headline text-white/90">
+                                    {item.name}
+                                 </span>
+                              )}
+                              <p className="text-[10px] font-mono font-bold uppercase text-[#6E7495] tracking-widest">{item.note}</p>
+                           </div>
+                           {item.hasStory && <ArrowRight className="w-5 h-5 text-[#E8A33D] opacity-0 group-hover:opacity-100 transition-all -translate-x-2 group-hover:translate-x-0" />}
                         </div>
                      ))}
                   </div>
-               </Card>
-            </div>
-          </section>
+               </div>
+            </section>
+          )}
 
-          {/* OPTION 3: THE VERTICAL CARD (MAGAZINE STYLE) */}
-          <section className="space-y-10">
-             <div className="flex items-baseline justify-between border-b border-white/10 pb-4">
-               <h2 className="text-2xl font-headline font-bold italic">03. The Compact Record</h2>
-               <span className="text-[10px] font-mono text-[#6E7495] uppercase font-bold tracking-widest">Type: Directory Item</span>
-            </div>
+          {/* 03. SHARING: IMAGE INTEGRITY */}
+          {activeTab === 'sharing' && (
+            <section className="space-y-12 animate-in fade-in duration-700">
+               <div className="space-y-2 text-left">
+                  <h2 className="text-2xl font-headline font-bold">Absolute Image Integrity</h2>
+                  <p className="text-sm text-[#9AA1C0]">We ensure social platforms pull the specific dish or festival image, never a generic fallback.</p>
+               </div>
 
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-               {[
-                 { name: 'Ganesh Chaturthi', date: 'Sep 15', img: placeholderImages.ganeshChaturthi, color: '#E8A33D' },
-                 { name: 'Janmashtami', date: 'Sep 04', img: placeholderImages.janmashtami, color: '#4FD1C5' },
-                 { name: 'Holi', date: 'Mar 04', img: placeholderImages.holi, color: '#E94368' }
-               ].map((item, i) => (
-                 <Card key={i} className="group bg-[#171D3A] border-white/5 rounded-[32px] overflow-hidden hover:scale-[1.02] transition-all duration-500 text-left border-none shadow-xl">
-                    <div className="relative aspect-[4/3] w-full">
-                       <Image 
-                         src={item.img.url} 
-                         fill 
-                         className="object-cover grayscale-[40%] group-hover:grayscale-0 transition-all duration-700" 
-                         alt={item.name}
-                         data-ai-hint={item.img.hint}
-                       />
-                       <div className="absolute inset-0 bg-gradient-to-t from-[#171D3A] to-transparent" />
-                    </div>
-                    <CardContent className="p-8 space-y-6 -mt-12 relative z-10">
-                       <div className="space-y-2">
-                          <div className="flex items-center gap-2">
-                             <span className="text-[9px] font-mono font-bold text-white/40 uppercase tracking-[0.2em]">{item.date} · 2026</span>
-                          </div>
-                          <h4 className="text-3xl font-headline font-bold text-white group-hover:text-[#E8A33D] transition-colors">{item.name}</h4>
-                       </div>
-                       <p className="text-sm text-[#9AA1C0] leading-relaxed line-clamp-2">
-                          High precision operational signals for the {item.name} observance window.
-                       </p>
-                       <div className="pt-4 flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">
-                          Check Intelligence <ArrowRight className="w-3.5 h-3.5" />
-                       </div>
-                    </CardContent>
-                 </Card>
-               ))}
-            </div>
-          </section>
+               <div className="grid md:grid-cols-2 gap-8">
+                  {/* Share Source */}
+                  <Card className="bg-[#171D3A] border-white/5 p-10 text-left space-y-8">
+                     <span className="text-[9px] font-mono font-bold uppercase tracking-[0.4em] text-[#E8A33D]">PAGE DATA</span>
+                     <div className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden border border-white/10">
+                        <Image src="https://i.postimg.cc/ZYv7DzmT/ukadiche-modak-recipe.jpg" fill className="object-cover" alt="Modak" data-ai-hint="steamed dumplings" />
+                     </div>
+                     <div className="space-y-2">
+                        <h4 className="text-2xl font-bold">Modak Recipe</h4>
+                        <p className="text-sm font-mono text-[#6E7495]">Image: modak_hero_authoritative.jpg</p>
+                     </div>
+                  </Card>
+
+                  {/* Social Preview */}
+                  <Card className="bg-white text-black p-10 text-left flex flex-col justify-center">
+                     <span className="text-[9px] font-bold uppercase tracking-widest text-blue-600 mb-8">WhatsApp / Twitter Preview</span>
+                     <div className="border rounded-xl overflow-hidden shadow-lg bg-[#f2f2f2]">
+                        <div className="relative aspect-[1.91/1] w-full">
+                           <Image src="https://i.postimg.cc/ZYv7DzmT/ukadiche-modak-recipe.jpg" fill className="object-cover" alt="Modak" data-ai-hint="steamed dumplings" />
+                        </div>
+                        <div className="p-4 space-y-1">
+                           <p className="text-[10px] text-gray-500 uppercase font-bold">UTSAVS.COM</p>
+                           <p className="text-lg font-bold leading-tight">Modak: The Story Behind the Sacred Dumpling</p>
+                           <p className="text-xs text-gray-600 line-clamp-1">Discover the authentic recipe for Lord Ganesha's favorite treat.</p>
+                        </div>
+                     </div>
+                     <p className="text-[10px] text-gray-400 mt-8 italic text-center">Correct Mapping: Page Image matches Social Card Image perfectly.</p>
+                  </Card>
+               </div>
+            </section>
+          )}
 
         </div>
       </main>
 
       <Footer />
     </div>
+  );
+}
+
+function PaletteIcon({ className }: { className?: string }) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+      <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+      <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+      <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+      <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.5 2-1.2l.6-1.3c.4-.7 1.2-1.1 2.1-1.1 1.1 0 2 .9 2 2v.1c1.8-1.7 3-4.2 3-6.5 0-5.5-4.5-10-10-10Z"/>
+    </svg>
   );
 }
