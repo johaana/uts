@@ -51,12 +51,6 @@ export default function HomePage() {
     });
   }, []);
 
-  const openChat = () => {
-    if (typeof window !== 'undefined' && (window as any).$crisp) {
-      (window as any).$crisp.push(['do', 'chat:open']);
-    }
-  };
-
   const filteredCountries = useMemo(() => {
     if (canonicalRules.length === 0) return [];
     const countrySet = new Set<string>();
@@ -317,10 +311,6 @@ export default function HomePage() {
             <div className="checker text-left order-1 !p-5 md:!p-7 shadow-2xl">
               <div className="checker-top">
                 <h3 className="font-serif">Journey Intelligence</h3>
-                <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-teal">
-                  <Repeat className="w-3.5 h-3.5" />
-                  <span>Origin-Destination Match</span>
-                </div>
               </div>
 
               <div className="mode-toggle !mb-3">
@@ -532,7 +522,7 @@ export default function HomePage() {
                         View Partner Benefits
                      </Button>
                   </Link>
-                  <Button variant="ghost" onClick={openChat} className="text-[#9AA1C0] hover:text-white uppercase font-bold text-[10px] tracking-[0.2em]">
+                  <Button variant="ghost" className="text-[#9AA1C0] hover:text-white uppercase font-bold text-[10px] tracking-[0.2em]">
                     Inquire About Agreement →
                   </Button>
                 </div>
