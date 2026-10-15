@@ -36,7 +36,10 @@ import {
   MapPin,
   ExternalLink,
   Clock,
-  AlertTriangle
+  AlertTriangle,
+  X,
+  Eye,
+  Key
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -78,6 +81,9 @@ export default function ManagementPortalPage() {
   const [loginEmail, setLoginEmail] = useState("");
   const [isSendingLink, setIsSendingLink] = useState(false);
   const [linkSent, setIsLinkSent] = useState(false);
+
+  // One-time secret reveal state
+  const [revealedSecret, setRevealedSecret] = useState<{ id: string, secret: string } | null>(null);
 
   // Radar States
   const [radarEvents, setRadarEvents] = useState<any[]>([]);
@@ -169,9 +175,15 @@ export default function ManagementPortalPage() {
     fetchRadar();
   }, []);
 
-  const runAdmin = async (label: string, fn: (token: string) => Promise<{ success: boolean; error?: string }>) => {
+  const runAdmin = async (label: string, fn: (token: string) => Promise<{ success: boolean; error?: string; widgetSecret?: string; widgetPublicId?: string }>) => {
     if (!user) return;
     const res = await fn(await user.getIdToken());
+    
+    // Intercept one-time secret delivery
+    if (res.success && res.widgetSecret) {
+      setRevealedSecret({ id: res.widgetPublicId!, secret: res.widgetSecret });
+    }
+
     toast({ 
       title: res.success ? `${label}: done` : `${label}: failed`, 
       description: res.success ? undefined : res.error, 
@@ -320,7 +332,7 @@ export default function ManagementPortalPage() {
 
   if (!user) {
     return (
-      <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen flex flex-col">
+      <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans flex flex-col">
         <Header />
         <main className="flex-1 flex items-center justify-center p-6">
            <Card className="w-full max-w-md bg-[#171D3A] border-white/10 shadow-2xl rounded-[32px] overflow-hidden text-left">
@@ -355,8 +367,59 @@ export default function ManagementPortalPage() {
   }
 
   return (
-    <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans flex flex-col">
+    <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans flex flex-col relative">
       <Header />
+
+      {/* ONE-TIME SECRET MODAL */}
+      {revealedSecret && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-black/80 backdrop-blur-sm animate-in fade-in duration-300">
+           <Card className="w-full max-w-lg bg-[#171D3A] border-[#E8A33D]/40 shadow-3xl rounded-[32px] overflow-hidden text-left relative">
+              <button onClick={() => setRevealedSecret(null)} className="absolute top-6 right-6 p-2 text-[#6E7495] hover:text-white transition-colors"><X className="w-5 h-5" /></button>
+              <div className="p-10 space-y-8">
+                 <div className="space-y-4">
+                    <div className="w-14 h-14 bg-[#E8A33D]/10 rounded-2xl flex items-center justify-center text-[#E8A33D] border border-[#E8A33D]/20">
+                       <Key className="w-7 h-7" />
+                    </div>
+                    <h3 className="text-3xl font-serif font-bold text-white">Secure Credential Issued</h3>
+                    <p className="text-sm text-[#9AA1C0] leading-relaxed">This secret key provides high-level authentication for the Utsavs API. <b>It will only be shown once.</b></p>
+                 </div>
+
+                 <div className="space-y-6">
+                    <div className="space-y-2">
+                       <Label className="text-[9px] uppercase font-bold text-[#6E7495] tracking-widest">Public Widget ID</Label>
+                       <div className="bg-[#0F1428] border border-white/10 rounded-xl p-4 font-mono text-sm text-white select-all">{revealedSecret.id}</div>
+                    </div>
+                    <div className="space-y-2">
+                       <Label className="text-[9px] uppercase font-bold text-[#E8A33D] tracking-widest">Secret Key (Store Safely)</Label>
+                       <div className="relative group">
+                          <div className="bg-[#0F1428] border border-[#E8A33D]/30 rounded-xl p-4 font-mono text-sm text-[#E8A33D] break-all pr-12 select-all">
+                             {revealedSecret.secret}
+                          </div>
+                          <button 
+                            onClick={() => { navigator.clipboard.writeText(revealedSecret.secret); toast({ title: "Secret Copied" }); }}
+                            className="absolute right-4 top-1/2 -translate-y-1/2 text-[#6E7495] hover:text-white transition-colors"
+                          >
+                            <Copy className="w-4 h-4" />
+                          </button>
+                       </div>
+                    </div>
+                 </div>
+
+                 <div className="p-4 bg-[#E8A33D]/5 border-l-2 border-[#E8A33D] rounded-r-xl flex items-start gap-3">
+                    <AlertTriangle className="w-4 h-4 text-[#E8A33D] shrink-0 mt-0.5" />
+                    <p className="text-[11px] text-[#F0C888] font-medium leading-relaxed uppercase tracking-tight">
+                       If lost, this key cannot be recovered. You will need to rotate the credential which will immediately revoke the current key.
+                    </p>
+                 </div>
+
+                 <Button onClick={() => setRevealedSecret(null)} className="w-full h-14 bg-white text-[#0F1428] font-bold text-sm uppercase tracking-widest">
+                    I Have Saved This Key
+                 </Button>
+              </div>
+           </Card>
+        </div>
+      )}
+
       <main className="flex-1 py-12">
         <div className="container mx-auto px-6 max-w-7xl space-y-10">
           
@@ -386,7 +449,7 @@ export default function ManagementPortalPage() {
                  { id: 'agencies', label: 'Network', icon: Globe, hidden: portalRole !== 'admin' },
                  { id: 'widgets', label: 'Widgets', icon: Palette, hidden: portalRole === 'agency_staff' },
                ].filter(i => !i.hidden).map((item) => (
-                 <button key={item.id} onClick={() => setActiveTab(item.id as any)} className={cn("w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left", activeTab === item.id ? "bg-white/10 text-white font-bold" : "text-[#9AA1C0] hover:bg-white/5")}>
+                 <button key={item.id} onClick={() => setActiveTab(item.id as any)} className={cn("w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left", activeTab === item.id ? "bg-white/10 text-white font-bold" : "text-[#9AA1C0] hover:text-white")}>
                    <item.icon className={cn("w-4 h-4", activeTab === item.id ? "text-[#E8A33D]" : "text-[#6E7495]")} />
                    <span className="text-sm">{item.label}</span>
                  </button>
@@ -630,7 +693,7 @@ export default function ManagementPortalPage() {
                          <div className="space-y-6">
                             <h3 className="text-xl font-bold flex items-center gap-2"><UserPlus className="w-5 h-5" /> Create Access</h3>
                             <form onSubmit={handleCreateUser} className="space-y-4">
-                               <div className="space-y-1.5"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Professional Email</Label><Input value={newUserEmail} onChange={e => setNewUserEmail(e.currentTarget.value.toLowerCase())} required className="bg-[#0F1428] border-white/10 h-11" /></div>
+                               <div className="space-y-1.5"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Professional Email</Label><Input value={newUserEmail} onChange={setNewUserEmail} required className="bg-[#0F1428] border-white/10 h-11" /></div>
                                <div className="space-y-1.5"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Role</Label><select className="w-full bg-[#0F1428] border border-white/10 rounded-xl h-11 px-3 text-sm text-white" value={newUserRole} onChange={e => setNewUserRole(e.currentTarget.value as any)}><option value="agency_staff">Agency Staff</option><option value="agency_owner">Agency Owner</option><option value="admin">Principal Admin</option></select></div>
                                {newUserRole !== 'admin' && (
                                  <div className="space-y-1.5"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Agency ID</Label><Input value={newUserAgencyId} onChange={e => setNewUserAgencyId(e.currentTarget.value.toUpperCase())} required placeholder="AG_..." className="bg-[#0F1428] border-white/10 h-11" /></div>

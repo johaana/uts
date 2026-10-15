@@ -296,10 +296,14 @@ export async function suspendAgency(sessionToken: string, agencyId: string) {
   }
 }
 
+/**
+ * Creates a new widget key for an agency.
+ * RETURNS the raw secret exactly once.
+ */
 export async function createAgencyWidget(sessionToken: string, agencyId: string) {
   try {
     const uid = await requireAdmin(sessionToken);
-    const { keyPrefix, keyHash } = generateWidgetKey(agencyId);
+    const { keyPrefix, secret, keyHash } = generateWidgetKey(agencyId);
     const ref = adminDb.collection('agencyWidgets').doc();
     await ref.set({
       id: ref.id,
@@ -310,12 +314,17 @@ export async function createAgencyWidget(sessionToken: string, agencyId: string)
       createdBy: uid,
       createdAt: FieldValue.serverTimestamp()
     });
-    return { success: true, widgetPublicId: keyPrefix };
+    // The secret is never stored, only returned once here.
+    return { success: true, widgetPublicId: keyPrefix, widgetSecret: secret };
   } catch (error: any) {
     return { success: false, error: safeError(error) };
   }
 }
 
+/**
+ * Rotates a widget key.
+ * RETURNS the new raw secret exactly once.
+ */
 export async function rotateAgencyWidget(sessionToken: string, widgetId: string) {
   try {
     const uid = await requireAdmin(sessionToken);
@@ -323,14 +332,15 @@ export async function rotateAgencyWidget(sessionToken: string, widgetId: string)
     const snap = await ref.get();
     if (!snap.exists) throw new Error('NOT_FOUND');
 
-    const { keyPrefix, keyHash } = generateWidgetKey(snap.data()!.agencyId);
+    const { keyPrefix, secret, keyHash } = generateWidgetKey(snap.data()!.agencyId);
     await ref.update({
       keyPrefix,
       keyHash,
       rotatedAt: FieldValue.serverTimestamp(),
       rotatedBy: uid
     });
-    return { success: true, widgetPublicId: keyPrefix };
+    // The new secret is never stored, only returned once here.
+    return { success: true, widgetPublicId: keyPrefix, widgetSecret: secret };
   } catch (error: any) {
     return { success: false, error: safeError(error) };
   }
