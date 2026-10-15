@@ -1,65 +1,59 @@
 'use client';
-import { ShareButtons } from "@/components/ShareButtons";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
-import Image from "next/image";
 
 export default function ThandaiPage() {
+    const title = "Thandai";
+    const story = "The official drink of Holi, Thandai is a refreshing and aromatic cold beverage made with a blend of nuts, seeds, and spices, perfect for cooling down during the colorful festivities.";
+    const ingredientsSummary = ["Full-fat Milk", "Almonds & Cashews", "Melon Seeds", "Fennel Seeds", "Rose Petals"];
+
     return (
-        <div className="container mx-auto px-4 py-12">
-            <Card>
-                <CardHeader className="p-6 md:p-10">
-                    <CardTitle className="font-headline text-4xl mb-4">Thandai</CardTitle>
-                    <div className="flex flex-col md:flex-row gap-6">
-                        <div className="md:w-2/3">
-                                <p className="text-lg text-muted-foreground">The official drink of Holi, Thandai is a refreshing and aromatic cold beverage made with a blend of nuts, seeds, and spices, perfect for cooling down during the colorful festivities.</p>
-                        </div>
-                        <div className="md:w-1/3">
-                            <Image src="https://i.postimg.cc/Y04CQqLL/Thandai.webp" alt="Thandai" width={400} height={250} className="rounded-lg shadow-lg" data-ai-hint="holi drink"/>
-                        </div>
-                    </div>
-                </CardHeader>
-                <CardContent className="p-6 md:p-10 pt-0">
-                    <div className="border-b-2 border-dashed border-border pb-6 mb-6">
-                        <div className="grid md:grid-cols-3 gap-8">
-                            <div className="md:col-span-1">
-                                <h3 className="font-headline text-2xl font-bold mb-4">Ingredients</h3>
-                                    <h4 className="font-bold mb-2">For Thandai Paste:</h4>
-                                <ul className="space-y-2 mb-4">
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1/4 cup Almonds</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>2 tbsp Cashews</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>2 tbsp Pistachios</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>2 tbsp Melon seeds (magaz)</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>2 tbsp Poppy seeds (khus khus)</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>2 tbsp Fennel seeds (saunf)</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1 tsp Peppercorns</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>10-12 Cardamom pods</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1/4 cup Dried rose petals</li>
-                                </ul>
-                                    <h4 className="font-bold mb-2">For serving:</h4>
-                                    <ul className="space-y-2">
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>4 cups Full-fat milk, chilled</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1/2 cup Sugar (or to taste)</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>A few strands of Saffron</li>
-                                    </ul>
-                            </div>
-                            <div className="md:col-span-2">
-                                <h3 className="font-headline text-2xl font-bold mb-4">Instructions</h3>
-                                <ol className="space-y-4 list-decimal list-inside text-foreground/80 prose">
-                                    <li><strong>Prepare the Thandai Paste:</strong> Soak all the ingredients for the thandai paste (except rose petals) in 1 cup of warm water for at least 2 hours, or overnight.</li>
-                                    <li>Drain the water and grind the soaked ingredients with the rose petals into a very fine, smooth paste. Add a little milk if needed while grinding.</li>
-                                    <li><strong>Make the Thandai:</strong> In a large bowl, whisk together the chilled milk and sugar until the sugar dissolves.</li>
-                                    <li>Add the prepared thandai paste and saffron strands to the milk. Mix thoroughly using a whisk.</li>
-                                    <li>Strain the mixture through a fine-mesh sieve or muslin cloth to remove any coarse bits, pressing down to extract all the flavor.</li>
-                                    <li>Chill the thandai in the refrigerator for at least 1-2 hours before serving.</li>
-                                    <li>Serve in glasses, garnished with more rose petals and chopped nuts.</li>
-                                </ol>
-                            </div>
+        <RecipeCardLayout recipeName={title}>
+            <RecipeHeader 
+                title={title}
+                image="https://i.postimg.cc/Y04CQqLL/Thandai.webp"
+                hint="holi drink"
+                story={story}
+                ingredientsSummary={ingredientsSummary}
+            />
+            <RecipeBody recipeName={title}>
+                <div className="grid md:grid-cols-3 gap-12 text-left">
+                    <div className="md:col-span-1 space-y-8">
+                        <div className="space-y-4">
+                            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">Ingredients List</h3>
+                            <ul className="space-y-2 text-[#9AA1C0] text-sm font-medium">
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1/4 cup Almonds & Cashews</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 2 tbsp Melon & Poppy seeds</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 tbsp Fennel seeds</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1/2 cup Sugar</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 litre Milk, chilled</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> Dried Rose Petals</li>
+                            </ul>
                         </div>
                     </div>
-                     <ShareButtons title="Thandai Recipe" />
-                </CardContent>
-            </Card>
-        </div>
+                    <div className="md:col-span-2 space-y-8">
+                        <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">The Method</h3>
+                        <ol className="space-y-8 list-none p-0">
+                            {[
+                                { t: "The Soak", d: "Soak nuts, seeds, and fennel in warm water for 2-3 hours. This softens the fibers and allows for a perfectly smooth paste." },
+                                { t: "The Paste", d: "Grind the soaked ingredients with rose petals and peppercorns into an exceptionally fine, fragrant paste. Add a little milk if needed." },
+                                { t: "Sweetened Milk", d: "Whisk chilled milk with sugar and saffron until the sugar is fully dissolved. Use full-fat milk for the most authentic experience." },
+                                { t: "Integration", d: "Combine the paste with the milk. Whisk vigorously. Strain the mixture through a fine sieve to remove any remaining coarse particles." },
+                                { t: "The Chill", d: "Refrigerate for at least 2 hours before serving. Serve in glasses garnished with more rose petals and slivered nuts." }
+                            ].map((step, i) => (
+                                <li key={i} className="flex gap-6 items-start group">
+                                    <span className="font-mono text-xl font-bold text-[#E8A33D]/40 group-hover:text-[#E8A33D] transition-colors">{String(i + 1).padStart(2, '0')}</span>
+                                    <div className="space-y-1">
+                                        <h4 className="font-bold text-white text-lg">{step.t}</h4>
+                                        <p className="text-[#9AA1C0] leading-relaxed font-medium">{step.d}</p>
+                                    </div>
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
+                </div>
+            </RecipeBody>
+        </RecipeCardLayout>
     );
 }

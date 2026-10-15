@@ -1,61 +1,58 @@
-
 'use client';
-import { ShareButtons } from "@/components/ShareButtons";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+import { RecipeBody, RecipeCardLayout, RecipeHeader } from "@/components/RecipeCardLayout";
 import { Check } from "lucide-react";
-import Image from "next/image";
 
 export default function ThekuaPage() {
+    const title = "Thekua";
+    const story = "A revered 'prasad' at the heart of the Chhath Puja, Thekua is a rustic, cookie-like delicacy from Bihar made from a humble mixture of whole wheat flour and jaggery, fragrant with fennel seeds.";
+    const ingredientsSummary = ["Whole Wheat Flour", "Jaggery", "Fennel Seeds", "Grated Coconut", "Pure Ghee"];
+
     return (
-        <div className="container mx-auto px-4 py-12">
-            <Card>
-                <CardHeader className="p-6 md:p-10">
-                    <CardTitle className="font-headline text-4xl mb-4">Thekua</CardTitle>
-                        <div className="flex flex-col md:flex-row gap-6">
-                        <div className="md:w-2/3">
-                            <div className="prose max-w-none text-lg text-muted-foreground">
-                                <p>Deeply woven into the cultural fabric of Bihar and Eastern Uttar Pradesh, Thekua is far more than just a sweet snack; it is a revered 'prasad' (sacred offering) at the heart of the Chhath Puja. This rustic, cookie-like delicacy is a testament to the simplicity and purity of the festival itself. Made from a humble mixture of whole wheat flour and jaggery, and fragrant with fennel seeds, Thekua is a taste of ancient tradition.</p>
-                                <p>Its wonderfully crunchy and crumbly texture comes from being deep-fried in ghee, a process that fills the entire home with an unmistakably festive aroma. Preparing Thekua is a ritual in itself, undertaken with great piety and cleanliness by the 'vratis' (devotees observing the fast). The dough is often pressed into beautifully carved wooden molds ('saancha') to give the cookies their distinctive patterns. Each bite of this earthy, wholesome sweet is imbued with the spirit of devotion, a tribute to the life-giving Sun God and a cherished taste of home and heritage.</p>
-                            </div>
-                        </div>
-                            <div className="md:w-1/3">
-                            <Image src="https://i.postimg.cc/d1N07T3K/thekua1.webp" alt="Thekua" width={400} height={250} className="rounded-lg shadow-lg" data-ai-hint="fried cookie"/>
-                        </div>
-                    </div>
-                </CardHeader>
-                <CardContent className="p-6 md:p-10 pt-0">
-                    <div className="border-b-2 border-dashed border-border pb-6 mb-6">
-                        <div className="grid md:grid-cols-3 gap-8">
-                            <div className="md:col-span-1">
-                                <h3 className="font-headline text-2xl font-bold mb-4">Ingredients</h3>
-                                <ul className="space-y-2">
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>2 cups Whole wheat flour</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>3/4 cup Jaggery, grated or powdered</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1/2 cup Water</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1/2 cup Grated dry coconut (optional)</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>1 tsp Fennel seeds (saunf)</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>4 tbsp Ghee, melted</li>
-                                    <li className="flex items-center gap-2"><Check className="text-primary w-5 h-5"/>Ghee or oil for deep frying</li>
-                                </ul>
-                            </div>
-                            <div className="md:col-span-2">
-                                <h3 className="font-headline text-2xl font-bold mb-4">Instructions</h3>
-                                <ol className="space-y-4 list-decimal list-inside text-foreground/80 prose">
-                                    <li>Dissolve the jaggery in 1/2 cup of warm water to make a syrup. Strain it to remove impurities.</li>
-                                    <li>In a large bowl, mix the whole wheat flour, grated coconut, fennel seeds, and 4 tbsp of melted ghee.</li>
-                                    <li>Crumble the mixture with your fingertips. It should resemble coarse breadcrumbs.</li>
-                                    <li>Gradually add the jaggery syrup to the flour mixture and knead into a stiff dough. Do not over-knead.</li>
-                                    <li>Take small portions of the dough and shape them into small, flat discs. You can press them onto a special wooden mould ('saancha') for a traditional design or use a fork to create patterns.</li>
-                                    <li>Heat ghee or oil in a kadai (wok) on low to medium heat.</li>
-                                    <li>Gently slide the thekuas into the hot ghee and fry on a low flame until they are golden brown and crisp on both sides. This needs to be done slowly to ensure they cook through.</li>
-                                    <li>Drain on paper towels and let them cool completely before storing in an airtight container.</li>
-                                </ol>
-                            </div>
+        <RecipeCardLayout recipeName={title}>
+            <RecipeHeader 
+                title={title}
+                image="https://i.postimg.cc/d1N07T3K/thekua1.webp"
+                hint="fried cookie"
+                story={story}
+                ingredientsSummary={ingredientsSummary}
+            />
+            <RecipeBody recipeName={title}>
+                <div className="grid md:grid-cols-3 gap-12 text-left">
+                    <div className="md:col-span-1 space-y-8">
+                        <div className="space-y-4">
+                            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">Ingredients List</h3>
+                            <ul className="space-y-2 text-[#9AA1C0] text-sm font-medium">
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 2 cups Whole wheat flour</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 3/4 cup Jaggery, powdered</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1/2 cup Water</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 4 tbsp Ghee (Moyan)</li>
+                                <li className="flex gap-3"><Check className="w-4 h-4 text-[#4FD1C5] shrink-0" /> 1 tsp Fennel seeds</li>
+                            </ul>
                         </div>
                     </div>
-                     <ShareButtons title="Thekua Recipe" />
-                </CardContent>
-            </Card>
-        </div>
+                    <div className="md:col-span-2 space-y-8">
+                        <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">The Method</h3>
+                        <ol className="space-y-8 list-none p-0">
+                            {[
+                                { t: "The Syrup", d: "Dissolve jaggery in 1/2 cup warm water. Strain to remove impurities. This syrup will provide the characteristic sweetness and firm bind." },
+                                { t: "The Crumble", d: "Mix flour, coconut, fennel, and ghee. Rub with fingertips until the mixture feels like coarse sand; this is essential for the crunchy texture." },
+                                { t: "The Dough", d: "Gradually add the jaggery syrup. Knead into a stiff, firm dough. Do not over-knead; the dough should just come together." },
+                                { t: "The Shaping", d: "Pinch small portions and shape into flat discs. Traditionally pressed into wooden molds (saancha) to create beautiful intricate patterns." },
+                                { t: "The Slow Fry", d: "Fry in ghee or oil on a very low flame. This ensure the cookies are cooked through and achieve their signature deep golden-brown crunch." }
+                            ].map((step, i) => (
+                                <li key={i} className="flex gap-6 items-start group">
+                                    <span className="font-mono text-xl font-bold text-[#E8A33D]/40 group-hover:text-[#E8A33D] transition-colors">{String(i + 1).padStart(2, '0')}</span>
+                                    <div className="space-y-1">
+                                        <h4 className="font-bold text-white text-lg">{step.t}</h4>
+                                        <p className="text-[#9AA1C0] leading-relaxed font-medium">{step.d}</p>
+                                    </div>
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
+                </div>
+            </RecipeBody>
+        </RecipeCardLayout>
     );
 }
