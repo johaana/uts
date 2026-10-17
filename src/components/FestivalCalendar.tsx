@@ -10,6 +10,7 @@ import Link from "next/link";
 import { ArrowRight, Calendar, MapPin, Tag, Loader2 } from "lucide-react";
 import { format, parse, getYear, isValid, startOfDay, addYears, startOfToday, endOfDay } from 'date-fns';
 import { allEvents as defaultEvents } from '@/lib/festival-data';
+import { cn } from "@/lib/utils";
 
 const defaultMonths = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const defaultEventTypes = ["Festivals", "Holidays", "Long Weekends"];
