@@ -65,6 +65,7 @@ import {
 } from "./actions";
 import { issuePolicyAuthenticated, getQuotesAuthenticated } from "@/app/international-insurance/orchestrator";
 import { getSource } from "@/lib/operational/source";
+import { verifiedCountryCount } from "@/lib/operational/visibility";
 import type { NormalizedPlan } from "@/app/international-insurance/actions";
 import { COUNTRY_LABELS } from "@/lib/calendar-intelligence";
 import { format, startOfToday, addDays, isAfter } from "date-fns";
@@ -82,6 +83,7 @@ export default function ManagementPortalPage() {
   const [assignedAgencyId, setAssignedAgencyId] = useState<string | null>(null);
   const [agencyData, setAgencyData] = useState<any>(null);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [vCount, setVCount] = useState(0);
   
   const [loginEmail, setLoginEmail] = useState("");
   const [isSendingLink, setIsSendingLink] = useState(false);
@@ -167,6 +169,11 @@ export default function ManagementPortalPage() {
             setAgencyData(aSnap.data());
         }
       }
+      
+      const engine = getSource();
+      const rules = await engine.getCanonicalRules({ includeTemplates: true });
+      setVCount(verifiedCountryCount(rules));
+
     } finally {
       setIsSyncing(false);
     }
@@ -474,7 +481,7 @@ export default function ManagementPortalPage() {
                  <div className="grid md:grid-cols-2 gap-6">
                     <div className="space-y-2">
                        <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Inquiry Title</Label>
-                       <Input value={inquiryTitle} onChange={e => setInquiryTitle(e.currentTarget.value)} required placeholder="e.g. Student Cohort - London" className="bg-[#0F1428] border-white/10 h-12" />
+                       <input value={inquiryTitle} onChange={e => setInquiryTitle(e.currentTarget.value)} required placeholder="e.g. Student Cohort - London" className="w-full bg-[#0F1428] border border-white/10 h-12 rounded-xl px-4" />
                     </div>
                     <div className="space-y-2">
                        <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Inquiry Type</Label>
@@ -549,7 +556,7 @@ export default function ManagementPortalPage() {
                 <div className="space-y-10 animate-in fade-in slide-in-from-right-4">
                    <div className="space-y-2">
                       <h2 className="text-3xl font-serif font-bold">Operational Radar</h2>
-                      <p className="text-[#9AA1C0]">Deterministic planning signals for the next 30 days.</p>
+                      <p className="text-[#9AA1C0]">Verified planning signals for {vCount} jurisdictions in the next 30 days.</p>
                    </div>
                    <div className="grid md:grid-cols-2 gap-6">
                       {radarEvents.map((event, idx) => (
@@ -601,7 +608,15 @@ export default function ManagementPortalPage() {
                               </div>
                               <div className="h-12 w-px bg-white/5 mx-2" />
                               {portalRole === 'admin' && inquiry.status === 'pending' && (
-                                <Button onClick={() => updateInquiryStatus(user.getIdToken(), inquiry.id, 'reviewing')} className="bg-white/5 hover:bg-white/10 border-white/10 text-[9px] uppercase font-bold h-10 px-4">Begin Review</Button>
+                                <Button 
+                                  onClick={async () => {
+                                    const t = await user.getIdToken();
+                                    await updateInquiryStatus(t, inquiry.id, 'reviewing');
+                                  }} 
+                                  className="bg-white/5 hover:bg-white/10 border-white/10 text-[9px] uppercase font-bold h-10 px-4"
+                                >
+                                  Begin Review
+                                </Button>
                               )}
                            </div>
                         </Card>
@@ -610,7 +625,7 @@ export default function ManagementPortalPage() {
                            <Building2 className="w-16 h-16 text-[#6E7495] mx-auto" />
                            <div className="space-y-2">
                              <h3 className="text-2xl font-bold font-serif">No Active Inquiries</h3>
-                             <p className="text-[#9AA1C0] max-w-sm mx-auto">The Institutional Desk is for managing bulk group data under strict privacy protocols.</p>
+                             <p className="text-[#9AA1C0] max-sm mx-auto">The Institutional Desk is for managing bulk group data under strict privacy protocols.</p>
                            </div>
                            <Button onClick={() => setIsInquiryModalOpen(true)} variant="outline" className="border-white/10 text-[10px] uppercase font-bold h-12 px-10 rounded-full">New Submission</Button>
                         </div>

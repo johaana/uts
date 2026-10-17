@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { Button } from "@/components/ui/button";
@@ -17,11 +17,13 @@ import {
   Loader2,
   Globe,
   AlertCircle,
-  Link as LinkIcon
+  ExternalLink
 } from "lucide-react";
 import { useUser } from "@/firebase";
 import { listDrafts, publishRecord as publishAction, syncCanonical, checkSourceHealth } from "./actions";
 import { COUNTRY_LABELS } from "@/lib/calendar-intelligence";
+import { getSource } from "@/lib/operational/source";
+import { verifiedCountryCount } from "@/lib/operational/visibility";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
@@ -33,12 +35,8 @@ export default function AdminGatePage() {
   const [syncLoading, setSyncLoading] = useState(false);
   const [healthResults, setHealthResults] = useState<any[]>([]);
   const [isMonitoring, setIsMonitoring] = useState(false);
-
-  const [stats] = useState({
-    canonical: 416,
-    deterministic: 1091,
-    confidence: "98.4%"
-  });
+  const [vCount, setVCount] = useState(0);
+  const [totalRules, setTotalRules] = useState(0);
 
   useEffect(() => {
     if (!user) {
@@ -47,6 +45,12 @@ export default function AdminGatePage() {
     }
     user.getIdTokenResult(true).then(r => {
       setIsAuthenticated(r.claims.role === 'admin');
+    });
+
+    const engine = getSource();
+    engine.getCanonicalRules({ includeTemplates: true }).then(rules => {
+      setVCount(verifiedCountryCount(rules));
+      setTotalRules(rules.length);
     });
   }, [user]);
 
@@ -102,7 +106,7 @@ export default function AdminGatePage() {
     try {
       const token = await user.getIdToken();
       const r = await syncCanonical(token);
-      alert(`Data sync successful. ${r.count} canonical rules are now live.`);
+      alert(`Data sync successful. ${r.count} canonical rules are now in review or published.`);
       fetchDrafts();
     } catch (e) {
       alert("Synchronization failed.");
@@ -159,15 +163,15 @@ export default function AdminGatePage() {
             </div>
             <h1 className="text-4xl md:text-6xl font-serif font-bold tracking-tight">Utsavs Control Room</h1>
             <p className="text-xl text-[#9AA1C0] leading-relaxed max-w-2xl">
-              Administrative gateway for 92 jurisdictions. Managed via server-authoritative actions.
+              Verification gateway for {vCount} jurisdictions. Managed via server-authoritative actions.
             </p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
              {[
-               { label: "Canonical Rules", value: stats.canonical, icon: Database },
-               { label: "Deterministic Instances", value: stats.deterministic, icon: Activity },
-               { label: "Confidence Score", value: stats.confidence, icon: ShieldCheck }
+               { label: "Verified Countries", value: vCount, icon: Globe },
+               { label: "Total Rules (inc. Stubs)", value: totalRules, icon: Database },
+               { label: "Pending Items", value: drafts.length, icon: Clock }
              ].map((stat) => (
                <Card key={stat.label} className="bg-[#171D3A] border-white/10 rounded-2xl">
                   <CardContent className="p-8 space-y-4">
@@ -185,7 +189,7 @@ export default function AdminGatePage() {
               <div className="space-y-6">
                   <div className="flex items-center justify-between border-b border-white/10 pb-4">
                      <h3 className="text-xl font-bold font-serif flex items-center gap-2">
-                       <Clock className="w-5 h-5 text-[#F0C888]" /> Pending Review
+                       <Clock className="w-5 h-5 text-[#F0C888]" /> Verification Queue
                      </h3>
                      <span className="bg-white/5 border border-white/10 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest text-[#9AA1C0]">
                        {drafts.length} items
@@ -231,8 +235,8 @@ export default function AdminGatePage() {
                     <div className="p-20 border-2 border-dashed border-white/10 rounded-[32px] text-center space-y-6 bg-white/5">
                         <CheckCircle className="w-12 h-12 text-[#9AA1C0] mx-auto opacity-40" />
                         <div className="space-y-2">
-                          <h3 className="text-2xl font-bold font-serif">No pending data changes.</h3>
-                          <p className="text-[#9AA1C0] max-sm mx-auto">The production dataset is currently synchronized with the authoritative source registry.</p>
+                          <h3 className="text-2xl font-bold font-serif">Queue is Empty</h3>
+                          <p className="text-[#9AA1C0] max-sm mx-auto">All current data is synchronized with the authoritative index.</p>
                         </div>
                         <Button variant="ghost" onClick={fetchDrafts} className="text-[10px] font-bold uppercase tracking-widest text-[#4FD1C5]">Refresh Registry</Button>
                     </div>
@@ -246,7 +250,7 @@ export default function AdminGatePage() {
                         <h3 className="text-xl font-bold font-serif flex items-center gap-2">
                           <Globe className="w-5 h-5 text-[#4FD1C5]" /> Source Monitor
                         </h3>
-                        <p className="text-xs text-[#6E7495] font-medium">Automatic reachability check for 92 jurisdictions.</p>
+                        <p className="text-xs text-[#6E7495] font-medium">Reachability check for authoritative evidence sources.</p>
                      </div>
                      <Button 
                        onClick={runHealthCheck} 
@@ -308,8 +312,8 @@ export default function AdminGatePage() {
                           <div className="space-y-2 text-left">
                               <h4 className="font-bold text-lg text-white">Sync Canonical Base</h4>
                               <p className="text-sm text-[#9AA1C0] max-w-md">
-                                  Pushes the verified code patterns into Firestore as published records. 
-                                  Requires authoritative token resolution.
+                                  Pushes verified patterns into Firestore. High confidence records go live; others go to queue.
+                                  Placeholders are skipped.
                               </p>
                           </div>
                           <Button 

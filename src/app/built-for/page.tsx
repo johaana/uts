@@ -78,7 +78,7 @@ export default function BuiltForPage() {
                 One date.<br/>Different consequences.
               </h1>
               <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium text-left max-w-2xl">
-                A holiday for one traveler is a closed office for another. Utsavs provides the multi-layered intelligence needed to navigate the world's most complex calendars.
+                A holiday for one traveler is a closed office for another. Utsavs provides the multi-layered intelligence needed to navigate complex global calendars.
               </p>
             </div>
 
@@ -94,7 +94,6 @@ export default function BuiltForPage() {
                       data-ai-hint={uc.img.hint}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#171D3A] via-[#171D3A]/20 to-transparent" />
-                    <div className={cn("absolute inset-0 opacity-10 bg-gradient-to-br", uc.theme)}></div>
                     <uc.icon className={`absolute w-12 h-12 ${uc.iconColor} drop-shadow-[0_0_15px_rgba(255,255,255,0.2)]`} />
                   </div>
                   
@@ -145,7 +144,7 @@ export default function BuiltForPage() {
             <section className="py-24 bg-[#171D3A] rounded-[48px] p-12 md:p-20 border border-white/5 relative overflow-hidden">
                <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-[#4FD1C5]/10 blur-[120px]"></div>
                <div className="grid lg:grid-cols-[1fr_400px] gap-12 items-center relative z-10">
-                  <div className="space-y-8 text-left">
+                  <div className="space-y-8 text-left max-w-3xl">
                      <div className="flex items-center gap-3 text-[#4FD1C5]">
                         <Users className="w-5 h-5" />
                         <span className="text-[12px] font-mono font-bold uppercase tracking-[0.4em]">Managed Accounts</span>

@@ -8,6 +8,7 @@
 import { adminDb, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
 import { FieldValue } from 'firebase-admin/firestore';
 import { getCanonicalRules } from '@/lib/operational/normalize';
+import { isServable } from '@/lib/operational/visibility';
 
 async function requireAdmin(token: string) {
   const d = await verifySession(token);
@@ -60,17 +61,22 @@ export async function syncCanonical(token: string) {
   await requireAdmin(token);
   const rules = getCanonicalRules();
   
+  // Data Honesty: Filter out placeholders for publication
+  const publishable = rules.filter(isServable);
+  
   // Batch processing for large datasets
-  for (let i = 0; i < rules.length; i += 400) {
+  for (let i = 0; i < publishable.length; i += 400) {
     const batch = adminDb.batch();
-    rules.slice(i, i + 400).forEach((r: any) => {
+    publishable.slice(i, i + 400).forEach((r: any) => {
       const docRef = adminDb.collection('intelligence_records').doc(r.rule_id);
-      batch.set(docRef, clean({ ...r, status: 'published' }), { merge: true });
+      // Logic: high confidence goes to published, medium/others stay as draft for review
+      const targetStatus = r.confidence === 'high' ? 'published' : 'draft';
+      batch.set(docRef, clean({ ...r, status: targetStatus }), { merge: true });
     });
     await batch.commit();
   }
   
-  return { success: true, count: rules.length };
+  return { success: true, count: publishable.length };
 }
 
 /**
@@ -81,15 +87,15 @@ export async function checkSourceHealth(token: string) {
   await requireAdmin(token);
   const rules = getCanonicalRules();
   
-  // Extract unique URLs with source names
+  // Extract unique URLs with source names, skipping placeholders
   const sourceMap = new Map<string, string>();
   rules.forEach(r => {
-    if (r.evidence.source_url && r.evidence.source_name) {
+    if (!r.is_template_placeholder && r.evidence.source_url && r.evidence.source_name) {
       sourceMap.set(r.evidence.source_url, r.evidence.source_name);
     }
   });
 
-  const urls = Array.from(sourceMap.keys()).slice(0, 15); // Limit for prototype
+  const urls = Array.from(sourceMap.keys()).slice(0, 25); 
 
   const results = await Promise.all(urls.map(async (url) => {
     const name = sourceMap.get(url)!;
@@ -97,7 +103,7 @@ export async function checkSourceHealth(token: string) {
       const start = Date.now();
       const res = await fetch(url, { 
         method: 'HEAD', 
-        headers: { 'User-Agent': 'UtsavsMonitor/1.0' },
+        headers: { 'User-Agent': 'UtsavsMonitor/1.0 (+https://www.utsavs.com)' },
         signal: AbortSignal.timeout(5000) 
       });
       const end = Date.now();

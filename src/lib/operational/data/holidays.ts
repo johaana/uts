@@ -36,8 +36,6 @@ function dated(dates: Record<number, string>, name: string, type: any, status?: 
   };
 }
 
-const CIA_SOURCE = { source_name: "Authoritative Reference", source_url: "https://www.cia.gov/the-world-factbook/", last_checked: "2026-09-09" };
-
 export const HOLIDAY_RULES: Record<string, any[]> = {
   IN: [
     fixed(1, 26, "Republic Day", "public", "high", 
@@ -79,31 +77,31 @@ export const HOLIDAY_RULES: Record<string, any[]> = {
   ],
   DE: [
     fixed(10, 3, "German Unity Day", "public", "high", { source_name: "BMI Germany", source_url: "https://www.bmi.bund.de/" }),
-    fixed(1, 1, "New Year's Day", "public", "medium", CIA_SOURCE),
-    fixed(5, 1, "Labour Day", "public", "medium", CIA_SOURCE),
-    fixed(12, 25, "Christmas Day", "public", "medium", CIA_SOURCE)
+    fixed(1, 1, "New Year's Day", "public", "medium", { source_name: "Government of Germany", source_url: "https://www.bmi.bund.de/" }),
+    fixed(5, 1, "Labour Day", "public", "medium", { source_name: "Government of Germany", source_url: "https://www.bmi.bund.de/" }),
+    fixed(12, 25, "Christmas Day", "public", "medium", { source_name: "Government of Germany", source_url: "https://www.bmi.bund.de/" })
   ],
   US: [
     fixed(7, 4, "Independence Day", "public", "high", { source_name: "OPM USA", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }),
     fixed(11, 26, "Thanksgiving Day", "public", "high", { source_name: "OPM USA", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }),
-    fixed(1, 1, "New Year's Day", "public", "medium", CIA_SOURCE),
-    fixed(12, 25, "Christmas Day", "public", "medium", CIA_SOURCE)
+    fixed(1, 1, "New Year's Day", "public", "medium", { source_name: "USA.gov", source_url: "https://www.usa.gov/holidays" }),
+    fixed(12, 25, "Christmas Day", "public", "medium", { source_name: "USA.gov", source_url: "https://www.usa.gov/holidays" })
   ],
   GB: [
     fixed(12, 25, "Christmas Day", "public", "high", { source_name: "UK Govt", source_url: "https://www.gov.uk/bank-holidays" }),
     fixed(12, 26, "Boxing Day", "public", "high", { source_name: "UK Govt", source_url: "https://www.gov.uk/bank-holidays" }),
-    fixed(1, 1, "New Year's Day", "public", "medium", CIA_SOURCE)
+    fixed(1, 1, "New Year's Day", "public", "medium", { source_name: "UK Govt", source_url: "https://www.gov.uk/bank-holidays" })
   ],
   AU: [
     dated({ 2026: "2026-04-25" }, "Anzac Day", "public", "confirmed", "high", { source_name: "Fair Work AU", source_url: "https://www.fairwork.gov.au/" }),
-    fixed(1, 1, "New Year's Day", "public", "medium", CIA_SOURCE),
-    fixed(1, 26, "Australia Day", "public", "medium", CIA_SOURCE),
-    fixed(12, 25, "Christmas Day", "public", "medium", CIA_SOURCE)
+    fixed(1, 1, "New Year's Day", "public", "medium", { source_name: "Fair Work AU", source_url: "https://www.fairwork.gov.au/" }),
+    fixed(1, 26, "Australia Day", "public", "medium", { source_name: "Fair Work AU", source_url: "https://www.fairwork.gov.au/" }),
+    fixed(12, 25, "Christmas Day", "public", "medium", { source_name: "Fair Work AU", source_url: "https://www.fairwork.gov.au/" })
   ],
   CA: [
     dated({ 2026: "2026-07-01" }, "Canada Day", "public", "confirmed", "high", { source_name: "Gov Canada", source_url: "https://www.canada.ca/" }),
-    fixed(1, 1, "New Year's Day", "public", "medium", CIA_SOURCE),
-    fixed(12, 25, "Christmas Day", "public", "medium", CIA_SOURCE)
+    fixed(1, 1, "New Year's Day", "public", "medium", { source_name: "Gov Canada", source_url: "https://www.canada.ca/" }),
+    fixed(12, 25, "Christmas Day", "public", "medium", { source_name: "Gov Canada", source_url: "https://www.canada.ca/" })
   ],
   SG: [
     fixed(8, 9, "National Day", "public", "high", { source_name: "MOM Singapore", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
@@ -117,12 +115,17 @@ const ALL_COUNTRY_CODES = [
   "AF", "AL", "DZ", "AD", "AO", "AG", "AR", "AM", "AU", "AT", "AZ", "BS", "BH", "BD", "BB", "BY", "BE", "BZ", "BJ", "BT", "BO", "BA", "BW", "BR", "BN", "BG", "BF", "BI", "CV", "KH", "CM", "CA", "CF", "TD", "CL", "CN", "CO", "KM", "CG", "CD", "CR", "CI", "HR", "CU", "CY", "CZ", "DK", "DJ", "DM", "DO", "EC", "EG", "SV", "GQ", "ER", "EE", "ET", "FJ", "FI", "GA", "GM", "GE", "GH", "GR", "GD", "GT", "GN", "GW", "GY", "HT", "HN", "HK", "HU", "IS", "ID", "IR", "IQ", "IE", "IL", "IT", "JM", "JO", "KZ", "KE", "KI", "KP", "KR", "KW", "KG", "LA", "LV", "LB", "LT", "LU", "MY", "MT", "MX", "MN", "MA", "MU", "MM", "NA", "NP", "NL", "NZ", "NG", "NO", "OM", "PK", "PA", "PE", "PH", "PL", "PT", "QA", "RO", "RU", "RW", "SA", "SN", "RS", "SC", "SK", "SI", "ZA", "ES", "LK", "SE", "CH", "TW", "TZ", "TH", "TN", "TR", "UA", "AE", "GB", "US", "UY", "VE", "VN", "ZM", "ZW"
 ];
 
+const placeholder = <T extends object>(r: T) => ({ ...r, is_template_placeholder: true });
+
 ALL_COUNTRY_CODES.forEach(cc => {
   if (!HOLIDAY_RULES[cc]) {
     HOLIDAY_RULES[cc] = [];
   }
   const names = HOLIDAY_RULES[cc].map(r => r.name);
-  if (!names.includes("New Year's Day")) HOLIDAY_RULES[cc].push(fixed(1, 1, "New Year's Day", "public", "medium", CIA_SOURCE));
-  if (!names.includes("Labour Day") && !names.includes("Labor Day")) HOLIDAY_RULES[cc].push(fixed(5, 1, "Labour Day", "public", "medium", CIA_SOURCE));
-  if (!names.includes("Christmas Day")) HOLIDAY_RULES[cc].push(fixed(12, 25, "Christmas Day", "public", "medium", CIA_SOURCE));
+  if (!names.includes("New Year's Day"))
+    HOLIDAY_RULES[cc].push(placeholder(fixed(1, 1, "New Year's Day", "public", "unsourced")));
+  if (!names.includes("Labour Day") && !names.includes("Labor Day"))
+    HOLIDAY_RULES[cc].push(placeholder(fixed(5, 1, "Labour Day", "public", "unsourced")));
+  if (!names.includes("Christmas Day"))
+    HOLIDAY_RULES[cc].push(placeholder(fixed(12, 25, "Christmas Day", "public", "unsourced")));
 });

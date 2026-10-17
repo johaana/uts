@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -11,6 +10,7 @@ import {
 import { getSource } from '@/lib/operational/source';
 import { evaluateQuery } from '@/lib/operational/engine';
 import { DateIntelligenceRecord, CanonicalRule } from '@/lib/operational/types';
+import { verifiedCountryCount } from '@/lib/operational/visibility';
 import { format, addDays, differenceInDays, isAfter, isSameDay, parseISO, startOfToday } from 'date-fns';
 import { ChevronDown, ChevronUp, ShieldCheck, Clock, ExternalLink, Repeat, Zap, Globe, Layout, Shield, ArrowRight, CheckCircle } from 'lucide-react';
 import Link from 'next/link';
@@ -46,10 +46,12 @@ export default function HomePage() {
     engine.getRecords().then(records => {
       setAllRecords(records);
     });
-    engine.getCanonicalRules().then(rules => {
+    engine.getCanonicalRules({ includeTemplates: true }).then(rules => {
       setCanonicalRules(rules);
     });
   }, []);
+
+  const vCount = useMemo(() => verifiedCountryCount(canonicalRules), [canonicalRules]);
 
   const filteredCountries = useMemo(() => {
     if (canonicalRules.length === 0) return [];
@@ -103,7 +105,7 @@ export default function HomePage() {
     }
 
     return [{
-      text: "Standard global working day · 92 jurisdictions verified.",
+      text: "Standard global working day · Source-verified coverage expanding.",
       isLive: true
     }];
   }, [isMounted, todayKey, allRecords]);
@@ -533,8 +535,8 @@ export default function HomePage() {
         <section className="py-20 border-t border-white/5" id="built-for">
           <div className="wrap text-left">
             <div className="mb-10 space-y-3">
-               <span className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-[#E8A33D]">Global Coverage · Extensive jurisdictional rules</span>
-               <h2 className="font-headline text-3xl md:text-5xl font-medium text-left">Built for technical planning.</h2>
+               <span className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-[#E8A33D]">Verified holiday data for {vCount} countries, expanding</span>
+               <h2 className="font-headline text-3xl md:text-5xl font-medium text-left">Tailored for complex planning.</h2>
                <p className="text-[#9AA1C0] text-lg max-w-2xl text-left">Reconciling deterministic rules across multiple jurisdictions for high-stakes operational assessment.</p>
             </div>
             <div className="grid md:grid-cols-3 gap-6">
@@ -566,9 +568,9 @@ export default function HomePage() {
                    <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#4FD1C5]/10 border border-[#4FD1C5]/20 rounded-full">
                       <span className="text-[10px] font-bold uppercase tracking-widest text-[#4FD1C5]">Verified Date Intelligence</span>
                    </div>
-                   <h2 className="font-headline text-3xl md:text-5xl font-medium text-left">Source-backed intelligence. Human-verified.</h2>
+                   <h2 className="font-headline text-3xl md:text-5xl font-medium text-left">Honest verification. Source-backed.</h2>
                    <p className="text-[#9AA1C0] text-lg font-medium text-left">
-                      Records carry a verification status and, where available, an authoritative source reference. Utsavs keeps the underlying process and status visible.
+                      Every record shows its verification status and, where available, its source. Utsavs maintains the underlying process and status visible.
                    </p>
                 </div>
                 <Link href="/date-intelligence" className="mt-8">

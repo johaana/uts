@@ -8,10 +8,10 @@
 import { CanonicalRule, DateIntelligenceRecord } from './types';
 import { getCanonicalRules, validateCanonicalRule } from './normalize';
 import { expandRecurrence } from './engine';
+import { isServable } from './visibility';
 
 class AuthoritativeEngine {
   private rules: CanonicalRule[] = [];
-  private expanded: DateIntelligenceRecord[] = [];
   private syncDiagnostics = {
     firestore_fetched: 0,
     accepted_overrides: 0,
@@ -62,15 +62,19 @@ class AuthoritativeEngine {
     this.rules = Array.from(merged.values());
   }
 
-  async getCanonicalRules(): Promise<CanonicalRule[]> {
-    return this.rules;
+  async getCanonicalRules(options?: { includeTemplates?: boolean }): Promise<CanonicalRule[]> {
+    if (options?.includeTemplates) return this.rules;
+    return this.rules.filter(isServable);
   }
 
   async getRecords(): Promise<DateIntelligenceRecord[]> {
     const instances: DateIntelligenceRecord[] = [];
     const years = [2026, 2027, 2028, 2029];
+    
+    // Public outputs only get verified data
+    const servableRules = this.rules.filter(isServable);
 
-    this.rules.forEach(rule => {
+    servableRules.forEach(rule => {
       if (rule.temporal_kind === 'recurring' && rule.rule_definition) {
         years.forEach(y => {
           const date = expandRecurrence(rule.rule_definition!, y);

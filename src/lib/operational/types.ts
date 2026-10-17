@@ -75,6 +75,7 @@ export interface HolidayRule {
   n?: number;
   offset?: number; 
   dates?: Record<number, string>;
+  is_template_placeholder?: boolean;
   advice?: {
     traveler: string;
     study: string;
@@ -103,6 +104,7 @@ export interface CanonicalRule {
   valid_from?: string; 
   valid_to?: string;   
   rule_definition?: HolidayRule;
+  is_template_placeholder?: boolean;
   consequences: {
     implication: string;
     advice: {
@@ -141,6 +143,7 @@ export interface OperationalResult {
     source_connected: boolean;
     version?: string;
     now_resolved: string;
+    coverage?: 'not_yet_verified' | 'partial';
   };
 }
 

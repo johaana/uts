@@ -176,6 +176,7 @@ export function getCanonicalRules(): CanonicalRule[] {
         evidence,
         rule_definition: rule,
         date,
+        is_template_placeholder: (rule as any).is_template_placeholder === true,
         consequences: { 
           implication: defaultAdvice, 
           advice: rule.advice || { traveler: defaultAdvice, study: defaultAdvice, corporate: defaultAdvice },
@@ -223,6 +224,7 @@ export function getCanonicalRules(): CanonicalRule[] {
         confidence,
         evidence,
         link,
+        is_template_placeholder: (obj as any).is_template_placeholder === true,
         consequences: {
           implication: baseText,
           advice: obj.consequences?.advice || { traveler: baseText, study: baseText, corporate: baseText },

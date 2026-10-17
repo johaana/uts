@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getOperationalImpact } from '@/lib/operational/adapter';
 import { UserPurpose } from '@/lib/operational/types';
 import { COUNTRY_LABELS } from '@/lib/calendar-intelligence';
+import { getSource } from '@/lib/operational/source';
+import { coverageFor } from '@/lib/operational/visibility';
 
 const SUPPORTED_PURPOSES: UserPurpose[] = ["travel", "business", "study", "workforce", "logistics"];
 
@@ -145,7 +147,12 @@ export async function GET(req: NextRequest) {
       purpose: purpose
     });
 
-    // 7. Enriched Mapping (Public API Layer)
+    // 7. Calculate Coverage for Honesty Metadata
+    const engine = getSource();
+    const allRules = await engine.getCanonicalRules({ includeTemplates: true });
+    const coverage = coverageFor(allRules, jurisdiction);
+
+    // 8. Enriched Mapping (Public API Layer)
     const enrichedRecords = rawResult.records.map(record => ({
       id: record.id,
       name: record.name,
@@ -166,7 +173,7 @@ export async function GET(req: NextRequest) {
       }
     }));
 
-    // 8. Success Response with Cache Headers
+    // 9. Success Response with Cache Headers
     const response = NextResponse.json({
       status: "success",
       query: {
@@ -175,7 +182,10 @@ export async function GET(req: NextRequest) {
         purpose
       },
       records: enrichedRecords,
-      metadata: rawResult.metadata
+      metadata: {
+        ...rawResult.metadata,
+        coverage
+      }
     }, { status: 200 });
 
     // private cache ensures data is not shared across different API key owners at the edge
