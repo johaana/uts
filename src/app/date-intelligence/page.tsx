@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -11,7 +10,8 @@ import {
   Loader2, 
   ChevronLeft,
   ChevronRight,
-  Repeat
+  Repeat,
+  ArrowRight
 } from "lucide-react";
 import { getOperationalImpact } from '@/lib/operational/adapter';
 import { getSource } from '@/lib/operational/source';
@@ -307,4 +307,3 @@ export default function DateIntelligencePage() {
     </div>
   );
 }
-

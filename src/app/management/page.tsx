@@ -232,9 +232,16 @@ export default function ManagementPortalPage() {
     try {
       const token = await user.getIdToken();
       const res = await getQuotesAuthenticated(token, { age: salesFormData.age, duration: salesFormData.duration, categoryId: salesFormData.categoryId });
-      if (res.success) {
-        setAvailablePlans(res.data);
-        if (res.data.length > 0) setSelectedPlan(res.data[0]);
+      if (res.success && res.data) {
+        const normalized = res.data.map((p: any) => ({
+          ...p,
+          minAge: p.minAge ?? 0,
+          maxAge: p.maxAge ?? 100,
+          minDays: p.minDays ?? 1,
+          maxDays: p.maxDays ?? 365
+        }));
+        setAvailablePlans(normalized);
+        if (normalized.length > 0) setSelectedPlan(normalized[0]);
       } else {
         toast({ title: "Quote Error", description: res.error, variant: "destructive" });
       }

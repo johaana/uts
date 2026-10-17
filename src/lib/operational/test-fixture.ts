@@ -11,6 +11,8 @@ import { DateIntelligenceRecord } from './types';
 export const SYNTHETIC_TEST_RECORDS: DateIntelligenceRecord[] = [
   {
     id: "TEST_RECOVERY_2026_IN",
+    rule_id: "RULE_IN_TEST",
+    source_dataset: "TEST_FIXTURE",
     date: "2026-11-08",
     name: "Diwali (National Closure)",
     jurisdiction: {
@@ -19,18 +21,22 @@ export const SYNTHETIC_TEST_RECORDS: DateIntelligenceRecord[] = [
       scope: "national"
     },
     purpose_relevance: ["travel", "business", "logistics"],
+    temporal_kind: "event",
     state: "confirmed",
     confidence: "high",
     evidence: {
-      source_id: "IN_GOV_CAL_2026",
       source_name: "Gazette of India",
-      source_type: "government",
-      last_checked: "2026-09-01",
-      verification_status: "verified"
+      source_url: "https://example.com/test",
+      last_checked: "2026-09-01"
     },
     consequences: {
       implication: "Total market and government office closure.",
-      affected_operations: ["banking", "shipping", "public_services"],
+      advice: {
+        traveler: "Total market and government office closure.",
+        study: "Total market and government office closure.",
+        corporate: "Total market and government office closure."
+      },
+      affected_operations: ["banking", "shipping"],
       severity: "high"
     }
   }

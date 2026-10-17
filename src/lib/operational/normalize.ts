@@ -148,7 +148,7 @@ export function getCanonicalRules(): CanonicalRule[] {
       let date = expandRecurrence(rule, 2026);
       if (!date && rule.kind === 'dated' && rule.dates) {
         const availableDates = Object.values(rule.dates);
-        if (availableDates.length > 0) date = availableDates[0];
+        if (availableDates.length > 0) date = availableDates[0] as string;
       }
       if (!date) return;
       const evidence: SourceEvidence = rule.evidence ?? { source_name: null, source_url: "" };
@@ -224,6 +224,7 @@ export function getCanonicalRules(): CanonicalRule[] {
         confidence,
         evidence,
         link,
+        date: obj.date || null,
         is_template_placeholder: (obj as any).is_template_placeholder === true,
         consequences: {
           implication: baseText,

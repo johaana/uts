@@ -89,6 +89,8 @@ export interface CanonicalRule {
   source_dataset: string; 
   name: string;
   category: OperationalCategory;
+  link?: string | null;
+  date?: string | null;
   jurisdiction: {
     country_code: string;
     country_name: string;
