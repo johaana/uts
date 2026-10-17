@@ -1,5 +1,4 @@
-
-'use client';
+"use client"
 
 import { useState, useMemo, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
@@ -8,11 +7,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
-import { ArrowRight, Star, Calendar, MapPin, Tag, Loader2 } from "lucide-react";
-import { format, parse, getYear, isValid, isFuture, isToday, startOfDay, addYears, getMonth, startOfToday, endOfDay } from 'date-fns';
+import { ArrowRight, Calendar, MapPin, Tag, Loader2 } from "lucide-react";
+import { format, parse, getYear, isValid, startOfDay, addYears, startOfToday, endOfDay } from 'date-fns';
 import { allEvents as defaultEvents } from '@/lib/festival-data';
-import { cn } from '@/lib/utils';
-import React from 'react';
 
 const defaultMonths = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const defaultEventTypes = ["Festivals", "Holidays", "Long Weekends"];
@@ -65,9 +62,9 @@ export function FestivalCalendar({
     }, [events]);
 
     const geographies = useMemo(() => {
-        const countries = Array.from(new Set(events.filter(e => e.country).map(e => e.country)));
+        const countries = Array.from(new Set(events.filter(e => e.country).map(e => e.country as string)));
         const regions = Array.from(new Set(events.filter(e => !e.country).map(e => e.region)));
-        return Array.from(new Set([...countries, ...regions])).sort();
+        return Array.from(new Set([...countries, ...regions])).filter((g): g is string => typeof g === 'string').sort();
     }, [events]);
     
     const getEventDateRange = (dateString: string): { start: Date, end: Date } | null => {
@@ -102,7 +99,6 @@ export function FestivalCalendar({
         if (!isClient) return [];
 
         const today = startOfToday();
-        const futureLimit = addYears(today, 3);
         const selectedMonthIndex = selectedMonth === 'all' ? -1 : defaultMonths.indexOf(selectedMonth);
 
         let filtered = events.filter(event => {
@@ -153,11 +149,11 @@ export function FestivalCalendar({
 
     const getBadgeClass = (type: string) => {
         switch(type) {
-            case 'Religious': return 'bg-chart-3 text-white';
+            case 'Religious': return 'bg-[#1E2650] text-white';
             case 'Harvest': return 'bg-green-600 text-white';
             case 'Holiday': return 'border-blue-500 text-blue-600';
-            case 'Cultural': return 'bg-chart-5 text-white';
-            case 'New Year': return 'bg-chart-1 text-white';
+            case 'Cultural': return 'bg-purple-600 text-white';
+            case 'New Year': return 'bg-[#E8A33D] text-[#0F1428]';
             default: return 'bg-secondary text-secondary-foreground';
         }
     };
@@ -166,36 +162,36 @@ export function FestivalCalendar({
         <div className="w-full">
            {title && (
                 <div className="text-center mb-12">
-                    <h2 className="font-headline text-3xl md:text-5xl font-bold text-primary">{title}</h2>
-                    {description && <p className="mt-3 text-base text-foreground/80 max-w-2xl mx-auto">{description}</p>}
+                    <h2 className="font-headline text-3xl md:text-5xl font-bold text-white">{title}</h2>
+                    {description && <p className="mt-3 text-base text-[#9AA1C0] max-w-2xl mx-auto font-medium">{description}</p>}
                 </div>
             )}
             
-            <Card className="p-4 mb-8">
+            <Card className="p-4 mb-8 bg-[#171D3A] border-white/10">
                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 items-center">
                     <Select onValueChange={setSelectedYear} value={selectedYear}>
-                        <SelectTrigger><Calendar className="w-4 h-4 mr-2" /><SelectValue placeholder="Year" /></SelectTrigger>
-                        <SelectContent>
+                        <SelectTrigger className="bg-[#0F1428] border-white/10"><Calendar className="w-4 h-4 mr-2" /><SelectValue placeholder="Year" /></SelectTrigger>
+                        <SelectContent className="bg-[#171D3A] border-white/10 text-white">
                             {dynamicYears.map(year => <SelectItem key={year} value={year}>{year}</SelectItem>)}
                         </SelectContent>
                     </Select>
                     <Select onValueChange={setSelectedMonth} value={selectedMonth}>
-                        <SelectTrigger><Calendar className="w-4 h-4 mr-2" /><SelectValue placeholder="Month" /></SelectTrigger>
-                        <SelectContent>
+                        <SelectTrigger className="bg-[#0F1428] border-white/10"><Calendar className="w-4 h-4 mr-2" /><SelectValue placeholder="Month" /></SelectTrigger>
+                        <SelectContent className="bg-[#171D3A] border-white/10 text-white">
                             <SelectItem value="all">All Months</SelectItem>
                             {defaultMonths.map(month => <SelectItem key={month} value={month}>{month}</SelectItem>)}
                         </SelectContent>
                     </Select>
                      <Select onValueChange={setSelectedGeography} value={selectedGeography}>
-                        <SelectTrigger><MapPin className="w-4 h-4 mr-2" /><SelectValue placeholder="Country / Region" /></SelectTrigger>
-                        <SelectContent>
+                        <SelectTrigger className="bg-[#0F1428] border-white/10"><MapPin className="w-4 h-4 mr-2" /><SelectValue placeholder="Country / Region" /></SelectTrigger>
+                        <SelectContent className="bg-[#171D3A] border-white/10 text-white">
                              <SelectItem value="all">Everywhere</SelectItem>
                             {geographies.map(geo => <SelectItem key={geo} value={geo}>{geo}</SelectItem>)}
                         </SelectContent>
                     </Select>
                     <Select onValueChange={setSelectedEventType} value={selectedEventType}>
-                        <SelectTrigger><Tag className="w-4 h-4 mr-2" /><SelectValue placeholder="Type" /></SelectTrigger>
-                        <SelectContent>
+                        <SelectTrigger className="bg-[#0F1428] border-white/10"><Tag className="w-4 h-4 mr-2" /><SelectValue placeholder="Type" /></SelectTrigger>
+                        <SelectContent className="bg-[#171D3A] border-white/10 text-white">
                              <SelectItem value="all">All Types</SelectItem>
                             {availableEventTypes.map(type => <SelectItem key={type} value={type}>{type}</SelectItem>)}
                         </SelectContent>
@@ -203,15 +199,15 @@ export function FestivalCalendar({
                 </div>
             </Card>
 
-            <Card className="overflow-hidden">
+            <Card className="overflow-hidden bg-[#171D3A] border-white/10">
                 <Table>
-                    <TableHeader className="bg-muted/50">
-                        <TableRow>
-                            <TableHead>Date</TableHead>
-                            <TableHead>Festival</TableHead>
-                            <TableHead>Location</TableHead>
-                            <TableHead>Type</TableHead>
-                            <TableHead className="text-right">Link</TableHead>
+                    <TableHeader className="bg-white/5">
+                        <TableRow className="border-white/5">
+                            <TableHead className="text-[#6E7495] font-bold uppercase tracking-widest text-[10px]">Date</TableHead>
+                            <TableHead className="text-[#6E7495] font-bold uppercase tracking-widest text-[10px]">Festival</TableHead>
+                            <TableHead className="text-[#6E7495] font-bold uppercase tracking-widest text-[10px]">Location</TableHead>
+                            <TableHead className="text-[#6E7495] font-bold uppercase tracking-widest text-[10px]">Type</TableHead>
+                            <TableHead className="text-right text-[#6E7495] font-bold uppercase tracking-widest text-[10px]">Link</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -219,18 +215,18 @@ export function FestivalCalendar({
                             <TableRow><TableCell colSpan={5} className="text-center py-10"><Loader2 className="animate-spin inline mr-2"/>Loading...</TableCell></TableRow>
                         ) : filteredEvents.length > 0 ? (
                             filteredEvents.map((event, i) => (
-                                <TableRow key={i}>
-                                    <TableCell className="font-data text-xs">{event.date}</TableCell>
-                                    <TableCell className="font-bold">{event.name}</TableCell>
-                                    <TableCell className="text-sm">{event.country || event.region}</TableCell>
-                                    <TableCell><Badge className={getBadgeClass(event.type)}>{event.type}</Badge></TableCell>
+                                <TableRow key={i} className="border-white/5 hover:bg-white/[0.02]">
+                                    <TableCell className="font-mono text-[10px] text-[#6E7495]">{event.date}</TableCell>
+                                    <TableCell className="font-bold text-white">{event.name}</TableCell>
+                                    <TableCell className="text-sm text-[#9AA1C0]">{event.country || event.region}</TableCell>
+                                    <TableCell><Badge className={cn("text-[9px] font-bold uppercase tracking-widest px-2 py-0.5", getBadgeClass(event.type))}>{event.type}</Badge></TableCell>
                                     <TableCell className="text-right">
-                                        {event.link ? <Link href={event.link}><Button size="icon" variant="ghost"><ArrowRight className="h-4 w-4"/></Button></Link> : null}
+                                        {event.link ? <Link href={event.link}><Button size="icon" variant="ghost" className="text-[#6E7495] hover:text-[#E8A33D]"><ArrowRight className="h-4 w-4"/></Button></Link> : null}
                                     </TableCell>
                                 </TableRow>
                             ))
                         ) : (
-                            <TableRow><TableCell colSpan={5} className="text-center py-10">No events found for these filters.</TableCell></TableRow>
+                            <TableRow><TableCell colSpan={5} className="text-center py-10 text-[#6E7495]">No events found for these filters.</TableCell></TableRow>
                         )}
                     </TableBody>
                 </Table>

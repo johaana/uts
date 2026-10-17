@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
@@ -30,9 +29,9 @@ const monthData: { [key: string]: { img: any; tagline: string; next: string; pre
 
 export default function MonthPage() {
     const params = useParams();
-    const monthName = Array.isArray(params.month) ? params.month[0] : params.month;
-    const monthIndex = new Date(Date.parse(monthName +" 1, 2025")).getMonth();
-    const currentMonthData = monthData[monthName.toLowerCase()];
+    const monthName = Array.isArray(params.month) ? params.month[0] : (params.month || "");
+    const monthIndex = monthName ? new Date(Date.parse(monthName + " 1, 2025")).getMonth() : -1;
+    const currentMonthData = monthName ? monthData[monthName.toLowerCase()] : null;
     
     const allGlobalEvents = [...allEvents, ...internationalEvents];
 
@@ -51,7 +50,7 @@ export default function MonthPage() {
 
     if (!currentMonthData) {
         return (
-            <div className="flex flex-col items-center justify-center h-screen">
+            <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen flex flex-col items-center justify-center p-6">
                 <p>Invalid month. Please return to the calendar.</p>
                 <Link href="/calendar"><Button className="mt-4">Back to Calendar</Button></Link>
             </div>
@@ -59,37 +58,38 @@ export default function MonthPage() {
     }
 
     return (
-        <div className="relative min-h-screen w-full">
+        <div className="relative min-h-screen w-full bg-[#0F1428] text-[#F4F1E8]">
             <div className="fixed inset-0 z-0">
                 <Image 
                     src={currentMonthData.img.url} 
                     alt={`${monthName} festivals`} 
-                    layout="fill"
-                    objectFit="cover"
+                    fill
+                    className="object-cover opacity-20"
                     data-ai-hint={currentMonthData.img.hint}
-                    className="opacity-20"
                 />
-                <div className="absolute inset-0 bg-background/80 backdrop-blur-sm"></div>
+                <div className="absolute inset-0 bg-[#0F1428]/80 backdrop-blur-sm"></div>
             </div>
 
             <div className="relative z-10 container mx-auto px-4 py-12 md:py-24">
                  <div className="text-center mb-12">
-                    <h1 className="font-headline text-5xl md:text-8xl font-bold text-primary capitalize">{monthName}</h1>
-                    <p className="mt-4 text-lg md:text-2xl text-foreground/80 max-w-2xl mx-auto italic">{currentMonthData.tagline}</p>
+                    <h1 className="font-headline text-5xl md:text-8xl font-bold text-white capitalize tracking-tighter">{monthName}</h1>
+                    <p className="mt-4 text-lg md:text-2xl text-[#9AA1C0] max-w-2xl mx-auto italic font-medium">{currentMonthData.tagline}</p>
                 </div>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {festivals.map((festival, i) => (
-                         <Card key={i} className="bg-background/70 hover:bg-background transition-shadow duration-300 shadow-md hover:shadow-xl">
-                            <CardContent className="p-6">
-                                <h3 className="font-headline text-2xl font-bold text-primary mb-1">{festival.name}</h3>
-                                <p className="text-xs font-data mb-2 text-muted-foreground">{festival.date}</p>
-                                <p className="text-sm font-semibold text-accent mb-3">{festival.country || festival.region}</p>
-                                <p className="text-foreground/80 mb-4 text-sm line-clamp-3">{festival.description}</p>
+                         <Card key={i} className="bg-[#171D3A] border-white/5 hover:border-white/20 transition-all duration-300 shadow-lg group">
+                            <CardContent className="p-6 text-left space-y-4">
+                                <div className="space-y-1">
+                                    <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#4FD1C5]">{festival.date}</span>
+                                    <h3 className="font-headline text-2xl font-bold text-white group-hover:text-[#E8A33D] transition-colors">{festival.name}</h3>
+                                </div>
+                                <p className="text-xs font-bold uppercase tracking-widest text-[#6E7495]">{festival.country || festival.region}</p>
+                                <p className="text-[#9AA1C0] text-sm line-clamp-3 leading-relaxed font-medium">{festival.description}</p>
                                 {festival.link && (
                                     <Link href={festival.link}>
-                                        <Button variant="link" className="p-0 text-primary">
-                                            Explore <ArrowRight className="w-4 h-4 ml-2"/>
+                                        <Button variant="link" className="p-0 text-[#E8A33D] font-bold uppercase text-[10px] tracking-widest">
+                                            Explore <ArrowRight className="w-3 h-3 ml-2 group-hover:translate-x-1 transition-transform"/>
                                         </Button>
                                     </Link>
                                 )}
@@ -98,13 +98,15 @@ export default function MonthPage() {
                     ))}
                 </div>
 
-                <div className="flex justify-between items-center mt-16">
+                <div className="flex justify-between items-center mt-16 pt-12 border-t border-white/10">
                      <Link href={`/calendar/${currentMonthData.prev}`}>
-                        <Button variant="outline"><ArrowLeft className="w-4 h-4 mr-2" /> {currentMonthData.prev}</Button>
+                        <Button variant="ghost" className="text-[#9AA1C0] hover:text-white font-bold uppercase text-[10px] tracking-widest"><ArrowLeft className="w-3 h-3 mr-2" /> {currentMonthData.prev}</Button>
                     </Link>
-                     <Link href="/calendar"><Button>Yearly View</Button></Link>
+                     <Link href="/calendar">
+                        <Button className="bg-white text-[#0F1428] font-bold uppercase text-[10px] tracking-widest px-8">Yearly View</Button>
+                     </Link>
                      <Link href={`/calendar/${currentMonthData.next}`}>
-                        <Button variant="outline">{currentMonthData.next} <ArrowRight className="w-4 h-4 ml-2" /></Button>
+                        <Button variant="ghost" className="text-[#9AA1C0] hover:text-white font-bold uppercase text-[10px] tracking-widest">{currentMonthData.next} <ArrowRight className="w-3 h-3 ml-2" /></Button>
                     </Link>
                 </div>
             </div>

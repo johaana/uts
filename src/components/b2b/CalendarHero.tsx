@@ -2,22 +2,23 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, MapPin, Loader2 } from 'lucide-react';
-import { MOCK_RECORDS, IntelligenceRecordData } from '@/lib/calendar-intelligence-data';
+import { Search, MapPin } from 'lucide-react';
+import { GHI_RECORDS, GHIEvent } from '@/lib/calendar-intelligence-data';
 import { IntelligenceRecord } from './IntelligenceRecord';
 import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 
 export function CalendarHero() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isRotating, setIsRotating] = useState(true);
   const [searchQuery, setSearchTerm] = useState('');
-  const [activeRecord, setActiveRecord] = useState<IntelligenceRecordData>(MOCK_RECORDS[0]);
+  const [activeRecord, setActiveRecord] = useState<GHIEvent>(GHI_RECORDS[0]);
 
   // Handle rotation
   useEffect(() => {
     if (!isRotating) return;
     const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % MOCK_RECORDS.length);
+      setCurrentIndex((prev) => (prev + 1) % GHI_RECORDS.length);
     }, 5000);
     return () => clearInterval(interval);
   }, [isRotating]);
@@ -25,7 +26,7 @@ export function CalendarHero() {
   // Update active record based on rotation
   useEffect(() => {
     if (isRotating) {
-      setActiveRecord(MOCK_RECORDS[currentIndex]);
+      setActiveRecord(GHI_RECORDS[currentIndex]);
     }
   }, [currentIndex, isRotating]);
 
@@ -35,15 +36,15 @@ export function CalendarHero() {
     setSearchTerm(val);
     setIsRotating(false);
 
-    const match = MOCK_RECORDS.find(r => 
+    const match = GHI_RECORDS.find((r: GHIEvent) => 
       r.name.toLowerCase().includes(val.toLowerCase()) || 
-      r.location.country.toLowerCase().includes(val.toLowerCase())
+      r.country.toLowerCase().includes(val.toLowerCase())
     );
     if (match) setActiveRecord(match);
   };
 
   return (
-    <section className="pt-12 pb-24 lg:pt-20 lg:pb-32 container mx-auto px-6">
+    <section className="pt-12 pb-24 lg:pt-20 lg:pb-32 container mx-auto px-6 text-left">
       <div className="flex flex-col lg:flex-row items-start gap-12 lg:gap-24">
         {/* Left: Product Interaction */}
         <div className="flex-1 max-w-xl space-y-10">
@@ -94,7 +95,7 @@ export function CalendarHero() {
                       <button className="text-[10px] text-[#6D6870] font-medium ml-2 hover:text-[#17151A]">Change →</button>
                     </div>
                   </div>
-                  <button className="btn-ink h-10 px-6 text-[10px] font-bold uppercase tracking-[0.2em] rounded-sm flex items-center gap-2">
+                  <button className="h-10 px-6 text-[10px] font-bold uppercase tracking-[0.2em] rounded-sm flex items-center gap-2 bg-[#17151A] text-white">
                     Use My Location
                   </button>
                </div>
@@ -112,12 +113,12 @@ export function CalendarHero() {
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
             >
-              <IntelligenceRecord record={activeRecord} isHero={true} />
+              <IntelligenceRecord record={activeRecord} />
             </motion.div>
           </AnimatePresence>
           
           <div className="mt-8 flex items-center justify-center gap-4 text-[9px] font-bold uppercase tracking-[0.4em] text-[#6D6870]/40">
-            {MOCK_RECORDS.map((_, i) => (
+            {GHI_RECORDS.map((_: any, i: number) => (
               <div 
                 key={i} 
                 className={cn(

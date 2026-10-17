@@ -36,7 +36,7 @@ export async function listDrafts(token: string) {
     .get();
   
   return JSON.parse(JSON.stringify(
-    snap.docs.map(d => ({ firestoreId: d.id, ...d.data() }))
+    snap.docs.map((d: any) => ({ firestoreId: d.id, ...d.data() }))
   ));
 }
 

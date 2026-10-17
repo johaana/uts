@@ -15,6 +15,7 @@ export const SYNTHETIC_TEST_RECORDS: DateIntelligenceRecord[] = [
     source_dataset: "TEST_FIXTURE",
     date: "2026-11-08",
     name: "Diwali (National Closure)",
+    category: "holiday",
     jurisdiction: {
       country_code: "IN",
       country_name: "India",

@@ -75,7 +75,7 @@ export default function HomePage() {
 
   const todayEvents = useMemo(() => {
     if (!isMounted || !todayKey) return [];
-    return (forwardIndex.get(todayKey) || []);
+    return (forwardIndex.get(todayKey) || []) as DateIntelligenceRecord[];
   }, [forwardIndex, todayKey, isMounted]);
 
   const nextEvent = useMemo(() => {
@@ -159,7 +159,7 @@ export default function HomePage() {
   }, [compA, compB, startDate, endDate, canonicalRules, mode, todayKey]);
 
   return (
-    <div className="bg-ink text-paper min-h-screen font-sans">
+    <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
       <Header />
       <main>
         <section className="hero !py-4 md:!py-12 relative overflow-hidden" id="explore" style={{ background: 'radial-gradient(circle at 70% 30%, #1E2650 0%, #0F1428 70%)' }}>
@@ -170,7 +170,7 @@ export default function HomePage() {
                 Know before you fly. <br className="md:hidden" />
                 Know before you schedule.
               </h1>
-              <p className="sub !mb-4 text-muted">A holiday for one traveler is a closed office for another. Know which one you are. Same date. Different plans. Different consequences.</p>
+              <p className="sub !mb-4 text-[#9AA1C0]">A holiday for one traveler is a closed office for another. Know which one you are. Same date. Different plans. Different consequences.</p>
 
               <aside className="hero-tracker md:order-last !mt-4 md:!mt-8" id="world">
                 <div className="hero-tracker-head py-3 md:py-2.5">
@@ -181,8 +181,8 @@ export default function HomePage() {
                     </strong>
                   </div>
                   <span className="hero-tracker-live flex items-center gap-1.5 opacity-60">
-                    <Clock className="w-2.5 h-2.5 text-teal" />
-                    <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-teal">Verified Feed</span>
+                    <Clock className="w-2.5 h-2.5 text-[#4FD1C5]" />
+                    <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-[#4FD1C5]">Verified Feed</span>
                   </span>
                 </div>
 
@@ -191,7 +191,7 @@ export default function HomePage() {
                       <span className="text-[10px] font-mono font-bold uppercase tracking-[0.25em] text-[#4FD1C5]">GLOBAL IMPACTS</span>
                    </div>
                    <div className="divide-y divide-white/5">
-                      {todayEvents.length > 0 ? todayEvents.map((item) => (
+                      {todayEvents.length > 0 ? todayEvents.map((item: any) => (
                         <div key={item.id} className="relative">
                            <button 
                              onClick={() => setExpandedGlobal(expandedGlobal === item.id ? null : item.id)}
@@ -199,11 +199,11 @@ export default function HomePage() {
                            >
                               <div className="space-y-0.5 flex-1 min-w-0 pr-4">
                                  <span className="block text-[14px] font-bold group-hover:text-[#4FD1C5] transition-colors">{item.name}</span>
-                                 <span className="block text-[9px] font-bold text-muted-dim uppercase tracking-widest font-mono">
+                                 <span className="block text-[9px] font-bold text-[#6E7495] uppercase tracking-widest font-mono">
                                     {COUNTRY_LABELS[item.jurisdiction.country_code]} · {item.jurisdiction.scope.toUpperCase()}
                                  </span>
                               </div>
-                              {expandedGlobal === item.id ? <ChevronUp className="w-4 h-4 text-muted-dim shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-dim shrink-0" />}
+                              {expandedGlobal === item.id ? <ChevronUp className="w-4 h-4 text-[#6E7495] shrink-0" /> : <ChevronDown className="w-4 h-4 text-[#6E7495] shrink-0" />}
                            </button>
                            {expandedGlobal === item.id && (
                              <div className="px-5 pb-5 space-y-4 animate-in slide-in-from-top-2 duration-300">
@@ -220,7 +220,7 @@ export default function HomePage() {
                                   </div>
                                 )}
                                 <div className="pt-2 border-t border-white/5 flex items-center justify-between">
-                                  <span className="text-[9px] font-bold text-muted-dim uppercase tracking-widest">Source: {item.evidence.source_name || 'Authoritative'}</span>
+                                  <span className="text-[9px] font-bold text-[#6E7495] uppercase tracking-widest">Source: {item.evidence.source_name || 'Authoritative'}</span>
                                   <div className="flex items-center gap-1 text-green-500/60">
                                     <ShieldCheck className="w-2.5 h-2.5" />
                                     <span className="text-[9px] font-bold uppercase">Verified</span>
@@ -242,17 +242,17 @@ export default function HomePage() {
                                    className="w-full flex items-center justify-between text-left group"
                                  >
                                    <div className="space-y-0.5 flex-1 min-w-0 pr-4">
-                                      <span className="block text-[17px] font-bold text-paper/90 leading-tight group-hover:text-[#4FD1C5] transition-colors">{nextEvent.name}</span>
+                                      <span className="block text-[17px] font-bold text-[#F4F1E8]/90 leading-tight group-hover:text-[#4FD1C5] transition-colors">{nextEvent.name}</span>
                                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                                          <span className="text-[10px] font-mono font-bold text-[#4FD1C5] uppercase tracking-widest whitespace-nowrap">
                                             {format(new Date(nextEvent.date + 'T00:00:00'), 'd MMMM yyyy')}
                                          </span>
-                                         <span className="text-[8px] font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-widest bg-white/5 text-muted-dim border border-white/10 whitespace-nowrap">
+                                         <span className="text-[8px] font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-widest bg-white/5 text-[#6E7495] border border-white/10 whitespace-nowrap">
                                             {COUNTRY_LABELS[nextEvent.jurisdiction.country_code]} · {nextEvent.jurisdiction.scope.toUpperCase()}
                                          </span>
                                       </div>
                                    </div>
-                                   {showNextAdvice ? <ChevronUp className="w-4 h-4 text-muted-dim shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-dim shrink-0" />}
+                                   {showNextAdvice ? <ChevronUp className="w-4 h-4 text-[#6E7495] shrink-0" /> : <ChevronDown className="w-4 h-4 text-[#6E7495] shrink-0" />}
                                  </button>
                                  
                                  {showNextAdvice && (
@@ -276,7 +276,7 @@ export default function HomePage() {
                         </div>
                       ) : (
                         <div className="px-5 py-6 text-left">
-                           <p className="text-[13px] font-medium text-paper/90 leading-relaxed max-w-lg italic font-display">
+                           <p className="text-[13px] font-medium text-[#F4F1E8]/90 leading-relaxed max-w-lg italic font-display">
                               Standard Global business day. High-trust window for international meetings and cross-border office operations.
                            </p>
                         </div>
@@ -298,10 +298,10 @@ export default function HomePage() {
                             )}
                             <span className={cn(
                               "relative inline-flex rounded-full h-1.5 w-1.5",
-                              item.isLive ? "bg-green-500 shadow-[0_0_5px_rgba(34,197,94,0.6)]" : "bg-muted-dim/40"
+                              item.isLive ? "bg-green-500 shadow-[0_0_5px_rgba(34,197,94,0.6)]" : "bg-[#6E7495]/40"
                             )}></span>
                           </span>
-                          <b className={cn("text-[13px]", !item.isLive && "text-muted-dim font-normal")}>{item.text}</b>
+                          <b className={cn("text-[13px]", !item.isLive && "text-[#6E7495] font-normal")}>{item.text}</b>
                         </span>
                       ))}
                     </div>
@@ -310,12 +310,12 @@ export default function HomePage() {
               </aside>
             </div>
 
-            <div className="checker text-left order-1 !p-5 md:!p-7 shadow-2xl">
+            <div className="checker text-left order-1 !p-5 md:!p-7 shadow-2xl bg-[#171D3A]">
               <div className="checker-top">
                 <h3 className="font-serif">Journey Intelligence</h3>
               </div>
 
-              <div className="mode-toggle !mb-3">
+              <div className="mode-toggle !mb-3 bg-[#0F1428]">
                 {(['traveler', 'study', 'corporate'] as const).map(m => (
                   <button 
                     key={m} 
@@ -332,7 +332,7 @@ export default function HomePage() {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="checker-field">
                     <label>Origin</label>
-                    <select value={compA} onChange={e => setCompA(e.target.value)}>
+                    <select value={compA} onChange={e => setCompA(e.target.value)} className="bg-[#0F1428] border-white/10">
                       {filteredCountries.map(code => (
                         <option key={code} value={code}>{COUNTRY_LABELS[code] || code}</option>
                       ))}
@@ -340,7 +340,7 @@ export default function HomePage() {
                   </div>
                   <div className="checker-field">
                     <label>Destination</label>
-                    <select value={compB} onChange={e => setCompB(e.target.value)}>
+                    <select value={compB} onChange={e => setCompB(e.target.value)} className="bg-[#0F1428] border-white/10">
                       {filteredCountries.map(code => (
                         <option key={code} value={code}>{COUNTRY_LABELS[code] || code}</option>
                       ))}
@@ -351,11 +351,11 @@ export default function HomePage() {
                 <div className="grid grid-cols-2 gap-3 date-row">
                   <div className="checker-field">
                     <label>From</label>
-                    <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} />
+                    <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} className="bg-[#0F1428] border-white/10" />
                   </div>
                   <div className="checker-field">
                     <label>To</label>
-                    <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} />
+                    <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} className="bg-[#0F1428] border-white/10" />
                   </div>
                 </div>
 
@@ -363,13 +363,13 @@ export default function HomePage() {
                   <div className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-[#4FD1C5]">CROSS-BORDER IMPACT</div>
                   <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10 md:gap-32">
                     <div className="flex flex-col items-center">
-                      <b className="font-serif text-[32px] text-gold-soft">{checkerData.count}</b>
-                      <span className="text-[11.5px] text-muted-dim block font-bold uppercase tracking-widest mt-0.5">days affected</span>
+                      <b className="font-serif text-[32px] text-[#F0C888]">{checkerData.count}</b>
+                      <span className="text-[11.5px] text-[#6E7495] block font-bold uppercase tracking-widest mt-0.5">days affected</span>
                     </div>
                     {checkerData.longestRun >= 3 && (
                       <div className="flex flex-col items-center">
-                        <b className="font-serif text-[32px] text-gold-soft">{checkerData.longestRun}</b>
-                        <span className="text-[11.5px] text-muted-dim block font-bold uppercase tracking-widest mt-0.5">day long weekend</span>
+                        <b className="font-serif text-[32px] text-[#F0C888]">{checkerData.longestRun}</b>
+                        <span className="text-[11.5px] text-[#6E7495] block font-bold uppercase tracking-widest mt-0.5">day long weekend</span>
                       </div>
                     )}
                   </div>
@@ -383,30 +383,30 @@ export default function HomePage() {
                           className="w-full flex items-center justify-between py-6 md:py-4 hover:bg-white/[0.02] transition-all text-left"
                         >
                            <div className="flex items-center gap-4 md:gap-5 flex-1 min-w-0">
-                              <div className="impact-date w-16 md:w-20 shrink-0 font-mono text-[10px] text-muted-dim uppercase text-left leading-tight">
+                              <div className="impact-date w-16 md:w-20 shrink-0 font-mono text-[10px] text-[#6E7495] uppercase text-left leading-tight">
                                 {format(new Date(r.date + 'T00:00:00'), 'EEE, dd MMM')}
                               </div>
                               <div className="space-y-0.5 flex-1 min-w-0 pr-4">
-                                 <span className="block font-bold text-[14px] group-hover:text-gold-soft transition-colors leading-snug break-words">{r.name}</span>
+                                 <span className="block font-bold text-[14px] group-hover:text-[#F0C888] transition-colors leading-snug break-words">{r.name}</span>
                                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                    <span className="text-[9px] font-mono font-bold text-muted-dim uppercase tracking-widest">
+                                    <span className="text-[9px] font-mono font-bold text-[#6E7495] uppercase tracking-widest">
                                        {r.jurisdiction.region ? r.jurisdiction.region + ' · ' : ''}{COUNTRY_LABELS[r.jurisdiction.country_code] || r.jurisdiction.country_code}
                                     </span>
                                     <span className={cn(
                                       "text-[8px] font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-widest border",
-                                      r.jurisdiction.scope === 'national' ? "bg-[#E8A33D]/10 text-[#F0C888] border-[#E8A33D]/20" : "bg-white/5 text-muted-dim border-white/10"
+                                      r.jurisdiction.scope === 'national' ? "bg-[#E8A33D]/10 text-[#F0C888] border-[#E8A33D]/20" : "bg-white/5 text-[#6E7495] border-white/10"
                                     )}>{r.jurisdiction.scope.toUpperCase()}</span>
                                  </div>
                               </div>
                            </div>
-                           {expandedRecord === r.id ? <ChevronUp className="w-4 h-4 text-muted-dim shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-dim shrink-0" />}
+                           {expandedRecord === r.id ? <ChevronUp className="w-4 h-4 text-[#6E7495] shrink-0" /> : <ChevronDown className="w-4 h-4 text-[#6E7495] shrink-0" />}
                         </button>
                         {expandedRecord === r.id && (
                           <div className="pb-8 space-y-5 animate-in slide-in-from-top-2 duration-300 px-5 md:px-20">
-                             <div className="p-4 bg-white/5 border-l-2 border-gold-soft rounded-r-lg">
+                             <div className="p-4 bg-white/5 border-l-2 border-[#F0C888] rounded-r-lg">
                                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                                    <div className="flex-1">
-                                      <p className="text-[13px] font-medium leading-relaxed italic text-paper/90">
+                                      <p className="text-[13px] font-medium leading-relaxed italic text-[#F4F1E8]/90">
                                         "{r.consequences.implication}"
                                       </p>
                                    </div>
@@ -419,7 +419,7 @@ export default function HomePage() {
                                    )}
                                 </div>
                              </div>
-                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[9.5px] font-bold text-muted-dim uppercase tracking-[0.2em] pt-3 border-t border-white/5">
+                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[9.5px] font-bold text-[#6E7495] uppercase tracking-[0.2em] pt-3 border-t border-white/5">
                                 <div className="flex items-center gap-1.5">
                                    <span>Source: {r.evidence.source_name || 'Authoritative Source'}</span>
                                    {r.evidence.source_url && (
@@ -454,9 +454,9 @@ export default function HomePage() {
                </p>
             </div>
             <div className="grid md:grid-cols-2 gap-8">
-               <Card className="bg-primary/5 border-primary/20 p-8 md:p-10 flex flex-col justify-between items-start border-white/10 text-left">
+               <Card className="bg-[#E8A33D]/5 border-[#E8A33D]/20 p-8 md:p-10 flex flex-col justify-between items-start border-white/10 text-left">
                   <div className="space-y-4">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-primary">TODAY</span>
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-[#E8A33D]">TODAY</span>
                     <h3 className="text-2xl font-headline font-bold text-white">Understanding today's calendar</h3>
                     <p className="text-[#9AA1C0] text-sm font-medium">See the dates and places that may matter today across our global index.</p>
                   </div>
@@ -545,7 +545,7 @@ export default function HomePage() {
                  { icon: ShieldCheck, t: "Students", d: "Put institutional calendars and arrival timing around your dates. Align visa interviews and orientation with verified host-country intelligence.", img: placeholderImages.studentHero },
                  { icon: Clock, t: "Corporate & HR", d: "Manage global workforce calendars with precision. Identify local regional holidays that affect payroll, meetings, and office availability.", img: placeholderImages.corporateHero }
                ].map(uc => (
-                 <div key={uc.t} className="bg-[#171D3A] border border-white/10 rounded-2xl overflow-hidden group hover:border-gold-soft transition-colors flex flex-col">
+                 <div key={uc.t} className="bg-[#171D3A] border border-white/10 rounded-2xl overflow-hidden group hover:border-[#F0C888] transition-colors flex flex-col">
                     <div className="relative h-40 w-full grayscale-[40%] group-hover:grayscale-0 transition-all duration-700">
                        <Image src={uc.img.url} alt={uc.t} fill className="object-cover" data-ai-hint={uc.img.hint} />
                        <div className="absolute inset-0 bg-gradient-to-t from-[#171D3A] to-transparent" />
@@ -574,7 +574,7 @@ export default function HomePage() {
                    </p>
                 </div>
                 <Link href="/date-intelligence" className="mt-8">
-                   <button className="bg-white text-ink font-bold text-xs h-12 px-10 rounded-full hover:bg-gold transition-colors uppercase tracking-[0.2em] shadow-xl active:scale-95 transition-all">
+                   <button className="bg-white text-[#0F1428] font-bold text-xs h-12 px-10 rounded-full hover:bg-[#E8A33D] transition-colors uppercase tracking-[0.2em] shadow-xl active:scale-95 transition-all">
                       Open Explorer
                    </button>
                 </Link>

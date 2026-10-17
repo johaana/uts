@@ -325,7 +325,7 @@ export async function suspendAgency(sessionToken: string, agencyId: string) {
     });
     
     const staff = await adminDb.collection('users').where('agencyId', '==', agencyId).get();
-    await Promise.all(staff.docs.map(u => adminAuth.revokeRefreshTokens(u.id)));
+    await Promise.all(staff.docs.map((u: any) => adminAuth.revokeRefreshTokens(u.id)));
     
     return { success: true };
   } catch (error: any) {

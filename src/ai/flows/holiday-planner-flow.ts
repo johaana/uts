@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview An AI-powered holiday planner.
@@ -15,7 +14,6 @@ import {
   HolidayPlannerOutputSchema,
 } from './holiday-planner-types';
 import { allEvents } from '@/lib/festival-data';
-import { format, parse } from 'date-fns';
 
 const getFestivalDates = ai.defineTool(
   {
@@ -32,7 +30,7 @@ const getFestivalDates = ai.defineTool(
         'The date of the festival in the given year, or a message if not found.'
       ),
   },
-  async ({festivalName, year}) => {
+  async ({festivalName, year}: { festivalName: string; year: number }) => {
     const searchTerm = festivalName.toLowerCase();
     const results = allEvents.filter(event => {
        const eventYear = parseInt(event.date.split(', ')[1].split(' - ')[0], 10);
@@ -76,7 +74,7 @@ const planHolidayFlow = ai.defineFlow(
     inputSchema: HolidayPlannerInputSchema,
     outputSchema: HolidayPlannerOutputSchema,
   },
-  async input => {
+  async (input: HolidayPlannerInput) => {
     const {output} = await prompt(input);
     return output!;
   }
