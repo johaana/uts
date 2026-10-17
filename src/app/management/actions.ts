@@ -187,7 +187,7 @@ export async function updateSupportRequestStatus(
   notes: string
 ) {
   try {
-    await requireAdmin(sessionToken);
+    const uid = await requireAdmin(sessionToken);
     if (!['resolved','rejected','in_review','action_required'].includes(newStatus)) throw new Error('VALIDATION_ERROR');
     if (notes.trim().length < 5) throw new Error('VALIDATION_ERROR: Note too short.');
 
@@ -198,7 +198,7 @@ export async function updateSupportRequestStatus(
     await requestRef.update({
       status: newStatus,
       resolutionNotes: notes,
-      resolvedBy: (await verifySession(sessionToken)).uid,
+      resolvedBy: uid,
       updatedAt: FieldValue.serverTimestamp()
     });
     return { success: true };

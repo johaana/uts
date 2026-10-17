@@ -802,7 +802,7 @@ export default function ManagementPortalPage() {
                                {newUserRole !== 'admin' && (
                                  <div className="space-y-1.5"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Agency ID</Label><Input value={newUserAgencyId} onChange={e => setNewUserAgencyId(e.currentTarget.value.toUpperCase())} required placeholder="AG_..." className="bg-[#0F1428] border-white/10 h-11" /></div>
                                )}
-                               <Button type="submit" disabled={isCreatingUser} className="w-full bg-[#E8A33D] text-black font-bold h-12 rounded-xl mt-4 shadow-xl active:scale-95 transition-all">{isCreatingUser ? <Loader2 className="animate-spin" /> : "Authorize User"}</Button>
+                               <Button type="submit" disabled={isCreatingUser} className="w-full h-14 bg-[#E8A33D] text-black font-bold h-12 rounded-xl mt-4 shadow-xl active:scale-95 transition-all">{isCreatingUser ? <Loader2 className="animate-spin" /> : "Authorize User"}</Button>
                             </form>
                          </div>
                       </Card>
