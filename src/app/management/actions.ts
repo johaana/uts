@@ -335,12 +335,16 @@ export async function suspendAgency(sessionToken: string, agencyId: string) {
 
 /**
  * Creates a new widget key for an agency.
- * RETURNS the raw secret exactly once.
+ * Returns only the public ID. Secret is never returned.
  */
 export async function createAgencyWidget(sessionToken: string, agencyId: string) {
   try {
-    const uid = requireAdmin(sessionToken); // Intentionally checking existence only
-    const { keyPrefix, secret, keyHash } = generateWidgetKey(agencyId);
+    const uid = await requireAdmin(sessionToken);               // AWAIT IS MANDATORY
+    const a = await adminDb.collection('agencies').doc(String(agencyId)).get();
+    if (!a.exists || a.data()?.status !== 'active') {
+      throw new Error('VALIDATION_ERROR: Agency must exist and be active.');
+    }
+    const { keyPrefix, keyHash } = generateWidgetKey(agencyId);
     const ref = adminDb.collection('agencyWidgets').doc();
     await ref.set({
       id: ref.id,
@@ -349,10 +353,10 @@ export async function createAgencyWidget(sessionToken: string, agencyId: string)
       keyPrefix,
       keyHash,
       createdBy: uid,
-      createdAt: FieldValue.serverTimestamp()
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp()
     });
-    // The secret is never stored, only returned once here.
-    return { success: true, widgetPublicId: keyPrefix, widgetSecret: secret };
+    return { success: true, widgetPublicId: keyPrefix };         // public ID only — no secret
   } catch (error: any) {
     return { success: false, error: safeError(error) };
   }
@@ -360,24 +364,24 @@ export async function createAgencyWidget(sessionToken: string, agencyId: string)
 
 /**
  * Rotates a widget key.
- * RETURNS the new raw secret exactly once.
+ * Returns only the new public ID.
  */
 export async function rotateAgencyWidget(sessionToken: string, widgetId: string) {
   try {
-    const uid = requireAdmin(sessionToken);
-    const ref = adminDb.collection('agencyWidgets').doc(widgetId);
+    const uid = await requireAdmin(sessionToken);               // AWAIT IS MANDATORY
+    const ref = adminDb.collection('agencyWidgets').doc(String(widgetId));
     const snap = await ref.get();
-    if (!snap.exists) throw new Error('NOT_FOUND');
-
-    const { keyPrefix, secret, keyHash } = generateWidgetKey(snap.data()!.agencyId);
+    if (!snap.exists) throw new Error('NOT_FOUND: Widget not found.');
+    if (snap.data()!.status !== 'active') throw new Error('VALIDATION_ERROR: Only active widgets can be rotated.');
+    const { keyPrefix, keyHash } = generateWidgetKey(snap.data()!.agencyId);
     await ref.update({
       keyPrefix,
       keyHash,
+      updatedAt: FieldValue.serverTimestamp(),
       rotatedAt: FieldValue.serverTimestamp(),
       rotatedBy: uid
     });
-    // The new secret is never stored, only returned once here.
-    return { success: true, widgetPublicId: keyPrefix, widgetSecret: secret };
+    return { success: true, widgetPublicId: keyPrefix };         // a rotation issues a NEW public ID
   } catch (error: any) {
     return { success: false, error: safeError(error) };
   }

@@ -217,6 +217,7 @@ export function getCanonicalRules(): CanonicalRule[] {
       rules.push({
         ...obj,
         rule_id,
+        id: `${rule_id}__CANONICAL`,
         category: obj.category || 'policy',
         source_dataset: set.name,
         temporal_kind: obj.temporal_kind || 'standing',

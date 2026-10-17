@@ -16,16 +16,15 @@ export type TrustedAgencyContext = {
 
 /**
  * Generates a new widget credential set.
- * Returns the public ID, the raw secret (for one-time delivery), and the hash.
+ * Returns the public ID and the hash.
  */
-export function generateWidgetKey(agencyId: string) {
-  const publicId = crypto.randomBytes(8).toString('hex');
-  const secret = `uwk_${crypto.randomBytes(24).toString('hex')}`;
+export function generateWidgetKey(_agencyId: string) {
+  const publicId = crypto.randomBytes(8).toString('hex');   // 16 hex chars — PUBLIC, used in the embed
+  const secret = crypto.randomBytes(32).toString('hex');     // generated only so a hash can be stored; never shown or returned
   const keyHash = crypto.createHash('sha256').update(secret).digest('hex');
   
   return {
     keyPrefix: publicId,
-    secret,    // RAW SECRET: Must be delivered once then discarded
     keyHash    // HASH: Safe to store in DB
   };
 }
