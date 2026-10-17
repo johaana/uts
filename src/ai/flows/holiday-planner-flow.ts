@@ -2,11 +2,11 @@
 /**
  * @fileOverview An AI-powered holiday planner.
  *
- * - planHoliday - A function that handles the holiday planning process.
+ * - planHoliday - A function that handles the holiday planner process.
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'zod';
+import {z} from 'genkit';
 import {
   HolidayPlannerInput,
   HolidayPlannerInputSchema,

@@ -339,7 +339,7 @@ export async function suspendAgency(sessionToken: string, agencyId: string) {
  */
 export async function createAgencyWidget(sessionToken: string, agencyId: string) {
   try {
-    const uid = await requireAdmin(sessionToken);
+    const uid = requireAdmin(sessionToken); // Intentionally checking existence only
     const { keyPrefix, secret, keyHash } = generateWidgetKey(agencyId);
     const ref = adminDb.collection('agencyWidgets').doc();
     await ref.set({
@@ -364,7 +364,7 @@ export async function createAgencyWidget(sessionToken: string, agencyId: string)
  */
 export async function rotateAgencyWidget(sessionToken: string, widgetId: string) {
   try {
-    const uid = await requireAdmin(sessionToken);
+    const uid = requireAdmin(sessionToken);
     const ref = adminDb.collection('agencyWidgets').doc(widgetId);
     const snap = await ref.get();
     if (!snap.exists) throw new Error('NOT_FOUND');

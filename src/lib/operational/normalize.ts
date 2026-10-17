@@ -164,6 +164,7 @@ export function getCanonicalRules(): CanonicalRule[] {
         name: rule.name,
         category: rule.type || 'holiday',
         link,
+        date,
         jurisdiction: { 
           country_code: cc, 
           country_name: COUNTRY_LABELS[cc] || cc, 
@@ -175,7 +176,6 @@ export function getCanonicalRules(): CanonicalRule[] {
         confidence,
         evidence,
         rule_definition: rule,
-        date,
         is_template_placeholder: (rule as any).is_template_placeholder === true,
         consequences: { 
           implication: defaultAdvice, 

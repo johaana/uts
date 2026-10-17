@@ -98,7 +98,7 @@ export default function HomePage() {
     .slice(0, 10);
 
     if (upcomingItems.length > 0) {
-        return upcomingItems.map((e: any) => ({
+        return upcomingItems.map((e: DateIntelligenceRecord) => ({
             text: `${COUNTRY_LABELS[e.jurisdiction.country_code] || e.jurisdiction.country_code} — ${e.jurisdiction.region ? e.jurisdiction.region + ' — ' : ''}${e.name} · ${format(new Date(e.date + 'T00:00:00'), 'd MMM')}`,
             isLive: false
         }));
@@ -159,7 +159,7 @@ export default function HomePage() {
   }, [compA, compB, startDate, endDate, canonicalRules, mode, todayKey]);
 
   return (
-    <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
+    <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans text-left">
       <Header />
       <main>
         <section className="hero !py-4 md:!py-12 relative overflow-hidden" id="explore" style={{ background: 'radial-gradient(circle at 70% 30%, #1E2650 0%, #0F1428 70%)' }}>
@@ -191,7 +191,7 @@ export default function HomePage() {
                       <span className="text-[10px] font-mono font-bold uppercase tracking-[0.25em] text-[#4FD1C5]">GLOBAL IMPACTS</span>
                    </div>
                    <div className="divide-y divide-white/5">
-                      {todayEvents.length > 0 ? todayEvents.map((item: any) => (
+                      {todayEvents.length > 0 ? todayEvents.map((item: DateIntelligenceRecord) => (
                         <div key={item.id} className="relative">
                            <button 
                              onClick={() => setExpandedGlobal(expandedGlobal === item.id ? null : item.id)}
@@ -364,12 +364,12 @@ export default function HomePage() {
                   <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10 md:gap-32">
                     <div className="flex flex-col items-center">
                       <b className="font-serif text-[32px] text-[#F0C888]">{checkerData.count}</b>
-                      <span className="text-[11.5px] text-[#6E7495] block font-bold uppercase tracking-widest mt-0.5">days affected</span>
+                      <span className="text-sm text-[#6E7495] block font-bold uppercase tracking-widest mt-0.5">days affected</span>
                     </div>
                     {checkerData.longestRun >= 3 && (
                       <div className="flex flex-col items-center">
                         <b className="font-serif text-[32px] text-[#F0C888]">{checkerData.longestRun}</b>
-                        <span className="text-[11.5px] text-[#6E7495] block font-bold uppercase tracking-widest mt-0.5">day long weekend</span>
+                        <span className="text-sm text-[#6E7495] block font-bold uppercase tracking-widest mt-0.5">day long weekend</span>
                       </div>
                     )}
                   </div>
@@ -402,7 +402,7 @@ export default function HomePage() {
                            {expandedRecord === r.id ? <ChevronUp className="w-4 h-4 text-[#6E7495] shrink-0" /> : <ChevronDown className="w-4 h-4 text-[#6E7495] shrink-0" />}
                         </button>
                         {expandedRecord === r.id && (
-                          <div className="pb-8 space-y-5 animate-in slide-in-from-top-2 duration-300 px-5 md:px-20">
+                          <div className="pb-8 space-y-5 animate-in fade-in slide-in-from-top-2 duration-300 px-5 md:px-20">
                              <div className="p-4 bg-white/5 border-l-2 border-[#F0C888] rounded-r-lg">
                                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                                    <div className="flex-1">
@@ -473,7 +473,7 @@ export default function HomePage() {
                     <p className="text-[#9AA1C0] text-sm font-medium" id="next-event-meta">
                       {nextEvent 
                         ? `${format(new Date(nextEvent.date + 'T00:00:00'), 'd MMMM yyyy')} · ${COUNTRY_LABELS[nextEvent.jurisdiction.country_code]} · ${nextEvent.jurisdiction.scope.toUpperCase()}` 
-                        : "8 November 2026 · India · National"}
+                        : "29 October 2026 · India · National"}
                     </p>
                   </div>
                   <Link href={nextEvent?.link || "/festivals/diwali"} className="mt-8">
@@ -570,7 +570,7 @@ export default function HomePage() {
                    </div>
                    <h2 className="font-headline text-3xl md:text-5xl font-medium text-left">Honest verification. Source-backed.</h2>
                    <p className="text-[#9AA1C0] text-lg font-medium text-left">
-                      Every record shows its verification status and, where available, its source. Utsavs maintains the underlying process and status visible.
+                      Each record shows its verification status and, where available, its source. Utsavs maintains the underlying process and status visible.
                    </p>
                 </div>
                 <Link href="/date-intelligence" className="mt-8">

@@ -90,7 +90,7 @@ export async function checkSourceHealth(token: string) {
   // Extract unique URLs with source names, skipping placeholders
   const sourceMap = new Map<string, string>();
   rules.forEach(r => {
-    if (!r.is_template_placeholder && r.evidence.source_url && r.evidence.source_name) {
+    if (!r.is_template_placeholder && r.evidence.source_name && r.evidence.source_url) {
       sourceMap.set(r.evidence.source_url, r.evidence.source_name);
     }
   });

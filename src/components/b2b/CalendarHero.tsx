@@ -88,11 +88,11 @@ export function CalendarHero() {
             <div className="pt-6 border-t border-[#DED9D0]">
                <div className="flex items-center justify-between">
                   <div className="space-y-1">
-                    <p className="text-[10px] font-extrabold uppercase tracking-[0.3em] text-[#6D6870] font-ui">Your Calendar</p>
+                    <p className="text-[10px] font-extrabold uppercase tracking-[0.3em] text-[#6E7495] font-ui">Your Calendar</p>
                     <div className="flex items-center gap-2 text-sm font-bold font-ui">
-                      <MapPin className="w-4 h-4 text-[#E94368]" />
+                      <MapPin className="w-4 h-4 text-[#E8A33D]" />
                       <span>WORLD</span>
-                      <button className="text-[10px] text-[#6D6870] font-medium ml-2 hover:text-[#17151A]">Change →</button>
+                      <button className="text-[10px] text-[#6E7495] font-medium ml-2 hover:text-[#17151A]">Change →</button>
                     </div>
                   </div>
                   <button className="h-10 px-6 text-[10px] font-bold uppercase tracking-[0.2em] rounded-sm flex items-center gap-2 bg-[#17151A] text-white">
@@ -118,7 +118,7 @@ export function CalendarHero() {
           </AnimatePresence>
           
           <div className="mt-8 flex items-center justify-center gap-4 text-[9px] font-bold uppercase tracking-[0.4em] text-[#6D6870]/40">
-            {GHI_RECORDS.map((_: any, i: number) => (
+            {GHI_RECORDS.map((_, i) => (
               <div 
                 key={i} 
                 className={cn(

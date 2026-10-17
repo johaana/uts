@@ -1,6 +1,6 @@
 'use client';
 
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { allEvents, internationalEvents } from '@/lib/festival-data';
 import placeholderImages from '@/app/lib/placeholder-images.json';
 import { useMemo } from 'react';

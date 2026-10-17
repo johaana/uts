@@ -28,9 +28,9 @@ function dated(dates: Record<number, string>, name: string, type: any, status?: 
     dates, 
     name, 
     type: type || "public", 
-    purpose_relevance: ALL_PURPOSES, 
     status: status || "confirmed", 
     confidence: typeof confidence === 'string' ? confidence : (typeof status === 'string' && !['confirmed', 'estimated'].includes(status) ? status : "unsourced"), 
+    purpose_relevance: ALL_PURPOSES,
     evidence: (typeof confidence === 'object' ? confidence : evidence) || null,
     state: (typeof evidence === 'string' ? evidence : state) || undefined
   };

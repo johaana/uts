@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { ArrowRight, Calendar, MapPin, Tag, Loader2 } from "lucide-react";
-import { format, parse, getYear, isValid, startOfDay, addYears, startOfToday, endOfDay } from 'date-fns';
+import { format, parse, getYear, isValid, startOfDay, startOfToday, endOfDay } from 'date-fns';
 import { allEvents as defaultEvents } from '@/lib/festival-data';
 import { cn } from "@/lib/utils";
 
@@ -187,7 +187,7 @@ export function FestivalCalendar({
                         <SelectTrigger className="bg-[#0F1428] border-white/10"><MapPin className="w-4 h-4 mr-2" /><SelectValue placeholder="Country / Region" /></SelectTrigger>
                         <SelectContent className="bg-[#171D3A] border-white/10 text-white">
                              <SelectItem value="all">Everywhere</SelectItem>
-                            {geographies.map(geo => <SelectItem key={geo} value={geo}>{geo}</SelectItem>)}
+                            {geographies.map(geo => <SelectItem key={geo} value={geo || "unknown"}>{geo}</SelectItem>)}
                         </SelectContent>
                     </Select>
                     <Select onValueChange={setSelectedEventType} value={selectedEventType}>
