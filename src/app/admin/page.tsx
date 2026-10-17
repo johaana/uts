@@ -23,7 +23,7 @@ import { useUser } from "@/firebase";
 import { listDrafts, publishRecord as publishAction, syncCanonical, checkSourceHealth } from "./actions";
 import { COUNTRY_LABELS } from "@/lib/calendar-intelligence";
 import { getSource } from "@/lib/operational/source";
-import { verifiedCountryCount } from "@/lib/operational/visibility";
+import { verifiedCountryCount, isServable } from "@/lib/operational/visibility";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
@@ -36,6 +36,7 @@ export default function AdminGatePage() {
   const [healthResults, setHealthResults] = useState<any[]>([]);
   const [isMonitoring, setIsMonitoring] = useState(false);
   const [vCount, setVCount] = useState(0);
+  const [pCount, setPCount] = useState(0);
   const [totalRules, setTotalRules] = useState(0);
 
   useEffect(() => {
@@ -50,6 +51,7 @@ export default function AdminGatePage() {
     const engine = getSource();
     engine.getCanonicalRules({ includeTemplates: true }).then(rules => {
       setVCount(verifiedCountryCount(rules));
+      setPCount(rules.filter(r => !isServable(r)).length);
       setTotalRules(rules.length);
     });
   }, [user]);
@@ -163,14 +165,14 @@ export default function AdminGatePage() {
             </div>
             <h1 className="text-4xl md:text-6xl font-serif font-bold tracking-tight">Utsavs Control Room</h1>
             <p className="text-xl text-[#9AA1C0] leading-relaxed max-w-2xl">
-              Verification gateway for {vCount} jurisdictions. Managed via server-authoritative actions.
+              Administrative gateway for {vCount} verified jurisdictions and {pCount} placeholder sets.
             </p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
              {[
                { label: "Verified Countries", value: vCount, icon: Globe },
-               { label: "Total Rules (inc. Stubs)", value: totalRules, icon: Database },
+               { label: "Placeholder Rules", value: pCount, icon: Database },
                { label: "Pending Items", value: drafts.length, icon: Clock }
              ].map((stat) => (
                <Card key={stat.label} className="bg-[#171D3A] border-white/10 rounded-2xl">

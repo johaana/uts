@@ -1,6 +1,6 @@
 "use client";
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { Card, CardContent } from "@/components/ui/card";
@@ -20,8 +20,18 @@ import Link from 'next/link';
 import { Button } from "@/components/ui/button";
 import Image from 'next/image';
 import placeholderImages from '@/app/lib/placeholder-images.json';
+import { getSource } from '@/lib/operational/source';
+import { verifiedCountryCount } from '@/lib/operational/visibility';
 
 export default function BuiltForPage() {
+  const [vCount, setVCount] = useState(0);
+
+  useEffect(() => {
+    getSource().getCanonicalRules().then(rules => {
+      setVCount(verifiedCountryCount(rules));
+    });
+  }, []);
+
   const useCases = [
     {
       title: "Leisure Travel",
@@ -78,7 +88,7 @@ export default function BuiltForPage() {
                 One date.<br/>Different consequences.
               </h1>
               <p className="text-xl text-[#9AA1C0] leading-relaxed font-medium text-left max-w-2xl">
-                A holiday for one traveler is a closed office for another. Utsavs provides the multi-layered intelligence needed to navigate complex global calendars.
+                Utsavs provides the multi-layered intelligence needed to navigate complex global calendars. Our verification engine currently covers {vCount} jurisdictions with high-fidelity records.
               </p>
             </div>
 

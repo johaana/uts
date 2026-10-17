@@ -187,7 +187,7 @@ export function FestivalCalendar({
                         <SelectTrigger className="bg-[#0F1428] border-white/10"><MapPin className="w-4 h-4 mr-2" /><SelectValue placeholder="Country / Region" /></SelectTrigger>
                         <SelectContent className="bg-[#171D3A] border-white/10 text-white">
                              <SelectItem value="all">Everywhere</SelectItem>
-                            {geographies.map(geo => <SelectItem key={geo} value={geo || "unknown"}>{geo}</SelectItem>)}
+                            {geographies.map(geo => <SelectItem key={geo} value={geo}>{geo}</SelectItem>)}
                         </SelectContent>
                     </Select>
                     <Select onValueChange={setSelectedEventType} value={selectedEventType}>

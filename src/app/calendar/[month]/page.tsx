@@ -29,7 +29,7 @@ const monthData: { [key: string]: { img: any; tagline: string; next: string; pre
 
 export default function MonthPage() {
     const params = useParams();
-    const monthName = Array.isArray(params.month) ? params.month[0] : (params.month || "");
+    const monthName = (Array.isArray(params.month) ? params.month[0] : params.month) || "";
     const monthIndex = monthName ? new Date(Date.parse(monthName + " 1, 2025")).getMonth() : -1;
     const currentMonthData = monthName ? monthData[monthName.toLowerCase()] : null;
     

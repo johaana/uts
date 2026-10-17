@@ -4,7 +4,7 @@ The definitive guide to global cultural events and verified date intelligence.
 
 ## Production Status
 - **Security**: 100% test pass rate on all isolation and ledger rules.
-- **Data**: Verified holiday data for expanding jurisdictions; honest stubs for others.
+- **Data**: Verified 2026-2028 baseline for 8 jurisdictions; placeholder coverage for others.
 - **Insurance**: Integrated Asego Transactional Engine with fault-tolerant ledger.
 
 ## Project Structure
