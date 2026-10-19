@@ -187,7 +187,7 @@ export async function updateSupportRequestStatus(
   notes: string
 ) {
   try {
-    const uid = await requireAdmin(sessionToken);
+    await requireAdmin(sessionToken);
     if (!['resolved','rejected','in_review','action_required'].includes(newStatus)) throw new Error('VALIDATION_ERROR');
     if (notes.trim().length < 5) throw new Error('VALIDATION_ERROR: Note too short.');
 
@@ -198,7 +198,7 @@ export async function updateSupportRequestStatus(
     await requestRef.update({
       status: newStatus,
       resolutionNotes: notes,
-      resolvedBy: uid,
+      resolvedBy: (await verifySession(sessionToken)).uid,
       updatedAt: FieldValue.serverTimestamp()
     });
     return { success: true };
@@ -230,7 +230,7 @@ export async function submitPartnerApplication(payload: { name: string; email: s
 
 export async function requestAgencyOnboarding(sessionToken: string, payload: { name: string; email: string }) {
   try {
-    const uid = await requireAdmin(sessionToken);
+    await requireAdmin(sessionToken);
     const { name, email, isBot } = validateOnboarding(payload);
     if (isBot) throw new Error('VALIDATION_ERROR');
     if (await agencyWithEmailExists(email)) throw new Error('VALIDATION_ERROR: Email exists.');
@@ -241,7 +241,7 @@ export async function requestAgencyOnboarding(sessionToken: string, payload: { n
       name,
       contactEmail: email,
       status: 'pending_review',
-      requestedBy: uid,
+      requestedBy: (await verifySession(sessionToken)).uid,
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp()
     });
