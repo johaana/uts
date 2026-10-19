@@ -1,4 +1,3 @@
-
 export const allEvents = [
     // 2026 - High Precision for Prototype
     { 

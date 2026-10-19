@@ -17,7 +17,7 @@ export function GHINuance() {
 
           <div className="space-y-8">
             {[
-              { label: "Regional Nuance", desc: "Why Diwali is 29 Oct in Delhi but 28 Oct in Singapore." },
+              { label: "Regional Nuance", desc: "Why Diwali is 8 Nov in Delhi but 7 Nov in some state offices." },
               { label: "Cultural Depth", desc: "The transition from sacred ritual to public commercial closure." },
               { label: "Jurisdictional Rule", desc: "When local municipal law overrides the national schedule." }
             ].map(item => (

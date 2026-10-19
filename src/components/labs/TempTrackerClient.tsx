@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
@@ -43,6 +42,7 @@ const PERIOD_EVENTS = [
   {
     date: "2026-11-08",
     shortDate: "8 Nov",
+
     name: "Diwali (Lakshmi Puja)",
     scope: "NATIONAL",
     jurisdiction: "India",

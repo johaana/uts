@@ -28,31 +28,3 @@ export function generateWidgetKey(_agencyId: string) {
     keyHash    // HASH: Safe to store in DB
   };
 }
-
-/**
- * Verifies a widget secret against its stored hash.
- * Timing-safe to prevent side-channel attacks.
- */
-export function authenticateWidgetRequest(
-  widgetPublicId: string,
-  widgetSecret: string,
-  storedHash: string
-): boolean {
-  if (!widgetPublicId || !widgetSecret) {
-    return false;
-  }
-
-  const providedHash = crypto
-    .createHash('sha256')
-    .update(widgetSecret)
-    .digest('hex');
-
-  try {
-    return crypto.timingSafeEqual(
-      Buffer.from(providedHash),
-      Buffer.from(storedHash)
-    );
-  } catch {
-    return false;
-  }
-}

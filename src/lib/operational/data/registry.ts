@@ -18,6 +18,7 @@ export const DATA_REGISTRY = {
   BANKING_INTELLIGENCE_DATA: [
     { 
       id: "BANK_US_FED", 
+      name: "Federal Reserve",
       country: "US", 
       topic: "Federal Reserve", 
       purpose_relevance: ["business"],
@@ -27,6 +28,7 @@ export const DATA_REGISTRY = {
     },
     { 
       id: "BANK_EU_ECB", 
+      name: "ECB / TARGET",
       country: "EU", 
       topic: "ECB / TARGET", 
       purpose_relevance: ["business"],
@@ -38,6 +40,7 @@ export const DATA_REGISTRY = {
   CORPORATE_MARKET_DEPTH_ADDITIONS: [
     { 
       id: "MARKET_JP_JPX", 
+      name: "JPX",
       country: "JP", 
       topic: "JPX", 
       purpose_relevance: ["business"],
@@ -47,6 +50,7 @@ export const DATA_REGISTRY = {
     },
     { 
       id: "MARKET_DE_XETRA", 
+      name: "Xetra",
       country: "DE", 
       topic: "Xetra", 
       purpose_relevance: ["business"],
@@ -58,17 +62,20 @@ export const DATA_REGISTRY = {
   CUSTOMS_INTELLIGENCE_DATA: [
     { 
       id: "CUST_SG_CUSTOMS", 
+      name: "Customs Operations",
       country: "SG", 
       topic: "Customs Operations", 
       purpose_relevance: ["logistics"],
-      confidence: "high",
-      evidence: { source_name: "Singapore Customs", source_url: "https://www.customs.gov.sg/" },
+      confidence: "unsourced",
+      is_template_placeholder: true,
+      evidence: { source_name: null, source_url: "https://www.customs.gov.sg/" },
       summary: "Declaration services 24/7." 
     }
   ],
   STUDENT_RISK_DATA: [
     { 
       id: "RISK_US_SCREEN", 
+      name: "Screening",
       country: "US", 
       topic: "Screening", 
       purpose_relevance: ["study"],
@@ -80,11 +87,13 @@ export const DATA_REGISTRY = {
   OPERATIONAL_GLOBAL_EXPANSION: [
     { 
       id: "GLOB_MX_SAT", 
+      name: "SAT",
       country: "MX", 
       topic: "SAT", 
       purpose_relevance: ["business"],
-      confidence: "high",
-      evidence: { source_name: "SAT Mexico", source_url: "https://www.sat.gob.mx/" },
+      confidence: "unsourced",
+      is_template_placeholder: true,
+      evidence: { source_name: null, source_url: "https://www.sat.gob.mx/" },
       summary: "Tax office closures follow federal calendar." 
     }
   ],

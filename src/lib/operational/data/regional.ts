@@ -21,8 +21,9 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
       dates: { 2026: "2026-09-25", 2027: "2027-09-14", 2028: "2028-09-03" }
     },
     state: "confirmed", 
-    confidence: "high", 
-    evidence: { source_name: "Maharashtra Police Traffic Advisory", source_url: "https://trafficpolicemumbai.maharashtra.gov.in/" },
+    confidence: "unsourced", 
+    is_template_placeholder: true,
+    evidence: { source_name: null, source_url: "https://trafficpolicemumbai.maharashtra.gov.in/" },
     consequences: { 
       implication: "Massive urban movement impact in Mumbai/Pune due to immersion processions.",
       advice: {
@@ -50,8 +51,9 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
       dates: { 2026: "2026-09-04", 2027: "2027-08-25", 2028: "2028-08-14" }
     },
     state: "confirmed", 
-    confidence: "medium", 
-    evidence: { source_name: "Local Municipal Advisory", source_url: "https://mumbaipolice.gov.in/" },
+    confidence: "unsourced", 
+    is_template_placeholder: true,
+    evidence: { source_name: null, source_url: "https://mumbaipolice.gov.in/" },
     consequences: { 
       implication: "High density human pyramids in urban centers.",
       advice: {
