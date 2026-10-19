@@ -797,10 +797,10 @@ export default function ManagementPortalPage() {
                          <div className="space-y-6">
                             <h3 className="text-xl font-bold flex items-center gap-2"><UserPlus className="w-5 h-5" /> Create Access</h3>
                             <form onSubmit={handleCreateUser} className="space-y-4">
-                               <div className="space-y-1.5"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Professional Email</Label><Input value={newUserEmail} onChange={e => setNewUserEmail(e.currentTarget.value)} required className="bg-[#0F1428] border-white/10 h-11" /></div>
+                               <div className="space-y-1.5"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Professional Email</Label><Input value={newUserEmail} onChange={setNewUserEmail} required className="bg-[#0F1428] border-white/10 h-11" /></div>
                                <div className="space-y-1.5"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Role</Label><select className="w-full bg-[#0F1428] border border-white/10 rounded-xl h-11 px-3 text-sm text-white" value={newUserRole} onChange={e => setNewUserRole(e.currentTarget.value as any)}><option value="agency_staff">Agency Staff</option><option value="agency_owner">Agency Owner</option><option value="admin">Principal Admin</option></select></div>
                                {newUserRole !== 'admin' && (
-                                 <div className="space-y-1.5"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Agency ID</Label><Input value={newUserAgencyId} onChange={e => setNewUserAgencyId(e.currentTarget.value.toUpperCase())} required placeholder="AG_..." className="bg-[#0F1428] border-white/10 h-11" /></div>
+                                 <div className="space-y-1.5"><Label className="text-[10px] uppercase font-bold text-[#6E7495]">Agency ID</Label><Input value={newUserAgencyId} onChange={setNewUserAgencyId} required placeholder="AG_..." className="bg-[#0F1428] border-white/10 h-11" /></div>
                                )}
                                <Button type="submit" disabled={isCreatingUser} className="w-full h-14 bg-[#E8A33D] text-black font-bold h-12 rounded-xl mt-4 shadow-xl active:scale-95 transition-all">{isCreatingUser ? <Loader2 className="animate-spin" /> : "Authorize User"}</Button>
                             </form>
