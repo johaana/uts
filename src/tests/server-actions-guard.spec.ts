@@ -21,6 +21,8 @@ describe('server action authorisation guard', () => {
 
   test('widget actions never return a secret', () => {
     const src = readFileSync('src/app/management/actions.ts', 'utf8');
+    // We check for potential return properties or variables named secret, rawKey, or widgetSecret
+    // that are returned in an object literal.
     expect(src).not.toMatch(/widgetSecret|rawKey|\bsecret\b\s*[,}]/);
   });
 });
