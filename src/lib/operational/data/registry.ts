@@ -33,7 +33,7 @@ export const DATA_REGISTRY = {
       topic: "ECB / TARGET", 
       purpose_relevance: ["business"],
       confidence: "high",
-      evidence: { source_name: "ECB", source_url: "https://www.ecb.europa.eu/press/calendars/target2/html/index.en.html" },
+      evidence: { source_name: "European Central Bank", source_url: "https://www.ecb.europa.eu/press/calendars/target2/html/index.en.html" },
       summary: "TARGET2 follows ECB calendar." 
     }
   ],
@@ -45,7 +45,7 @@ export const DATA_REGISTRY = {
       topic: "JPX", 
       purpose_relevance: ["business"],
       confidence: "high",
-      evidence: { source_name: "JPX", source_url: "https://www.jpx.co.jp/english/corporate/about-jpx/calendar/" },
+      evidence: { source_name: "Japan Exchange Group", source_url: "https://www.jpx.co.jp/english/corporate/about-jpx/calendar/" },
       summary: "Trading hours follow JPX calendar." 
     },
     { 
@@ -80,7 +80,7 @@ export const DATA_REGISTRY = {
       topic: "Screening", 
       purpose_relevance: ["study"],
       confidence: "high",
-      evidence: { source_name: "Dept of State", source_url: "https://travel.state.gov/content/travel/en/us-visas.html" },
+      evidence: { source_name: "U.S. Department of State", source_url: "https://travel.state.gov/content/travel/en/us-visas.html" },
       summary: "F-1/M-1/J-1 applicants subject to vetting." 
     }
   ],

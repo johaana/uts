@@ -21,7 +21,7 @@ export function GHINuance() {
               { label: "Cultural Depth", desc: "The transition from sacred ritual to public commercial closure." },
               { label: "Jurisdictional Rule", desc: "When local municipal law overrides the national schedule." }
             ].map(item => (
-              <div key={item.label} className="space-y-2 border-l-2 border-[#E94368]/20 pl-6 group hover:border-[#E94368] transition-all">
+              <div key={item.label} className="space-y-2 border-l-2 border-[#E94368]/20 pl-6 group hover:border-[#E8A33D] transition-all">
                 <h4 className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#17151A]">{item.label}</h4>
                 <p className="text-sm text-[#6D6870] font-medium">{item.desc}</p>
               </div>
