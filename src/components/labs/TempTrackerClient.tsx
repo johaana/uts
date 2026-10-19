@@ -41,8 +41,8 @@ const PERIOD_EVENTS = [
     }
   },
   {
-    date: "2026-10-29",
-    shortDate: "29 Oct",
+    date: "2026-11-08",
+    shortDate: "8 Nov",
     name: "Diwali (Lakshmi Puja)",
     scope: "NATIONAL",
     jurisdiction: "India",

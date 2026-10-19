@@ -1,6 +1,6 @@
 /**
  * @fileOverview Authoritative Holidays Data (2026–2028).
- * Contains high-fidelity rules for 92 jurisdictions restored from all 17 fragments.
+ * Verified rules for a small set of jurisdictions; all other countries carry tagged template placeholders that are never served publicly.
  */
 import { HolidayRule, SourceEvidence, ConfidenceTier, UserPurpose } from '../types';
 
@@ -39,30 +39,30 @@ function dated(dates: Record<number, string>, name: string, type: any, status?: 
 export const HOLIDAY_RULES: Record<string, any[]> = {
   IN: [
     fixed(1, 26, "Republic Day", "public", "high", 
-      { source_name: "DoPT Office Memorandum F.No.12/2/2023-JCA (3 Jul 2025), “Holidays to be Observed in Central Government Offices During the Year 2026,” Annexure-I", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" }
+      { source_name: "DoPT Office Memorandum F.No.12/2/2023-JCA (3 Jul 2025), copy of DoPT OM", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" }
     ),
     fixed(8, 15, "Independence Day", "public", "high", 
-      { source_name: "DoPT Office Memorandum F.No.12/2/2023-JCA (3 Jul 2025), Annexure-I — one of India's three National Holidays, compulsory for every establishment, public or private", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" }
+      { source_name: "DoPT Office Memorandum F.No.12/2/2023-JCA (3 Jul 2025), copy of DoPT OM", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" }
     ),
     fixed(10, 2, "Gandhi Jayanti", "public", "high", 
-      { source_name: "DoPT Office Memorandum F.No.12/2/2023-JCA (3 Jul 2025), Annexure-I", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" }
+      { source_name: "DoPT Office Memorandum F.No.12/2/2023-JCA (3 Jul 2025), copy of DoPT OM", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" }
     ),
     dated({ 2026: "2026-09-04" }, "Janmashtami", "religious", "confirmed", "high", 
-      { source_name: "CAG India", source_url: "https://cag.gov.in/uploads/media/Holiday-List-2026-06982ddd8e2f3c2-57681843.pdf" }
+      { source_name: "Comptroller and Auditor General of India, 2026 List of Public Holidays (Annexure-I)", source_url: "https://cag.gov.in/uploads/media/Holiday-List-2026-06982ddd8e2f3c2-57681843.pdf" }
     ),
-    dated({ 2026: "2026-09-15" }, "Ganesh Chaturthi", "religious", "confirmed", "high", 
-      { source_name: "CAG India", source_url: "https://cag.gov.in/uploads/media/Holiday-List-2026-06982ddd8e2f3c2-57681843.pdf" }
+    dated({ 2026: "2026-09-14" }, "Ganesh Chaturthi", "religious", "confirmed", "high", 
+      { source_name: "Comptroller and Auditor General of India, 2026 List of Public Holidays (Annexure-I)", source_url: "https://cag.gov.in/uploads/media/Holiday-List-2026-06982ddd8e2f3c2-57681843.pdf" }
     ),
-    dated({ 2026: "2026-10-30" }, "Dussehra", "religious", "confirmed", "high", 
+    dated({ 2026: "2026-10-20" }, "Dussehra", "religious", "confirmed", "high", 
       { source_name: "Comptroller and Auditor General of India, 2026 List of Public Holidays (Annexure-I) — Dussehra (Vijayadashmi), 20 Oct 2026", source_url: "https://cag.gov.in/uploads/media/Holiday-List-2026-06982ddd8e2f3c2-57681843.pdf" }
     ),
-    dated({ 2026: "2026-10-31", 2027: "2027-10-29", 2028: "2028-10-17" }, "Diwali", "public", "confirmed", "high", {
-      source_name: "DoPT OM F.No.12/2/2023-JCA, Annexure-I (Delhi/New Delhi date).",
+    dated({ 2026: "2026-11-08", 2027: "2027-10-29", 2028: "2028-10-17" }, "Diwali", "public", "confirmed", "high", {
+      source_name: "DoPT OM F.No.12/2/2023-JCA, Annexure-I (Delhi/New Delhi date), copy of DoPT OM",
       source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf"
     }),
-    fixed(1, 1, "New Year's Day", "public", "high", { source_name: "DoPT", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" }),
-    fixed(5, 1, "Labour Day", "public", "high", { source_name: "DoPT", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" }),
-    fixed(12, 25, "Christmas Day", "public", "high", { source_name: "DoPT", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" })
+    fixed(1, 1, "New Year's Day", "public", "high", { source_name: "DoPT OM F.No.12/2/2023-JCA, copy of DoPT OM", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" }),
+    fixed(5, 1, "Labour Day", "public", "high", { source_name: "DoPT OM F.No.12/2/2023-JCA, copy of DoPT OM", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" }),
+    fixed(12, 25, "Christmas Day", "public", "high", { source_name: "DoPT OM F.No.12/2/2023-JCA, copy of DoPT OM", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" })
   ],
   JP: [
     fixed(1, 1, "New Year's Day", "public", "high", {source_name: "Cabinet Office, Government of Japan — 2026 National Holidays", source_url: "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html"}),
@@ -76,38 +76,45 @@ export const HOLIDAY_RULES: Record<string, any[]> = {
     fixed(11, 23, "Labor Thanksgiving Day", "public", "high", {source_name: "Cabinet Office, Japan", source_url: "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html"})
   ],
   DE: [
-    fixed(10, 3, "German Unity Day", "public", "high", { source_name: "BMI Germany", source_url: "https://www.bmi.bund.de/" }),
-    fixed(1, 1, "New Year's Day", "public", "medium", { source_name: "Government of Germany", source_url: "https://www.bmi.bund.de/" }),
-    fixed(5, 1, "Labour Day", "public", "medium", { source_name: "Government of Germany", source_url: "https://www.bmi.bund.de/" }),
-    fixed(12, 25, "Christmas Day", "public", "medium", { source_name: "Government of Germany", source_url: "https://www.bmi.bund.de/" })
+    fixed(10, 3, "German Unity Day", "public", "high", { source_name: "BMI Germany", source_url: "https://www.bmi.bund.de/SharedDocs/downloads/EN/themen/constitution/national-holidays.pdf" }),
+    fixed(1, 1, "New Year's Day", "public", "medium", { source_name: "Government of Germany", source_url: "https://www.bmi.bund.de/EN/topics/constitution/state-symbols/national-holidays/national-holidays-node.html" }),
+    fixed(5, 1, "Labour Day", "public", "medium", { source_name: "Government of Germany", source_url: "https://www.bmi.bund.de/EN/topics/constitution/state-symbols/national-holidays/national-holidays-node.html" }),
+    fixed(12, 25, "Christmas Day", "public", "medium", { source_name: "Government of Germany", source_url: "https://www.bmi.bund.de/EN/topics/constitution/state-symbols/national-holidays/national-holidays-node.html" })
   ],
   US: [
-    fixed(7, 4, "Independence Day", "public", "high", { source_name: "OPM USA", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }),
-    fixed(11, 26, "Thanksgiving Day", "public", "high", { source_name: "OPM USA", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }),
-    fixed(1, 1, "New Year's Day", "public", "medium", { source_name: "USA.gov", source_url: "https://www.usa.gov/holidays" }),
-    fixed(12, 25, "Christmas Day", "public", "medium", { source_name: "USA.gov", source_url: "https://www.usa.gov/holidays" })
+    fixed(7, 4, "Independence Day", "public", "high", { source_name: "OPM USA Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }),
+    fixed(11, 26, "Thanksgiving Day", "public", "high", { source_name: "OPM USA Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }),
+    fixed(1, 1, "New Year's Day", "public", "high", { source_name: "OPM USA Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }),
+    fixed(12, 25, "Christmas Day", "public", "high", { source_name: "OPM USA Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" })
   ],
   GB: [
-    fixed(12, 25, "Christmas Day", "public", "high", { source_name: "UK Govt", source_url: "https://www.gov.uk/bank-holidays" }),
-    fixed(12, 26, "Boxing Day", "public", "high", { source_name: "UK Govt", source_url: "https://www.gov.uk/bank-holidays" }),
-    fixed(1, 1, "New Year's Day", "public", "medium", { source_name: "UK Govt", source_url: "https://www.gov.uk/bank-holidays" })
+    fixed(12, 25, "Christmas Day", "public", "high", { source_name: "UK Govt Bank Holidays", source_url: "https://www.gov.uk/bank-holidays" }),
+    fixed(12, 26, "Boxing Day", "public", "high", { source_name: "UK Govt Bank Holidays", source_url: "https://www.gov.uk/bank-holidays" }),
+    fixed(1, 1, "New Year's Day", "public", "high", { source_name: "UK Govt Bank Holidays", source_url: "https://www.gov.uk/bank-holidays" })
   ],
   AU: [
-    dated({ 2026: "2026-04-25" }, "Anzac Day", "public", "confirmed", "high", { source_name: "Fair Work AU", source_url: "https://www.fairwork.gov.au/" }),
-    fixed(1, 1, "New Year's Day", "public", "medium", { source_name: "Fair Work AU", source_url: "https://www.fairwork.gov.au/" }),
-    fixed(1, 26, "Australia Day", "public", "medium", { source_name: "Fair Work AU", source_url: "https://www.fairwork.gov.au/" }),
-    fixed(12, 25, "Christmas Day", "public", "medium", { source_name: "Fair Work AU", source_url: "https://www.fairwork.gov.au/" })
+    dated({ 2026: "2026-04-25" }, "Anzac Day", "public", "confirmed", "high", { source_name: "Fair Work AU Public Holidays", source_url: "https://www.fairwork.gov.au/employment-conditions/public-holidays" }),
+    fixed(1, 1, "New Year's Day", "public", "high", { source_name: "Fair Work AU Public Holidays", source_url: "https://www.fairwork.gov.au/employment-conditions/public-holidays" }),
+    fixed(1, 26, "Australia Day", "public", "high", { source_name: "Fair Work AU Public Holidays", source_url: "https://www.fairwork.gov.au/employment-conditions/public-holidays" }),
+    fixed(12, 25, "Christmas Day", "public", "high", { source_name: "Fair Work AU Public Holidays", source_url: "https://www.fairwork.gov.au/employment-conditions/public-holidays" })
   ],
   CA: [
-    dated({ 2026: "2026-07-01" }, "Canada Day", "public", "confirmed", "high", { source_name: "Gov Canada", source_url: "https://www.canada.ca/" }),
-    fixed(1, 1, "New Year's Day", "public", "medium", { source_name: "Gov Canada", source_url: "https://www.canada.ca/" }),
-    fixed(12, 25, "Christmas Day", "public", "medium", { source_name: "Gov Canada", source_url: "https://www.canada.ca/" })
+    fixed(1, 1, "New Year's Day", "public", "high", { source_name: "Canada Revenue Agency Public Holidays 2026", source_url: "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html" }),
+    dated({ 2026: "2026-04-03" }, "Good Friday", "public", "confirmed", "high", { source_name: "Canada Revenue Agency Public Holidays 2026", source_url: "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html" }),
+    dated({ 2026: "2026-05-18" }, "Victoria Day", "public", "confirmed", "high", { source_name: "Canada Revenue Agency Public Holidays 2026", source_url: "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html" }),
+    fixed(7, 1, "Canada Day", "public", "high", { source_name: "Canada Revenue Agency Public Holidays 2026", source_url: "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html" }),
+    dated({ 2026: "2026-09-07" }, "Labour Day", "public", "confirmed", "high", { source_name: "Canada Revenue Agency Public Holidays 2026", source_url: "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html" }),
+    dated({ 2026: "2026-09-30" }, "National Day for Truth and Reconciliation", "public", "confirmed", "high", { source_name: "Canada Revenue Agency Public Holidays 2026", source_url: "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html" }),
+    dated({ 2026: "2026-10-12" }, "Thanksgiving Day", "public", "confirmed", "high", { source_name: "Canada Revenue Agency Public Holidays 2026", source_url: "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html" }),
+    dated({ 2026: "2026-11-11" }, "Remembrance Day", "public", "confirmed", "high", { source_name: "Canada Revenue Agency Public Holidays 2026", source_url: "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html" }),
+    fixed(12, 25, "Christmas Day", "public", "high", { source_name: "Canada Revenue Agency Public Holidays 2026", source_url: "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html" }),
+    dated({ 2026: "2026-12-28" }, "Boxing Day (observed)", "public", "confirmed", "high", { source_name: "Canada Revenue Agency Public Holidays 2026", source_url: "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html" })
   ],
   SG: [
-    fixed(8, 9, "National Day", "public", "high", { source_name: "MOM Singapore", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
-    fixed(1, 1, "New Year's Day", "public", "high", { source_name: "MOM Singapore", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
-    fixed(5, 1, "Labour Day", "public", "high", { source_name: "MOM Singapore", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
-    fixed(12, 25, "Christmas Day", "public", "high", { source_name: "MOM Singapore", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" })
+    fixed(8, 9, "National Day", "public", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
+    fixed(1, 1, "New Year's Day", "public", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
+    fixed(5, 1, "Labour Day", "public", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
+    fixed(12, 25, "Christmas Day", "public", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" })
   ]
 };
 

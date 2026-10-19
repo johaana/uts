@@ -1,3 +1,4 @@
+
 import { getCanonicalRules } from '@/lib/operational/normalize';
 import { isServable, coverageFor } from '@/lib/operational/visibility';
 
@@ -63,9 +64,57 @@ describe('India Date Invariants (Audit Point 2)', () => {
       const nDate = new Date(naraka[y] + 'T00:00:00');
       const diffDays = (dDate.getTime() - nDate.getTime()) / (1000 * 3600 * 24);
       
-      // We report the result as-is. 
-      // Audit point 2 indicates 2026 might be wrong (11 day gap).
       expect([0, 1]).toContain(diffDays);
     });
+  });
+});
+
+describe('Provenance (production gate)', () => {
+  const sourced = all.filter((r: any) => !r.is_template_placeholder && ['high', 'medium'].includes(r.confidence));
+
+  test('high/medium records have a named source and a specific https URL (no site roots)', () => {
+    const bad = sourced.filter((r: any) => {
+      const name = String(r.evidence?.source_name ?? '').trim();
+      const url = String(r.evidence?.source_url ?? '').trim();
+      let ok = name.length > 3 && !/authoritative reference|cia/i.test(name);
+      try {
+        const u = new URL(url);
+        ok = ok && u.protocol === 'https:' && u.pathname.replace(/\/+$/, '').length > 1;
+      } catch { ok = false; }
+      return !ok;
+    }).map((r: any) => `${r.jurisdiction?.country_code} ${r.name}`);
+    expect(bad).toEqual([]);
+  });
+});
+
+describe('Golden dates (independently verified)', () => {
+  const GOLDEN: Array<[string, string, string]> = [
+    // [country, rule name, 2026 date]
+    ['IN', 'Diwali', '2026-11-08'],
+    ['IN', 'Dussehra', '2026-10-20'],
+    ['IN', 'Republic Day', '2026-01-26'],
+    ['IN', 'Independence Day', '2026-08-15'],
+    ['IN', 'Gandhi Jayanti', '2026-10-02'],
+  ];
+  test.each(GOLDEN)('%s %s is %s in 2026', (cc, name, date) => {
+    const rule: any = all.find((r: any) => r.jurisdiction?.country_code === cc && r.name === name);
+    expect(rule).toBeDefined();
+    const d = rule.rule_definition?.dates?.[2026] ?? rule.rule_definition?.dates?.['2026'] ?? rule.date;
+    // fixed-date rules have no dates map: compute from month/day
+    const resolved = d ?? (rule.rule_definition?.month && rule.rule_definition?.day
+      ? `2026-${String(rule.rule_definition.month).padStart(2, '0')}-${String(rule.rule_definition.day).padStart(2, '0')}`
+      : undefined);
+    expect(resolved).toBe(date);
+  });
+});
+
+describe('No wrong Diwali dates anywhere in the source tree', () => {
+  test('no file pairs Diwali with 29 Oct / 31 Oct 2026', () => {
+    const { execSync } = require('child_process');
+    const out = execSync(
+      `grep -rniE "Diwali.*(29 Oct 2026|Oct 29, 2026|2026-10-29|2026-10-31)|(29 Oct 2026|Oct 29, 2026|2026-10-29|2026-10-31).*Diwali" src --include=*.ts --include=*.tsx || true`,
+      { encoding: 'utf8' }
+    ).split('\n').filter((l: string) => l && !l.includes('data-integrity.spec.ts'));
+    expect(out).toEqual([]);
   });
 });

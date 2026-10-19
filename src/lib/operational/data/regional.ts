@@ -76,11 +76,11 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
       type: "regional",
       status: "confirmed",
       purpose_relevance: ["travel", "business"],
-      dates: { 2026: "2026-10-28", 2027: "2027-10-28", 2028: "2028-10-16" }
+      dates: { 2026: "2026-11-07", 2027: "2027-10-28", 2028: "2028-10-16" }
     },
     state: "confirmed", 
     confidence: "high", 
-    evidence: { source_name: "DoPT Para 3.2 Provision", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" },
+    evidence: { source_name: "Comptroller and Auditor General of India, 2026 List of Restricted Holidays (Annexure-II)", source_url: "https://cag.gov.in/uploads/media/Holiday-List-2026-069521fe6f358d0-89936988.pdf" },
     consequences: { 
       implication: "Regional Diwali observation precedes the national date in Southern/Western offices.",
       advice: {

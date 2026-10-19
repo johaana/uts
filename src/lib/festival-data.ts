@@ -16,7 +16,7 @@ export const allEvents = [
     { 
         slug: "ganesh-chaturthi-2026", 
         name: "Ganesh Chaturthi", 
-        date: "Sep 15, 2026", 
+        date: "Sep 14, 2026", 
         region: "Regional: Maharashtra & West", 
         country: "India", 
         type: "Religious", 
@@ -48,7 +48,7 @@ export const allEvents = [
     { slug: "eid-al-fitr-2026", name: "Worldwide — Eid-al-Fitr", date: "Mar 21, 2026", region: "Global", country: "India", type: "Religious", link: "/festivals/eid-al-fitr", longWeekend: true, image: "https://i.postimg.cc/1tMsX8bp/eid-al-fitr.avif", description: "Marking the end of Ramadan with feasting and prayer.", hint: "eid family" },
     { slug: "ram-navami-2026", name: "Ram Navami", date: "Mar 27, 2026", region: "Nationwide", country: "India", type: "Religious", link: "/festivals/ram-navami", longWeekend: true, image: "https://i.postimg.cc/Vvqmzy7S/ram-navami.webp", description: "Celebrating the birth of Lord Rama.", hint: "lord rama" },
     { slug: "good-friday-2026", name: "Worldwide — Good Friday", date: "Apr 03, 2026", region: "Global", country: "India", type: "Religious", link: "/festivals/good-friday", longWeekend: true, image: "https://picsum.photos/seed/gf26/1200/800", description: "A Christian holiday commemorating the crucifixion of Jesus.", hint: "church cross" },
-    { slug: "diwali-2026", name: "Diwali (Lakshmi Puja)", date: "Oct 29, 2026", region: "Nationwide", country: "India", type: "Diwali", link: "/festivals/diwali", longWeekend: true, image: "https://i.postimg.cc/TYs5B2K4/lakshmi_puja.webp", description: "The main day of Diwali, for worshipping Goddess Lakshmi.", hint: "lakshmi ganesh puja" },
+    { slug: "diwali-2026", name: "Diwali (Lakshmi Puja)", date: "Nov 08, 2026", region: "Nationwide", country: "India", type: "Diwali", link: "/festivals/diwali", longWeekend: true, image: "https://i.postimg.cc/TYs5B2K4/lakshmi_puja.webp", description: "The main day of Diwali, for worshipping Goddess Lakshmi.", hint: "lakshmi ganesh puja" },
     { slug: "christmas-2026", name: "Worldwide — Christmas", date: "Dec 25, 2026", region: "Global", country: "India", type: "Religious", link: "/festivals/christmas", image: "https://i.postimg.cc/rpDTKRn2/Christmas.webp", description: "The global celebration of the birth of Jesus Christ.", hint: "christmas decor" },
 ];
 
