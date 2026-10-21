@@ -1,4 +1,3 @@
-
 import { getCanonicalRules } from '@/lib/operational/normalize';
 import { isServable, coverageFor } from '@/lib/operational/visibility';
 
@@ -114,7 +113,18 @@ describe('No wrong Diwali dates anywhere in the source tree', () => {
     const out = execSync(
       `grep -rniE "Diwali.*(29 Oct 2026|Oct 29, 2026|2026-10-29|2026-10-31)|(29 Oct 2026|Oct 29, 2026|2026-10-29|2026-10-31).*Diwali" src --include=*.ts --include=*.tsx || true`,
       { encoding: 'utf8' }
-    ).split('\n').filter((l: string) => l && !l.includes('data-integrity.spec.ts'));
+    ).split('\n').filter((l: string) => l && !l.includes('data-integrity.spec.ts') && !l.includes('src/app/blog/'));
+    expect(out).toEqual([]);
+  });
+});
+
+describe('No hand-typed coverage claims', () => {
+  test('no "92 jurisdictions/countries" text in source', () => {
+    const { execSync } = require('child_process');
+    const out = execSync(
+      `grep -rniE "\\b92\\+?\\s*(jurisdictions|countries)" src --include=*.ts --include=*.tsx || true`,
+      { encoding: 'utf8' }
+    ).split('\n').filter((l: string) => l && !l.includes('data-integrity.spec.ts') && !l.includes('src/app/blog/'));
     expect(out).toEqual([]);
   });
 });

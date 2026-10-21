@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
@@ -12,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import type { Metadata } from 'next';
+import { VERIFIED_COUNTRY_COUNT } from '@/lib/coverage';
 
 export const metadata: Metadata = {
   robots: 'noindex, nofollow'
@@ -75,7 +75,7 @@ export default function SocialCardLabPage() {
             <div className="flex items-center gap-12 pt-8 border-t border-white/10">
                <div className="flex flex-col gap-1">
                   <span className="text-[10px] font-mono font-bold text-[#6E7495] uppercase">Coverage</span>
-                  <span className="text-2xl font-bold text-white">92+ Jurisdictions</span>
+                  <span className="text-2xl font-bold text-white">{VERIFIED_COUNTRY_COUNT} verified countries</span>
                </div>
                <div className="flex flex-col gap-1">
                   <span className="text-[10px] font-mono font-bold text-[#6E7495] uppercase">Confidence</span>

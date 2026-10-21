@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Check, MessageSquare } from "lucide-react";
 import Link from 'next/link';
+import { VERIFIED_COUNTRY_COUNT } from '@/lib/coverage';
 
 export default function PricingPage() {
   const openChat = () => {
@@ -21,7 +22,7 @@ export default function PricingPage() {
       price: "Free",
       desc: "For individual travelers and students exploring global dates.",
       features: [
-        "Search 92+ Jurisdictions",
+        `Search ${VERIFIED_COUNTRY_COUNT} verified countries`,
         "Trip Impact Checker",
         "Cultural Deep Dives",
         "Sacred Recipe Access"

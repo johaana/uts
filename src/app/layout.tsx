@@ -6,6 +6,7 @@ import { ThemeProvider } from '@/components/ThemeProvider';
 import { FirebaseClientProvider } from '@/firebase';
 import Script from 'next/script';
 import { CrispProvider } from '@/components/CrispProvider';
+import { VERIFIED_COUNTRY_COUNT } from '@/lib/coverage';
 
 const fraunces = Fraunces({
   subsets: ['latin'],
@@ -28,7 +29,7 @@ const plexMono = IBM_Plex_Mono({
 });
 
 const siteTitle = "Going Abroad in 2026? Check Holidays First — Utsavs";
-const siteDescription = "Free lookup of festivals, public holidays, closures, and working days across 92+ countries. Plan your travel, study, or business dates with confidence.";
+const siteDescription = `Verified festival and public-holiday dates for ${VERIFIED_COUNTRY_COUNT} countries today, each linked to its source. More countries are added as they are verified.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.utsavs.com'),

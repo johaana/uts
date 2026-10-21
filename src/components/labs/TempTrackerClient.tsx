@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { format, isWithinInterval, startOfDay, parseISO, startOfToday } from 'date-fns';
 import { AnimatePresence, motion } from 'framer-motion';
+import { VERIFIED_COUNTRY_COUNT } from '@/lib/coverage';
 
 const GLOBAL_INTEL = [
   {
@@ -63,7 +64,7 @@ export function TempTrackerClient() {
   useEffect(() => setIsClient(true), []);
 
   const localSignalsFeed = useMemo(() => {
-    return [{ text: "Standard global working day · 92 jurisdictions verified.", isLive: true }];
+    return [{ text: `Standard global working day · ${VERIFIED_COUNTRY_COUNT} countries verified.`, isLive: true }];
   }, []);
 
   return (

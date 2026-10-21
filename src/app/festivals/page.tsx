@@ -9,6 +9,7 @@ import { Footer } from '@/components/footer';
 import { cn } from '@/lib/utils';
 import { Input } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
+import { VERIFIED_COUNTRY_COUNT } from '@/lib/coverage';
 
 const hubCategories = [
     {
@@ -24,7 +25,7 @@ const hubCategories = [
     {
         title: "World Festivals",
         label: "GLOBAL PLANNING",
-        desc: "Monitor major cultural impacts and spectacular traditions across 92 jurisdictions.",
+        desc: `Monitor major cultural impacts and spectacular traditions across ${VERIFIED_COUNTRY_COUNT} verified countries.`,
         icon: Globe,
         link: "/international-festivals",
         color: "text-[#4FD1C5]",
@@ -124,7 +125,7 @@ export default function FestivalsHubPage() {
                                             <h2 className="font-headline text-3xl md:text-5xl font-bold tracking-tight text-white leading-tight">
                                                 {cat.title}
                                             </h2>
-                                            <p className="text-base text-[#9AA1C0] leading-relaxed font-medium max-w-sm">
+                                            <p className="text-base text-[#9AA1C0] leading-relaxed font-medium max-sm">
                                                 {cat.desc}
                                             </p>
                                         </div>
