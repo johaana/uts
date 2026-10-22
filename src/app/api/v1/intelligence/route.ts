@@ -4,12 +4,12 @@ import { UserPurpose } from '@/lib/operational/types';
 import { COUNTRY_LABELS } from '@/lib/calendar-intelligence';
 import { getSource } from '@/lib/operational/source';
 import { coverageFor } from '@/lib/operational/visibility';
+import { authenticatePartnerRequest } from '@/lib/server/api-auth';
 
 const SUPPORTED_PURPOSES: UserPurpose[] = ["travel", "business", "study", "workforce", "logistics"];
 
 /**
  * Validates that a string is a valid ISO-8601 date (YYYY-MM-DD)
- * and represents a real calendar date.
  */
 function isValidISODate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
@@ -28,73 +28,48 @@ function isValidISODate(value: string): boolean {
  * @fileOverview Utsavs Intelligence API v1
  * 
  * Endpoint: GET /api/v1/intelligence
- * Authentication: X-API-KEY header
+ * Authentication: X-API-KEY and X-API-SECRET headers
  */
 export async function GET(req: NextRequest) {
-  // 1. Authentication
-  const configuredApiKey = process.env.UTSAVS_API_KEY;
-  const suppliedApiKey = req.headers.get("x-api-key");
+  // 1. Authentication & Quota Management
+  const apiKey = req.headers.get("x-api-key");
+  const apiSecret = req.headers.get("x-api-secret");
 
-  if (!configuredApiKey) {
+  const auth = await authenticatePartnerRequest(apiKey, apiSecret);
+
+  if (!auth.ok) {
     return NextResponse.json(
       {
         status: "error",
         error: {
-          code: "API_NOT_CONFIGURED",
-          message: "API authentication is not configured."
+          code: auth.status === 429 ? "QUOTA_EXCEEDED" : "UNAUTHORIZED",
+          message: auth.error
         }
       },
-      { status: 500 }
-    );
-  }
-
-  if (!suppliedApiKey || suppliedApiKey !== configuredApiKey) {
-    return NextResponse.json(
-      {
-        status: "error",
-        error: {
-          code: "UNAUTHORIZED",
-          message: "A valid X-API-KEY header is required."
-        }
-      },
-      { status: 401 }
+      { status: auth.status }
     );
   }
 
   const { searchParams } = new URL(req.url);
-  
   const rawJurisdiction = searchParams.get('jurisdiction');
   const date = searchParams.get('date');
   const rawPurpose = searchParams.get('purpose') || 'travel';
 
   // 2. Presence Validation
-  if (!rawJurisdiction) {
+  if (!rawJurisdiction || !date) {
     return NextResponse.json(
       { 
         status: "error",
         error: {
-          code: "MISSING_JURISDICTION", 
-          message: "Parameter 'jurisdiction' is required." 
+          code: "MISSING_PARAMETERS", 
+          message: "Parameters 'jurisdiction' and 'date' are required." 
         }
       }, 
       { status: 400 }
     );
   }
 
-  if (!date) {
-    return NextResponse.json(
-      { 
-        status: "error",
-        error: {
-          code: "MISSING_DATE", 
-          message: "Parameter 'date' is required." 
-        }
-      }, 
-      { status: 400 }
-    );
-  }
-
-  // 3. Semantic Validation - Jurisdiction
+  // 3. Semantic Validation
   const jurisdiction = rawJurisdiction.trim().toUpperCase();
   if (!COUNTRY_LABELS[jurisdiction]) {
     return NextResponse.json(
@@ -102,111 +77,70 @@ export async function GET(req: NextRequest) {
         status: "error",
         error: {
           code: "INVALID_JURISDICTION", 
-          message: "Unsupported jurisdiction. Use ISO 3166-1 alpha-2 country code." 
+          message: "Unsupported jurisdiction code." 
         }
       }, 
       { status: 400 }
     );
   }
 
-  // 4. Semantic Validation - Date
   if (!isValidISODate(date)) {
     return NextResponse.json(
       { 
         status: "error",
         error: {
           code: "INVALID_DATE", 
-          message: "Date must be a valid ISO calendar date in YYYY-MM-DD format." 
+          message: "Date must be YYYY-MM-DD." 
         }
       }, 
       { status: 400 }
     );
   }
 
-  // 5. Semantic Validation - Purpose
   if (!SUPPORTED_PURPOSES.includes(rawPurpose as UserPurpose)) {
     return NextResponse.json(
       { 
         status: "error",
         error: {
           code: "INVALID_PURPOSE", 
-          message: `Unsupported purpose. Allowed values: ${SUPPORTED_PURPOSES.join(", ")}.` 
+          message: `Supported purposes: ${SUPPORTED_PURPOSES.join(", ")}.` 
         }
       }, 
       { status: 400 }
     );
   }
-  const purpose = rawPurpose as UserPurpose;
 
   try {
-    // 6. Query the Temporal Engine (Single Source of Truth)
+    // 4. Query the Temporal Engine
     const rawResult = await getOperationalImpact({
       destination: jurisdiction,
       startDate: date,
       endDate: date,
-      purpose: purpose
+      purpose: rawPurpose as UserPurpose
     });
 
-    // 7. Calculate Coverage for Honesty Metadata
     const engine = getSource();
     const allRules = await engine.getCanonicalRules({ includeTemplates: true });
     const coverage = coverageFor(allRules, jurisdiction);
 
-    // 8. Enriched Mapping (Public API Layer)
-    const enrichedRecords = rawResult.records.map(record => ({
-      id: record.id,
-      name: record.name,
-      category: record.category,
-      jurisdiction: record.jurisdiction,
-      temporal_kind: record.temporal_kind,
-      state: record.state,
-      confidence_score: record.confidence,
-      guide_url: record.link ? `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.utsavs.com'}${record.link}` : null,
-      evidence: {
-        source_name: record.evidence.source_name,
-        last_checked: record.evidence.last_checked
-      },
-      consequences: {
-        implication: record.consequences.implication,
-        severity: record.consequences.severity,
-        affected_operations: record.consequences.affected_operations
-      }
-    }));
-
-    // 9. Success Response with Cache Headers
+    // 5. Success Response
     const response = NextResponse.json({
       status: "success",
-      query: {
-        jurisdiction,
-        date,
-        purpose
-      },
-      records: enrichedRecords,
+      query: { jurisdiction, date, purpose: rawPurpose },
+      records: rawResult.records,
       metadata: {
         ...rawResult.metadata,
         coverage
       }
     }, { status: 200 });
 
-    // private cache ensures data is not shared across different API key owners at the edge
-    response.headers.set(
-      "Cache-Control",
-      "private, max-age=300, stale-while-revalidate=600"
-    );
+    // Private cache ensures no cross-partner data leakage at the edge
+    response.headers.set("Cache-Control", "private, max-age=300");
 
     return response;
 
   } catch (error) {
-    console.error('API Route Error:', error);
-    return NextResponse.json(
-      { 
-        status: "error",
-        error: {
-          code: "INTERNAL_ERROR", 
-          message: "An unexpected error occurred while processing the intelligence request." 
-        }
-      }, 
-      { status: 500 }
-    );
+    console.error('API_ROUTE_ERROR:', error);
+    return NextResponse.json({ status: "error", error: { code: "INTERNAL_ERROR", message: "Unexpected failure." } }, { status: 500 });
   }
 }
