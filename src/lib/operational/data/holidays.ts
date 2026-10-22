@@ -7,12 +7,30 @@ import { HolidayRule, SourceEvidence, ConfidenceTier, UserPurpose, ObservedStrat
 const ALL_PURPOSES: UserPurpose[] = ["travel", "business", "study", "workforce", "logistics"];
 
 // Backward-compatible helpers for legacy data chunks
-function fixed(month: number, day: number, name: string, type: any, confidence?: any, evidence?: any, strategy?: ObservedStrategy): any {
+function fixed(month: number, day: number, name: string, type: any, confidence?: any, evidence?: any, strategy?: ObservedStrategy, aliases?: string[]): any {
   return { 
     kind: "fixed", 
     month, 
     day, 
     name, 
+    aliases: aliases || [],
+    type: type || "public", 
+    purpose_relevance: ALL_PURPOSES, 
+    status: "confirmed", 
+    confidence: typeof confidence === 'string' ? confidence : "unsourced", 
+    evidence: (typeof confidence === 'object' ? confidence : evidence) || null, 
+    observed_strategy: strategy || "none"
+  };
+}
+
+function nthWeekday(month: number, dow: number, n: number, name: string, type: any, confidence?: any, evidence?: any, strategy?: ObservedStrategy, aliases?: string[]): any {
+  return { 
+    kind: "nth", 
+    month, 
+    dow, 
+    n, 
+    name, 
+    aliases: aliases || [],
     type: type || "public", 
     purpose_relevance: ALL_PURPOSES, 
     status: "confirmed", 
@@ -87,10 +105,17 @@ export const HOLIDAY_RULES: Record<string, any[]> = {
     fixed(12, 25, "Christmas Day", "public", "medium", { source_name: "Government of Germany", source_url: "https://www.bmi.bund.de/EN/topics/constitution/state-symbols/national-holidays/national-holidays-node.html" })
   ],
   US: [
-    fixed(7, 4, "Independence Day", "public", "high", { source_name: "OPM USA Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }, "us_federal"),
-    fixed(11, 26, "Thanksgiving Day", "public", "high", { source_name: "OPM USA Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }),
-    fixed(1, 1, "New Year's Day", "public", "high", { source_name: "OPM USA Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }, "us_federal"),
-    fixed(12, 25, "Christmas Day", "public", "high", { source_name: "OPM USA Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }, "us_federal")
+    fixed(1, 1, "New Year's Day", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }, "us_federal"),
+    nthWeekday(1, 1, 3, "Birthday of Martin Luther King, Jr.", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }),
+    nthWeekday(2, 1, 3, "Washington's Birthday", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }),
+    nthWeekday(5, 1, -1, "Memorial Day", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }),
+    fixed(6, 19, "Juneteenth National Independence Day", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }, "us_federal"),
+    fixed(7, 4, "Independence Day", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }, "us_federal"),
+    nthWeekday(9, 1, 1, "Labor Day", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }),
+    nthWeekday(10, 1, 2, "Columbus Day", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }),
+    fixed(11, 11, "Veterans Day", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }, "us_federal"),
+    nthWeekday(11, 4, 4, "Thanksgiving Day", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }),
+    fixed(12, 25, "Christmas Day", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }, "us_federal")
   ],
   GB: [
     fixed(12, 25, "Christmas Day", "public", "high", { source_name: "UK Govt Bank Holidays", source_url: "https://www.gov.uk/bank-holidays" }),
@@ -116,14 +141,17 @@ export const HOLIDAY_RULES: Record<string, any[]> = {
     dated({ 2026: "2026-12-28" }, "Boxing Day (observed)", "public", "confirmed", "high", { source_name: "Canada Revenue Agency Public Holidays 2026", source_url: "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html" })
   ],
   SG: [
-    fixed(8, 9, "National Day", "public", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }, "if_sunday_then_monday"),
     fixed(1, 1, "New Year's Day", "public", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
+    dated({ 2026: "2026-02-17" }, "Chinese New Year", "public", "confirmed", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }, "none", ["Lunar New Year"]),
+    dated({ 2026: "2026-02-18" }, "Chinese New Year (Second Day)", "public", "confirmed", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
+    dated({ 2026: "2026-03-20" }, "Hari Raya Puasa", "public", "estimated", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
+    dated({ 2026: "2026-04-03" }, "Good Friday", "public", "confirmed", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
     fixed(5, 1, "Labour Day", "public", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
-    fixed(12, 25, "Christmas Day", "public", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
-    dated({ 2026: "2026-05-31" }, "Vesak Day", "public", "confirmed", "high", {
-       source_name: "Singapore Ministry of Manpower, Public Holidays 2026",
-       source_url: "https://www.mom.gov.sg/newsroom/press-releases/2025/0616-public-holidays-for-2026"
-    }, "if_sunday_then_monday")
+    dated({ 2026: "2026-05-27" }, "Hari Raya Haji", "public", "estimated", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
+    dated({ 2026: "2026-05-31" }, "Vesak Day", "public", "confirmed", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }, "if_sunday_then_monday"),
+    fixed(8, 9, "National Day", "public", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }, "if_sunday_then_monday"),
+    dated({ 2026: "2026-11-08" }, "Deepavali", "public", "confirmed", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }, "if_sunday_then_monday"),
+    fixed(12, 25, "Christmas Day", "public", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" })
   ]
 };
 

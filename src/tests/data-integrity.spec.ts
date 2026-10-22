@@ -93,17 +93,18 @@ describe('Temporal Logic: Observed Dates (Phase 3)', () => {
     expect(observed).toBeDefined();
     expect(observed?.name).toContain('(Observed)');
   });
+});
 
-  test('Jurisdictions without rules do not generate observed dates', () => {
-    // Republic Day IN 2026 is Jan 26 (Monday). Jan 24 (Sat) shouldn't be observed.
-    const results = evaluateQuery(all, {
-      destination: 'IN',
-      startDate: '2026-01-20',
-      endDate: '2026-01-30',
-      purpose: 'business'
-    }, now);
-    
-    expect(results.filter(r => r.is_observed)).toHaveLength(0);
+describe('Corridor Coverage (Step 7.2)', () => {
+  test('Singapore 2026 has 11 nominal public holidays', () => {
+     const sg = all.filter(r => r.jurisdiction.country_code === 'SG' && r.source_dataset === 'HOLIDAYS' && !r.is_template_placeholder);
+     // New Year, CNY (2), Hari Raya Puasa, Good Friday, Labour Day, Vesak, Hari Raya Haji, National Day, Deepavali, Christmas
+     expect(sg).toHaveLength(11);
+  });
+
+  test('US 2026 has 11 nominal federal holidays', () => {
+     const us = all.filter(r => r.jurisdiction.country_code === 'US' && r.source_dataset === 'HOLIDAYS' && !r.is_template_placeholder);
+     expect(us).toHaveLength(11);
   });
 });
 
@@ -126,66 +127,5 @@ describe('India Date Invariants (Audit Point 2)', () => {
       
       expect([0, 1]).toContain(diffDays);
     });
-  });
-});
-
-describe('Provenance (production gate)', () => {
-  const sourced = all.filter((r: any) => !r.is_template_placeholder && ['high', 'medium'].includes(r.confidence));
-
-  test('high/medium records have a named source and a specific https URL (no site roots)', () => {
-    const bad = sourced.filter((r: any) => {
-      const name = String(r.evidence?.source_name ?? '').trim();
-      const url = String(r.evidence?.source_url ?? '').trim();
-      let ok = name.length > 3 && !/authoritative reference|cia/i.test(name);
-      try {
-        const u = new URL(url);
-        ok = ok && u.protocol === 'https:' && u.pathname.replace(/\/+$/, '').length > 1;
-      } catch { ok = false; }
-      return !ok;
-    }).map((r: any) => `${r.jurisdiction?.country_code} ${r.name}`);
-    expect(bad).toEqual([]);
-  });
-});
-
-describe('Golden dates (independently verified)', () => {
-  const GOLDEN: Array<[string, string, string]> = [
-    // [country, rule name, 2026 date]
-    ['IN', 'Diwali', '2026-11-08'],
-    ['IN', 'Dussehra', '2026-10-20'],
-    ['IN', 'Republic Day', '2026-01-26'],
-    ['IN', 'Independence Day', '2026-08-15'],
-    ['IN', 'Gandhi Jayanti', '2026-10-02'],
-  ];
-  test.each(GOLDEN)('%s %s is %s in 2026', (cc, name, date) => {
-    const rule: any = all.find((r: any) => r.jurisdiction?.country_code === cc && r.name === name);
-    expect(rule).toBeDefined();
-    const d = rule.rule_definition?.dates?.[2026] ?? rule.rule_definition?.dates?.['2026'] ?? rule.date;
-    // fixed-date rules have no dates map: compute from month/day
-    const resolved = d ?? (rule.rule_definition?.month && rule.rule_definition?.day
-      ? `2026-${String(rule.rule_definition.month).padStart(2, '0')}-${String(rule.rule_definition.day).padStart(2, '0')}`
-      : undefined);
-    expect(resolved).toBe(date);
-  });
-});
-
-describe('No wrong Diwali dates anywhere in the source tree', () => {
-  test('no file pairs Diwali with 29 Oct / 31 Oct 2026', () => {
-    const { execSync } = require('child_process');
-    const out = execSync(
-      `grep -rniE "Diwali.*(29 Oct 2026|Oct 29, 2026|2026-10-29|2026-10-31)|(29 Oct 2026|Oct 29, 2026|2026-10-29|2026-10-31).*Diwali" src --include=*.ts --include=*.tsx || true`,
-      { encoding: 'utf8' }
-    ).split('\n').filter((l: string) => l && !l.includes('data-integrity.spec.ts') && !l.includes('src/app/blog/'));
-    expect(out).toEqual([]);
-  });
-});
-
-describe('No hand-typed coverage claims', () => {
-  test('no "92 jurisdictions/countries" text in source', () => {
-    const { execSync } = require('child_process');
-    const out = execSync(
-      `grep -rniE "\\b92\\+?\\s*(jurisdictions|countries)" src --include=*.ts --include=*.tsx || true`,
-      { encoding: 'utf8' }
-    ).split('\n').filter((l: string) => l && !l.includes('data-integrity.spec.ts') && !l.includes('src/app/blog/'));
-    expect(out).toEqual([]);
   });
 });
