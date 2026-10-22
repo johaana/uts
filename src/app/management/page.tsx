@@ -118,11 +118,11 @@ export default function ManagementPortalPage() {
   const [serviceMessage, setServiceMessage] = useState("");
   const [isResolving, setIsResolving] = useState<string | null>(null);
 
-  // Institutional Desk
+  // Institutional Desk (Enquiry-only)
   const [isInquiryModalOpen, setIsInquiryModalOpen] = useState(false);
   const [inquiryTitle, setInquiryTitle] = useState("");
   const [inquiryType, setInquiryType] = useState<'student_cohort' | 'corporate_mice' | 'sports_tour' | 'major_event'>('student_cohort');
-  const [manifestText, setManifestText] = useState("");
+  const [inquiryRowCount, setInquiryRowCount] = useState(1);
   const [isSubmittingInquiry, setIsSubmittingInquiry] = useState(false);
 
   // Network & Admin
@@ -334,15 +334,17 @@ export default function ManagementPortalPage() {
     e.preventDefault();
     setIsSubmittingInquiry(true);
     const token = await user!.getIdToken();
-    // Count rows before sending metadata only
-    const rows = manifestText.split('\n').filter(r => r.trim().length > 0);
-    const count = Math.max(0, rows.length - 1);
 
-    const res = await createInstitutionalInquiry(token, { title: inquiryTitle, type: inquiryType, rowCount: count });
+    const res = await createInstitutionalInquiry(token, { 
+      title: inquiryTitle, 
+      type: inquiryType, 
+      rowCount: inquiryRowCount 
+    });
+
     if (res.success) {
-      toast({ title: "Inquiry Created", description: "Metadata processed. Traveller data was not stored." });
+      toast({ title: "Inquiry Created", description: "Metadata processed. Traveller data is not collected at this stage." });
       setInquiryTitle("");
-      setManifestText("");
+      setInquiryRowCount(1);
       setIsInquiryModalOpen(false);
     } else {
       toast({ title: "Error", description: res.error, variant: "destructive" });
@@ -427,7 +429,7 @@ export default function ManagementPortalPage() {
       {/* ONE-TIME SECRET MODAL */}
       {revealedSecret && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-6 bg-black/90 backdrop-blur-md animate-in fade-in duration-300">
-           <Card className="w-full max-w-lg bg-[#1E2650] border-gold border-2 shadow-2xl rounded-[32px] overflow-hidden text-left relative">
+           <Card className="w-full max-lg bg-[#1E2650] border-gold border-2 shadow-2xl rounded-[32px] overflow-hidden text-left relative">
               <div className="p-10 space-y-8">
                  <div className="space-y-4">
                     <div className="w-16 h-16 bg-gold/10 rounded-2xl flex items-center justify-center text-gold border border-gold/20">
@@ -444,7 +446,7 @@ export default function ManagementPortalPage() {
                     <p className="text-[9px] font-bold text-[#6E7495] uppercase tracking-widest mb-3">Widget Secret (Private)</p>
                     <code className="text-lg font-mono text-white break-all block pr-12">{revealedSecret}</code>
                     <button 
-                      onClick={() => { navigator.clipboard.writeText(revealedSecret); toast({ title: "Copied to clipboard" }); }}
+                      onClick={() => { navigator.clipboard.writeText(revealedSecret!); toast({ title: "Copied to clipboard" }); }}
                       className="absolute right-6 top-1/2 -translate-y-1/2 p-2 hover:bg-white/5 rounded-lg text-gold transition-all"
                     >
                       <Copy className="w-5 h-5" />
@@ -462,7 +464,7 @@ export default function ManagementPortalPage() {
       {/* INSTITUTIONAL INQUIRY MODAL */}
       {isInquiryModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-black/80 backdrop-blur-sm animate-in fade-in duration-300">
-           <Card className="w-full max-w-2xl bg-[#171D3A] border-white/10 shadow-3xl rounded-[32px] overflow-hidden text-left relative">
+           <Card className="w-full max-w-lg bg-[#171D3A] border-white/10 shadow-3xl rounded-[32px] overflow-hidden text-left relative">
               <button onClick={() => setIsInquiryModalOpen(false)} className="absolute top-6 right-6 p-2 text-[#6E7495] hover:text-white transition-colors"><X className="w-5 h-5" /></button>
               <form onSubmit={handleCreateInquiry} className="p-10 space-y-8">
                  <div className="space-y-4">
@@ -470,38 +472,37 @@ export default function ManagementPortalPage() {
                        <Building2 className="w-7 h-7" />
                     </div>
                     <h3 className="text-3xl font-serif font-bold text-white">Institutional Desk Inquiry</h3>
-                    <p className="text-sm text-[#9AA1C0] leading-relaxed">Submit a bulk manifest for internal review. <b>Privacy Standard:</b> PII data from manifests is never saved to our database.</p>
+                    <p className="text-sm text-[#9AA1C0] leading-relaxed">Submit an enquiry for bulk group assessments. <b>Privacy Boundary:</b> No passenger PII is collected at this stage.</p>
                  </div>
 
-                 <div className="grid md:grid-cols-2 gap-6">
+                 <div className="space-y-6">
                     <div className="space-y-2">
                        <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Inquiry Title</Label>
-                       <input value={inquiryTitle} onChange={e => setInquiryTitle(e.currentTarget.value)} required placeholder="e.g. Student Cohort - London" className="w-full bg-[#0F1428] border border-white/10 h-12 rounded-xl px-4" />
+                       <Input value={inquiryTitle} onChange={e => setInquiryTitle(e.currentTarget.value)} required placeholder="e.g. Student Cohort - London" className="bg-[#0F1428] border-white/10 h-12 rounded-xl" />
                     </div>
-                    <div className="space-y-2">
-                       <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Inquiry Type</Label>
-                       <select value={inquiryType} onChange={e => setInquiryType(e.currentTarget.value as any)} className="w-full h-12 bg-[#0F1428] border border-white/10 rounded-xl px-3 text-sm text-white">
-                          <option value="student_cohort">Student Cohort</option>
-                          <option value="corporate_mice">Corporate / MICE</option>
-                          <option value="sports_tour">Sports Tour</option>
-                          <option value="major_event">Major Event</option>
-                       </select>
+                    <div className="grid grid-cols-2 gap-4">
+                       <div className="space-y-2">
+                          <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Inquiry Type</Label>
+                          <select value={inquiryType} onChange={e => setInquiryType(e.currentTarget.value as any)} className="w-full h-12 bg-[#0F1428] border border-white/10 rounded-xl px-3 text-sm text-white">
+                             <option value="student_cohort">Student Cohort</option>
+                             <option value="corporate_mice">Corporate / MICE</option>
+                             <option value="sports_tour">Sports Tour</option>
+                             <option value="major_event">Major Event</option>
+                          </select>
+                       </div>
+                       <div className="space-y-2">
+                          <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Number of Travellers</Label>
+                          <Input type="number" value={inquiryRowCount} onChange={e => setInquiryRowCount(Number(e.currentTarget.value))} min={1} max={100000} required className="bg-[#0F1428] border-white/10 h-12 rounded-xl" />
+                       </div>
                     </div>
                  </div>
 
-                 <div className="space-y-2">
-                    <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Manifest Data (CSV format)</Label>
-                    <textarea 
-                      value={manifestText} 
-                      onChange={e => setManifestText(e.currentTarget.value)} 
-                      placeholder="Name,Passport,DOB,Departure..." 
-                      className="w-full h-40 bg-[#0F1428] border border-white/10 rounded-xl p-4 font-mono text-xs text-white"
-                    />
-                    <p className="text-[9px] text-[#6E7495] uppercase font-bold flex items-center gap-1.5"><ShieldCheck className="w-3 h-3" /> Data is parsed in-memory; only row counts are stored.</p>
+                 <div className="p-6 bg-white/5 border border-white/5 rounded-2xl">
+                    <p className="text-[10px] text-[#9AA1C0] leading-relaxed italic">"Enquiries are reviewed by our Institutional Desk. You will be contacted for detailed coordination over a secure channel."</p>
                  </div>
 
                  <Button type="submit" disabled={isSubmittingInquiry} className="w-full h-14 bg-[#4FD1C5] text-[#0F1428] font-bold text-sm uppercase tracking-widest shadow-xl">
-                    {isSubmittingInquiry ? <Loader2 className="animate-spin" /> : "Submit Private Manifest"}
+                    {isSubmittingInquiry ? <Loader2 className="animate-spin" /> : "Submit Enquiry"}
                  </Button>
               </form>
            </Card>
@@ -573,10 +574,10 @@ export default function ManagementPortalPage() {
                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                       <div className="space-y-2">
                         <h2 className="text-3xl font-serif font-bold">Institutional Desk</h2>
-                        <p className="text-[#9AA1C0]">Private bulk manifests and group-logic assessments.</p>
+                        <p className="text-[#9AA1C0]">Manage large cohorts and group-logic assessments.</p>
                       </div>
                       <Button onClick={() => setIsInquiryModalOpen(true)} className="bg-[#4FD1C5] text-[#0F1428] font-bold h-12 px-8 rounded-full uppercase tracking-widest text-[10px] shadow-xl">
-                        <FileUp className="w-4 h-4 mr-2" /> New Bulk Inquiry
+                        <FileUp className="w-4 h-4 mr-2" /> New Institutional Enquiry
                       </Button>
                    </div>
 
@@ -590,7 +591,7 @@ export default function ManagementPortalPage() {
                               </div>
                               <h3 className="text-2xl font-bold font-serif text-white">{inquiry.title}</h3>
                               <div className="flex items-center gap-6 text-[11px] font-medium text-[#9AA1C0]">
-                                 <span className="flex items-center gap-2"><Users className="w-3.5 h-3.5" /> {inquiry.rowCount} Rows</span>
+                                 <span className="flex items-center gap-2"><Users className="w-3.5 h-3.5" /> {inquiry.rowCount} Travellers</span>
                                  <span className="flex items-center gap-2"><Clock className="w-3.5 h-3.5" /> {inquiry.createdAt?.toDate().toLocaleDateString()}</span>
                               </div>
                            </div>
@@ -605,7 +606,7 @@ export default function ManagementPortalPage() {
                               {portalRole === 'admin' && inquiry.status === 'pending' && (
                                 <Button 
                                   onClick={async () => {
-                                    const t = await user.getIdToken();
+                                    const t = await user!.getIdToken();
                                     await updateInquiryStatus(t, inquiry.id, 'reviewing');
                                   }} 
                                   className="bg-white/5 hover:bg-white/10 border-white/10 text-[9px] uppercase font-bold h-10 px-4"
@@ -619,10 +620,10 @@ export default function ManagementPortalPage() {
                         <div className="p-24 border-2 border-dashed border-white/10 rounded-[40px] text-center space-y-8 bg-white/5 opacity-60">
                            <Building2 className="w-16 h-16 text-[#6E7495] mx-auto" />
                            <div className="space-y-2">
-                             <h3 className="text-2xl font-bold font-serif">No Active Inquiries</h3>
-                             <p className="text-[#9AA1C0] max-sm mx-auto">The Institutional Desk is for managing bulk group data under strict privacy protocols.</p>
+                             <h3 className="text-2xl font-bold font-serif">No Active Enquiries</h3>
+                             <p className="text-[#9AA1C0] max-sm mx-auto">The Institutional Desk is for managing group data under strict privacy protocols.</p>
                            </div>
-                           <Button onClick={() => setIsInquiryModalOpen(true)} variant="outline" className="border-white/10 text-[10px] uppercase font-bold h-12 px-10 rounded-full">New Submission</Button>
+                           <Button onClick={() => setIsInquiryModalOpen(true)} variant="outline" className="border-white/10 text-[10px] uppercase font-bold h-12 px-10 rounded-full">New Enquiry</Button>
                         </div>
                       )}
                    </div>

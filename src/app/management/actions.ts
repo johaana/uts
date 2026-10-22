@@ -5,6 +5,7 @@
  * Hardened administrative actions with strict role-based verification.
  * 
  * UPDATED: Implements secure one-time secret delivery for widgets.
+ * UPDATED: Step 2 - Institutional Desk Privacy Boundary (Metadata only).
  */
 
 import { adminDb, adminAuth, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
@@ -102,7 +103,7 @@ export async function rotateAgencyWidget(sessionToken: string, widgetId: string)
 
     return { 
       success: true, 
-      widgetPublicId: keyPrefix,
+      widgetPublicId: keyPrefix, 
       widgetSecret: rawSecret 
     };
   } catch (error: any) {
@@ -271,6 +272,10 @@ export async function updateSupportRequestStatus(
   }
 }
 
+/**
+ * Creates a new Institutional Inquiry.
+ * UPDATED Step 2: Accepts metadata only. Explicitly validates rowCount.
+ */
 export async function createInstitutionalInquiry(sessionToken: string, payload: {
   title: string;
   type: 'student_cohort' | 'corporate_mice' | 'sports_tour' | 'major_event';
@@ -280,18 +285,31 @@ export async function createInstitutionalInquiry(sessionToken: string, payload: 
     const { uid, user } = await requireActiveUser(sessionToken);
     if (!user.agencyId) throw new Error('UNAUTHORIZED');
 
-    const title = String(payload?.title ?? '').trim();
-    if (title.length < 2) throw new Error('VALIDATION_ERROR: Title required.');
+    // 1. Strict Metadata Extraction (Whitelist only)
+    const { title: rawTitle, type, rowCount } = payload;
+    const title = String(rawTitle ?? '').trim();
 
+    // 2. Metadata Validation
+    if (title.length < 2 || title.length > 120) throw new Error('VALIDATION_ERROR: Invalid title length.');
+    if (!['student_cohort', 'corporate_mice', 'sports_tour', 'major_event'].includes(type)) {
+      throw new Error('VALIDATION_ERROR: Invalid inquiry type.');
+    }
+    
+    // 3. Strict rowCount validation (0 - 100,000)
+    if (!Number.isInteger(rowCount) || rowCount < 0 || rowCount > 100000) {
+      throw new Error('VALIDATION_ERROR: Traveller count must be an integer between 0 and 100,000.');
+    }
+
+    // 4. Persistence (Server-governed status)
     const ref = adminDb.collection('institutional_inquiries').doc();
     await ref.set({
       id: ref.id,
       agencyId: user.agencyId,
       requestedBy: uid,
       title,
-      type: payload.type,
+      type,
       status: 'pending',
-      rowCount: payload.rowCount,
+      rowCount,
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp()
     });
