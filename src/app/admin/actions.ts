@@ -3,6 +3,7 @@
  * @fileOverview Administrative Server Actions for Date Intelligence
  * Implements strict claim verification and Admin SDK writes.
  * Added Source Monitor Phase 1: Reachability Checker with SSRF protection.
+ * Hardened Redirect Logic: Manual hop validation to prevent late-stage SSRF.
  */
 
 import { adminDb, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
@@ -82,12 +83,12 @@ export async function syncCanonical(token: string) {
 /**
  * Source Monitor Phase 1: Reachability Checker
  * Performs an in-memory health check of authoritative URLs with SSRF protection.
+ * Manual Redirect Logic: Validates every Location header before following.
  */
 export async function checkSourceHealth(token: string) {
   await requireAdmin(token);
   const rules = getCanonicalRules();
   
-  // Extract unique URLs with source names, skipping placeholders
   const sourceMap = new Map<string, string>();
   rules.forEach(r => {
     if (!r.is_template_placeholder && r.evidence.source_name && r.evidence.source_url) {
@@ -95,14 +96,13 @@ export async function checkSourceHealth(token: string) {
     }
   });
 
-  const urls = Array.from(sourceMap.keys()).slice(0, 30); // Bounded to 30 for the pilot
+  const urls = Array.from(sourceMap.keys()).slice(0, 30);
 
   const isUrlSafe = (urlString: string) => {
     try {
       const url = new URL(urlString);
       if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
       const hostname = url.hostname.toLowerCase();
-      // Block common private/local ranges and loopback
       if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1' || hostname === '0.0.0.0') return false;
       if (hostname.startsWith('10.') || hostname.startsWith('192.168.') || hostname.startsWith('172.16.') || 
           hostname.startsWith('172.17.') || hostname.startsWith('172.18.') || hostname.startsWith('172.19.') ||
@@ -110,7 +110,6 @@ export async function checkSourceHealth(token: string) {
           hostname.startsWith('172.23.') || hostname.startsWith('172.24.') || hostname.startsWith('172.25.') ||
           hostname.startsWith('172.26.') || hostname.startsWith('172.27.') || hostname.startsWith('172.28.') ||
           hostname.startsWith('172.29.') || hostname.startsWith('172.30.') || hostname.startsWith('172.31.')) return false;
-      // Block cloud metadata endpoints
       if (hostname === '169.254.169.254' || hostname === 'metadata.google.internal' || hostname === 'instance-data') return false;
       return true;
     } catch {
@@ -118,47 +117,60 @@ export async function checkSourceHealth(token: string) {
     }
   };
 
-  const results = await Promise.all(urls.map(async (url) => {
-    const name = sourceMap.get(url)!;
-    
-    if (!isUrlSafe(url)) {
-      return { 
-        url, name, status: 0, ok: false, error: 'FORBIDDEN_DESTINATION', timestamp: new Date().toISOString()
-      };
-    }
+  const results = await Promise.all(urls.map(async (initialUrl) => {
+    const name = sourceMap.get(initialUrl)!;
+    let currentUrl = initialUrl;
+    let hopCount = 0;
+    const maxHops = 3;
 
-    try {
-      const start = Date.now();
-      const res = await fetch(url, { 
-        method: 'HEAD', 
-        headers: { 'User-Agent': 'UtsavsMonitor/1.0 (+https://www.utsavs.com)' },
-        signal: AbortSignal.timeout(5000) 
-      });
-      const end = Date.now();
-      
-      // Secondary check: ensure the final redirect destination is also safe
-      if (!isUrlSafe(res.url)) {
-         return { url, name, status: 0, ok: false, error: 'FORBIDDEN_REDIRECT', timestamp: new Date().toISOString() };
+    while (hopCount < maxHops) {
+      if (!isUrlSafe(currentUrl)) {
+        return { 
+          url: initialUrl, name, status: 0, ok: false, 
+          error: hopCount === 0 ? 'FORBIDDEN_DESTINATION' : 'FORBIDDEN_REDIRECT', 
+          timestamp: new Date().toISOString() 
+        };
       }
 
-      return { 
-        url, 
-        name,
-        status: res.status, 
-        ok: res.ok, 
-        latency: end - start,
-        timestamp: new Date().toISOString()
-      };
-    } catch (e: any) {
-      return { 
-        url, 
-        name,
-        status: 0, 
-        ok: false, 
-        error: e.name === 'TimeoutError' ? 'TIMEOUT' : 'FAILED',
-        timestamp: new Date().toISOString()
-      };
+      try {
+        const start = Date.now();
+        const res = await fetch(currentUrl, { 
+          method: 'HEAD', 
+          headers: { 'User-Agent': 'UtsavsMonitor/1.1 (+https://www.utsavs.com)' },
+          redirect: 'manual', // Manual handling for SSRF safety
+          signal: AbortSignal.timeout(5000) 
+        });
+        const end = Date.now();
+
+        if (res.status >= 300 && res.status < 400) {
+          const next = res.headers.get('location');
+          if (!next) return { url: initialUrl, name, status: res.status, ok: false, error: 'BAD_REDIRECT', timestamp: new Date().toISOString() };
+          currentUrl = new URL(next, currentUrl).toString();
+          hopCount++;
+          continue;
+        }
+
+        return { 
+          url: initialUrl, 
+          name,
+          status: res.status, 
+          ok: res.ok, 
+          latency: end - start,
+          timestamp: new Date().toISOString()
+        };
+      } catch (e: any) {
+        return { 
+          url: initialUrl, 
+          name,
+          status: 0, 
+          ok: false, 
+          error: e.name === 'TimeoutError' ? 'TIMEOUT' : 'FAILED',
+          timestamp: new Date().toISOString()
+        };
+      }
     }
+
+    return { url: initialUrl, name, status: 0, ok: false, error: 'TOO_MANY_HOPS', timestamp: new Date().toISOString() };
   }));
 
   return results;

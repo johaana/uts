@@ -2,9 +2,11 @@
 
 /**
  * @fileOverview Utsavs Transaction Orchestrator v6.1
+ * Implements Step 8: Hardened Idempotency and Ledger Reconciliation.
+ * Enforces atomic creation and fault-tolerant issuance state machine.
  */
 
-import { adminDb, adminAuth, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
+import { adminDb, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
 import { getAsegoPlans, createAsegoPolicy } from './actions';
 import type { AsegoCredentials } from './actions';
 import { FieldValue } from 'firebase-admin/firestore';
@@ -156,6 +158,7 @@ async function orchestrateIssuance(payload: any, context: IssueContext, idempote
     const namespacedId = `${agencyId}_${context.userId}_${cleanKey}`;
     const ledgerRef = adminDb.collection('policy_ledger').doc(namespacedId);
 
+    // B. Atomic Idempotency Check & Pending Creation
     try {
       await ledgerRef.create({
         transactionId: namespacedId,
@@ -175,16 +178,17 @@ async function orchestrateIssuance(payload: any, context: IssueContext, idempote
         updatedAt: FieldValue.serverTimestamp()
       });
     } catch (e: any) {
-      if (e.code === 6) { 
+      if (e.code === 6) { // ALREADY_EXISTS
         const data = (await ledgerRef.get()).data();
         if (data && data.agencyId === agencyId) {
           if (data.status === 'issued') return { success: true, policyNumber: data.policyNumber, ref: data.txRef };
         }
-        throw new Error('VALIDATION_ERROR: Idempotency locked.');
+        throw new Error('VALIDATION_ERROR: Idempotency locked. This request is already processed or pending.');
       }
       throw e;
     }
 
+    // C. External Provider Call
     const issuePayload = {
       ...payload,
       age: Number(q.age),
@@ -212,6 +216,7 @@ async function orchestrateIssuance(payload: any, context: IssueContext, idempote
       };
     }
 
+    // D. Finalize Ledger
     if (asegoRes.success) {
       const policyData = Array.isArray(asegoRes.data) ? asegoRes.data[0] : asegoRes.data;
       const policyNumber = policyData?.policyNumber;

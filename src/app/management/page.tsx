@@ -100,7 +100,7 @@ export default function ManagementPortalPage() {
   const [isFetchingQuotes, setIsFetchingQuotes] = useState(false);
   const [availablePlans, setAvailablePlans] = useState<NormalizedPlan[]>([]);
   const [selectedPlan, setSelectedPlan] = useState<NormalizedPlan | null>(null);
-  const keyRef = useRef(crypto.randomUUID().replace(/-/g, ''));
+  const idempotencyKeyRef = useRef(crypto.randomUUID().replace(/-/g, ''));
   
   const [salesFormData, setSalesFormData] = useState({
     name: "", email: "", mobileNo: "", passport: "", dob: "", age: "25",
@@ -251,19 +251,41 @@ export default function ManagementPortalPage() {
     e.preventDefault();
     if (!user || !selectedPlan) return;
     setIsIssuing(true);
-    const payload = { ...salesFormData, planId: selectedPlan.planId, premium: selectedPlan.premium, insurerId: selectedPlan.insurerId };
+    
+    // Payload explicitly matches the orchestrator expectations
+    const payload = { 
+      ...salesFormData, 
+      planId: selectedPlan.planId, 
+      premium: selectedPlan.premium, 
+      insurerId: selectedPlan.insurerId 
+    };
+
     try {
       const token = await user.getIdToken();
-      const res: any = await issuePolicyAuthenticated(payload, token, keyRef.current);
+      const res: any = await issuePolicyAuthenticated(payload, token, idempotencyKeyRef.current);
+      
       if (res.success) {
-        keyRef.current = crypto.randomUUID().replace(/-/g, '');
-        toast({ title: "Policy Issued", description: res.warning ? `Policy issued; ledger confirmation pending (ref ${res.ref})` : `Ref: ${res.policyNumber}` });
+        // Success path: rotate key for next transaction
+        idempotencyKeyRef.current = crypto.randomUUID().replace(/-/g, '');
+        toast({ 
+          title: "Policy Issued", 
+          description: res.warning ? `Policy issued; ledger confirmation pending (ref ${res.ref})` : `Ref: ${res.policyNumber}` 
+        });
         setActiveTab('portfolio');
       } else {
-        if (res.error !== 'PROVIDER_STATUS_UNKNOWN') {
-           keyRef.current = crypto.randomUUID().replace(/-/g, '');
+        // Handle definite failure vs uncertain status
+        if (res.error === 'PROVIDER_STATUS_UNKNOWN') {
+           // Do NOT rotate key; let admin investigate the "reconciliation_required" record
+           toast({ 
+             title: "Status Uncertain", 
+             description: res.msg, 
+             variant: "destructive" 
+           });
+        } else {
+           // Clear key for definite failure so user can retry safely
+           idempotencyKeyRef.current = crypto.randomUUID().replace(/-/g, '');
+           toast({ title: "Issuance Error", description: res.msg || res.error, variant: "destructive" });
         }
-        toast({ title: "Issuance Error", description: res.msg || res.error, variant: "destructive" });
       }
     } finally { setIsIssuing(false); }
   };
@@ -672,7 +694,15 @@ export default function ManagementPortalPage() {
                                <React.Fragment key={p.id}>
                                   <tr className="hover:bg-white/[0.02] transition-colors">
                                      <td className="px-8 py-6"><p className="font-bold">{p.travelerName}</p><p className="font-mono text-[10px] text-[#6E7495]">{p.policyNumber || 'PENDING'}</p></td>
-                                     <td className="px-8 py-6"><Badge variant="outline" className="text-[9px] uppercase border-white/10">{p.status}</Badge></td>
+                                     <td className="px-8 py-6">
+                                       <Badge variant="outline" className={cn(
+                                         "text-[9px] uppercase border-white/10",
+                                         p.status === 'reconciliation_required' && "text-red-400 border-red-500/20 bg-red-500/5",
+                                         p.status === 'issued' && "text-green-400 border-green-500/20 bg-green-500/5"
+                                       )}>
+                                         {p.status?.replace('_', ' ')}
+                                       </Badge>
+                                     </td>
                                      <td className="px-8 py-6 font-bold">₹{p.premiumAmount?.toLocaleString()}</td>
                                      <td className="px-8 py-6"><button onClick={() => setExpandedPolicyId(expandedPolicyId === p.id ? null : p.id)} className="text-[#6E7495] font-bold text-[9px] uppercase">Audit</button></td>
                                   </tr>
@@ -684,6 +714,7 @@ export default function ManagementPortalPage() {
                                             <div className="space-y-1"><p className="font-bold text-[#6E7495] uppercase">Departure</p><p>{p.startDate}</p></div>
                                             <div className="space-y-1"><p className="font-bold text-[#6E7495] uppercase">Environment</p><p className="uppercase">{p.environment}</p></div>
                                             <div className="space-y-1"><p className="font-bold text-[#6E7495] uppercase">Provider Ref</p><p className="font-mono">{p.txRef}</p></div>
+                                            {p.errorCode && <div className="space-y-1 col-span-full pt-4 border-t border-white/5"><p className="font-bold text-red-400 uppercase">Error Context</p><p>{p.errorCode}</p></div>}
                                          </div>
                                       </td>
                                     </tr>
