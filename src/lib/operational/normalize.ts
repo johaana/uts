@@ -58,7 +58,11 @@ const LIBRARY_MAP: Record<string, string> = {
   "Wangala": "/festivals/wangala",
   "Yaoshang": "/festivals/yaoshang",
   "Vat Purnima": "/festivals/vat-purnima",
-  "Kojagiri Purnima": "/festivals/kojagiri-purnima"
+  "Kojagiri Purnima": "/festivals/kojagiri-purnima",
+  "Bhai Dooj": "/blog/raksha-bandhan-the-true-spirit-of-siblinghood",
+  "Bhaubeej": "/blog/raksha-bandhan-the-true-spirit-of-siblinghood",
+  "Bali Pratipada": "/festivals/diwali",
+  "Diwali Padwa": "/festivals/diwali"
 };
 
 /**

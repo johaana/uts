@@ -49,8 +49,8 @@ export const allEvents = [
     { slug: "good-friday-2026", name: "Worldwide — Good Friday", date: "Apr 03, 2026", region: "Global", country: "India", type: "Religious", link: "/festivals/good-friday", longWeekend: true, image: "https://picsum.photos/seed/gf26/1200/800", description: "A Christian holiday commemorating the crucifixion of Jesus.", hint: "church cross" },
     { 
         slug: "diwali-2026", 
-        name: "Diwali (Lakshmi Puja)", 
-        aliases: ["Lakshmi Pujan", "Deepavali", "Diwali Amavasya"],
+        name: "Diwali (Lakshmi Pujan)", 
+        aliases: ["Lakshmi Pujan", "Lakshmi Puja", "Deepavali", "Diwali Amavasya"],
         date: "Nov 08, 2026", 
         region: "Nationwide", 
         country: "India", 
@@ -63,8 +63,8 @@ export const allEvents = [
     },
     { 
         slug: "bali-pratipada-2026", 
-        name: "Diwali (Bali Pratipada)", 
-        aliases: ["Diwali Padwa"],
+        name: "Bali Pratipada (Diwali Padwa)", 
+        aliases: ["Diwali Padwa", "Bali Pujan"],
         date: "Nov 10, 2026", 
         region: "Maharashtra", 
         country: "India", 
@@ -76,8 +76,8 @@ export const allEvents = [
     },
     { 
         slug: "bhai-dooj-2026", 
-        name: "Bhai Dooj", 
-        aliases: ["Bhaubeej", "Bhai Bij"],
+        name: "Bhai Dooj / Bhaubeej", 
+        aliases: ["Bhaubeej", "Bhai Bij", "Bhau Beej"],
         date: "Nov 11, 2026", 
         region: "Nationwide", 
         country: "India", 
