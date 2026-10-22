@@ -77,25 +77,27 @@ class AuthoritativeEngine {
     servableRules.forEach(rule => {
       if (rule.temporal_kind === 'recurring' && rule.rule_definition) {
         years.forEach(y => {
-          const date = expandRecurrence(rule.rule_definition!, y);
-          if (date) {
+          const results = expandRecurrence(rule.rule_definition!, y);
+          results.forEach(res => {
             instances.push({ 
               ...rule, 
-              id: `${rule.rule_id}__${date}`,
-              date 
-            });
-          }
+              id: `${rule.rule_id}__${res.date}${res.kind === 'observed' ? '_OBS' : ''}`,
+              date: res.date,
+              is_observed: res.kind === 'observed',
+              nominal_date: res.nominal
+            } as DateIntelligenceRecord);
+          });
         });
       } else if (rule.date) {
         instances.push({ 
           ...rule, 
           id: `${rule.rule_id}__${rule.date}`,
           date: rule.date 
-        });
+        } as DateIntelligenceRecord);
       }
     });
 
-    return instances.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+    return instances.sort((a, b) => (String(a.date || '')).localeCompare(String(b.date || '')));
   }
 
   getDiagnostics() {
