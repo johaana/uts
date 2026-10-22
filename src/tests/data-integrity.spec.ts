@@ -1,5 +1,6 @@
 import { getCanonicalRules } from '@/lib/operational/normalize';
 import { isServable, coverageFor } from '@/lib/operational/visibility';
+import { evaluateQuery } from '@/lib/operational/engine';
 
 /**
  * @fileOverview Data Integrity & Honesty Test Suite.
@@ -43,6 +44,53 @@ describe('Data Honesty (Phase 1)', () => {
     );
     expect(republicDay).toBeDefined();
     expect(republicDay?.confidence).toBe('high');
+  });
+});
+
+describe('Temporal Logic: Observed Dates (Phase 3)', () => {
+  const now = new Date(Date.UTC(2026, 0, 1));
+
+  test('US Independence Day 2026 (Sat 4 July) returns Fri 3 July as Observed', () => {
+    const results = evaluateQuery(all, {
+      destination: 'US',
+      startDate: '2026-07-01',
+      endDate: '2026-07-10',
+      purpose: 'business'
+    }, now);
+
+    const observed = results.find(r => r.date === '2026-07-03' && r.is_observed);
+    const nominal = results.find(r => r.date === '2026-07-04' && !r.is_observed);
+
+    expect(observed).toBeDefined();
+    expect(observed?.name).toContain('(Observed)');
+    expect(nominal).toBeDefined();
+    expect(nominal?.nominal_date).toBeUndefined();
+    expect(observed?.nominal_date).toBe('2026-07-04');
+  });
+
+  test('Singapore Vesak Day 2026 (Sun 31 May) returns Mon 1 June as In Lieu', () => {
+    const results = evaluateQuery(all, {
+      destination: 'SG',
+      startDate: '2026-05-30',
+      endDate: '2026-06-02',
+      purpose: 'business'
+    }, now);
+
+    const inLieu = results.find(r => r.date === '2026-06-01' && r.is_observed);
+    expect(inLieu).toBeDefined();
+    expect(inLieu?.name).toContain('(In Lieu)');
+  });
+
+  test('Jurisdictions without rules do not generate observed dates', () => {
+    // Republic Day IN 2026 is Jan 26 (Monday). Jan 24 (Sat) shouldn't be observed.
+    const results = evaluateQuery(all, {
+      destination: 'IN',
+      startDate: '2026-01-20',
+      endDate: '2026-01-30',
+      purpose: 'business'
+    }, now);
+    
+    expect(results.filter(r => r.is_observed)).toHaveLength(0);
   });
 });
 

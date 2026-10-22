@@ -12,6 +12,12 @@ export type TemporalKind =
 
 export type RuleKind = "fixed" | "nth" | "dated" | "easter";
 
+export type ObservedStrategy = 
+  | "none"
+  | "if_sunday_then_monday"
+  | "if_weekend_then_monday"
+  | "us_federal"; // Sat -> Fri, Sun -> Mon
+
 export type ConfidenceTier = 
   | "high" 
   | "medium" 
@@ -77,6 +83,7 @@ export interface HolidayRule {
   offset?: number; 
   dates?: Record<number, string>;
   is_template_placeholder?: boolean;
+  observed_strategy?: ObservedStrategy;
   advice?: {
     traveler: string;
     study: string;
@@ -124,6 +131,8 @@ export interface CanonicalRule {
 export interface DateIntelligenceRecord extends CanonicalRule {
   date: string; 
   end_date?: string; 
+  is_observed?: boolean;
+  nominal_date?: string;
 }
 
 export interface OperationalQuery {

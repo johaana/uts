@@ -149,12 +149,7 @@ export function getCanonicalRules(): CanonicalRule[] {
     holidayRules.forEach((rule) => {
       if (!rule || !rule.name) return;
       const rule_id = generateRuleId(cc, rule);
-      let date = expandRecurrence(rule, 2026);
-      if (!date && rule.kind === 'dated' && rule.dates) {
-        const availableDates = Object.values(rule.dates);
-        if (availableDates.length > 0) date = availableDates[0] as string;
-      }
-      if (!date) return;
+      
       const evidence: SourceEvidence = rule.evidence ?? { source_name: null, source_url: "" };
       const confidence = (evidence.source_name) ? (rule.confidence || 'medium') : 'unsourced';
       const defaultAdvice = "Authoritative public holiday. Expect mandatory commercial and administrative shutdowns across the jurisdiction.";
@@ -169,7 +164,6 @@ export function getCanonicalRules(): CanonicalRule[] {
         aliases: rule.aliases || [],
         category: rule.type || 'holiday',
         link,
-        date,
         jurisdiction: { 
           country_code: cc, 
           country_name: COUNTRY_LABELS[cc] || cc, 

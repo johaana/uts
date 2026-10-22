@@ -2,12 +2,12 @@
  * @fileOverview Authoritative Holidays Data (2026–2028).
  * Verified rules for a small set of jurisdictions; all other countries carry tagged template placeholders that are never served publicly.
  */
-import { HolidayRule, SourceEvidence, ConfidenceTier, UserPurpose } from '../types';
+import { HolidayRule, SourceEvidence, ConfidenceTier, UserPurpose, ObservedStrategy } from '../types';
 
 const ALL_PURPOSES: UserPurpose[] = ["travel", "business", "study", "workforce", "logistics"];
 
 // Backward-compatible helpers for legacy data chunks
-function fixed(month: number, day: number, name: string, type: any, confidence?: any, evidence?: any, state?: any): any {
+function fixed(month: number, day: number, name: string, type: any, confidence?: any, evidence?: any, strategy?: ObservedStrategy): any {
   return { 
     kind: "fixed", 
     month, 
@@ -18,11 +18,11 @@ function fixed(month: number, day: number, name: string, type: any, confidence?:
     status: "confirmed", 
     confidence: typeof confidence === 'string' ? confidence : "unsourced", 
     evidence: (typeof confidence === 'object' ? confidence : evidence) || null, 
-    state: (typeof evidence === 'string' ? evidence : state) || undefined 
+    observed_strategy: strategy || "none"
   };
 }
 
-function dated(dates: Record<number, string>, name: string, type: any, status?: any, confidence?: any, evidence?: any, state?: any, aliases?: string[]): any {
+function dated(dates: Record<number, string>, name: string, type: any, status?: any, confidence?: any, evidence?: any, strategy?: ObservedStrategy, aliases?: string[]): any {
   return { 
     kind: "dated", 
     dates, 
@@ -33,7 +33,7 @@ function dated(dates: Record<number, string>, name: string, type: any, status?: 
     confidence: typeof confidence === 'string' ? confidence : (typeof status === 'string' && !['confirmed', 'estimated'].includes(status) ? status : "unsourced"), 
     purpose_relevance: ALL_PURPOSES,
     evidence: (typeof confidence === 'object' ? confidence : evidence) || null,
-    state: (typeof evidence === 'string' ? evidence : state) || undefined
+    observed_strategy: strategy || "none"
   };
 }
 
@@ -60,11 +60,11 @@ export const HOLIDAY_RULES: Record<string, any[]> = {
     dated({ 2026: "2026-11-08", 2027: "2027-10-29", 2028: "2028-10-17" }, "Diwali", "public", "confirmed", "high", {
       source_name: "DoPT OM F.No.12/2/2023-JCA, Annexure-I (Delhi/New Delhi date), copy of DoPT OM",
       source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf"
-    }, undefined, ["Lakshmi Pujan", "Deepavali", "Diwali Amavasya"]),
+    }, "none", ["Lakshmi Pujan", "Deepavali", "Diwali Amavasya"]),
     dated({ 2026: "2026-11-11" }, "Bhai Dooj", "religious", "confirmed", "high", {
        source_name: "Comptroller and Auditor General of India, 2026 Restricted Holiday List (Annexure-II)",
        source_url: "https://cag.gov.in/uploads/media/Holiday-List-2026-069521fe6f358d0-89936988.pdf"
-    }, undefined, ["Bhaubeej", "Bhai Bij"]),
+    }, "none", ["Bhaubeej", "Bhai Bij"]),
     fixed(1, 1, "New Year's Day", "public", "high", { source_name: "DoPT OM F.No.12/2/2023-JCA, copy of DoPT OM", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" }),
     fixed(5, 1, "Labour Day", "public", "high", { source_name: "DoPT OM F.No.12/2/2023-JCA, copy of DoPT OM", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" }),
     fixed(12, 25, "Christmas Day", "public", "high", { source_name: "DoPT OM F.No.12/2/2023-JCA, copy of DoPT OM", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" })
@@ -78,7 +78,7 @@ export const HOLIDAY_RULES: Record<string, any[]> = {
     fixed(5, 4, "Greenery Day", "public", "high", {source_name: "Cabinet Office, Japan", source_url: "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html"}),
     fixed(5, 5, "Children's Day", "public", "high", {source_name: "Cabinet Office, Japan", source_url: "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html"}),
     fixed(11, 3, "Culture Day", "public", "high", {source_name: "Cabinet Office, Japan", source_url: "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html"}),
-    fixed(11, 23, "Labor Thanksgiving Day", "public", "high", {source_name: "Cabinet Office, Japan", source_url: "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html"})
+    fixed(11, 23, "Labor Thanksgiving Day", "public", "high", {source_name: "Cabinet Office, Japan", source_url: "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html"}, "if_sunday_then_monday")
   ],
   DE: [
     fixed(10, 3, "German Unity Day", "public", "high", { source_name: "BMI Germany", source_url: "https://www.bmi.bund.de/SharedDocs/downloads/EN/themen/constitution/national-holidays.pdf" }),
@@ -87,10 +87,10 @@ export const HOLIDAY_RULES: Record<string, any[]> = {
     fixed(12, 25, "Christmas Day", "public", "medium", { source_name: "Government of Germany", source_url: "https://www.bmi.bund.de/EN/topics/constitution/state-symbols/national-holidays/national-holidays-node.html" })
   ],
   US: [
-    fixed(7, 4, "Independence Day", "public", "high", { source_name: "OPM USA Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }),
+    fixed(7, 4, "Independence Day", "public", "high", { source_name: "OPM USA Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }, "us_federal"),
     fixed(11, 26, "Thanksgiving Day", "public", "high", { source_name: "OPM USA Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }),
-    fixed(1, 1, "New Year's Day", "public", "high", { source_name: "OPM USA Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }),
-    fixed(12, 25, "Christmas Day", "public", "high", { source_name: "OPM USA Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" })
+    fixed(1, 1, "New Year's Day", "public", "high", { source_name: "OPM USA Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }, "us_federal"),
+    fixed(12, 25, "Christmas Day", "public", "high", { source_name: "OPM USA Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }, "us_federal")
   ],
   GB: [
     fixed(12, 25, "Christmas Day", "public", "high", { source_name: "UK Govt Bank Holidays", source_url: "https://www.gov.uk/bank-holidays" }),
@@ -116,14 +116,14 @@ export const HOLIDAY_RULES: Record<string, any[]> = {
     dated({ 2026: "2026-12-28" }, "Boxing Day (observed)", "public", "confirmed", "high", { source_name: "Canada Revenue Agency Public Holidays 2026", source_url: "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html" })
   ],
   SG: [
-    fixed(8, 9, "National Day", "public", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
+    fixed(8, 9, "National Day", "public", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }, "if_sunday_then_monday"),
     fixed(1, 1, "New Year's Day", "public", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
     fixed(5, 1, "Labour Day", "public", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
     fixed(12, 25, "Christmas Day", "public", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
-    dated({ 2026: "2026-11-09" }, "Deepavali (In Lieu)", "public", "confirmed", "high", {
+    dated({ 2026: "2026-05-31" }, "Vesak Day", "public", "confirmed", "high", {
        source_name: "Singapore Ministry of Manpower, Public Holidays 2026",
        source_url: "https://www.mom.gov.sg/newsroom/press-releases/2025/0616-public-holidays-for-2026"
-    })
+    }, "if_sunday_then_monday")
   ]
 };
 

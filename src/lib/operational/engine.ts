@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview Phase 3A Temporal Engine.
  * Implements Purpose-Aware Advice and Canonical Logic.
@@ -9,7 +8,8 @@ import {
   DateIntelligenceRecord, 
   OperationalQuery, 
   HolidayRule,
-  UserPurpose
+  UserPurpose,
+  ObservedStrategy
 } from './types';
 import { 
   format, 
@@ -63,10 +63,12 @@ export function evaluateQuery(rules: CanonicalRule[], query: OperationalQuery, n
       const endYear = getYear(parseISO(queryEnd));
       
       for (let y = startYear; y <= endYear; y++) {
-        const date = expandRecurrence(rule.rule_definition, y);
-        if (date && date >= queryStart && date <= queryEnd) {
-          results.push(materialize(rule, date, query.purpose));
-        }
+        const instances = expandRecurrence(rule.rule_definition, y);
+        instances.forEach(inst => {
+          if (inst.date >= queryStart && inst.date <= queryEnd) {
+            results.push(materialize(rule, inst.date, query.purpose, inst.kind === 'observed', inst.nominal));
+          }
+        });
       }
     } 
     else if (rule.temporal_kind === "standing") {
@@ -82,7 +84,13 @@ export function evaluateQuery(rules: CanonicalRule[], query: OperationalQuery, n
   return results.sort((a, b) => a.date.localeCompare(b.date));
 }
 
-function materialize(rule: CanonicalRule, date: string, purpose: UserPurpose): DateIntelligenceRecord {
+function materialize(
+  rule: CanonicalRule, 
+  date: string, 
+  purpose: UserPurpose, 
+  isObserved: boolean = false,
+  nominalDate?: string
+): DateIntelligenceRecord {
   // Mapping UI keys to Data keys
   const mapping: Record<string, string> = {
     travel: 'traveler',
@@ -92,12 +100,25 @@ function materialize(rule: CanonicalRule, date: string, purpose: UserPurpose): D
   };
 
   const adviceKey = mapping[purpose] || purpose;
-  const materialAdvice = (rule.consequences.advice as any)?.[adviceKey] || rule.consequences.implication;
+  let materialAdvice = (rule.consequences.advice as any)?.[adviceKey] || rule.consequences.implication;
+
+  // Add "Observed" context to the implication if applicable
+  if (isObserved) {
+    const label = rule.jurisdiction.country_code === 'SG' ? ' (In Lieu)' : ' (Observed)';
+    materialAdvice = `[Substitute Holiday] ${materialAdvice}`;
+  }
   
+  const materializedName = isObserved 
+    ? `${rule.name}${rule.jurisdiction.country_code === 'SG' ? ' (In Lieu)' : ' (Observed)'}`
+    : rule.name;
+
   return {
     ...rule,
-    id: `${rule.rule_id}__${date}`,
+    id: `${rule.rule_id}__${date}${isObserved ? '_OBS' : ''}`,
+    name: materializedName,
     date,
+    is_observed: isObserved,
+    nominal_date: nominalDate,
     consequences: {
       ...rule.consequences,
       implication: materialAdvice 
@@ -111,26 +132,59 @@ function matchStanding(rule: CanonicalRule, start: string, end: string): boolean
   return validFrom <= end && validTo >= start;
 }
 
-export function expandRecurrence(rule: HolidayRule, year: number): string | null {
-  if (rule.kind === "fixed") {
-    if (rule.month === undefined || rule.day === undefined) return null;
-    return `${year}-${String(rule.month).padStart(2, '0')}-${String(rule.day).padStart(2, '0')}`;
-  }
-  
-  if (rule.kind === "dated") {
-    return rule.dates?.[year] || null;
-  }
-  
-  if (rule.kind === "nth") {
-    if (rule.month === undefined || rule.dow === undefined || rule.n === undefined) return null;
-    const date = getNthWeekday(year, rule.month, rule.dow, rule.n);
-    return date ? format(date, 'yyyy-MM-dd') : null;
-  }
+export function expandRecurrence(rule: HolidayRule, year: number): Array<{ date: string, kind: 'nominal' | 'observed', nominal?: string }> {
+  const results: Array<{ date: string, kind: 'nominal' | 'observed', nominal?: string }> = [];
+  let nominal: string | null = null;
 
-  if (rule.kind === "easter") {
+  if (rule.kind === "fixed") {
+    if (rule.month !== undefined && rule.day !== undefined) {
+      nominal = `${year}-${String(rule.month).padStart(2, '0')}-${String(rule.day).padStart(2, '0')}`;
+    }
+  }
+  else if (rule.kind === "dated") {
+    nominal = rule.dates?.[year] || null;
+  }
+  else if (rule.kind === "nth") {
+    if (rule.month !== undefined && rule.dow !== undefined && rule.n !== undefined) {
+      const date = getNthWeekday(year, rule.month, rule.dow, rule.n);
+      nominal = date ? format(date, 'yyyy-MM-dd') : null;
+    }
+  }
+  else if (rule.kind === "easter") {
     const easter = getEaster(year);
     const date = addDays(easter, rule.offset || 0);
-    return format(date, 'yyyy-MM-dd');
+    nominal = format(date, 'yyyy-MM-dd');
+  }
+
+  if (nominal) {
+    results.push({ date: nominal, kind: 'nominal' });
+    
+    // Check for observed strategy
+    if (rule.observed_strategy && rule.observed_strategy !== "none") {
+      const observed = applyObservedStrategy(nominal, rule.observed_strategy);
+      if (observed && observed !== nominal) {
+        results.push({ date: observed, kind: 'observed', nominal });
+      }
+    }
+  }
+  
+  return results;
+}
+
+function applyObservedStrategy(date: string, strategy: ObservedStrategy): string | null {
+  const d = parseISO(date + 'T00:00:00');
+  const day = getDay(d); // 0=Sun, 6=Sat
+
+  if (strategy === "if_sunday_then_monday") {
+    if (day === 0) return format(addDays(d, 1), 'yyyy-MM-dd');
+  }
+  else if (strategy === "if_weekend_then_monday") {
+    if (day === 0) return format(addDays(d, 1), 'yyyy-MM-dd');
+    if (day === 6) return format(addDays(d, 2), 'yyyy-MM-dd');
+  }
+  else if (strategy === "us_federal") {
+    if (day === 0) return format(addDays(d, 1), 'yyyy-MM-dd'); // Sun -> Mon
+    if (day === 6) return format(addDays(d, -1), 'yyyy-MM-dd'); // Sat -> Fri
   }
   
   return null;
