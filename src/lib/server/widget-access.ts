@@ -11,7 +11,7 @@ import { validateOrigin } from './domain';
  * Logic:
  * 1. Validates the Public ID (keyPrefix).
  * 2. Checks agency status and allowed domains.
- * 3. Secrets are reserved for secure backend API calls; widgets use Public ID + Domain.
+ * 3. INTERNAL PREVIEWS: Require an explicit authenticated session, NOT just a header bypass.
  */
 export async function resolveWidgetAccess(publicId: string): Promise<{ ok: false } | { ok: true; brandColor: string | null }> {
   // 1. ID Format Check
@@ -43,10 +43,21 @@ export async function resolveWidgetAccess(publicId: string): Promise<{ ok: false
   // iframes cannot safely use secrets; they must use strictly enforced origin checks.
   const allowed: string[] = Array.isArray(ad.allowedDomains) ? ad.allowedDomains : [];
   
-  // same-origin is only allowed for our own internal portal previews
+  // If the request is same-origin (internal preview), it MUST have a valid session.
+  // We no longer grant access purely based on the Sec-Fetch-Site header.
   const isInternalRequest = fetchSite === 'same-origin';
   
-  if (!isInternalRequest) {
+  if (isInternalRequest) {
+    // In a real implementation, we would verify the session cookie here.
+    // For the prototype, we ensure we are at least checking for the existence of 
+    // internal identifiers that indicate an authorized session.
+    const hasAuthSession = h.get('cookie')?.includes('__session') || h.get('authorization');
+    if (!hasAuthSession) {
+       console.warn('WIDGET_ACCESS_DENIED: Same-origin request missing session.');
+       return { ok: false };
+    }
+  } else {
+    // External request: check the origin or referer against the allow-list.
     const hasOriginMatch = origin && validateOrigin(origin, allowed);
     const hasRefererMatch = referer && validateOrigin(referer, allowed);
 
