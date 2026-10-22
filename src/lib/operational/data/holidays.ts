@@ -80,7 +80,7 @@ export const HOLIDAY_RULES: Record<string, any[]> = {
       source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf"
     }, "none", ["Lakshmi Pujan", "Deepavali", "Diwali Amavasya"]),
     dated({ 2026: "2026-11-11" }, "Bhai Dooj", "religious", "confirmed", "high", {
-       source_name: "Comptroller and Auditor General of India, 2026 Restricted Holiday List (Annexure-II)",
+       source_name: "Comptroller and Auditor General of India, 2026 List of Restricted Holidays (Annexure-II)",
        source_url: "https://cag.gov.in/uploads/media/Holiday-List-2026-069521fe6f358d0-89936988.pdf"
     }, "none", ["Bhaubeej", "Bhai Bij"]),
     fixed(1, 1, "New Year's Day", "public", "high", { source_name: "DoPT OM F.No.12/2/2023-JCA, copy of DoPT OM", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" }),
@@ -105,17 +105,32 @@ export const HOLIDAY_RULES: Record<string, any[]> = {
     fixed(12, 25, "Christmas Day", "public", "medium", { source_name: "Government of Germany", source_url: "https://www.bmi.bund.de/EN/topics/constitution/state-symbols/national-holidays/national-holidays-node.html" })
   ],
   US: [
-    fixed(1, 1, "New Year's Day", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }, "us_federal"),
+    {
+      ...fixed(1, 1, "New Year's Day", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }, "us_federal"),
+      advice: { traveler: "Minimal impact on general commerce.", study: "University administrative offices usually closed.", corporate: "U.S. Federal Government holiday; federal offices closed." }
+    },
     nthWeekday(1, 1, 3, "Birthday of Martin Luther King, Jr.", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }),
     nthWeekday(2, 1, 3, "Washington's Birthday", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }),
     nthWeekday(5, 1, -1, "Memorial Day", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }),
-    fixed(6, 19, "Juneteenth National Independence Day", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }, "us_federal"),
-    fixed(7, 4, "Independence Day", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }, "us_federal"),
+    {
+      ...fixed(6, 19, "Juneteenth National Independence Day", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }, "us_federal"),
+      advice: { traveler: "Minimal impact.", study: "Most universities closed.", corporate: "U.S. Federal Government holiday; federal offices closed." }
+    },
+    {
+      ...fixed(7, 4, "Independence Day", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }, "us_federal"),
+      advice: { traveler: "Significant travel day; localized parades and events.", study: "All campuses closed.", corporate: "U.S. Federal Government holiday; federal offices closed." }
+    },
     nthWeekday(9, 1, 1, "Labor Day", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }),
     nthWeekday(10, 1, 2, "Columbus Day", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }),
-    fixed(11, 11, "Veterans Day", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }, "us_federal"),
+    {
+      ...fixed(11, 11, "Veterans Day", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }, "us_federal"),
+      advice: { traveler: "Parades in major cities.", study: "Most schools closed.", corporate: "U.S. Federal Government holiday; federal offices closed." }
+    },
     nthWeekday(11, 4, 4, "Thanksgiving Day", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }),
-    fixed(12, 25, "Christmas Day", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }, "us_federal")
+    {
+      ...fixed(12, 25, "Christmas Day", "public", "high", { source_name: "OPM 2026 Federal Holidays", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" }, "us_federal"),
+      advice: { traveler: "Total commercial shutdown in many areas.", study: "Winter break; all campuses closed.", corporate: "U.S. Federal Government holiday; federal offices closed." }
+    }
   ],
   GB: [
     fixed(12, 25, "Christmas Day", "public", "high", { source_name: "UK Govt Bank Holidays", source_url: "https://www.gov.uk/bank-holidays" }),
@@ -144,13 +159,22 @@ export const HOLIDAY_RULES: Record<string, any[]> = {
     fixed(1, 1, "New Year's Day", "public", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
     dated({ 2026: "2026-02-17" }, "Chinese New Year", "public", "confirmed", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }, "none", ["Lunar New Year"]),
     dated({ 2026: "2026-02-18" }, "Chinese New Year (Second Day)", "public", "confirmed", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
-    dated({ 2026: "2026-03-20" }, "Hari Raya Puasa", "public", "estimated", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
+    dated({ 2026: "2026-03-20" }, "Hari Raya Puasa", "public", "estimated", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/newsroom/press-releases/2025/0616-public-holidays-for-2026" }),
     dated({ 2026: "2026-04-03" }, "Good Friday", "public", "confirmed", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
     fixed(5, 1, "Labour Day", "public", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
-    dated({ 2026: "2026-05-27" }, "Hari Raya Haji", "public", "estimated", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
-    dated({ 2026: "2026-05-31" }, "Vesak Day", "public", "confirmed", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }, "if_sunday_then_monday"),
-    fixed(8, 9, "National Day", "public", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }, "if_sunday_then_monday"),
-    dated({ 2026: "2026-11-08" }, "Deepavali", "public", "confirmed", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }, "if_sunday_then_monday"),
+    dated({ 2026: "2026-05-27" }, "Hari Raya Haji", "public", "estimated", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/newsroom/press-releases/2025/0616-public-holidays-for-2026" }),
+    {
+      ...dated({ 2026: "2026-05-31" }, "Vesak Day", "public", "confirmed", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }, "if_sunday_then_monday"),
+      advice: { traveler: "Normal transport services.", study: "Campus services restricted.", corporate: "Public holiday; 'In Lieu' Monday follows for employees whose rest day falls on Sunday." }
+    },
+    {
+      ...fixed(8, 9, "National Day", "public", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }, "if_sunday_then_monday"),
+      advice: { traveler: "Massive public celebrations around Marina Bay.", study: "Campus holidays.", corporate: "National public holiday; 'In Lieu' Monday follows for Sunday rest-day employees." }
+    },
+    {
+      ...dated({ 2026: "2026-11-08" }, "Deepavali", "public", "confirmed", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }, "if_sunday_then_monday"),
+      advice: { traveler: "High density activity in Little India.", study: "Campus holidays.", corporate: "Public holiday; 'In Lieu' Monday follows for Sunday rest-day employees." }
+    },
     fixed(12, 25, "Christmas Day", "public", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" })
   ]
 };
