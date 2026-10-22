@@ -69,7 +69,7 @@ class AuthoritativeEngine {
 
   async getRecords(): Promise<DateIntelligenceRecord[]> {
     const instances: DateIntelligenceRecord[] = [];
-    const years = [2026, 2027, 2028, 2029];
+    const years = [2025, 2026, 2027, 2028];
     
     // Public outputs only get verified data
     const servableRules = this.rules.filter(isServable);

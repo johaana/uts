@@ -81,6 +81,19 @@ describe('Temporal Logic: Observed Dates (Phase 3)', () => {
     expect(inLieu?.name).toContain('(In Lieu)');
   });
 
+  test('Japan Labor Thanksgiving Day 2025 (Sun 23 Nov) returns Mon 24 Nov as Observed', () => {
+    const results = evaluateQuery(all, {
+      destination: 'JP',
+      startDate: '2025-11-20',
+      endDate: '2025-11-25',
+      purpose: 'business'
+    }, now);
+
+    const observed = results.find(r => r.date === '2025-11-24' && r.is_observed);
+    expect(observed).toBeDefined();
+    expect(observed?.name).toContain('(Observed)');
+  });
+
   test('Jurisdictions without rules do not generate observed dates', () => {
     // Republic Day IN 2026 is Jan 26 (Monday). Jan 24 (Sat) shouldn't be observed.
     const results = evaluateQuery(all, {
