@@ -66,6 +66,38 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
     }
   },
   { 
+    id: "REG_IN_MH_BALI_PRATIPADA", 
+    name: "Diwali (Bali Pratipada)", 
+    category: "holiday",
+    jurisdiction: { country_code: "IN", country_name: "India", region: "Maharashtra", scope: "regional" },
+    purpose_relevance: ["travel", "business", "workforce"],
+    temporal_kind: "recurring",
+    rule_definition: {
+      kind: "dated",
+      name: "Diwali (Bali Pratipada)",
+      type: "holiday",
+      status: "confirmed",
+      purpose_relevance: ["travel", "business", "workforce"],
+      dates: { 2026: "2026-11-10", 2027: "2027-10-20", 2028: "2028-11-08" }
+    },
+    state: "confirmed", 
+    confidence: "high", 
+    evidence: { 
+      source_name: "Maharashtra Government, Public Holiday Notification 2026", 
+      source_url: "https://maharashtra.gov.in/site/Upload/pdf/Public-Holiday-2026.pdf" 
+    },
+    consequences: { 
+      implication: "Public holiday in Maharashtra. State government offices and banks closed.",
+      advice: {
+        traveler: "Public transport in Maharashtra may follow holiday schedules. Expect closures of local government services.",
+        study: "State-level institutions and schools in Maharashtra are closed for the Diwali break.",
+        corporate: "Commercial shutdown in Maharashtra. Negotiable instruments are generally suspended per the Negotiable Instruments Act."
+      },
+      affected_operations: ["admin", "banking"], 
+      severity: "medium" 
+    }
+  },
+  { 
     id: "REG_IN_MH_DIWALI", 
     name: "Naraka Chaturdashi (Diwali Variant)", 
     category: "regional",

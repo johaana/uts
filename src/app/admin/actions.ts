@@ -95,7 +95,7 @@ export async function checkSourceHealth(token: string) {
     }
   });
 
-  const urls = Array.from(sourceMap.keys()).slice(0, 25); 
+  const urls = Array.from(sourceMap.keys()).slice(0, 30); // Bounded to 30 for the pilot
 
   const results = await Promise.all(urls.map(async (url) => {
     const name = sourceMap.get(url)!;
