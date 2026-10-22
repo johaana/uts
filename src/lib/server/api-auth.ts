@@ -1,7 +1,6 @@
 import 'server-only';
 import { adminDb } from './admin';
 import { verifyWidgetSecret } from './widget-auth';
-import { FieldValue } from 'firebase-admin/firestore';
 
 export type ApiAuthResult = 
   | { ok: false; status: 401 | 403 | 429; error: string }
@@ -9,18 +8,17 @@ export type ApiAuthResult =
 
 /**
  * Authenticates an API request using partner credentials.
- * Enforces per-partner monthly quotas and usage accounting.
+ * USES A TRANSACTION to ensure quota enforcement under concurrency.
  */
 export async function authenticatePartnerRequest(
   publicId: string | null,
   secret: string | null
 ): Promise<ApiAuthResult> {
-  // 1. Presence Check
   if (!publicId || !secret) {
     return { ok: false, status: 401, error: 'Missing X-API-KEY or X-API-SECRET headers.' };
   }
 
-  // 2. Database Lookup
+  // 1. Initial lookup to find the document reference
   const widgetSnap = await adminDb.collection('agencyWidgets')
     .where('keyPrefix', '==', publicId)
     .where('status', '==', 'active')
@@ -34,39 +32,50 @@ export async function authenticatePartnerRequest(
   const widgetDoc = widgetSnap.docs[0];
   const widgetData = widgetDoc.data();
 
-  // 3. Secret Verification (Constant-time)
+  // 2. Secret Verification (Constant-time)
   const isSecretValid = verifyWidgetSecret(secret, widgetData.keyHash);
   if (!isSecretValid) {
     return { ok: false, status: 401, error: 'Invalid API secret.' };
   }
 
-  // 4. Agency Status Check
-  const agencySnap = await adminDb.collection('agencies').doc(widgetData.agencyId).get();
-  const agencyData = agencySnap.data();
-
-  if (!agencySnap.exists || !agencyData || agencyData.status !== 'active') {
-    return { ok: false, status: 403, error: 'Agency account is suspended or inactive.' };
-  }
-
-  // 5. Quota Enforcement (Monthly Window)
+  // 3. Transactional Quota Check and Increment
   const currentMonth = new Date().toISOString().slice(0, 7);
-  const monthlyUsage = (widgetData.loads && widgetData.loads[currentMonth]) || 0;
-  const quota = widgetData.monthlyQuota || 5000; // Default tier
+  
+  try {
+    const result = await adminDb.runTransaction(async (transaction) => {
+      const freshDoc = await transaction.get(widgetDoc.ref);
+      const data = freshDoc.data();
+      
+      if (!data) throw new Error('NOT_FOUND');
 
-  if (monthlyUsage >= quota) {
-    return { ok: false, status: 429, error: 'Monthly request quota exceeded.' };
+      const monthlyUsage = (data.loads && data.loads[currentMonth]) || 0;
+      const quota = data.monthlyQuota || 5000;
+
+      if (monthlyUsage >= quota) {
+        return { ok: false, status: 429 as const, error: 'Monthly request quota exceeded.' };
+      }
+
+      // Check agency status within transaction for absolute consistency
+      const agencySnap = await transaction.get(adminDb.collection('agencies').doc(data.agencyId));
+      const agencyData = agencySnap.data();
+
+      if (!agencySnap.exists || !agencyData || agencyData.status !== 'active') {
+        return { ok: false, status: 403 as const, error: 'Agency account is suspended or inactive.' };
+      }
+
+      // Commit usage
+      transaction.set(widgetDoc.ref, {
+        loads: {
+          [currentMonth]: monthlyUsage + 1
+        }
+      }, { merge: true });
+
+      return { ok: true as const, agencyId: data.agencyId, widgetId: freshDoc.id };
+    });
+
+    return result;
+  } catch (error: any) {
+    console.error('API_AUTH_TRANSACTION_FAILURE:', error?.message);
+    return { ok: false, status: 401, error: 'Authentication service error.' };
   }
-
-  // 6. Usage Accounting (Atomic Increment)
-  await widgetDoc.ref.set({
-    loads: {
-      [currentMonth]: FieldValue.increment(1)
-    }
-  }, { merge: true });
-
-  return { 
-    ok: true, 
-    agencyId: widgetData.agencyId, 
-    widgetId: widgetDoc.id 
-  };
 }

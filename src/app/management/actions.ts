@@ -3,16 +3,11 @@
 /**
  * @fileOverview Utsavs Management Server Actions
  * Hardened administrative actions with strict role-based verification.
- * 
- * UPDATED: Implements secure one-time secret delivery for widgets.
- * UPDATED: Step 2 - Institutional Desk Privacy Boundary (Metadata only).
  */
 
 import { adminDb, adminAuth, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
 import { FieldValue } from 'firebase-admin/firestore';
 import { generateWidgetKey } from '@/lib/server/widget-auth';
-import { getOperationalImpact } from '@/lib/operational/adapter';
-import { COUNTRY_LABELS } from '@/lib/calendar-intelligence';
 import { normalizeAllowedHost } from '@/lib/hostname';
 
 async function requireAdmin(sessionToken: string) {
@@ -37,7 +32,6 @@ function safeError(error: any): string {
 }
 
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/;
-const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 const isValidRate = (r: unknown): r is number =>
   typeof r === 'number' && Number.isFinite(r) && r >= 0 && r <= 1;
 
@@ -62,7 +56,7 @@ export async function createAgencyWidget(sessionToken: string, agencyId: string)
       agencyId,
       status: 'active',
       keyPrefix,
-      keyHash, // Store only the hash
+      keyHash,
       createdBy: uid,
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp()
@@ -71,7 +65,7 @@ export async function createAgencyWidget(sessionToken: string, agencyId: string)
     return { 
       success: true, 
       widgetPublicId: keyPrefix,
-      widgetSecret: rawSecret // Raw secret returned ONCE
+      widgetSecret: rawSecret
     };
   } catch (error: any) {
     return { success: false, error: safeError(error) };
@@ -80,7 +74,6 @@ export async function createAgencyWidget(sessionToken: string, agencyId: string)
 
 /**
  * Rotates a widget key.
- * Invalidates the old hash and returns a new raw secret.
  */
 export async function rotateAgencyWidget(sessionToken: string, widgetId: string) {
   try {
@@ -274,7 +267,7 @@ export async function updateSupportRequestStatus(
 
 /**
  * Creates a new Institutional Inquiry.
- * UPDATED Step 2: Accepts metadata only. Explicitly validates rowCount.
+ * Metadata only enquiry lifecycle.
  */
 export async function createInstitutionalInquiry(sessionToken: string, payload: {
   title: string;
@@ -285,22 +278,18 @@ export async function createInstitutionalInquiry(sessionToken: string, payload: 
     const { uid, user } = await requireActiveUser(sessionToken);
     if (!user.agencyId) throw new Error('UNAUTHORIZED');
 
-    // 1. Strict Metadata Extraction (Whitelist only)
     const { title: rawTitle, type, rowCount } = payload;
     const title = String(rawTitle ?? '').trim();
 
-    // 2. Metadata Validation
     if (title.length < 2 || title.length > 120) throw new Error('VALIDATION_ERROR: Invalid title length.');
     if (!['student_cohort', 'corporate_mice', 'sports_tour', 'major_event'].includes(type)) {
       throw new Error('VALIDATION_ERROR: Invalid inquiry type.');
     }
     
-    // 3. Strict rowCount validation (0 - 100,000)
     if (!Number.isInteger(rowCount) || rowCount < 0 || rowCount > 100000) {
       throw new Error('VALIDATION_ERROR: Traveller count must be an integer between 0 and 100,000.');
     }
 
-    // 4. Persistence (Server-governed status)
     const ref = adminDb.collection('institutional_inquiries').doc();
     await ref.set({
       id: ref.id,
