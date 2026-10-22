@@ -162,6 +162,7 @@ export function getCanonicalRules(): CanonicalRule[] {
         rule_id,
         source_dataset: 'HOLIDAYS',
         name: rule.name,
+        aliases: rule.aliases || [],
         category: rule.type || 'holiday',
         link,
         date,

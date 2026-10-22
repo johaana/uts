@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo, Suspense } from 'react';
@@ -6,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowRight, Search, RotateCcw, Landmark, Zap } from "lucide-react";
+import { ArrowRight, Search, RotateCcw, Zap } from "lucide-react";
 import Link from "next/link";
 import { allEvents } from '@/lib/festival-data';
 import { Header } from '@/components/header';
@@ -31,7 +30,7 @@ function DirectoryPageContent() {
     
     const filteredAndSortedFestivals = useMemo(() => {
         const uniqueMap = new Map();
-        allEvents.forEach(event => {
+        allEvents.forEach((event: any) => {
             const baseSlug = event.slug.split('-202')[0];
             if (!uniqueMap.has(baseSlug)) {
                 uniqueMap.set(baseSlug, event);
@@ -41,7 +40,9 @@ function DirectoryPageContent() {
         let list = Array.from(uniqueMap.values());
 
         list = list.filter(festival => {
-            const nameMatch = festival.name.toLowerCase().includes(searchTerm.toLowerCase());
+            const term = searchTerm.toLowerCase();
+            const nameMatch = festival.name.toLowerCase().includes(term) || 
+                             (festival.aliases && festival.aliases.some((alias: string) => alias.toLowerCase().includes(term)));
             const regionMatch = selectedRegion === 'all' || (festival.region && festival.region.toLowerCase().includes(selectedRegion.toLowerCase())) || festival.region === 'Nationwide';
             return nameMatch && regionMatch;
         });
@@ -78,7 +79,7 @@ function DirectoryPageContent() {
                         <div className="relative flex-1 w-full group">
                             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6E7495] group-focus-within:text-[#E8A33D] transition-colors" />
                             <Input 
-                                placeholder="Search index..." 
+                                placeholder="Search index (e.g. Bhaubeej, Lakshmi Pujan)..." 
                                 className="pl-12 bg-transparent border-none focus-visible:ring-0 h-12 text-base text-white placeholder:text-[#6E7495]"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}

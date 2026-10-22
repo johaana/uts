@@ -2,7 +2,7 @@
 /**
  * @fileOverview Administrative Server Actions for Date Intelligence
  * Implements strict claim verification and Admin SDK writes.
- * Added Source Monitor Phase 1: Reachability Checker.
+ * Added Source Monitor Phase 1: Reachability Checker with SSRF protection.
  */
 
 import { adminDb, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
@@ -81,7 +81,7 @@ export async function syncCanonical(token: string) {
 
 /**
  * Source Monitor Phase 1: Reachability Checker
- * Performs an in-memory health check of authoritative URLs.
+ * Performs an in-memory health check of authoritative URLs with SSRF protection.
  */
 export async function checkSourceHealth(token: string) {
   await requireAdmin(token);
@@ -97,8 +97,36 @@ export async function checkSourceHealth(token: string) {
 
   const urls = Array.from(sourceMap.keys()).slice(0, 30); // Bounded to 30 for the pilot
 
+  const isUrlSafe = (urlString: string) => {
+    try {
+      const url = new URL(urlString);
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+      const hostname = url.hostname.toLowerCase();
+      // Block common private/local ranges and loopback
+      if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1' || hostname === '0.0.0.0') return false;
+      if (hostname.startsWith('10.') || hostname.startsWith('192.168.') || hostname.startsWith('172.16.') || 
+          hostname.startsWith('172.17.') || hostname.startsWith('172.18.') || hostname.startsWith('172.19.') ||
+          hostname.startsWith('172.20.') || hostname.startsWith('172.21.') || hostname.startsWith('172.22.') ||
+          hostname.startsWith('172.23.') || hostname.startsWith('172.24.') || hostname.startsWith('172.25.') ||
+          hostname.startsWith('172.26.') || hostname.startsWith('172.27.') || hostname.startsWith('172.28.') ||
+          hostname.startsWith('172.29.') || hostname.startsWith('172.30.') || hostname.startsWith('172.31.')) return false;
+      // Block cloud metadata endpoints
+      if (hostname === '169.254.169.254' || hostname === 'metadata.google.internal' || hostname === 'instance-data') return false;
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
   const results = await Promise.all(urls.map(async (url) => {
     const name = sourceMap.get(url)!;
+    
+    if (!isUrlSafe(url)) {
+      return { 
+        url, name, status: 0, ok: false, error: 'FORBIDDEN_DESTINATION', timestamp: new Date().toISOString()
+      };
+    }
+
     try {
       const start = Date.now();
       const res = await fetch(url, { 
@@ -108,6 +136,11 @@ export async function checkSourceHealth(token: string) {
       });
       const end = Date.now();
       
+      // Secondary check: ensure the final redirect destination is also safe
+      if (!isUrlSafe(res.url)) {
+         return { url, name, status: 0, ok: false, error: 'FORBIDDEN_REDIRECT', timestamp: new Date().toISOString() };
+      }
+
       return { 
         url, 
         name,

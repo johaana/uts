@@ -22,11 +22,12 @@ function fixed(month: number, day: number, name: string, type: any, confidence?:
   };
 }
 
-function dated(dates: Record<number, string>, name: string, type: any, status?: any, confidence?: any, evidence?: any, state?: any): any {
+function dated(dates: Record<number, string>, name: string, type: any, status?: any, confidence?: any, evidence?: any, state?: any, aliases?: string[]): any {
   return { 
     kind: "dated", 
     dates, 
     name, 
+    aliases: aliases || [],
     type: type || "public", 
     status: status || "confirmed", 
     confidence: typeof confidence === 'string' ? confidence : (typeof status === 'string' && !['confirmed', 'estimated'].includes(status) ? status : "unsourced"), 
@@ -39,13 +40,13 @@ function dated(dates: Record<number, string>, name: string, type: any, status?: 
 export const HOLIDAY_RULES: Record<string, any[]> = {
   IN: [
     fixed(1, 26, "Republic Day", "public", "high", 
-      { source_name: "DoPT Office Memorandum F.No.12/2/2023-JCA (3 Jul 2025), copy of DoPT OM", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" }
+      { source_name: "DoPT Office Memorandum F.No.12/2/2023-JCA (3 Jul 2025), “Holidays to be Observed in Central Government Offices During the Year 2026,” Annexure-I", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" }
     ),
     fixed(8, 15, "Independence Day", "public", "high", 
-      { source_name: "DoPT Office Memorandum F.No.12/2/2023-JCA (3 Jul 2025), copy of DoPT OM", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" }
+      { source_name: "DoPT Office Memorandum F.No.12/2/2023-JCA (3 Jul 2025), Annexure-I — one of India's three National Holidays, compulsory for every establishment, public or private", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" }
     ),
     fixed(10, 2, "Gandhi Jayanti", "public", "high", 
-      { source_name: "DoPT Office Memorandum F.No.12/2/2023-JCA (3 Jul 2025), copy of DoPT OM", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" }
+      { source_name: "DoPT Office Memorandum F.No.12/2/2023-JCA (3 Jul 2025), Annexure-I", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" }
     ),
     dated({ 2026: "2026-09-04" }, "Janmashtami", "religious", "confirmed", "high", 
       { source_name: "Comptroller and Auditor General of India, 2026 List of Public Holidays (Annexure-I)", source_url: "https://cag.gov.in/uploads/media/Holiday-List-2026-06982ddd8e2f3c2-57681843.pdf" }
@@ -59,7 +60,11 @@ export const HOLIDAY_RULES: Record<string, any[]> = {
     dated({ 2026: "2026-11-08", 2027: "2027-10-29", 2028: "2028-10-17" }, "Diwali", "public", "confirmed", "high", {
       source_name: "DoPT OM F.No.12/2/2023-JCA, Annexure-I (Delhi/New Delhi date), copy of DoPT OM",
       source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf"
-    }),
+    }, undefined, ["Lakshmi Pujan", "Deepavali", "Diwali Amavasya"]),
+    dated({ 2026: "2026-11-11" }, "Bhai Dooj", "religious", "confirmed", "high", {
+       source_name: "Comptroller and Auditor General of India, 2026 Restricted Holiday List (Annexure-II)",
+       source_url: "https://cag.gov.in/uploads/media/Holiday-List-2026-069521fe6f358d0-89936988.pdf"
+    }, undefined, ["Bhaubeej", "Bhai Bij"]),
     fixed(1, 1, "New Year's Day", "public", "high", { source_name: "DoPT OM F.No.12/2/2023-JCA, copy of DoPT OM", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" }),
     fixed(5, 1, "Labour Day", "public", "high", { source_name: "DoPT OM F.No.12/2/2023-JCA, copy of DoPT OM", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" }),
     fixed(12, 25, "Christmas Day", "public", "high", { source_name: "DoPT OM F.No.12/2/2023-JCA, copy of DoPT OM", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" })
@@ -114,7 +119,11 @@ export const HOLIDAY_RULES: Record<string, any[]> = {
     fixed(8, 9, "National Day", "public", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
     fixed(1, 1, "New Year's Day", "public", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
     fixed(5, 1, "Labour Day", "public", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
-    fixed(12, 25, "Christmas Day", "public", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" })
+    fixed(12, 25, "Christmas Day", "public", "high", { source_name: "MOM Singapore Public Holidays 2026", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" }),
+    dated({ 2026: "2026-11-09" }, "Deepavali (In Lieu)", "public", "confirmed", "high", {
+       source_name: "Singapore Ministry of Manpower, Public Holidays 2026",
+       source_url: "https://www.mom.gov.sg/newsroom/press-releases/2025/0616-public-holidays-for-2026"
+    })
   ]
 };
 

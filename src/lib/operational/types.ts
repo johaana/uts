@@ -64,6 +64,7 @@ export interface Institution {
 export interface HolidayRule {
   kind: RuleKind;
   name: string;
+  aliases?: string[];
   type: OperationalCategory;
   status: DateState;
   purpose_relevance: UserPurpose[];
@@ -88,6 +89,7 @@ export interface CanonicalRule {
   rule_id: string; 
   source_dataset: string; 
   name: string;
+  aliases?: string[];
   category: OperationalCategory;
   link?: string | null;
   date?: string | null;
