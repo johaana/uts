@@ -89,6 +89,9 @@ export default function ManagementPortalPage() {
   const [isSendingLink, setIsSendingLink] = useState(false);
   const [linkSent, setIsLinkSent] = useState(false);
 
+  // Widget Security
+  const [revealedSecret, setRevealedSecret] = useState<string | null>(null);
+
   // Radar States
   const [radarEvents, setRadarEvents] = useState<any[]>([]);
 
@@ -191,13 +194,17 @@ export default function ManagementPortalPage() {
     fetchRadar();
   }, []);
 
-  const runAdmin = async (label: string, fn: (token: string) => Promise<{ success: boolean; error?: string; widgetPublicId?: string }>) => {
+  const runAdmin = async (label: string, fn: (token: string) => Promise<{ success: boolean; error?: string; widgetPublicId?: string; widgetSecret?: string }>) => {
     if (!user) return;
     const res = await fn(await user.getIdToken());
     
+    if (res.success && res.widgetSecret) {
+      setRevealedSecret(res.widgetSecret);
+    }
+
     toast({ 
       title: res.success ? `${label}: done` : `${label}: failed`, 
-      description: res.success ? undefined : res.error, 
+      description: res.success ? (res.widgetSecret ? "New credential issued." : undefined) : res.error, 
       variant: res.success ? undefined : 'destructive' 
     });
   };
@@ -327,9 +334,13 @@ export default function ManagementPortalPage() {
     e.preventDefault();
     setIsSubmittingInquiry(true);
     const token = await user!.getIdToken();
-    const res = await createInstitutionalInquiry(token, { title: inquiryTitle, type: inquiryType, manifestRaw: manifestText });
+    // Count rows before sending metadata only
+    const rows = manifestText.split('\n').filter(r => r.trim().length > 0);
+    const count = Math.max(0, rows.length - 1);
+
+    const res = await createInstitutionalInquiry(token, { title: inquiryTitle, type: inquiryType, rowCount: count });
     if (res.success) {
-      toast({ title: "Inquiry Created", description: "Metadata processed successfully. PII discarded per privacy policy." });
+      toast({ title: "Inquiry Created", description: "Metadata processed. Traveller data was not stored." });
       setInquiryTitle("");
       setManifestText("");
       setIsInquiryModalOpen(false);
@@ -412,6 +423,41 @@ export default function ManagementPortalPage() {
   return (
     <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans flex flex-col relative">
       <Header />
+
+      {/* ONE-TIME SECRET MODAL */}
+      {revealedSecret && (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-6 bg-black/90 backdrop-blur-md animate-in fade-in duration-300">
+           <Card className="w-full max-w-lg bg-[#1E2650] border-gold border-2 shadow-2xl rounded-[32px] overflow-hidden text-left relative">
+              <div className="p-10 space-y-8">
+                 <div className="space-y-4">
+                    <div className="w-16 h-16 bg-gold/10 rounded-2xl flex items-center justify-center text-gold border border-gold/20">
+                       <Key className="w-8 h-8" />
+                    </div>
+                    <h3 className="text-3xl font-serif font-bold text-white">Save your Secret</h3>
+                    <p className="text-sm text-[#9AA1C0] leading-relaxed">
+                       This secret will be shown <b>only once</b>. It is required for backend-to-backend API authentication.
+                       We do not store it in plain text; if lost, you must rotate the key.
+                    </p>
+                 </div>
+
+                 <div className="bg-[#0F1428] border border-white/10 p-6 rounded-2xl relative group">
+                    <p className="text-[9px] font-bold text-[#6E7495] uppercase tracking-widest mb-3">Widget Secret (Private)</p>
+                    <code className="text-lg font-mono text-white break-all block pr-12">{revealedSecret}</code>
+                    <button 
+                      onClick={() => { navigator.clipboard.writeText(revealedSecret); toast({ title: "Copied to clipboard" }); }}
+                      className="absolute right-6 top-1/2 -translate-y-1/2 p-2 hover:bg-white/5 rounded-lg text-gold transition-all"
+                    >
+                      <Copy className="w-5 h-5" />
+                    </button>
+                 </div>
+
+                 <Button onClick={() => setRevealedSecret(null)} className="w-full h-14 bg-gold text-black font-bold uppercase tracking-widest text-xs">
+                    I have saved the secret
+                 </Button>
+              </div>
+           </Card>
+        </div>
+      )}
 
       {/* INSTITUTIONAL INQUIRY MODAL */}
       {isInquiryModalOpen && (

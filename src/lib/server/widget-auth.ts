@@ -1,30 +1,54 @@
 import 'server-only';
 /**
  * @fileOverview Partner Widget Authentication Engine.
- * Hardened timing-safe verification and agency context resolution.
+ * 
+ * Logic:
+ * 1. Generates a Public ID (Prefix) and a high-entropy Secret.
+ * 2. Returns the raw Secret for a one-time reveal to the Admin.
+ * 3. Returns the Hash for persistent server-side storage.
  */
 
 import * as crypto from 'crypto';
 
-export type TrustedAgencyContext = {
-  agencyId: string;
-  source: 'authenticated_session' | 'partner_widget';
-  widgetId?: string;
-  origin?: string;
+export type WidgetCredentialSet = {
+  keyPrefix: string;
+  keyHash: string;
+  rawSecret: string;
 };
 
 /**
  * Generates a new widget credential set.
- * Returns the public ID and the hash.
- * The raw secret is generated locally for hashing and is never returned.
+ * rawSecret must be displayed to the user immediately and never stored in plain text.
  */
-export function generateWidgetKey(_agencyId: string) {
-  const publicId = crypto.randomBytes(8).toString('hex');   // 16 hex chars — PUBLIC, used in the embed
-  const secret = crypto.randomBytes(32).toString('hex');     // generated only so a hash can be stored; never shown or returned
-  const keyHash = crypto.createHash('sha256').update(secret).digest('hex');
+export function generateWidgetKey(agencyId: string): WidgetCredentialSet {
+  // 16 character public identifier
+  const keyPrefix = crypto.randomBytes(8).toString('hex');
+  
+  // 32 character high-entropy secret
+  const rawSecret = crypto.randomBytes(16).toString('hex');
+  
+  // Scrambled version for the database
+  const keyHash = crypto.createHash('sha256')
+    .update(rawSecret)
+    .digest('hex');
   
   return {
-    keyPrefix: publicId,
-    keyHash    // HASH: Safe to store in DB
+    keyPrefix,
+    keyHash,
+    rawSecret
   };
+}
+
+/**
+ * Constant-time comparison to prevent timing attacks.
+ */
+export function verifyWidgetSecret(providedSecret: string, storedHash: string): boolean {
+  const providedHash = crypto.createHash('sha256')
+    .update(providedSecret)
+    .digest('hex');
+    
+  return crypto.timingSafeEqual(
+    Buffer.from(providedHash),
+    Buffer.from(storedHash)
+  );
 }

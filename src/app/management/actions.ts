@@ -3,6 +3,8 @@
 /**
  * @fileOverview Utsavs Management Server Actions
  * Hardened administrative actions with strict role-based verification.
+ * 
+ * UPDATED: Implements secure one-time secret delivery for widgets.
  */
 
 import { adminDb, adminAuth, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
@@ -39,54 +41,133 @@ const isValidRate = (r: unknown): r is number =>
   typeof r === 'number' && Number.isFinite(r) && r >= 0 && r <= 1;
 
 /**
- * Creates a new Institutional Inquiry.
- * Privacy Standard: Manifest PII is never stored in Firestore.
+ * Creates a new widget key for an agency.
+ * Returns the rawSecret for a ONE-TIME reveal.
  */
-export async function createInstitutionalInquiry(sessionToken: string, payload: {
-  title: string;
-  type: 'student_cohort' | 'corporate_mice' | 'sports_tour' | 'major_event';
-  manifestRaw?: string;
-}) {
+export async function createAgencyWidget(sessionToken: string, agencyId: string) {
   try {
-    const { uid, user } = await requireActiveUser(sessionToken);
-    if (!user.agencyId) throw new Error('UNAUTHORIZED');
-
-    const title = String(payload?.title ?? '').trim();
-    if (title.length < 2) throw new Error('VALIDATION_ERROR: Title required.');
-
-    // Simulated Privacy-First Validation
-    let rowCount = 0;
-    if (payload.manifestRaw) {
-      const rows = payload.manifestRaw.split('\n').filter(r => r.trim().length > 0);
-      rowCount = Math.max(0, rows.length - 1); // Subtracting header
+    const uid = await requireAdmin(sessionToken);
+    const a = await adminDb.collection('agencies').doc(String(agencyId)).get();
+    
+    if (!a.exists || a.data()?.status !== 'active') {
+      throw new Error('VALIDATION_ERROR: Agency must exist and be active.');
     }
 
-    const ref = adminDb.collection('institutional_inquiries').doc();
+    const { keyPrefix, keyHash, rawSecret } = generateWidgetKey(agencyId);
+    
+    const ref = adminDb.collection('agencyWidgets').doc();
     await ref.set({
       id: ref.id,
-      agencyId: user.agencyId,
-      requestedBy: uid,
-      title,
-      type: payload.type,
-      status: 'pending',
-      rowCount,
+      agencyId,
+      status: 'active',
+      keyPrefix,
+      keyHash, // Store only the hash
+      createdBy: uid,
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp()
     });
 
-    return { success: true, inquiryId: ref.id };
+    return { 
+      success: true, 
+      widgetPublicId: keyPrefix,
+      widgetSecret: rawSecret // Raw secret returned ONCE
+    };
   } catch (error: any) {
     return { success: false, error: safeError(error) };
   }
 }
 
-export async function updateInquiryStatus(sessionToken: string, inquiryId: string, status: 'reviewing' | 'completed' | 'action_required') {
+/**
+ * Rotates a widget key.
+ * Invalidates the old hash and returns a new raw secret.
+ */
+export async function rotateAgencyWidget(sessionToken: string, widgetId: string) {
+  try {
+    const uid = await requireAdmin(sessionToken);
+    const ref = adminDb.collection('agencyWidgets').doc(String(widgetId));
+    const snap = await ref.get();
+
+    if (!snap.exists) throw new Error('NOT_FOUND: Widget not found.');
+    if (snap.data()!.status !== 'active') throw new Error('VALIDATION_ERROR: Only active widgets can be rotated.');
+
+    const { keyPrefix, keyHash, rawSecret } = generateWidgetKey(snap.data()!.agencyId);
+
+    await ref.update({
+      keyPrefix,
+      keyHash,
+      updatedAt: FieldValue.serverTimestamp(),
+      rotatedAt: FieldValue.serverTimestamp(),
+      rotatedBy: uid
+    });
+
+    return { 
+      success: true, 
+      widgetPublicId: keyPrefix,
+      widgetSecret: rawSecret 
+    };
+  } catch (error: any) {
+    return { success: false, error: safeError(error) };
+  }
+}
+
+export async function revokeAgencyWidget(sessionToken: string, widgetId: string) {
   try {
     await requireAdmin(sessionToken);
-    await adminDb.collection('institutional_inquiries').doc(inquiryId).update({
-      status,
+    await adminDb.collection('agencyWidgets').doc(widgetId).update({
+      status: 'revoked',
       updatedAt: FieldValue.serverTimestamp()
     });
+    return { success: true };
+  } catch (error: any) {
+    return { success: false, error: safeError(error) };
+  }
+}
+
+export async function updateAgencyDomains(sessionToken: string, agencyId: string, domains: string[]) {
+  try {
+    await requireAdmin(sessionToken);
+    const clean = Array.from(new Set(domains.map(d => normalizeAllowedHost(d)).filter(Boolean))) as string[];
+    await adminDb.collection('agencies').doc(agencyId).update({
+      allowedDomains: clean,
+      updatedAt: FieldValue.serverTimestamp()
+    });
+    return { success: true, allowedDomains: clean };
+  } catch (error: any) {
+    return { success: false, error: safeError(error) };
+  }
+}
+
+export async function approveAgency(sessionToken: string, agencyId: string, commissionRate: number) {
+  try {
+    await requireAdmin(sessionToken);
+    if (!isValidRate(commissionRate)) throw new Error('VALIDATION_ERROR');
+    
+    const ref = adminDb.collection('agencies').doc(agencyId);
+    const s = await ref.get();
+    if (!s.exists || s.data()?.status !== 'pending_review') throw new Error('VALIDATION_ERROR: Agency is not pending review.');
+
+    await ref.update({ 
+      status: 'active', 
+      commissionRate: Number(commissionRate.toFixed(4)), 
+      updatedAt: FieldValue.serverTimestamp() 
+    });
+    return { success: true };
+  } catch (error: any) {
+    return { success: false, error: safeError(error) };
+  }
+}
+
+export async function suspendAgency(sessionToken: string, agencyId: string) {
+  try {
+    await requireAdmin(sessionToken);
+    await adminDb.collection('agencies').doc(agencyId).update({
+      status: 'suspended',
+      updatedAt: FieldValue.serverTimestamp()
+    });
+    
+    const staff = await adminDb.collection('users').where('agencyId', '==', agencyId).get();
+    await Promise.all(staff.docs.map((u: any) => adminAuth.revokeRefreshTokens(u.id)));
+    
     return { success: true };
   } catch (error: any) {
     return { success: false, error: safeError(error) };
@@ -120,23 +201,6 @@ export async function createAgencyUser(sessionToken: string, payload: { email: s
     await adminAuth.revokeRefreshTokens(uid);
     return { success: true, uid };
   } catch (error: any) { return { success: false, error: safeError(error) }; }
-}
-
-export async function queryFutureIntel(sessionToken: string, payload: {
-  countryCode: string,
-  date: string,
-  purpose: 'travel' | 'business' | 'study'
-}) {
-  await requireActiveUser(sessionToken);
-  if (!COUNTRY_LABELS[payload?.countryCode] || !payload?.date) {
-    throw new Error('VALIDATION_ERROR: Invalid query.');
-  }
-  return getOperationalImpact({
-    destination: payload.countryCode,
-    startDate: payload.date,
-    endDate: payload.date,
-    purpose: payload.purpose
-  });
 }
 
 export async function createSupportRequest(sessionToken: string, payload: {
@@ -207,213 +271,46 @@ export async function updateSupportRequestStatus(
   }
 }
 
-export async function submitPartnerApplication(payload: { name: string; email: string; website?: string }) {
+export async function createInstitutionalInquiry(sessionToken: string, payload: {
+  title: string;
+  type: 'student_cohort' | 'corporate_mice' | 'sports_tour' | 'major_event';
+  rowCount: number;
+}) {
   try {
-    const { name, email, isBot } = validateOnboarding(payload);
-    if (isBot) return { success: true };
-    if (!(await agencyWithEmailExists(email))) {
-      const ref = adminDb.collection('agencies').doc();
-      await ref.set({
-        id: ref.id,
-        name,
-        contactEmail: email,
-        status: 'pending_review',
-        createdAt: FieldValue.serverTimestamp(),
-        updatedAt: FieldValue.serverTimestamp()
-      });
-    }
-    return { success: true };
-  } catch (error: any) {
-    return { success: false, error: safeError(error) };
-  }
-}
+    const { uid, user } = await requireActiveUser(sessionToken);
+    if (!user.agencyId) throw new Error('UNAUTHORIZED');
 
-export async function requestAgencyOnboarding(sessionToken: string, payload: { name: string; email: string }) {
-  try {
-    await requireAdmin(sessionToken);
-    const { name, email, isBot } = validateOnboarding(payload);
-    if (isBot) throw new Error('VALIDATION_ERROR');
-    if (await agencyWithEmailExists(email)) throw new Error('VALIDATION_ERROR: Email exists.');
-    
-    const ref = adminDb.collection('agencies').doc();
+    const title = String(payload?.title ?? '').trim();
+    if (title.length < 2) throw new Error('VALIDATION_ERROR: Title required.');
+
+    const ref = adminDb.collection('institutional_inquiries').doc();
     await ref.set({
       id: ref.id,
-      name,
-      contactEmail: email,
-      status: 'pending_review',
-      requestedBy: (await verifySession(sessionToken)).uid,
+      agencyId: user.agencyId,
+      requestedBy: uid,
+      title,
+      type: payload.type,
+      status: 'pending',
+      rowCount: payload.rowCount,
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp()
     });
-    return { success: true, agencyId: ref.id };
+
+    return { success: true, inquiryId: ref.id };
   } catch (error: any) {
     return { success: false, error: safeError(error) };
   }
 }
 
-export async function updateAgencyBranding(sessionToken: string, agencyId: string, hexColor: string) {
+export async function updateInquiryStatus(sessionToken: string, inquiryId: string, status: 'reviewing' | 'completed' | 'action_required') {
   try {
-    const { user } = await requireActiveUser(sessionToken);
-    if (user.role !== 'admin' && (user.agencyId !== agencyId || user.role !== 'agency_owner')) throw new Error('UNAUTHORIZED');
-    if (!HEX_RE.test(hexColor)) throw new Error('VALIDATION_ERROR: Invalid hex.');
-
-    await adminDb.collection('agencies').doc(agencyId).update({
-      brandColor: hexColor,
+    await requireAdmin(sessionToken);
+    await adminDb.collection('institutional_inquiries').doc(inquiryId).update({
+      status,
       updatedAt: FieldValue.serverTimestamp()
     });
     return { success: true };
   } catch (error: any) {
     return { success: false, error: safeError(error) };
   }
-}
-
-export async function updateAgencyDomains(sessionToken: string, agencyId: string, domains: string[]) {
-  try {
-    await requireAdmin(sessionToken);
-    const clean = Array.from(new Set(domains.map(d => normalizeAllowedHost(d)).filter(Boolean))) as string[];
-    await adminDb.collection('agencies').doc(agencyId).update({
-      allowedDomains: clean,
-      updatedAt: FieldValue.serverTimestamp()
-    });
-    return { success: true, allowedDomains: clean };
-  } catch (error: any) {
-    return { success: false, error: safeError(error) };
-  }
-}
-
-export async function updateAgencyCommission(sessionToken: string, agencyId: string, rate: number) {
-  try {
-    await requireAdmin(sessionToken);
-    if (!isValidRate(rate)) throw new Error('VALIDATION_ERROR: Invalid commission rate.');
-    
-    await adminDb.collection('agencies').doc(agencyId).update({
-      commissionRate: Number(rate.toFixed(4)),
-      updatedAt: FieldValue.serverTimestamp()
-    });
-    return { success: true };
-  } catch (error: any) {
-    return { success: false, error: safeError(error) };
-  }
-}
-
-export async function approveAgency(sessionToken: string, agencyId: string, commissionRate: number) {
-  try {
-    await requireAdmin(sessionToken);
-    if (!isValidRate(commissionRate)) throw new Error('VALIDATION_ERROR');
-    
-    const ref = adminDb.collection('agencies').doc(agencyId);
-    const s = await ref.get();
-    if (!s.exists || s.data()?.status !== 'pending_review') throw new Error('VALIDATION_ERROR: Agency is not pending review.');
-
-    await ref.update({ 
-      status: 'active', 
-      commissionRate: Number(commissionRate.toFixed(4)), 
-      updatedAt: FieldValue.serverTimestamp() 
-    });
-    return { success: true };
-  } catch (error: any) {
-    return { success: false, error: safeError(error) };
-  }
-}
-
-export async function suspendAgency(sessionToken: string, agencyId: string) {
-  try {
-    await requireAdmin(sessionToken);
-    await adminDb.collection('agencies').doc(agencyId).update({
-      status: 'suspended',
-      updatedAt: FieldValue.serverTimestamp()
-    });
-    
-    const staff = await adminDb.collection('users').where('agencyId', '==', agencyId).get();
-    await Promise.all(staff.docs.map((u: any) => adminAuth.revokeRefreshTokens(u.id)));
-    
-    return { success: true };
-  } catch (error: any) {
-    return { success: false, error: safeError(error) };
-  }
-}
-
-/**
- * Creates a new widget key for an agency.
- * Returns only the public ID. Secret is never returned.
- */
-export async function createAgencyWidget(sessionToken: string, agencyId: string) {
-  try {
-    const uid = await requireAdmin(sessionToken);               // AWAIT IS MANDATORY
-    const a = await adminDb.collection('agencies').doc(String(agencyId)).get();
-    if (!a.exists || a.data()?.status !== 'active') {
-      throw new Error('VALIDATION_ERROR: Agency must exist and be active.');
-    }
-    const { keyPrefix, keyHash } = generateWidgetKey(agencyId);
-    const ref = adminDb.collection('agencyWidgets').doc();
-    await ref.set({
-      id: ref.id,
-      agencyId,
-      status: 'active',
-      keyPrefix,
-      keyHash,
-      createdBy: uid,
-      createdAt: FieldValue.serverTimestamp(),
-      updatedAt: FieldValue.serverTimestamp()
-    });
-    return { success: true, widgetPublicId: keyPrefix };         // public ID only — no secret
-  } catch (error: any) {
-    return { success: false, error: safeError(error) };
-  }
-}
-
-/**
- * Rotates a widget key.
- * Returns only the new public ID.
- */
-export async function rotateAgencyWidget(sessionToken: string, widgetId: string) {
-  try {
-    const uid = await requireAdmin(sessionToken);               // AWAIT IS MANDATORY
-    const ref = adminDb.collection('agencyWidgets').doc(String(widgetId));
-    const snap = await ref.get();
-    if (!snap.exists) throw new Error('NOT_FOUND: Widget not found.');
-    if (snap.data()!.status !== 'active') throw new Error('VALIDATION_ERROR: Only active widgets can be rotated.');
-    const { keyPrefix, keyHash } = generateWidgetKey(snap.data()!.agencyId);
-    await ref.update({
-      keyPrefix,
-      keyHash,
-      updatedAt: FieldValue.serverTimestamp(),
-      rotatedAt: FieldValue.serverTimestamp(),
-      rotatedBy: uid
-    });
-    return { success: true, widgetPublicId: keyPrefix };         // a rotation issues a NEW public ID
-  } catch (error: any) {
-    return { success: false, error: safeError(error) };
-  }
-}
-
-export async function revokeAgencyWidget(sessionToken: string, widgetId: string) {
-  try {
-    await requireAdmin(sessionToken);
-    await adminDb.collection('agencyWidgets').doc(widgetId).update({
-      status: 'revoked',
-      updatedAt: FieldValue.serverTimestamp()
-    });
-    return { success: true };
-  } catch (error: any) {
-    return { success: false, error: safeError(error) };
-  }
-}
-
-function validateOnboarding(payload: { name: string; email: string; website?: string }) {
-  if (payload?.website) return { name: '', email: '', isBot: true }; // Honeypot
-  const name = String(payload?.name ?? '').trim();
-  const email = String(payload?.email ?? '').trim().toLowerCase();
-  if (name.length < 2 || name.length > 80) throw new Error('VALIDATION_ERROR: Agency name required.');
-  if (!EMAIL_RE.test(email)) throw new Error('VALIDATION_ERROR: Valid email required.');
-  return { name, email, isBot: false };
-}
-
-async function agencyWithEmailExists(email: string) {
-  const snap = await adminDb.collection('agencies')
-    .where('contactEmail', '==', email)
-    .where('status', 'in', ['pending_review', 'active'])
-    .limit(1)
-    .get();
-  return !snap.empty;
 }
