@@ -1,9 +1,9 @@
-'use client';
 /**
  * @fileOverview Authoritative Source Aggregator.
  * 
  * PHASE 4: Provides expanded records for UI components while maintaining 
  * the governed Firestore layer as the production source of truth.
+ * Removed 'use client' to support server-side execution in API routes.
  */
 import { CanonicalRule, DateIntelligenceRecord } from './types';
 import { getCanonicalRules, validateCanonicalRule } from './normalize';
@@ -24,16 +24,13 @@ class AuthoritativeEngine {
 
   /**
    * Merges published Firestore records into the canonical baseline.
-   * Enforces identity locking (Rule ID + Country + Temporal Kind must match).
    */
   async syncFromGovernance(publishedRecords: any[]) {
     this.syncDiagnostics.firestore_fetched = publishedRecords.length;
     const merged = new Map<string, CanonicalRule>();
     
-    // 1. Seed with baseline
     this.rules.forEach(r => merged.set(r.rule_id, r));
 
-    // 2. Apply Overrides
     publishedRecords.forEach(raw => {
       const result = validateCanonicalRule(raw);
       if (!result.valid) {
@@ -45,12 +42,9 @@ class AuthoritativeEngine {
       const baseline = merged.get(override.rule_id);
 
       if (baseline) {
-        // Identity Integrity Gate: Check for Country/Temporal mismatch
-        const countryMismatch = baseline.jurisdiction.country_code !== override.jurisdiction.country_code;
-        const temporalMismatch = baseline.temporal_kind !== override.temporal_kind;
-
-        if (countryMismatch || temporalMismatch) {
-          this.syncDiagnostics.rejected_overrides.push(`ID ${override.rule_id}: identity conflict (Baseline: ${baseline.jurisdiction.country_code}/${baseline.temporal_kind}, Override: ${override.jurisdiction.country_code}/${override.temporal_kind})`);
+        if (baseline.jurisdiction.country_code !== override.jurisdiction.country_code || 
+            baseline.temporal_kind !== override.temporal_kind) {
+          this.syncDiagnostics.rejected_overrides.push(`ID ${override.rule_id}: identity conflict`);
           return;
         }
       }
@@ -67,24 +61,26 @@ class AuthoritativeEngine {
     return this.rules.filter(isServable);
   }
 
+  /**
+   * Materializes rules into specific date instances for the UI and API.
+   * Logic: flatMap ensures each occurrence (nominal/observed) is a distinct record.
+   */
   async getRecords(): Promise<DateIntelligenceRecord[]> {
     const instances: DateIntelligenceRecord[] = [];
     const years = [2025, 2026, 2027, 2028];
-    
-    // Public outputs only get verified data
     const servableRules = this.rules.filter(isServable);
 
     servableRules.forEach(rule => {
       if (rule.temporal_kind === 'recurring' && rule.rule_definition) {
         years.forEach(y => {
-          const results = expandRecurrence(rule.rule_definition!, y);
-          results.forEach(res => {
+          const occurrences = expandRecurrence(rule.rule_definition!, y);
+          occurrences.forEach(occ => {
             instances.push({ 
               ...rule, 
-              id: `${rule.rule_id}__${res.date}${res.kind === 'observed' ? '_OBS' : ''}`,
-              date: res.date,
-              is_observed: res.kind === 'observed',
-              nominal_date: res.nominal
+              id: `${rule.rule_id}__${occ.date}${occ.kind === 'observed' ? '_OBS' : ''}`,
+              date: occ.date,
+              is_observed: occ.kind === 'observed',
+              nominal_date: occ.nominal
             } as DateIntelligenceRecord);
           });
         });
@@ -97,7 +93,7 @@ class AuthoritativeEngine {
       }
     });
 
-    return instances.sort((a, b) => (String(a.date || '')).localeCompare(String(b.date || '')));
+    return instances.sort((a, b) => a.date.localeCompare(b.date));
   }
 
   getDiagnostics() {
@@ -105,7 +101,7 @@ class AuthoritativeEngine {
   }
 
   async getStatus() {
-    return { available: true, version: "4.2.2-stable-aggregator" };
+    return { available: true, version: "4.2.3-stable-aggregator" };
   }
 }
 
