@@ -11,7 +11,7 @@ export function runReconciliation(): ReconciliationReport {
   const engine = getSource();
   const diagnostics = engine.getDiagnostics();
 
-  const report: ReconciliationReport['measured'] = {
+  const report: any = {
     physical_raw_records: 0,
     accepted_records: rules.length,
     rejected_records: 0,
@@ -69,7 +69,7 @@ export function runReconciliation(): ReconciliationReport {
     };
   });
 
-  report.rejected_records = Object.values(report.dataset_breakdown).reduce((a, b) => a + b.rejected, 0);
+  report.rejected_records = Object.values(report.dataset_breakdown).reduce((a: any, b: any) => a + b.rejected, 0);
 
   rules.forEach(r => {
     if (!r.evidence.source_name) report.records_missing_source_name++;
@@ -78,12 +78,12 @@ export function runReconciliation(): ReconciliationReport {
   });
 
   return {
-    timestamp: "RECONCILIATION_REPORT_STABLE",
+    timestamp: new Date().toISOString(),
     measured: {
       ...report,
       firestore_records_fetched: diagnostics.firestore_fetched,
       accepted_overrides: diagnostics.accepted_overrides,
       rejected_overrides_count: diagnostics.rejected_overrides.length,
     }
-  } as any;
+  } as ReconciliationReport;
 }

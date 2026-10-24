@@ -6,7 +6,7 @@ import { DateIntelligenceRecord } from './types';
 
 export function validateRecord(record: DateIntelligenceRecord): { valid: boolean; error?: string } {
   if (!record.id || !record.date || !record.jurisdiction?.country_code) {
-    return { valid: boolean; error: "Missing core identity fields (id, date, country_code)." };
+    return { valid: false, error: "Missing core identity fields (id, date, country_code)." };
   }
 
   // Allow 'listed' or 'unsourced' records (regional signals) to pass without source_name
