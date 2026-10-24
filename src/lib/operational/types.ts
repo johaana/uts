@@ -84,6 +84,12 @@ export interface HolidayRule {
   dates?: Record<number, string>;
   is_template_placeholder?: boolean;
   observed_strategy?: ObservedStrategy;
+  version_info?: {
+    version: string;
+    verified_at: string;
+    changed_from?: string;
+    change_reason?: string;
+  };
   advice?: {
     traveler: string;
     study: string;
@@ -116,6 +122,12 @@ export interface CanonicalRule {
   valid_to?: string;   
   rule_definition?: HolidayRule;
   is_template_placeholder?: boolean;
+  provenance?: {
+    version: string;
+    verified_at: string;
+    changed_from?: string;
+    change_reason?: string;
+  };
   consequences: {
     implication: string;
     advice: {

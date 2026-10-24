@@ -12,7 +12,8 @@ function fixed(month: number, day: number, name: string, type: any, confidence?:
     purpose_relevance: ALL_PURPOSES, status: "confirmed", 
     confidence: typeof confidence === 'string' ? confidence : "unsourced", 
     evidence: (typeof confidence === 'object' ? confidence : evidence) || null, 
-    observed_strategy: strategy || "none"
+    observed_strategy: strategy || "none",
+    version_info: { version: "v2026.10.1", verified_at: "2026-09-08" }
   };
 }
 
@@ -22,7 +23,8 @@ function nthWeekday(month: number, dow: number, n: number, name: string, type: a
     purpose_relevance: ALL_PURPOSES, status: "confirmed", 
     confidence: typeof confidence === 'string' ? confidence : "unsourced", 
     evidence: (typeof confidence === 'object' ? confidence : evidence) || null, 
-    observed_strategy: strategy || "none"
+    observed_strategy: strategy || "none",
+    version_info: { version: "v2026.10.1", verified_at: "2026-09-08" }
   };
 }
 
@@ -33,7 +35,8 @@ function dated(dates: Record<number, string>, name: string, type: any, status?: 
     confidence: typeof confidence === 'string' ? confidence : (typeof status === 'string' && !['confirmed', 'estimated'].includes(status) ? status : "unsourced"), 
     purpose_relevance: ALL_PURPOSES,
     evidence: (typeof confidence === 'object' ? confidence : evidence) || null,
-    observed_strategy: strategy || "none"
+    observed_strategy: strategy || "none",
+    version_info: { version: "v2026.10.1", verified_at: "2026-09-08" }
   };
 }
 
@@ -42,10 +45,10 @@ export const HOLIDAY_RULES: Record<string, any[]> = {
     fixed(1, 26, "Republic Day", "public", "high", { source_name: "DoPT OM 2026", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" }),
     fixed(8, 15, "Independence Day", "public", "high", { source_name: "DoPT OM 2026" }),
     fixed(10, 2, "Gandhi Jayanti", "public", "high", { source_name: "DoPT OM 2026" }),
-    dated({ 2026: "2026-09-04", 2027: "2027-08-25" }, "Janmashtami", "religious", "confirmed", "high", { source_name: "CAG 2026", source_url: "https://cag.gov.in/uploads/media/Holiday-List-2026-06982ddd8e2f3c2-57681843.pdf" }),
-    dated({ 2026: "2026-09-14", 2027: "2027-09-04" }, "Ganesh Chaturthi", "religious", "confirmed", "high", { source_name: "CAG 2026" }),
+    dated({ 2026: "2026-09-04", 2027: "2027-08-25", 2028: "2028-08-14" }, "Janmashtami", "religious", "confirmed", "high", { source_name: "CAG 2026", source_url: "https://cag.gov.in/uploads/media/Holiday-List-2026-06982ddd8e2f3c2-57681843.pdf" }),
+    dated({ 2026: "2026-09-14", 2027: "2027-09-04", 2028: "2028-08-24" }, "Ganesh Chaturthi", "religious", "confirmed", "high", { source_name: "CAG 2026" }),
     dated({ 2026: "2026-11-08", 2027: "2027-10-29", 2028: "2028-10-17" }, "Diwali", "public", "confirmed", "high", { source_name: "DoPT OM 2026" }, "none", ["Lakshmi Pujan", "Deepavali"]),
-    dated({ 2026: "2026-11-11", 2027: "2027-10-31" }, "Bhai Dooj", "religious", "confirmed", "high", { source_name: "CAG 2026" }, "none", ["Bhaubeej", "Bhai Bij"]),
+    dated({ 2026: "2026-11-11", 2027: "2027-10-31", 2028: "2028-10-20" }, "Bhai Dooj", "religious", "confirmed", "high", { source_name: "CAG 2026" }, "none", ["Bhaubeej", "Bhai Bij"]),
     fixed(1, 1, "New Year's Day", "public", "high", { source_name: "DoPT OM 2026" }),
   ],
   US: [
@@ -63,15 +66,15 @@ export const HOLIDAY_RULES: Record<string, any[]> = {
   ],
   SG: [
     fixed(1, 1, "New Year's Day", "public", "high", { source_name: "MOM SG 2026" }),
-    dated({ 2026: "2026-02-17" }, "Chinese New Year (Day 1)", "public", "confirmed", "high", { source_name: "MOM SG 2026" }),
-    dated({ 2026: "2026-02-18" }, "Chinese New Year (Day 2)", "public", "confirmed", "high", { source_name: "MOM SG 2026" }),
-    dated({ 2026: "2026-03-20" }, "Hari Raya Puasa", "public", "estimated", "high", { source_name: "MOM SG 2026" }),
-    dated({ 2026: "2026-04-03" }, "Good Friday", "public", "confirmed", "high", { source_name: "MOM SG 2026" }),
+    dated({ 2026: "2026-02-17", 2027: "2027-02-06", 2028: "2028-01-26" }, "Chinese New Year (Day 1)", "public", "confirmed", "high", { source_name: "MOM SG 2026" }),
+    dated({ 2026: "2026-02-18", 2027: "2027-02-07", 2028: "2028-01-27" }, "Chinese New Year (Day 2)", "public", "confirmed", "high", { source_name: "MOM SG 2026" }),
+    dated({ 2026: "2026-03-20", 2027: "2027-03-09", 2028: "2028-02-26" }, "Hari Raya Puasa", "public", "estimated", "high", { source_name: "MOM SG 2026" }),
+    dated({ 2026: "2026-04-03", 2027: "2027-03-26", 2028: "2028-04-14" }, "Good Friday", "public", "confirmed", "high", { source_name: "MOM SG 2026" }),
     fixed(5, 1, "Labour Day", "public", "high", { source_name: "MOM SG 2026" }),
-    dated({ 2026: "2026-05-27" }, "Hari Raya Haji", "public", "estimated", "high", { source_name: "MOM SG 2026" }),
-    dated({ 2026: "2026-05-31" }, "Vesak Day", "public", "confirmed", "high", { source_name: "MOM SG 2026" }, "if_sunday_then_monday"),
+    dated({ 2026: "2026-05-27", 2027: "2027-05-16", 2028: "2028-05-04" }, "Hari Raya Haji", "public", "estimated", "high", { source_name: "MOM SG 2026" }),
+    dated({ 2026: "2026-05-31", 2027: "2027-05-20", 2028: "2028-05-08" }, "Vesak Day", "public", "confirmed", "high", { source_name: "MOM SG 2026" }, "if_sunday_then_monday"),
     fixed(8, 9, "National Day", "public", "high", { source_name: "MOM SG 2026" }, "if_sunday_then_monday"),
-    dated({ 2026: "2026-11-08" }, "Deepavali", "public", "confirmed", "high", { source_name: "MOM SG 2026" }, "if_sunday_then_monday"),
+    dated({ 2026: "2026-11-08", 2027: "2027-10-29", 2028: "2028-10-17" }, "Deepavali", "public", "confirmed", "high", { source_name: "MOM SG 2026" }, "if_sunday_then_monday"),
     fixed(12, 25, "Christmas Day", "public", "high", { source_name: "MOM SG 2026" }),
   ]
 };

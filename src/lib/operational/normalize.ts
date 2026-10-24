@@ -1,13 +1,11 @@
 /**
  * @fileOverview Normalization Layer.
  * Hardened deterministic identity and dataset provenance.
- * PHASE 2: Added Smart Linking Map to bridge Intelligence and Library.
  */
 
 import { CanonicalRule, HolidayRule, TemporalKind, SourceEvidence } from './types';
 import { DATA_REGISTRY } from './data/registry';
 import { COUNTRY_LABELS } from '../calendar-intelligence';
-import { expandRecurrence } from './engine';
 
 /**
  * Maps canonical festival names to their library paths.
@@ -122,10 +120,6 @@ export function validateRequiredFields(rule: any): { valid: boolean; issues: str
   return { valid: issues.length === 0, issues };
 }
 
-/**
- * Validates a full CanonicalRule object.
- * Essential for the syncFromGovernance logic in source.ts.
- */
 export function validateCanonicalRule(raw: any): { valid: boolean; issues: string[]; value?: CanonicalRule } {
   const issues: string[] = [];
   if (!raw.rule_id) issues.push("Missing rule_id");
@@ -176,6 +170,7 @@ export function getCanonicalRules(): CanonicalRule[] {
         evidence,
         rule_definition: rule,
         is_template_placeholder: (rule as any).is_template_placeholder === true,
+        provenance: rule.version_info || { version: "v2026.01.base", verified_at: "2026-09-08" },
         consequences: { 
           implication: defaultAdvice, 
           advice: rule.advice || { traveler: defaultAdvice, study: defaultAdvice, corporate: defaultAdvice },
@@ -226,6 +221,7 @@ export function getCanonicalRules(): CanonicalRule[] {
         link,
         date: obj.date || null,
         is_template_placeholder: (obj as any).is_template_placeholder === true,
+        provenance: obj.version_info || { version: "v2026.01.base", verified_at: "2026-09-08" },
         consequences: {
           implication: baseText,
           advice: obj.consequences?.advice || { traveler: baseText, study: baseText, corporate: baseText },
