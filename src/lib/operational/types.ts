@@ -31,7 +31,7 @@ export type DateState =
   | "confirmed" 
   | "declared" 
   | "provisional" 
-  | "estimated"
+  | "estimated" 
   | "annual_calendar_pending"
   | "lunar_estimate"
   | "proposed"

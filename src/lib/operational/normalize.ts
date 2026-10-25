@@ -170,7 +170,7 @@ export function getCanonicalRules(): CanonicalRule[] {
         evidence,
         rule_definition: rule,
         is_template_placeholder: (rule as any).is_template_placeholder === true,
-        provenance: rule.version_info || { version: "v2026.01.base", verified_at: "2026-09-08" },
+        provenance: rule.version_info || { version: "v2026.10.1", verified_at: "2026-09-08" },
         consequences: { 
           implication: defaultAdvice, 
           advice: rule.advice || { traveler: defaultAdvice, study: defaultAdvice, corporate: defaultAdvice },
@@ -221,7 +221,7 @@ export function getCanonicalRules(): CanonicalRule[] {
         link,
         date: obj.date || null,
         is_template_placeholder: (obj as any).is_template_placeholder === true,
-        provenance: obj.version_info || { version: "v2026.01.base", verified_at: "2026-09-08" },
+        provenance: obj.version_info || { version: "v2026.10.1", verified_at: "2026-09-08" },
         consequences: {
           implication: baseText,
           advice: obj.consequences?.advice || { traveler: baseText, study: baseText, corporate: baseText },

@@ -47,7 +47,10 @@ export const HOLIDAY_RULES: Record<string, any[]> = {
     fixed(10, 2, "Gandhi Jayanti", "public", "high", { source_name: "DoPT OM 2026" }),
     dated({ 2026: "2026-09-04", 2027: "2027-08-25", 2028: "2028-08-14" }, "Janmashtami", "religious", "confirmed", "high", { source_name: "CAG 2026", source_url: "https://cag.gov.in/uploads/media/Holiday-List-2026-06982ddd8e2f3c2-57681843.pdf" }),
     dated({ 2026: "2026-09-14", 2027: "2027-09-04", 2028: "2028-08-24" }, "Ganesh Chaturthi", "religious", "confirmed", "high", { source_name: "CAG 2026" }),
-    dated({ 2026: "2026-11-08", 2027: "2027-10-29", 2028: "2028-10-17" }, "Diwali", "public", "confirmed", "high", { source_name: "DoPT OM 2026" }, "none", ["Lakshmi Pujan", "Deepavali"]),
+    dated({ 2026: "2026-11-08", 2027: "2027-10-29", 2028: "2028-10-17" }, "Diwali", "public", "confirmed", "high", { 
+      source_name: "DoPT OM F.No.12/2/2023-JCA, Annexure-I (Delhi/New Delhi date). Regional variant: some state offices instead gazette Naraka Chaturdasi, 7 Nov 2026, under the same OM's local-variation provision.",
+      source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" 
+    }, "none", ["Lakshmi Pujan", "Deepavali"]),
     dated({ 2026: "2026-11-11", 2027: "2027-10-31", 2028: "2028-10-20" }, "Bhai Dooj", "religious", "confirmed", "high", { source_name: "CAG 2026" }, "none", ["Bhaubeej", "Bhai Bij"]),
     fixed(1, 1, "New Year's Day", "public", "high", { source_name: "DoPT OM 2026" }),
   ],

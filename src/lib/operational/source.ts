@@ -3,7 +3,6 @@
  * 
  * PHASE 4: Provides expanded records for UI components while maintaining 
  * the governed Firestore layer as the production source of truth.
- * Removed 'use client' to support server-side execution in API routes.
  */
 import { CanonicalRule, DateIntelligenceRecord } from './types';
 import { getCanonicalRules, validateCanonicalRule } from './normalize';
