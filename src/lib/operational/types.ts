@@ -82,6 +82,7 @@ export interface HolidayRule {
   n?: number;
   offset?: number; 
   dates?: Record<number, string>;
+  region?: string;
   is_template_placeholder?: boolean;
   observed_strategy?: ObservedStrategy;
   version_info?: {
@@ -106,6 +107,8 @@ export interface CanonicalRule {
   category: OperationalCategory;
   link?: string | null;
   date?: string | null;
+  description?: string;
+  image?: string;
   jurisdiction: {
     country_code: string;
     country_name: string;

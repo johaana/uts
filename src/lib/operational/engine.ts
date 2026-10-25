@@ -79,6 +79,12 @@ export function evaluateQuery(rules: CanonicalRule[], query: OperationalQuery, n
     else if (rule.valid_from && rule.valid_from >= queryStart && rule.valid_from <= queryEnd) {
       results.push(materialize(rule, rule.valid_from, query.purpose));
     }
+    // Added direct date-based matching for "event" type records in the registry
+    else if (rule.temporal_kind === "event" && rule.date) {
+      if (rule.date >= queryStart && rule.date <= queryEnd) {
+        results.push(materialize(rule, rule.date, query.purpose));
+      }
+    }
   });
 
   return results.sort((a, b) => a.date.localeCompare(b.date));
@@ -91,7 +97,6 @@ function materialize(
   isObserved: boolean = false,
   nominalDate?: string
 ): DateIntelligenceRecord {
-  // Mapping UI keys to Data keys
   const mapping: Record<string, string> = {
     travel: 'traveler',
     business: 'corporate',
@@ -102,7 +107,6 @@ function materialize(
   const adviceKey = mapping[purpose] || purpose;
   let materialAdvice = (rule.consequences.advice as any)?.[adviceKey] || rule.consequences.implication;
 
-  // Add "Observed" context to the implication if applicable
   if (isObserved) {
     const label = rule.jurisdiction.country_code === 'SG' ? ' (In Lieu)' : ' (Observed)';
     materialAdvice = `[Substitute Holiday] ${materialAdvice}`;
@@ -112,9 +116,12 @@ function materialize(
     ? `${rule.name}${rule.jurisdiction.country_code === 'SG' ? ' (In Lieu)' : ' (Observed)'}`
     : rule.name;
 
+  // Ensure high entropy for IDs to prevent collisions on same-day events
+  const materializedId = `${rule.rule_id}__${rule.jurisdiction.country_code}__${date}${isObserved ? '_OBS' : ''}`;
+
   return {
     ...rule,
-    id: `${rule.rule_id}__${date}${isObserved ? '_OBS' : ''}`,
+    id: materializedId,
     name: materializedName,
     date,
     is_observed: isObserved,
@@ -159,7 +166,6 @@ export function expandRecurrence(rule: HolidayRule, year: number): Array<{ date:
   if (nominal) {
     results.push({ date: nominal, kind: 'nominal' });
     
-    // Check for observed strategy
     if (rule.observed_strategy && rule.observed_strategy !== "none") {
       const observed = applyObservedStrategy(nominal, rule.observed_strategy);
       if (observed && observed !== nominal) {

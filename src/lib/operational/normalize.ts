@@ -6,62 +6,35 @@
 import { CanonicalRule, HolidayRule, TemporalKind, SourceEvidence } from './types';
 import { DATA_REGISTRY } from './data/registry';
 import { COUNTRY_LABELS } from '../calendar-intelligence';
+import { allEvents as libraryMetadata } from '../festival-data';
 
 /**
- * Maps canonical festival names to their library paths.
+ * Validates basic required fields for any data object before normalization.
  */
-const LIBRARY_MAP: Record<string, string> = {
-  "Republic Day": "/festivals/republic-day",
-  "Independence Day": "/festivals/independence-day",
-  "Gandhi Jayanti": "/festivals/gandhi-jayanti",
-  "Janmashtami": "/festivals/janmashtami",
-  "Ganesh Chaturthi": "/festivals/ganesh-chaturthi",
-  "Dussehra": "/festivals/dussehra",
-  "Diwali": "/festivals/diwali",
-  "Holi": "/festivals/holi",
-  "Gudi Padwa": "/festivals/gudi-padwa",
-  "Eid al-Fitr": "/festivals/eid-al-fitr",
-  "Ram Navami": "/festivals/ram-navami",
-  "Good Friday": "/festivals/good-friday",
-  "Christmas Day": "/festivals/christmas",
-  "Anant Chaturdashi (Visarjan)": "/festivals/anant-chaturdashi",
-  "Makar Sankranti": "/festivals/makar-sankranti",
-  "Pongal": "/festivals/pongal",
-  "Bihu": "/festivals/bihu",
-  "Vasant Panchami": "/festivals/vasant-panchami",
-  "Maha Shivaratri": "/festivals/maha-shivaratri",
-  "Lohri": "/festivals/lohri",
-  "Raksha Bandhan": "/festivals/raksha-bandhan",
-  "Onam": "/festivals/onam",
-  "Carnival": "/festivals/carnival",
-  "St. Patrick's Day": "/festivals/st-patricks-day",
-  "Oktoberfest": "/festivals/oktoberfest",
-  "La Tomatina": "/festivals/la-tomatina",
-  "Harbin Ice and Snow Festival": "/festivals/harbin-ice-festival",
-  "Chinese New Year": "/festivals/chinese-new-year",
-  "New Year's Day": "/festivals/new-years-day",
-  "Hogmanay": "/festivals/hogmanay",
-  "Yi Peng Lantern Festival": "/festivals/yi-peng-lantern-festival",
-  "Venice Carnival": "/festivals/venice-carnival",
-  "Boryeong Mud Festival": "/festivals/boryeong-mud-festival",
-  "Songkran": "/festivals/songkran",
-  "Dia de los Muertos": "/festivals/dia-de-los-muertos",
-  "Inti Raymi": "/festivals/inti-raymi",
-  "Boun Ok Phansa": "/festivals/boun-ok-phansa",
-  "Bunya Dreaming": "/festivals/bunya-dreaming",
-  "Famadihana": "/festivals/famadihana",
-  "Hadaka Matsuri": "/festivals/hadaka-matsuri",
-  "Kukur Tihar": "/festivals/kukur-tihar",
-  "Tulsi Vivah": "/festivals/tulsi-vivah",
-  "Wangala": "/festivals/wangala",
-  "Yaoshang": "/festivals/yaoshang",
-  "Vat Purnima": "/festivals/vat-purnima",
-  "Kojagiri Purnima": "/festivals/kojagiri-purnima",
-  "Bhai Dooj": "/blog/raksha-bandhan-the-true-spirit-of-siblinghood",
-  "Bhaubeej": "/blog/raksha-bandhan-the-true-spirit-of-siblinghood",
-  "Bali Pratipada": "/festivals/diwali",
-  "Diwali Padwa": "/festivals/diwali"
-};
+export function validateRequiredFields(obj: any): { valid: boolean; issues: string[] } {
+  const issues: string[] = [];
+  if (!obj) return { valid: false, issues: ["Null object"] };
+  if (!obj.name) issues.push("Missing name");
+  return { valid: issues.length === 0, issues };
+}
+
+/**
+ * Validates a CanonicalRule object for schema compliance.
+ */
+export function validateCanonicalRule(rule: any): { valid: boolean; issues: string[]; value?: CanonicalRule } {
+  const issues: string[] = [];
+  if (!rule) return { valid: false, issues: ["Null rule"] };
+  if (!rule.rule_id) issues.push("Missing rule_id");
+  if (!rule.name) issues.push("Missing name");
+  if (!rule.jurisdiction?.country_code) issues.push("Missing country_code");
+  if (!rule.temporal_kind) issues.push("Missing temporal_kind");
+  
+  return { 
+    valid: issues.length === 0, 
+    issues, 
+    value: issues.length === 0 ? rule as CanonicalRule : undefined 
+  };
+}
 
 /**
  * Validates the provenance of a record.
@@ -101,38 +74,17 @@ export function mapTemporalKind(rule: HolidayRule): TemporalKind {
   }
 }
 
-function generateRuleId(cc: string, rule: HolidayRule): string {
+function generateRuleId(cc: string, rule: HolidayRule, datasetName: string): string {
   if (!rule.name) return `RULE_${cc}_UNNAMED_${Math.random().toString(36).slice(2, 7)}`;
   const cleanName = rule.name.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, '');
+  const regionPart = rule.region ? `_${rule.region.replace(/\s+/g, '_')}` : '';
   let fingerprint = rule.kind as string;
   if (rule.kind === 'fixed') fingerprint += `_${rule.month}_${rule.day}`;
   else if (rule.kind === 'nth') fingerprint += `_${rule.month}_${rule.dow}_${rule.n}`;
   else if (rule.kind === 'easter') fingerprint += `_${rule.offset || 0}`;
   else if (rule.kind === 'dated' && rule.dates) fingerprint += `_${Object.keys(rule.dates).sort()[0] || 'pending'}`;
-  return `RULE_${cc}_${cleanName}_${fingerprint}`;
-}
-
-export function validateRequiredFields(rule: any): { valid: boolean; issues: string[] } {
-  const issues: string[] = [];
-  if (!rule.name) issues.push("Missing name");
-  if (!rule.kind && !rule.temporal_kind) issues.push("Missing temporal definition");
-  if (!rule.jurisdiction?.country_code && !rule.country) issues.push("Missing country/jurisdiction");
-  return { valid: issues.length === 0, issues };
-}
-
-export function validateCanonicalRule(raw: any): { valid: boolean; issues: string[]; value?: CanonicalRule } {
-  const issues: string[] = [];
-  if (!raw.rule_id) issues.push("Missing rule_id");
-  if (!raw.name) issues.push("Missing name");
-  if (!raw.jurisdiction?.country_code) issues.push("Missing jurisdiction country_code");
-  if (!raw.temporal_kind) issues.push("Missing temporal_kind");
-  if (!raw.purpose_relevance || !Array.isArray(raw.purpose_relevance)) issues.push("Missing purpose_relevance");
   
-  return { 
-    valid: issues.length === 0, 
-    issues,
-    value: issues.length === 0 ? raw as CanonicalRule : undefined
-  };
+  return `RULE_${cc}${regionPart}_${datasetName}_${cleanName}_${fingerprint}`;
 }
 
 export function getCanonicalRules(): CanonicalRule[] {
@@ -142,13 +94,13 @@ export function getCanonicalRules(): CanonicalRule[] {
   Object.entries(DATA_REGISTRY.HOLIDAYS).forEach(([cc, holidayRules]) => {
     holidayRules.forEach((rule) => {
       if (!rule || !rule.name) return;
-      const rule_id = generateRuleId(cc, rule);
+      const rule_id = generateRuleId(cc, rule, 'HOLIDAYS');
       
       const evidence: SourceEvidence = rule.evidence ?? { source_name: null, source_url: "" };
       const confidence = (evidence.source_name) ? (rule.confidence || 'medium') : 'unsourced';
       const defaultAdvice = "Authoritative public holiday. Expect mandatory commercial and administrative shutdowns across the jurisdiction.";
       
-      const link = LIBRARY_MAP[rule.name] || null;
+      const meta = libraryMetadata.find(m => m.name === rule.name || (m.aliases && m.aliases.includes(rule.name)));
 
       rules.push({
         id: `${rule_id}__CANONICAL`, 
@@ -157,11 +109,14 @@ export function getCanonicalRules(): CanonicalRule[] {
         name: rule.name,
         aliases: rule.aliases || [],
         category: rule.type || 'holiday',
-        link,
+        link: meta?.link || null,
+        description: meta?.description || undefined,
+        image: meta?.image || undefined,
         jurisdiction: { 
           country_code: cc, 
           country_name: COUNTRY_LABELS[cc] || cc, 
-          scope: rule.state === 'regional' ? 'regional' : 'national' 
+          region: rule.region,
+          scope: rule.region ? 'regional' : 'national' 
         },
         purpose_relevance: rule.purpose_relevance || ["travel", "business", "study", "workforce", "logistics"],
         temporal_kind: mapTemporalKind(rule),
@@ -183,11 +138,11 @@ export function getCanonicalRules(): CanonicalRule[] {
 
   // 2. Operational Datasets
   const datasets = [
-    { name: 'REGIONAL_INTELLIGENCE', data: DATA_REGISTRY.REGIONAL_INTELLIGENCE },
-    { name: 'STUDENT_INTEL_EXTRA', data: DATA_REGISTRY.STUDENT_INTEL_EXTRA },
-    { name: 'STUDY_INSTITUTIONAL_TIMING', data: DATA_REGISTRY.STUDY_INSTITUTIONAL_TIMING },
-    { name: 'CORPORATE_INTELLIGENCE', data: DATA_REGISTRY.CORPORATE_INTELLIGENCE },
-    { name: 'CORPORATE_TRAVEL_INTEL', data: DATA_REGISTRY.CORPORATE_TRAVEL_INTELLIGENCE_DATA },
+    { name: 'REGIONAL', data: DATA_REGISTRY.REGIONAL_INTELLIGENCE },
+    { name: 'STUDENT_EXTRA', data: DATA_REGISTRY.STUDENT_INTEL_EXTRA },
+    { name: 'STUDY_TIMING', data: DATA_REGISTRY.STUDY_INSTITUTIONAL_TIMING },
+    { name: 'CORPORATE_INTEL', data: DATA_REGISTRY.CORPORATE_INTELLIGENCE },
+    { name: 'CORPORATE_TRAVEL', data: DATA_REGISTRY.CORPORATE_TRAVEL_INTELLIGENCE_DATA },
     { name: 'BANKING', data: DATA_REGISTRY.BANKING_INTELLIGENCE_DATA },
     { name: 'MARKETS', data: DATA_REGISTRY.CORPORATE_MARKET_DEPTH_ADDITIONS },
     { name: 'CUSTOMS', data: DATA_REGISTRY.CUSTOMS_INTELLIGENCE_DATA },
@@ -202,11 +157,11 @@ export function getCanonicalRules(): CanonicalRule[] {
         obj.jurisdiction = { country_code: obj.country, country_name: COUNTRY_LABELS[obj.country] || obj.country, scope: 'national' };
       }
       if (!obj.jurisdiction || !obj.purpose_relevance) return;
-      const rule_id = obj.id || obj.name;
+      const rule_id = generateRuleId(obj.jurisdiction.country_code, obj as any, set.name);
       const baseText = obj.summary || obj.consequences?.implication || `${obj.name} policy is in effect.`;
       const evidence: SourceEvidence = obj.evidence ?? { source_name: null, source_url: "" };
       const confidence = (evidence.source_name) ? (obj.confidence || 'high') : 'unsourced';
-      const link = LIBRARY_MAP[obj.name] || obj.link || null;
+      const meta = libraryMetadata.find(m => m.name === obj.name);
 
       rules.push({
         ...obj,
@@ -218,7 +173,9 @@ export function getCanonicalRules(): CanonicalRule[] {
         state: obj.state || 'confirmed',
         confidence,
         evidence,
-        link,
+        link: meta?.link || obj.link || null,
+        description: meta?.description || undefined,
+        image: meta?.image || undefined,
         date: obj.date || null,
         is_template_placeholder: (obj as any).is_template_placeholder === true,
         provenance: obj.version_info || { version: "v2026.10.1", verified_at: "2026-09-08" },

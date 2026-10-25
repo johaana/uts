@@ -122,9 +122,11 @@ export default function HomePage() {
       matches = [...matches, ...countryMatches];
     });
 
+    // Hardened deduplication: Preserves multiple events on same date but avoids rule duplication
     const uniqueMatches = Array.from(new Map(matches.map(m => [m.id, m])).values())
       .sort((a, b) => a.date.localeCompare(b.date));
 
+    // Metric definition: Count of distinct days affected by at least one signal
     const uniqueDates = Array.from(new Set(uniqueMatches.map(m => m.date))).sort();
     const count = uniqueDates.length;
     
@@ -411,7 +413,7 @@ export default function HomePage() {
                                       </p>
                                    </div>
                                    {r.link && (
-                                     <Link href={r.link} className="shrink-0">
+                                     <Link href={r.link} className="shrink-0 pt-2">
                                         <button className="flex items-center gap-2 text-[10px] font-bold text-[#E8A33D] uppercase tracking-widest hover:translate-x-1 transition-transform">
                                            Explore Guide <ArrowRight className="w-3 h-3" />
                                         </button>
