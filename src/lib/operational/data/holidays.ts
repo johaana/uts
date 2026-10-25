@@ -34,7 +34,7 @@ function dated(dates: Record<number, string>, name: string, type: any, status?: 
     status: status || "confirmed", 
     confidence: typeof confidence === 'string' ? confidence : (typeof status === 'string' && !['confirmed', 'estimated'].includes(status) ? status : "unsourced"), 
     purpose_relevance: ALL_PURPOSES,
-    evidence: (typeof confidence === 'object' ? confidence : evidence) || null,
+    evidence: (typeof confidence === 'object' ? confidence : evidence) || null, 
     observed_strategy: strategy || "none",
     version_info: { version: "v2026.10.1", verified_at: "2026-09-08" }
   };
