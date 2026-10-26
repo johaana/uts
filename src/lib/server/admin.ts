@@ -1,5 +1,7 @@
 import 'server-only';
 import * as admin from 'firebase-admin';
+import type { Firestore } from 'firebase-admin/firestore';
+import type { Auth } from 'firebase-admin/auth';
 
 /**
  * Server-authoritative Firebase Admin initialisation.
@@ -41,8 +43,8 @@ function initializeAdmin() {
 
 const app = initializeAdmin();
 
-export const adminDb = app ? app.firestore() : (null as any);
-export const adminAuth = app ? app.auth() : (null as any);
+export const adminDb: Firestore = app ? app.firestore() : (null as any);
+export const adminAuth: Auth = app ? app.auth() : (null as any);
 
 /** Verifies a client ID token. checkRevoked=true so revoked sessions fail immediately. */
 export async function verifySession(idToken: string) {

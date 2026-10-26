@@ -1,7 +1,7 @@
 import 'server-only';
 import { adminDb } from './admin';
 import { verifyWidgetSecret } from './widget-auth';
-import type { Transaction } from 'firebase-admin/firestore';
+import type { Transaction, DocumentSnapshot } from 'firebase-admin/firestore';
 
 export type ApiAuthResult = 
   | { ok: false; status: 401 | 403 | 429; error: string }
@@ -44,7 +44,7 @@ export async function authenticatePartnerRequest(
   
   try {
     const result = await adminDb.runTransaction(async (transaction: Transaction) => {
-      const freshDoc = await transaction.get(widgetDoc.ref);
+      const freshDoc = (await transaction.get(widgetDoc.ref)) as DocumentSnapshot;
       const data = freshDoc.data();
       
       if (!data) throw new Error('NOT_FOUND');
@@ -57,7 +57,7 @@ export async function authenticatePartnerRequest(
       }
 
       // Check agency status within transaction for absolute consistency
-      const agencySnap = await transaction.get(adminDb.collection('agencies').doc(data.agencyId));
+      const agencySnap = (await transaction.get(adminDb.collection('agencies').doc(data.agencyId))) as DocumentSnapshot;
       const agencyData = agencySnap.data();
 
       if (!agencySnap.exists || !agencyData || agencyData.status !== 'active') {
