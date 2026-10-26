@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview Operational Data Adapter
  * 
@@ -7,8 +6,8 @@
 
 import { getSource } from './source';
 import { evaluateQuery, resolveNow } from './engine';
-import { OperationalQuery, OperationalResult, DateIntelligenceRecord } from './types';
-import { format } from 'date-fns';
+import { OperationalQuery, OperationalResult } from './types';
+import { dedupeByEvent } from './visibility';
 
 export async function getOperationalImpact(query: OperationalQuery): Promise<OperationalResult> {
   const now = resolveNow();
@@ -26,15 +25,18 @@ export async function getOperationalImpact(query: OperationalQuery): Promise<Ope
   }
 
   try {
-    // 1. Get the Invariant 408 Canonical Rules
+    // 1. Get the Canonical Rules
     const canonicalRules = await source.getCanonicalRules();
 
     // 2. Evaluate against the Temporal Engine
     const matches = evaluateQuery(canonicalRules, query, now);
+    
+    // Apply Event-based deduplication where records leave the engine
+    const dedupedMatches = dedupeByEvent(matches);
 
     return {
-      status: matches.length > 0 ? 'results_found' : 'no_matching_records',
-      records: matches,
+      status: dedupedMatches.length > 0 ? 'results_found' : 'no_matching_records',
+      records: dedupedMatches,
       query_context: query,
       metadata: { 
         timestamp, 

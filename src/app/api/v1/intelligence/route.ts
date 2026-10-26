@@ -3,7 +3,7 @@ import { getOperationalImpact } from '@/lib/operational/adapter';
 import { UserPurpose } from '@/lib/operational/types';
 import { COUNTRY_LABELS } from '@/lib/calendar-intelligence';
 import { getSource } from '@/lib/operational/source';
-import { coverageFor } from '@/lib/operational/visibility';
+import { coverageFor, yearCoverage } from '@/lib/operational/visibility';
 import { authenticatePartnerRequest } from '@/lib/server/api-auth';
 
 const SUPPORTED_PURPOSES: UserPurpose[] = ["travel", "business", "study", "workforce", "logistics"];
@@ -122,6 +122,7 @@ export async function GET(req: NextRequest) {
     const engine = getSource();
     const allRules = await engine.getCanonicalRules({ includeTemplates: true });
     const coverage = coverageFor(allRules, jurisdiction);
+    const years = yearCoverage(allRules, jurisdiction);
 
     // 5. Success Response
     const response = NextResponse.json({
@@ -130,7 +131,8 @@ export async function GET(req: NextRequest) {
       records: rawResult.records,
       metadata: {
         ...rawResult.metadata,
-        coverage
+        coverage,
+        year_coverage: years
       }
     }, { status: 200 });
 

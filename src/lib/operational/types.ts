@@ -8,6 +8,7 @@ export type TemporalKind =
   | "period"     // Interval with start and end
   | "standing"   // Policy/condition in force over time
   | "recurring"  // Rules expanded at query time (fixed/nthWeekday/easter)
+  | "dated"      // Explicit date maps expanded at query time
   | "estimated"; // Lunar/Hijri dates requiring observation
 
 export type RuleKind = "fixed" | "nth" | "dated" | "easter";
@@ -85,6 +86,7 @@ export interface HolidayRule {
   region?: string;
   is_template_placeholder?: boolean;
   observed_strategy?: ObservedStrategy;
+  canonical_event_id?: string | null;
   version_info?: {
     version: string;
     verified_at: string;
@@ -104,6 +106,7 @@ export interface CanonicalRule {
   source_dataset: string; 
   name: string;
   aliases?: string[];
+  canonical_event_id?: string | null;
   category: OperationalCategory;
   link?: string | null;
   date?: string | null;
@@ -148,6 +151,7 @@ export interface DateIntelligenceRecord extends CanonicalRule {
   end_date?: string; 
   is_observed?: boolean;
   nominal_date?: string;
+  observed_of?: string;
 }
 
 export interface OperationalQuery {
@@ -172,6 +176,7 @@ export interface OperationalResult {
     version?: string;
     now_resolved: string;
     coverage?: 'not_yet_verified' | 'partial';
+    year_coverage?: number[];
   };
 }
 

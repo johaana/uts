@@ -23,7 +23,6 @@ import {
 
 /**
  * Returns a UTC-deterministic Date object representing today.
- * Fixes timezone drift in metadata and relative filtering.
  */
 export function resolveNow(): Date {
   const now = new Date();
@@ -57,7 +56,7 @@ export function evaluateQuery(rules: CanonicalRule[], query: OperationalQuery, n
     if (!rule.purpose_relevance.includes(query.purpose)) return;
     if (rule.jurisdiction.country_code !== query.destination) return;
 
-    // Expand recurrence if needed
+    // 1. Expand recurring rules (formula-based)
     if (rule.temporal_kind === "recurring" && rule.rule_definition) {
       const startYear = getYear(parseISO(queryStart));
       const endYear = getYear(parseISO(queryEnd));
@@ -71,15 +70,35 @@ export function evaluateQuery(rules: CanonicalRule[], query: OperationalQuery, n
         });
       }
     } 
+    // 2. Expand explicit dated rules (map-based)
+    else if (rule.temporal_kind === "dated" && rule.rule_definition) {
+      const startYear = getYear(parseISO(queryStart));
+      const endYear = getYear(parseISO(queryEnd));
+      
+      for (let y = startYear; y <= endYear; y++) {
+        const nominal = rule.rule_definition.dates?.[y];
+        if (nominal) {
+          if (nominal >= queryStart && nominal <= queryEnd) {
+            results.push(materialize(rule, nominal, query.purpose));
+          }
+          
+          // Check for observed dates for dated rules too
+          if (rule.rule_definition.observed_strategy && rule.rule_definition.observed_strategy !== "none") {
+            const observed = applyObservedStrategy(nominal, rule.rule_definition.observed_strategy);
+            if (observed && observed !== nominal && observed >= queryStart && observed <= queryEnd) {
+              results.push(materialize(rule, observed, query.purpose, true, nominal));
+            }
+          }
+        }
+      }
+    }
+    // 3. Handle standing policies
     else if (rule.temporal_kind === "standing") {
       if (matchStanding(rule, queryStart, queryEnd)) {
         results.push(materialize(rule, rule.valid_from || queryStart, query.purpose));
       }
     }
-    else if (rule.valid_from && rule.valid_from >= queryStart && rule.valid_from <= queryEnd) {
-      results.push(materialize(rule, rule.valid_from, query.purpose));
-    }
-    // Added direct date-based matching for "event" type records in the registry
+    // 4. Handle direct event instances
     else if (rule.temporal_kind === "event" && rule.date) {
       if (rule.date >= queryStart && rule.date <= queryEnd) {
         results.push(materialize(rule, rule.date, query.purpose));
@@ -108,7 +127,6 @@ function materialize(
   let materialAdvice = (rule.consequences.advice as any)?.[adviceKey] || rule.consequences.implication;
 
   if (isObserved) {
-    const label = rule.jurisdiction.country_code === 'SG' ? ' (In Lieu)' : ' (Observed)';
     materialAdvice = `[Substitute Holiday] ${materialAdvice}`;
   }
   
@@ -116,8 +134,9 @@ function materialize(
     ? `${rule.name}${rule.jurisdiction.country_code === 'SG' ? ' (In Lieu)' : ' (Observed)'}`
     : rule.name;
 
-  // Ensure high entropy for IDs to prevent collisions on same-day events
-  const materializedId = `${rule.rule_id}__${rule.jurisdiction.country_code}__${date}${isObserved ? '_OBS' : ''}`;
+  // Namespaced ID to prevent cross-border same-day collisions
+  const baseId = `${rule.rule_id}__${rule.jurisdiction.country_code}__${date}`;
+  const materializedId = isObserved ? `${baseId}_OBS` : baseId;
 
   return {
     ...rule,
@@ -126,6 +145,7 @@ function materialize(
     date,
     is_observed: isObserved,
     nominal_date: nominalDate,
+    observed_of: isObserved ? `${rule.rule_id}__${rule.jurisdiction.country_code}__${nominalDate}` : undefined,
     consequences: {
       ...rule.consequences,
       implication: materialAdvice 
@@ -200,14 +220,13 @@ function getNthWeekday(year: number, month: number, dow: number, n: number): Dat
   if (n > 0) {
     const start = startOfMonth(new Date(year, month - 1));
     let currentDow = getDay(start);
-    let dayOffset = (dow - currentDow + 7) % 7;
-    dayOffset += (n - 1) * 7;
+    const dayOffset = ((dow - currentDow + 7) % 7) + (n - 1) * 7;
     const result = addDays(start, dayOffset);
     return result.getMonth() === month - 1 ? result : null;
   } else {
     const lastDay = lastDayOfMonth(new Date(year, month - 1));
     let currentDow = getDay(lastDay);
-    let dayOffset = (currentDow - dow + 7) % 7;
+    const dayOffset = (currentDow - dow + 7) % 7;
     const result = addDays(lastDay, -dayOffset);
     return result;
   }

@@ -38,7 +38,7 @@ export function Footer() {
            </div>
            <div className="flex flex-col md:items-end gap-8 text-left">
               <Button onClick={openChat} className="bg-[#E8A33D] text-[#0F1428] font-bold h-12 px-8 rounded-full shadow-lg group active:scale-95 transition-all">
-                Partner With Us <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                Partner With Us <ArrowRight className="ml-2 w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
               </Button>
               <div className="flex flex-wrap gap-8 text-sm font-bold text-muted uppercase tracking-widest justify-start md:justify-end">
                 <Link href="/date-intelligence" className="hover:text-white transition-colors flex items-center gap-1.5"><Activity className="w-3.5 h-3.5" /> Explorer</Link>

@@ -10,7 +10,7 @@ import {
 import { getSource } from '@/lib/operational/source';
 import { evaluateQuery } from '@/lib/operational/engine';
 import { DateIntelligenceRecord, CanonicalRule } from '@/lib/operational/types';
-import { verifiedCountryCount } from '@/lib/operational/visibility';
+import { verifiedCountryCount, dedupeByEvent } from '@/lib/operational/visibility';
 import { format, addDays, differenceInDays, isAfter, isSameDay, parseISO, startOfToday } from 'date-fns';
 import { ChevronDown, ChevronUp, ShieldCheck, Clock, ExternalLink, Repeat, Zap, Globe, Layout, Shield, ArrowRight, CheckCircle } from 'lucide-react';
 import Link from 'next/link';
@@ -122,18 +122,16 @@ export default function HomePage() {
       matches = [...matches, ...countryMatches];
     });
 
-    // Hardened deduplication: Preserves multiple events on same date but avoids rule duplication
-    const uniqueMatches = Array.from(new Map(matches.map(m => [m.id, m])).values())
-      .sort((a, b) => a.date.localeCompare(b.date));
+    const dedupedMatches = dedupeByEvent(matches).sort((a, b) => a.date.localeCompare(b.date));
 
     // Metric definition: Count of distinct days affected by at least one signal
-    const uniqueDates = Array.from(new Set(uniqueMatches.map(m => m.date))).sort();
+    const uniqueDates = Array.from(new Set(dedupedMatches.map(m => m.date))).sort();
     const count = uniqueDates.length;
     
     const nextDate = uniqueDates.find(d => d >= startDate);
     const nextDays = nextDate ? differenceInDays(new Date(nextDate + 'T00:00:00'), new Date(startDate + 'T00:00:00')) : '—';
     
-    const nextImplication = uniqueMatches.find(r => r.date === nextDate)?.consequences.implication || '';
+    const nextImplication = dedupedMatches.find(r => r.date === nextDate)?.consequences.implication || '';
 
     let maxOffSequence = 0;
     const dateSet = new Set(uniqueDates);
@@ -157,7 +155,7 @@ export default function HomePage() {
     }
     if (currentSeq >= 3 && currentSeq > maxOffSequence) maxOffSequence = currentSeq;
 
-    return { records: uniqueMatches, count, nextDays, longestRun: maxOffSequence, nextImplication };
+    return { records: dedupedMatches, count, nextDays, longestRun: maxOffSequence, nextImplication };
   }, [compA, compB, startDate, endDate, canonicalRules, mode, todayKey]);
 
   return (
@@ -375,6 +373,9 @@ export default function HomePage() {
                       </div>
                     )}
                   </div>
+                  <div className="text-[11px] font-bold text-[#6E7495] mt-2 uppercase tracking-widest">
+                     {checkerData.count} days affected · {checkerData.records.length} events
+                  </div>
                 </div>
 
                 <div className="checker-list max-h-[380px] overflow-y-auto custom-scrollbar pr-1 text-left">
@@ -459,7 +460,7 @@ export default function HomePage() {
                <Card className="bg-[#E8A33D]/5 border-[#E8A33D]/20 p-8 md:p-10 flex flex-col justify-between items-start border-white/10 text-left">
                   <div className="space-y-4">
                     <span className="text-[10px] font-bold uppercase tracking-widest text-[#E8A33D]">TODAY</span>
-                    <h3 className="text-2xl font-headline font-bold text-white">Understanding today's calendar</h3>
+                    <h3 className="text-2xl font-headline font-bold">Understanding today's calendar</h3>
                     <p className="text-[#9AA1C0] text-sm font-medium">See the dates and places that may matter today across our global index.</p>
                   </div>
                   <Link href="/date-intelligence" className="mt-8">
@@ -469,7 +470,7 @@ export default function HomePage() {
                <Card className="p-8 md:p-10 flex flex-col justify-between items-start bg-[#171D3A] border-white/10 text-left">
                   <div className="space-y-4">
                     <span className="text-[10px] font-bold uppercase tracking-widest text-[#9AA1C0]">COMING UP</span>
-                    <h3 className="text-2xl font-headline font-bold text-white" id="next-event-name">
+                    <h3 className="text-2xl font-headline font-bold" id="next-event-name">
                       {nextEvent?.name || "Diwali"}
                     </h3>
                     <p className="text-[#9AA1C0] text-sm font-medium" id="next-event-meta">

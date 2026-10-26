@@ -3,7 +3,7 @@
  * Hardened deterministic identity and dataset provenance.
  */
 
-import { CanonicalRule, HolidayRule, TemporalKind, SourceEvidence } from './types';
+import { CanonicalRule, HolidayRule, TemporalKind, SourceEvidence, ConfidenceTier } from './types';
 import { DATA_REGISTRY } from './data/registry';
 import { COUNTRY_LABELS } from '../calendar-intelligence';
 import { allEvents as libraryMetadata } from '../festival-data';
@@ -21,18 +21,18 @@ export function validateRequiredFields(obj: any): { valid: boolean; issues: stri
 /**
  * Validates a CanonicalRule object for schema compliance.
  */
-export function validateCanonicalRule(rule: any): { valid: boolean; issues: string[]; value?: CanonicalRule } {
+export function validateCanonicalRule(raw: any): { valid: boolean; issues: string[]; value?: CanonicalRule } {
   const issues: string[] = [];
-  if (!rule) return { valid: false, issues: ["Null rule"] };
-  if (!rule.rule_id) issues.push("Missing rule_id");
-  if (!rule.name) issues.push("Missing name");
-  if (!rule.jurisdiction?.country_code) issues.push("Missing country_code");
-  if (!rule.temporal_kind) issues.push("Missing temporal_kind");
+  if (!raw) return { valid: false, issues: ["Null rule"] };
+  if (!raw.rule_id) issues.push("Missing rule_id");
+  if (!raw.name) issues.push("Missing name");
+  if (!raw.jurisdiction?.country_code) issues.push("Missing country_code");
+  if (!raw.temporal_kind) issues.push("Missing temporal_kind");
   
   return { 
     valid: issues.length === 0, 
     issues, 
-    value: issues.length === 0 ? rule as CanonicalRule : undefined 
+    value: issues.length === 0 ? raw as CanonicalRule : undefined 
   };
 }
 
@@ -68,7 +68,7 @@ export function mapTemporalKind(rule: HolidayRule): TemporalKind {
     case "easter":
       return "recurring";
     case "dated":
-      return "event";
+      return "dated";
     default:
       return "event";
   }
@@ -97,7 +97,13 @@ export function getCanonicalRules(): CanonicalRule[] {
       const rule_id = generateRuleId(cc, rule, 'HOLIDAYS');
       
       const evidence: SourceEvidence = rule.evidence ?? { source_name: null, source_url: "" };
-      const confidence = (evidence.source_name) ? (rule.confidence || 'medium') : 'unsourced';
+      let confidence: ConfidenceTier = (evidence.source_name) ? (rule.confidence || 'medium') : 'unsourced';
+      
+      // Honest Confidence capping for estimated dates
+      if (rule.status === 'estimated' && confidence === 'high') {
+        confidence = 'medium';
+      }
+
       const defaultAdvice = "Authoritative public holiday. Expect mandatory commercial and administrative shutdowns across the jurisdiction.";
       
       const meta = libraryMetadata.find(m => m.name === rule.name || (m.aliases && m.aliases.includes(rule.name)));
@@ -108,6 +114,7 @@ export function getCanonicalRules(): CanonicalRule[] {
         source_dataset: 'HOLIDAYS',
         name: rule.name,
         aliases: rule.aliases || [],
+        canonical_event_id: (rule as any).canonical_event_id ?? null,
         category: rule.type || 'holiday',
         link: meta?.link || null,
         description: meta?.description || undefined,
@@ -125,7 +132,7 @@ export function getCanonicalRules(): CanonicalRule[] {
         evidence,
         rule_definition: rule,
         is_template_placeholder: (rule as any).is_template_placeholder === true,
-        provenance: rule.version_info || { version: "v2026.10.1", verified_at: "2026-09-08" },
+        provenance: rule.version_info || { version: "v2026.10.2", verified_at: "2026-10-25" },
         consequences: { 
           implication: defaultAdvice, 
           advice: rule.advice || { traveler: defaultAdvice, study: defaultAdvice, corporate: defaultAdvice },
@@ -160,13 +167,20 @@ export function getCanonicalRules(): CanonicalRule[] {
       const rule_id = generateRuleId(obj.jurisdiction.country_code, obj as any, set.name);
       const baseText = obj.summary || obj.consequences?.implication || `${obj.name} policy is in effect.`;
       const evidence: SourceEvidence = obj.evidence ?? { source_name: null, source_url: "" };
-      const confidence = (evidence.source_name) ? (obj.confidence || 'high') : 'unsourced';
+      let confidence: ConfidenceTier = (evidence.source_name) ? (obj.confidence || 'high') : 'unsourced';
+
+      // Honest Confidence capping
+      if (obj.state === 'estimated' && confidence === 'high') {
+        confidence = 'medium';
+      }
+
       const meta = libraryMetadata.find(m => m.name === obj.name);
 
       rules.push({
         ...obj,
         rule_id,
         id: `${rule_id}__CANONICAL`,
+        canonical_event_id: (obj as any).canonical_event_id ?? null,
         category: obj.category || 'policy',
         source_dataset: set.name,
         temporal_kind: obj.temporal_kind || 'standing',
@@ -178,7 +192,7 @@ export function getCanonicalRules(): CanonicalRule[] {
         image: meta?.image || undefined,
         date: obj.date || null,
         is_template_placeholder: (obj as any).is_template_placeholder === true,
-        provenance: obj.version_info || { version: "v2026.10.1", verified_at: "2026-09-08" },
+        provenance: obj.version_info || { version: "v2026.10.2", verified_at: "2026-10-25" },
         consequences: {
           implication: baseText,
           advice: obj.consequences?.advice || { traveler: baseText, study: baseText, corporate: baseText },

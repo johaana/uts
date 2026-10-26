@@ -7,7 +7,7 @@
 import { CanonicalRule, DateIntelligenceRecord } from './types';
 import { getCanonicalRules, validateCanonicalRule } from './normalize';
 import { expandRecurrence } from './engine';
-import { isServable } from './visibility';
+import { isServable, dedupeByEvent } from './visibility';
 
 class AuthoritativeEngine {
   private rules: CanonicalRule[] = [];
@@ -52,7 +52,7 @@ class AuthoritativeEngine {
       this.syncDiagnostics.accepted_overrides++;
     });
 
-    this.rules = Array.from(merged.values());
+    this.rules = merged.size > 0 ? Array.from(merged.values()) : this.rules;
   }
 
   async getCanonicalRules(options?: { includeTemplates?: boolean }): Promise<CanonicalRule[]> {
@@ -62,7 +62,6 @@ class AuthoritativeEngine {
 
   /**
    * Materializes rules into specific date instances for the UI and API.
-   * Logic: flatMap ensures each occurrence (nominal/observed) is a distinct record.
    */
   async getRecords(): Promise<DateIntelligenceRecord[]> {
     const instances: DateIntelligenceRecord[] = [];
@@ -70,29 +69,31 @@ class AuthoritativeEngine {
     const servableRules = this.rules.filter(isServable);
 
     servableRules.forEach(rule => {
-      if (rule.temporal_kind === 'recurring' && rule.rule_definition) {
+      if ((rule.temporal_kind === 'recurring' || rule.temporal_kind === 'dated') && rule.rule_definition) {
         years.forEach(y => {
           const occurrences = expandRecurrence(rule.rule_definition!, y);
           occurrences.forEach(occ => {
+            const baseId = `${rule.rule_id}__${rule.jurisdiction.country_code}__${occ.date}`;
             instances.push({ 
               ...rule, 
-              id: `${rule.rule_id}__${occ.date}${occ.kind === 'observed' ? '_OBS' : ''}`,
+              id: occ.kind === 'observed' ? `${baseId}_OBS` : baseId,
               date: occ.date,
               is_observed: occ.kind === 'observed',
-              nominal_date: occ.nominal
+              nominal_date: occ.nominal,
+              observed_of: occ.kind === 'observed' ? `${rule.rule_id}__${rule.jurisdiction.country_code}__${occ.nominal}` : undefined
             } as DateIntelligenceRecord);
           });
         });
       } else if (rule.date) {
         instances.push({ 
           ...rule, 
-          id: `${rule.rule_id}__${rule.date}`,
+          id: `${rule.rule_id}__${rule.jurisdiction.country_code}__${rule.date}`,
           date: rule.date 
         } as DateIntelligenceRecord);
       }
     });
 
-    return instances.sort((a, b) => a.date.localeCompare(b.date));
+    return dedupeByEvent(instances).sort((a, b) => a.date.localeCompare(b.date));
   }
 
   getDiagnostics() {
