@@ -1,44 +1,45 @@
 /**
  * @fileOverview Authoritative Holidays Data (2026–2028).
  * Expanded statutory schedules for G7 pilot jurisdictions.
+ * Enforces strict typing for ConfidenceTier and region.
  */
-import { ObservedStrategy, UserPurpose, HolidayRule } from '../types';
+import { ObservedStrategy, UserPurpose, HolidayRule, ConfidenceTier } from '../types';
 
 const ALL_PURPOSES: UserPurpose[] = ["travel", "business", "study", "workforce", "logistics"];
 
-function fixed(month: number, day: number, name: string, type: any, confidence?: any, evidence?: any, strategy?: ObservedStrategy, aliases?: string[], region?: string): HolidayRule {
+function fixed(month: number, day: number, name: string, type: any, confidence?: ConfidenceTier, evidence?: any, strategy?: ObservedStrategy, aliases?: string[], region?: string): HolidayRule {
   return { 
     kind: "fixed", month, day, name, aliases: aliases || [], type: type || "public", 
     purpose_relevance: ALL_PURPOSES, status: "confirmed", 
-    confidence: typeof confidence === 'string' ? confidence : "unsourced", 
+    confidence: (typeof confidence === 'string' ? confidence : "unsourced") as ConfidenceTier, 
     evidence: (typeof confidence === 'object' ? confidence : evidence) || null, 
     observed_strategy: strategy || "none",
-    region: region || null,
+    region: region || undefined,
     version_info: { version: "v2026.10.2", verified_at: "2026-10-25" }
   };
 }
 
-function nthWeekday(month: number, dow: number, n: number, name: string, type: any, confidence?: any, evidence?: any, strategy?: ObservedStrategy, aliases?: string[], region?: string): HolidayRule {
+function nthWeekday(month: number, dow: number, n: number, name: string, type: any, confidence?: ConfidenceTier, evidence?: any, strategy?: ObservedStrategy, aliases?: string[], region?: string): HolidayRule {
   return { 
     kind: "nth", month, dow, n, name, aliases: aliases || [], type: type || "public", 
     purpose_relevance: ALL_PURPOSES, status: "confirmed", 
-    confidence: typeof confidence === 'string' ? confidence : "unsourced", 
+    confidence: (typeof confidence === 'string' ? confidence : "unsourced") as ConfidenceTier, 
     evidence: (typeof confidence === 'object' ? confidence : evidence) || null, 
     observed_strategy: strategy || "none",
-    region: region || null,
+    region: region || undefined,
     version_info: { version: "v2026.10.2", verified_at: "2026-10-25" }
   };
 }
 
-function dated(dates: Record<number, string>, name: string, type: any, status?: any, confidence?: any, evidence?: any, strategy?: ObservedStrategy, aliases?: string[], region?: string): HolidayRule {
+function dated(dates: Record<number, string>, name: string, type: any, status?: any, confidence?: ConfidenceTier, evidence?: any, strategy?: ObservedStrategy, aliases?: string[], region?: string): HolidayRule {
   return { 
     kind: "dated", dates, name, aliases: aliases || [], type: type || "public", 
-    status: status || "confirmed", 
-    confidence: typeof confidence === 'string' ? confidence : (typeof status === 'string' && !['confirmed', 'estimated'].includes(status) ? status : "unsourced"), 
+    status: (typeof status === 'string' && ['confirmed', 'estimated'].includes(status) ? status : "confirmed") as any, 
+    confidence: (typeof confidence === 'string' ? confidence : "unsourced") as ConfidenceTier, 
     purpose_relevance: ALL_PURPOSES,
     evidence: (typeof confidence === 'object' ? confidence : evidence) || null, 
     observed_strategy: strategy || "none",
-    region: region || null,
+    region: region || undefined,
     version_info: { version: "v2026.10.2", verified_at: "2026-10-25" }
   };
 }
@@ -55,7 +56,7 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
     dated({ 2026: "2026-09-14" }, "Ganesh Chaturthi", "religious", "confirmed", "high", { source_name: "CAG 2026" }),
     { ...dated({ 2026: "2026-11-08" }, "Diwali (Lakshmi Pujan)", "public", "confirmed", "high", { source_name: "Maharashtra Govt Gazette", source_url: "https://maharashtra.gov.in/site/Upload/pdf/Public-Holiday-2026.pdf" }, "none", ["Lakshmi Pujan", "Laxmi Pujan", "Deepavali"]), canonical_event_id: "IN_DIWALI_LAKSHMI_PUJA" },
     { ...dated({ 2026: "2026-11-10" }, "Bali Pratipada (Diwali Padwa)", "holiday", "confirmed", "high", { source_name: "Maharashtra Govt Gazette", source_url: "https://maharashtra.gov.in/site/Upload/pdf/Public-Holiday-2026.pdf" }, "none", ["Diwali Padwa", "Bali Pujan", "Padwa"]), canonical_event_id: "IN_DIWALI_BALI_PRATIPADA" },
-    { ...dated({ 2026: "2026-11-11" }, "Bhai Dooj / Bhaubeej", "holiday", "confirmed", "high", { source_name: "CAG 2026" }, "none", ["Bhaubeej", "Bhai Bij", "Bhau Beej"]), canonical_event_id: "IN_DIWALI_BHAI_DOOJ" },
+    { ...dated({ 2026: "2026-11-11" }, "Bhai Dooj / Bhaubeej", "holiday", "confirmed", "medium", { source_name: "CAG 2026" }, "none", ["Bhaubeej", "Bhai Bij", "Bhau Beej"]), canonical_event_id: "IN_DIWALI_BHAI_DOOJ" },
     fixed(1, 1, "New Year's Day", "public", "high"),
   ],
   US: [
@@ -75,10 +76,10 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
     fixed(1, 1, "New Year's Day", "public", "high", MOM_SG),
     dated({ 2026: "2026-02-17" }, "Chinese New Year (Day 1)", "public", "confirmed", "high", MOM_SG),
     dated({ 2026: "2026-02-18" }, "Chinese New Year (Day 2)", "public", "confirmed", "high", MOM_SG),
-    dated({ 2026: "2026-03-20" }, "Hari Raya Puasa", "public", "estimated", "high", MOM_SG),
+    dated({ 2026: "2026-03-20" }, "Hari Raya Puasa", "public", "estimated", "medium", MOM_SG),
     dated({ 2026: "2026-04-03" }, "Good Friday", "public", "confirmed", "high", MOM_SG),
     fixed(5, 1, "Labour Day", "public", "high", MOM_SG),
-    dated({ 2026: "2026-05-27" }, "Hari Raya Haji", "public", "estimated", "high", MOM_SG),
+    dated({ 2026: "2026-05-27" }, "Hari Raya Haji", "public", "estimated", "medium", MOM_SG),
     dated({ 2026: "2026-05-31" }, "Vesak Day", "public", "confirmed", "high", MOM_SG, "if_sunday_then_monday"),
     fixed(8, 9, "National Day", "public", "high", MOM_SG, "if_sunday_then_monday"),
     dated({ 2026: "2026-11-08" }, "Deepavali", "public", "confirmed", "high", MOM_SG, "if_sunday_then_monday"),

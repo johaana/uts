@@ -1,6 +1,7 @@
 import 'server-only';
 import { adminDb } from './admin';
 import { verifyWidgetSecret } from './widget-auth';
+import type { Transaction } from 'firebase-admin/firestore';
 
 export type ApiAuthResult = 
   | { ok: false; status: 401 | 403 | 429; error: string }
@@ -42,7 +43,7 @@ export async function authenticatePartnerRequest(
   const currentMonth = new Date().toISOString().slice(0, 7);
   
   try {
-    const result = await adminDb.runTransaction(async (transaction) => {
+    const result = await adminDb.runTransaction(async (transaction: Transaction) => {
       const freshDoc = await transaction.get(widgetDoc.ref);
       const data = freshDoc.data();
       

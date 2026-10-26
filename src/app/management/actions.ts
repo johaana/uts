@@ -133,7 +133,7 @@ export async function updateAgencyDomains(sessionToken: string, agencyId: string
 
 export async function approveAgency(sessionToken: string, agencyId: string, commissionRate: number) {
   try {
-    await requireAdmin(sessionToken);
+    const uid = await requireAdmin(sessionToken);
     if (!isValidRate(commissionRate)) throw new Error('VALIDATION_ERROR');
     
     const ref = adminDb.collection('agencies').doc(agencyId);
@@ -245,7 +245,7 @@ export async function updateSupportRequestStatus(
   notes: string
 ) {
   try {
-    await requireAdmin(sessionToken);
+    const uid = await requireAdmin(sessionToken);
     if (!['resolved','rejected','in_review','action_required'].includes(newStatus)) throw new Error('VALIDATION_ERROR');
     if (notes.trim().length < 5) throw new Error('VALIDATION_ERROR: Note too short.');
 
@@ -256,7 +256,7 @@ export async function updateSupportRequestStatus(
     await requestRef.update({
       status: newStatus,
       resolutionNotes: notes,
-      resolvedBy: (await verifySession(sessionToken)).uid,
+      resolvedBy: uid,
       updatedAt: FieldValue.serverTimestamp()
     });
     return { success: true };
@@ -265,10 +265,6 @@ export async function updateSupportRequestStatus(
   }
 }
 
-/**
- * Creates a new Institutional Inquiry.
- * Metadata only enquiry lifecycle.
- */
 export async function createInstitutionalInquiry(sessionToken: string, payload: {
   title: string;
   type: 'student_cohort' | 'corporate_mice' | 'sports_tour' | 'major_event';
@@ -316,6 +312,25 @@ export async function updateInquiryStatus(sessionToken: string, inquiryId: strin
       status,
       updatedAt: FieldValue.serverTimestamp()
     });
+    return { success: true };
+  } catch (error: any) {
+    return { success: false, error: safeError(error) };
+  }
+}
+
+export async function submitPartnerApplication(payload: { name: string; email: string; website: string }) {
+  try {
+    const email = String(payload?.email ?? '').trim().toLowerCase();
+    if (!EMAIL_RE.test(email)) throw new Error('VALIDATION_ERROR: Valid email required.');
+    
+    const ref = adminDb.collection('partner_applications').doc();
+    await ref.set({
+      id: ref.id,
+      ...payload,
+      status: 'pending_review',
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    
     return { success: true };
   } catch (error: any) {
     return { success: false, error: safeError(error) };
