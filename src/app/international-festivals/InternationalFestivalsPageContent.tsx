@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import Link from "next/link";
 import { internationalEvents } from "@/lib/festival-data";
@@ -15,7 +15,15 @@ import { useRouter } from "next/navigation";
 export function InternationalFestivalsPageContent() {
     const [searchTerm, setSearchTerm] = useState("");
     const router = useRouter();
-    const uniqueFestivals = Array.from(new Map(internationalEvents.map(item => [item.name?.split(' (')[0] || "Unknown", item])).values());
+
+    const uniqueFestivals = useMemo(() => {
+        if (!internationalEvents || !Array.isArray(internationalEvents)) return [];
+        return Array.from(new Map(
+            internationalEvents
+                .filter(item => !!item && !!item.name)
+                .map(item => [item.name!.split(' (')[0] || "Unknown", item])
+        ).values());
+    }, []);
 
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
@@ -75,7 +83,7 @@ export function InternationalFestivalsPageContent() {
                         
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                             {uniqueFestivals.map((festival) => (
-                                <Link href={festival.link!} key={festival.slug || festival.name} className="group">
+                                <Link href={festival.link || '#'} key={festival.slug || festival.name} className="group">
                                     <Card className="h-full bg-[#171D3A] border-white/5 hover:border-[#4FD1C5]/30 hover:shadow-2xl transition-all duration-500 rounded-[32px] overflow-hidden shadow-xl text-left border-none">
                                         <CardContent className="p-10 flex flex-col items-start h-full relative">
                                             <div className="absolute -top-12 -right-12 w-24 h-24 bg-[#4FD1C5]/10 blur-[60px] opacity-40" />

@@ -48,7 +48,7 @@ export async function authenticatePartnerRequest(
     const currentMonth = new Date().toISOString().slice(0, 7);
     
     const result: ApiAuthResult = await adminDb.runTransaction(async (transaction: Transaction): Promise<ApiAuthResult> => {
-      const freshDoc = await transaction.get(widgetDoc.ref);
+      const freshDoc = (await transaction.get(widgetDoc.ref)) as DocumentSnapshot;
       const data = freshDoc.data();
       
       if (!freshDoc.exists || !data) {
@@ -63,7 +63,7 @@ export async function authenticatePartnerRequest(
       }
 
       // Check agency status within transaction for absolute consistency
-      const agencySnap = await transaction.get(adminDb.collection('agencies').doc(data.agencyId));
+      const agencySnap = (await transaction.get(adminDb.collection('agencies').doc(data.agencyId))) as DocumentSnapshot;
       const agencyData = agencySnap.data();
 
       if (!agencySnap.exists || !agencyData || agencyData.status !== 'active') {
@@ -82,7 +82,7 @@ export async function authenticatePartnerRequest(
 
     return result;
   } catch (error: any) {
-    console.error('API_AUTH_FAILURE:', error?.message);
+    console.error('API_AUTH_TRANSACTION_FAILURE:', error?.message);
     return { ok: false, status: 500, error: 'Authentication service error.' };
   }
 }

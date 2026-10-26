@@ -318,6 +318,9 @@ export async function updateInquiryStatus(sessionToken: string, inquiryId: strin
   }
 }
 
+/**
+ * Submits a partner application for review.
+ */
 export async function submitPartnerApplication(payload: { name: string; email: string; website: string }) {
   try {
     const email = String(payload?.email ?? '').trim().toLowerCase();

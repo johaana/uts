@@ -21,9 +21,8 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
       dates: { 2026: "2026-09-25", 2027: "2027-09-14", 2028: "2028-09-03" }
     },
     state: "confirmed", 
-    confidence: "unsourced", 
-    is_template_placeholder: true,
-    evidence: { source_name: null, source_url: "https://trafficpolicemumbai.maharashtra.gov.in/" },
+    confidence: "medium", 
+    evidence: { source_name: "Maharashtra Traffic Police", source_url: "https://trafficpolicemumbai.maharashtra.gov.in/" },
     consequences: { 
       implication: "Massive urban movement impact in Mumbai/Pune due to immersion processions.",
       advice: {
@@ -39,6 +38,7 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
     id: "REG_IN_MH_NARAKA", 
     name: "Naraka Chaturdashi (Diwali Variant)", 
     category: "holiday",
+    canonical_event_id: "IN_DIWALI_NARAKA_CHATURDASHI",
     jurisdiction: { country_code: "IN", country_name: "India", region: "Maharashtra", scope: "regional" },
     purpose_relevance: ["travel", "business", "workforce"],
     temporal_kind: "recurring",

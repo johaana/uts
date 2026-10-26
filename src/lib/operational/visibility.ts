@@ -66,5 +66,5 @@ export function yearCoverage(rules: any[], cc: string): number[] {
       const dates = r.rule_definition?.dates ?? {};
       Object.keys(dates).forEach(y => ys.add(Number(y)));
     });
-  return [...ys].sort();
+  return Array.from(ys).sort((a, b) => a - b);
 }

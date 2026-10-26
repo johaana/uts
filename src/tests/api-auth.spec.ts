@@ -5,7 +5,7 @@ import { generateWidgetKey } from '@/lib/server/widget-auth';
 /**
  * @fileOverview API Authentication Unit Tests
  * 
- * Verifies the security logic of the authenticatePartnerRequest function.
+ * Verifies authorization logic, quota enforcement, and infrastructure failures.
  */
 
 // Mocking the database to isolate auth logic
@@ -13,7 +13,7 @@ jest.mock('@/lib/server/admin', () => {
   const mockDoc = (id: string) => ({
     id,
     path: `agencies/${id}`,
-    get: jest.fn().mockResolvedValue({ exists: true, data: () => ({ status: 'active' }) })
+    get: jest.fn()
   });
 
   const mockCollection = (name: string) => ({
@@ -57,6 +57,33 @@ describe('authenticatePartnerRequest', () => {
     const res = await authenticatePartnerRequest(keyPrefix, 'wrong-secret');
     expect(res.ok).toBe(false);
     if (!res.ok) expect(res.status).toBe(401);
+  });
+
+  test('rejects malformed stored hash', async () => {
+    (adminDb.collection as jest.Mock).mockReturnValue({
+      where: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockReturnThis(),
+      get: jest.fn().mockResolvedValue({
+        empty: false,
+        docs: [{ data: () => ({ keyHash: 'too-short', status: 'active' }), ref: {} }]
+      })
+    });
+
+    const res = await authenticatePartnerRequest(keyPrefix, rawSecret);
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.status).toBe(401);
+  });
+
+  test('fails closed on Firestore infrastructure failure', async () => {
+    (adminDb.collection as jest.Mock).mockReturnValue({
+      where: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockReturnThis(),
+      get: jest.fn().mockRejectedValue(new Error('DATABASE_OFFLINE'))
+    });
+
+    const res = await authenticatePartnerRequest(keyPrefix, rawSecret);
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.status).toBe(500);
   });
 
   test('enforces quota limits in transaction', async () => {
@@ -108,8 +135,7 @@ describe('authenticatePartnerRequest', () => {
       get: jest.fn().mockResolvedValue({
         empty: false,
         docs: [{ data: () => ({ keyHash, status: 'active', agencyId: 'AG_SUSPENDED' }), ref: { id: 'W_123' } }]
-      }),
-      doc: jest.fn().mockImplementation((id) => ({ id, path: `agencies/${id}`, get: jest.fn() }))
+      })
     });
 
     (adminDb.runTransaction as jest.Mock).mockImplementation(async (callback) => {

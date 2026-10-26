@@ -68,7 +68,7 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
     fixed(7, 4, "Independence Day", "public", "high", OPM_US, "us_federal"),
     nthWeekday(9, 1, 1, "Labor Day", "public", "high", OPM_US),
     nthWeekday(10, 1, 2, "Columbus Day", "public", "high", OPM_US),
-    fixed(11, 11, "Veterans Day", "public", "high", OPM_US, "us_federal"),
+    { ...fixed(11, 11, "Veterans Day", "public", "high", OPM_US, "us_federal"), canonical_event_id: "US_VETERANS_DAY" },
     nthWeekday(11, 4, 4, "Thanksgiving Day", "public", "high", OPM_US),
     fixed(12, 25, "Christmas Day", "public", "high", OPM_US, "us_federal"),
   ],
@@ -82,7 +82,7 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
     dated({ 2026: "2026-05-27" }, "Hari Raya Haji", "public", "estimated", "medium", MOM_SG),
     dated({ 2026: "2026-05-31" }, "Vesak Day", "public", "confirmed", "high", MOM_SG, "if_sunday_then_monday"),
     fixed(8, 9, "National Day", "public", "high", MOM_SG, "if_sunday_then_monday"),
-    dated({ 2026: "2026-11-08" }, "Deepavali", "public", "confirmed", "high", MOM_SG, "if_sunday_then_monday"),
+    { ...dated({ 2026: "2026-11-08" }, "Deepavali", "public", "confirmed", "high", MOM_SG, "if_sunday_then_monday"), canonical_event_id: "SG_DEEPAVALI" },
     fixed(12, 25, "Christmas Day", "public", "high", MOM_SG),
   ]
 };
