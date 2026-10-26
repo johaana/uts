@@ -43,7 +43,7 @@ export async function authenticatePartnerRequest(
   const currentMonth = new Date().toISOString().slice(0, 7);
   
   try {
-    const result = await adminDb.runTransaction(async (transaction: Transaction) => {
+    const result: ApiAuthResult = await adminDb.runTransaction(async (transaction: Transaction): Promise<ApiAuthResult> => {
       const freshDoc = (await transaction.get(widgetDoc.ref)) as DocumentSnapshot;
       const data = freshDoc.data();
       

@@ -5,6 +5,7 @@ const config: Config = {
   testEnvironment: 'node',
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
+    'server-only': '<rootDir>/src/tests/empty-module.ts',
   },
 };
 
