@@ -44,7 +44,7 @@ export function getEaster(year: number): Date {
   const m = Math.floor((a + 11 * h + 22 * l) / 451);
   const month = Math.floor((h + l - 7 * m + 114) / 31);
   const day = ((h + l - 7 * m + 114) % 31) + 1;
-  return new Date(year, month - 1, day);
+  return new Date(Date.UTC(year, month - 1, day));
 }
 
 export function evaluateQuery(rules: CanonicalRule[], query: OperationalQuery, now: Date): DateIntelligenceRecord[] {
@@ -218,14 +218,14 @@ function applyObservedStrategy(date: string, strategy: ObservedStrategy): string
 
 function getNthWeekday(year: number, month: number, dow: number, n: number): Date | null {
   if (n > 0) {
-    const start = startOfMonth(new Date(year, month - 1));
-    let currentDow = getDay(start);
+    const start = new Date(Date.UTC(year, month - 1, 1));
+    let currentDow = start.getUTCDay();
     const dayOffset = ((dow - currentDow + 7) % 7) + (n - 1) * 7;
     const result = addDays(start, dayOffset);
-    return result.getMonth() === month - 1 ? result : null;
+    return result.getUTCMonth() === month - 1 ? result : null;
   } else {
-    const lastDay = lastDayOfMonth(new Date(year, month - 1));
-    let currentDow = getDay(lastDay);
+    const lastDay = new Date(Date.UTC(year, month, 0));
+    let currentDow = lastDay.getUTCDay();
     const dayOffset = (currentDow - dow + 7) % 7;
     const result = addDays(lastDay, -dayOffset);
     return result;

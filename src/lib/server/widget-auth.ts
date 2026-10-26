@@ -41,14 +41,24 @@ export function generateWidgetKey(agencyId: string): WidgetCredentialSet {
 
 /**
  * Constant-time comparison to prevent timing attacks.
+ * Validates buffer lengths before comparison to prevent crashes.
  */
 export function verifyWidgetSecret(providedSecret: string, storedHash: string): boolean {
+  if (!providedSecret || !storedHash) return false;
+
   const providedHash = crypto.createHash('sha256')
     .update(providedSecret)
     .digest('hex');
     
-  return crypto.timingSafeEqual(
-    Buffer.from(providedHash),
-    Buffer.from(storedHash)
-  );
+  const bufA = Buffer.from(providedHash);
+  const bufB = Buffer.from(storedHash);
+
+  // crypto.timingSafeEqual throws RangeError if lengths differ.
+  // We return false early; the length check itself is acceptable here as 
+  // the hashes are of fixed expected length (SHA-256).
+  if (bufA.length !== bufB.length) {
+    return false;
+  }
+    
+  return crypto.timingSafeEqual(bufA, bufB);
 }

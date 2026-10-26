@@ -12,7 +12,7 @@ function fixed(month: number, day: number, name: string, type: any, confidence?:
     kind: "fixed", month, day, name, aliases: aliases || [], type: type || "public", 
     purpose_relevance: ALL_PURPOSES, status: "confirmed", 
     confidence: (typeof confidence === 'string' ? confidence : "unsourced") as ConfidenceTier, 
-    evidence: (typeof confidence === 'object' ? confidence : evidence) || null, 
+    evidence: (typeof confidence === 'object' ? confidence : evidence) || undefined, 
     observed_strategy: strategy || "none",
     region: region || undefined,
     version_info: { version: "v2026.10.2", verified_at: "2026-10-25" }
@@ -24,7 +24,7 @@ function nthWeekday(month: number, dow: number, n: number, name: string, type: a
     kind: "nth", month, dow, n, name, aliases: aliases || [], type: type || "public", 
     purpose_relevance: ALL_PURPOSES, status: "confirmed", 
     confidence: (typeof confidence === 'string' ? confidence : "unsourced") as ConfidenceTier, 
-    evidence: (typeof confidence === 'object' ? confidence : evidence) || null, 
+    evidence: (typeof confidence === 'object' ? confidence : evidence) || undefined, 
     observed_strategy: strategy || "none",
     region: region || undefined,
     version_info: { version: "v2026.10.2", verified_at: "2026-10-25" }
@@ -37,7 +37,7 @@ function dated(dates: Record<number, string>, name: string, type: any, status?: 
     status: (typeof status === 'string' && ['confirmed', 'estimated'].includes(status) ? status : "confirmed") as any, 
     confidence: (typeof confidence === 'string' ? confidence : "unsourced") as ConfidenceTier, 
     purpose_relevance: ALL_PURPOSES,
-    evidence: (typeof confidence === 'object' ? confidence : evidence) || null, 
+    evidence: (typeof confidence === 'object' ? confidence : evidence) || undefined, 
     observed_strategy: strategy || "none",
     region: region || undefined,
     version_info: { version: "v2026.10.2", verified_at: "2026-10-25" }

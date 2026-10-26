@@ -28,7 +28,7 @@ async function runTrace() {
       purpose: 'travel' 
     }, now);
 
-    // Apply production deduplication
+    // Apply production deduplication logic
     const res = dedupeByEvent(matches);
 
     if (res.length === 0) {
@@ -36,9 +36,9 @@ async function runTrace() {
     } else {
       res.forEach(r => {
         const obsMark = r.is_observed ? ' [OBS]' : '';
-        const cidMark = r.canonical_event_id ? ` (CID: ${r.canonical_event_id})` : '';
+        const cidMark = r.canonical_event_id ? ` (CID: ${r.canonical_event_id})` : ' (No CID)';
         console.log(`  [${r.date}] ${r.name}${obsMark} (${r.jurisdiction.scope})${cidMark}`);
-        console.log(`      ID: ${r.id}`);
+        console.log(`      Winning ID: ${r.id}`);
         console.log(`      Confidence: ${r.confidence} | Source: ${r.evidence.source_name || 'Listed'}`);
       });
     }
