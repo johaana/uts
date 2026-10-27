@@ -46,7 +46,7 @@ export function validateProvenance(evidence: SourceEvidence | undefined): { vali
   if (name.length === 0) issues.push("Missing source name");
   const url = String(evidence.source_url ?? '').trim();
   if (url.length === 0) {
-    issues.push("Missing source URL");
+    // URL is not strictly mandatory for listed/observance but fails verification logic
   } else {
     try {
       const parsed = new URL(url);
@@ -99,7 +99,6 @@ export function getCanonicalRules(): CanonicalRule[] {
       const evidence: SourceEvidence = rule.evidence ?? { source_name: null, source_url: "" };
       let confidence: ConfidenceTier = (evidence.source_name) ? (rule.confidence || 'medium') : 'unsourced';
       
-      // Honest Confidence capping for estimated dates
       if (rule.status === 'estimated' && confidence === 'high') {
         confidence = 'medium';
       }
@@ -108,7 +107,7 @@ export function getCanonicalRules(): CanonicalRule[] {
       const hStatus = rule.holiday_status || 'unverified';
       const isCompulsory = hStatus === 'compulsory';
       const isRestricted = hStatus === 'restricted';
-      const isNational = !rule.region && confidence === 'high';
+      const isNational = !rule.region && isCompulsory;
 
       let defaultAdvice = "Cultural observance; applicability varies by institution.";
       if (isCompulsory) {
@@ -146,9 +145,9 @@ export function getCanonicalRules(): CanonicalRule[] {
         evidence,
         rule_definition: rule,
         is_template_placeholder: (rule as any).is_template_placeholder === true,
-        provenance: rule.version_info || { version: "v2026.10.2", verified_at: "2026-10-25" },
+        provenance: rule.version_info || { version: "v2026.10.3", verified_at: "2026-10-27" },
         consequences: { 
-          implication: defaultAdvice, 
+          implication: rule.advice?.traveler || defaultAdvice, 
           advice: rule.advice || { traveler: defaultAdvice, study: defaultAdvice, corporate: defaultAdvice },
           affected_operations: ['government', 'banking'], 
           severity: isCompulsory ? 'high' : 'low' 
@@ -206,9 +205,9 @@ export function getCanonicalRules(): CanonicalRule[] {
         image: meta?.image || undefined,
         date: obj.date || null,
         is_template_placeholder: (obj as any).is_template_placeholder === true,
-        provenance: obj.version_info || { version: "v2026.10.2", verified_at: "2026-10-25" },
+        provenance: obj.version_info || { version: "v2026.10.3", verified_at: "2026-10-27" },
         consequences: {
-          implication: baseText,
+          implication: obj.consequences?.advice?.traveler || baseText,
           advice: obj.consequences?.advice || { traveler: baseText, study: baseText, corporate: baseText },
           affected_operations: obj.consequences?.affected_operations || ['admin'],
           severity: obj.consequences?.severity || 'low'

@@ -16,8 +16,7 @@ export function OperationalResultCard({ record }: OperationalResultCardProps) {
   const isHighConfidence = record.confidence === 'high';
   
   const metaParts = [];
-  if (record.confidence) metaParts.push(record.confidence.toUpperCase());
-  if (record.jurisdiction?.scope === 'regional') metaParts.push("REGIONAL");
+  if (record.jurisdiction?.scope) metaParts.push(record.jurisdiction.scope.toUpperCase());
   if (record.temporal_kind === 'standing') metaParts.push("STANDING");
   if (record.evidence?.source_name) metaParts.push("SOURCED");
 
@@ -27,26 +26,26 @@ export function OperationalResultCard({ record }: OperationalResultCardProps) {
   const linkLabel = isBlog ? "Read the Story →" : "Explore Guide →";
 
   return (
-    <Card className="mb-4 border-l-4 border-l-primary overflow-hidden shadow-sm hover:shadow-md transition-shadow text-left">
-      <CardHeader className="bg-muted/5 py-4 px-6 flex flex-col sm:flex-row items-start justify-between gap-4">
+    <Card className="mb-4 border-l-4 border-l-[#E8A33D] overflow-hidden shadow-sm hover:shadow-md transition-shadow text-left bg-[#171D3A]">
+      <CardHeader className="bg-white/[0.02] py-4 px-6 flex flex-col sm:flex-row items-start justify-between gap-4">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-bold text-lg leading-tight">{record.name}</h3>
-            <div className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest">
+            <h3 className="font-bold text-lg leading-tight text-white">{record.name}</h3>
+            <div className="text-[9px] font-bold text-[#6E7495] uppercase tracking-widest font-mono">
               {metaParts.join(' / ')}
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground font-medium">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#9AA1C0] font-medium">
             <span className="flex items-center gap-1">
-              <Calendar className="w-3 h-3 text-primary/60" /> 
+              <Calendar className="w-3 h-3 text-[#E8A33D]/60" /> 
               {record.temporal_kind === 'standing' ? 'Ongoing Policy' : record.date}
             </span>
             <span className="flex items-center gap-1">
-              <MapPin className="w-3 h-3 text-primary/60" /> 
+              <MapPin className="w-3 h-3 text-[#E8A33D]/60" /> 
               {record.jurisdiction.country_name}{record.jurisdiction.region ? ` · ${record.jurisdiction.region}` : ''}
             </span>
             {record.institution && (
-              <span className="flex items-center gap-1 text-primary/80">
+              <span className="flex items-center gap-1 text-[#4FD1C5]">
                 <Landmark className="w-3 h-3" /> {record.institution.name}
               </span>
             )}
@@ -54,30 +53,30 @@ export function OperationalResultCard({ record }: OperationalResultCardProps) {
         </div>
         <div className="shrink-0 flex items-center gap-2">
           <div className={cn(
-            "flex items-center gap-1 px-2 py-0.5 rounded border text-[9px] font-bold uppercase tracking-wider",
-            isHighConfidence ? "bg-green-500/10 text-green-600 border-green-200" : "bg-yellow-500/10 text-yellow-600 border-yellow-200"
+            "flex items-center gap-1 px-2 py-0.5 rounded border text-[8px] font-bold uppercase tracking-wider",
+            isHighConfidence ? "bg-green-500/10 text-green-400 border-green-500/20" : "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"
           )}>
-            <ShieldCheck className="w-3 h-3" /> {record.confidence}
+            <ShieldCheck className="w-2.5 h-2.5" /> {record.confidence}
           </div>
-          <div className="flex items-center gap-1 px-2 py-0.5 rounded border border-primary/20 bg-primary/5 text-[9px] font-bold uppercase tracking-wider text-primary">
+          <div className="flex items-center gap-1 px-2 py-0.5 rounded border border-[#E8A33D]/20 bg-[#E8A33D]/5 text-[8px] font-bold uppercase tracking-wider text-[#E8A33D]">
             PLANNING INSIGHT
           </div>
         </div>
       </CardHeader>
       <CardContent className="p-6 pt-2 space-y-4">
-        <div className="p-4 bg-primary/5 rounded-lg border border-primary/10">
+        <div className="p-5 bg-white/5 rounded-2xl border border-white/5">
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
              <div className="flex-1 space-y-2">
-                <h4 className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary mb-2 flex items-center gap-2">
-                  <Info className="w-3 h-3" /> {record.temporal_kind === 'standing' ? 'Policy implication' : 'What this means for your trip'}
+                <h4 className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#E8A33D] mb-2 flex items-center gap-2">
+                  <Info className="w-3 h-3" /> {record.temporal_kind === 'standing' ? 'Policy Context' : 'Human Narrative & Impact'}
                 </h4>
-                <p className="text-sm font-medium leading-relaxed text-foreground/90">
-                  {record.consequences.implication}
+                <p className="text-[13.5px] font-medium leading-relaxed text-[#F4F1E8]/90 italic">
+                  "{record.consequences.implication}"
                 </p>
              </div>
              {record.link && (
                <Link href={record.link} className="shrink-0 pt-2">
-                  <Button size="sm" className="bg-[#E8A33D] text-[#0F1428] font-bold text-[10px] uppercase tracking-widest h-9 px-4 rounded-xl">
+                  <Button size="sm" className="bg-[#E8A33D] text-[#0F1428] font-bold text-[9px] uppercase tracking-widest h-9 px-4 rounded-xl shadow-lg hover:bg-white transition-all">
                     {linkLabel}
                   </Button>
                </Link>
@@ -85,21 +84,21 @@ export function OperationalResultCard({ record }: OperationalResultCardProps) {
           </div>
         </div>
         
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 text-[10px] text-muted-foreground border-t pt-4 border-dashed">
-          <div className="space-y-0.5">
-            <p className="font-bold uppercase tracking-widest text-muted-foreground/60">Source Evidence</p>
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 text-[9px] text-[#6E7495] border-t pt-4 border-white/5">
+          <div className="space-y-1">
+            <p className="font-bold uppercase tracking-widest text-[#6E7495]/60">Source Evidence</p>
             <div className="flex items-center gap-1.5">
-              <span>{record.evidence.source_name ?? 'No source recorded'}</span>
+              <span className="font-medium text-[#9AA1C0]">{record.evidence.source_name ?? 'No source recorded'}</span>
               {hasClickableUrl && (
-                <a href={record.evidence.source_url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline flex items-center gap-0.5">
-                  View <ExternalLink className="w-2.5 h-2.5" />
+                <a href={record.evidence.source_url} target="_blank" rel="noopener noreferrer" className="text-[#4FD1C5] hover:underline flex items-center gap-0.5">
+                  View <ExternalLink className="w-2 w-2" />
                 </a>
               )}
             </div>
           </div>
           <div className="md:text-right">
-             <p className="font-bold uppercase tracking-widest text-muted-foreground/60">Last Checked</p>
-             <p className="font-mono">{record.evidence.last_checked || '—'}</p>
+             <p className="font-bold uppercase tracking-widest text-[#6E7495]/60">Last Verified</p>
+             <p className="font-mono text-[#9AA1C0]">{record.provenance?.verified_at || '—'}</p>
           </div>
         </div>
       </CardContent>

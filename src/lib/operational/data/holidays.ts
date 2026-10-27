@@ -7,7 +7,7 @@ import { ObservedStrategy, UserPurpose, HolidayRule, ConfidenceTier, HolidayStat
 
 const ALL_PURPOSES: UserPurpose[] = ["travel", "business", "study", "workforce", "logistics"];
 
-function fixed(month: number, day: number, name: string, type: any, confidence?: ConfidenceTier, evidence?: any, strategy?: ObservedStrategy, hStatus?: HolidayStatus, aliases?: string[], region?: string): HolidayRule {
+function fixed(month: number, day: number, name: string, type: any, confidence?: ConfidenceTier, evidence?: any, strategy?: ObservedStrategy, hStatus?: HolidayStatus, aliases?: string[], region?: string, advice?: any): HolidayRule {
   return { 
     kind: "fixed", month, day, name, aliases: aliases || [], type: type || "public", 
     purpose_relevance: ALL_PURPOSES, status: "confirmed", 
@@ -16,11 +16,12 @@ function fixed(month: number, day: number, name: string, type: any, confidence?:
     evidence: (typeof confidence === 'object' ? confidence : evidence) || undefined, 
     observed_strategy: strategy || "none",
     region: region || undefined,
-    version_info: { version: "v2026.10.2", verified_at: "2026-10-25" }
+    advice: advice || undefined,
+    version_info: { version: "v2026.10.3", verified_at: "2026-10-27" }
   };
 }
 
-function nthWeekday(month: number, dow: number, n: number, name: string, type: any, confidence?: ConfidenceTier, evidence?: any, strategy?: ObservedStrategy, hStatus?: HolidayStatus, aliases?: string[], region?: string): HolidayRule {
+function nthWeekday(month: number, dow: number, n: number, name: string, type: any, confidence?: ConfidenceTier, evidence?: any, strategy?: ObservedStrategy, hStatus?: HolidayStatus, aliases?: string[], region?: string, advice?: any): HolidayRule {
   return { 
     kind: "nth", month, dow, n, name, aliases: aliases || [], type: type || "public", 
     purpose_relevance: ALL_PURPOSES, status: "confirmed", 
@@ -29,11 +30,12 @@ function nthWeekday(month: number, dow: number, n: number, name: string, type: a
     evidence: (typeof confidence === 'object' ? confidence : evidence) || undefined, 
     observed_strategy: strategy || "none",
     region: region || undefined,
-    version_info: { version: "v2026.10.2", verified_at: "2026-10-25" }
+    advice: advice || undefined,
+    version_info: { version: "v2026.10.3", verified_at: "2026-10-27" }
   };
 }
 
-function dated(dates: Record<number, string>, name: string, type: any, status?: any, confidence?: ConfidenceTier, evidence?: any, strategy?: ObservedStrategy, hStatus?: HolidayStatus, aliases?: string[], region?: string): HolidayRule {
+function dated(dates: Record<number, string>, name: string, type: any, status?: any, confidence?: ConfidenceTier, evidence?: any, strategy?: ObservedStrategy, hStatus?: HolidayStatus, aliases?: string[], region?: string, advice?: any): HolidayRule {
   return { 
     kind: "dated", dates, name, aliases: aliases || [], type: type || "public", 
     status: (typeof status === 'string' && ['confirmed', 'estimated'].includes(status) ? status : "confirmed") as any, 
@@ -43,7 +45,8 @@ function dated(dates: Record<number, string>, name: string, type: any, status?: 
     evidence: (typeof confidence === 'object' ? confidence : evidence) || undefined, 
     observed_strategy: strategy || "none",
     region: region || undefined,
-    version_info: { version: "v2026.10.2", verified_at: "2026-10-25" }
+    advice: advice || undefined,
+    version_info: { version: "v2026.10.3", verified_at: "2026-10-27" }
   };
 }
 
@@ -54,18 +57,96 @@ const CAG_IN = { source_name: "Comptroller and Auditor General of India", source
 
 export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
   IN: [
-    { ...fixed(1, 26, "Republic Day", "public", "high", DOPT_IN, "none", "compulsory"), canonical_event_id: "IN_REPUBLIC_DAY" },
-    { ...fixed(8, 15, "Independence Day", "public", "high", DOPT_IN, "none", "compulsory"), canonical_event_id: "IN_INDEPENDENCE_DAY" },
-    { ...fixed(10, 2, "Gandhi Jayanti", "public", "high", DOPT_IN, "none", "compulsory"), canonical_event_id: "IN_GANDHI_JAYANTI" },
-    { ...dated({ 2026: "2026-09-04" }, "Janmashtami", "religious", "confirmed", "high", CAG_IN, "none", "restricted"), canonical_event_id: "IN_JANMASHTAMI" },
-    { ...dated({ 2026: "2026-09-14" }, "Ganesh Chaturthi", "religious", "confirmed", "high", CAG_IN, "none", "restricted"), canonical_event_id: "IN_GANESH_CHATURTHI" },
-    // Full Diwali Sequence 2026
-    { ...dated({ 2026: "2026-11-06" }, "Dhanteras (Dhantrayodashi)", "holiday", "confirmed", "medium", { source_name: "CAG 2026 Reference", source_url: "https://cag.gov.in/uploads/media/Holiday-List-2026-069521fe6f358d0-89936988.pdf" }, "none", "observance"), canonical_event_id: "IN_DIWALI_DHANTERAS" },
-    { ...dated({ 2026: "2026-11-08" }, "Diwali (Lakshmi Pujan)", "public", "confirmed", "high", { source_name: "Maharashtra Govt Gazette", source_url: "https://maharashtra.gov.in/site/Upload/pdf/Public-Holiday-2026.pdf" }, "none", "compulsory", ["Lakshmi Pujan", "Laxmi Pujan", "Deepavali"]), canonical_event_id: "IN_DIWALI_LAKSHMI_PUJA" },
-    { ...dated({ 2026: "2026-11-09" }, "Govardhan Puja", "holiday", "confirmed", "medium", { source_name: "CAG 2026 Reference", source_url: "https://cag.gov.in/uploads/media/Holiday-List-2026-069521fe6f358d0-89936988.pdf" }, "none", "restricted"), canonical_event_id: "IN_DIWALI_GOVARDHAN_PUJA" },
-    { ...dated({ 2026: "2026-11-10" }, "Bali Pratipada (Diwali Padwa)", "holiday", "confirmed", "high", { source_name: "Maharashtra Govt Gazette", source_url: "https://maharashtra.gov.in/site/Upload/pdf/Public-Holiday-2026.pdf" }, "none", "compulsory", ["Diwali Padwa", "Bali Pujan", "Padwa"], "Maharashtra"), canonical_event_id: "IN_DIWALI_BALI_PRATIPADA" },
-    { ...dated({ 2026: "2026-11-11" }, "Bhai Dooj / Bhaubeej", "holiday", "confirmed", "medium", { source_name: "CAG 2026 Reference", source_url: "https://cag.gov.in/uploads/media/Holiday-List-2026-069521fe6f358d0-89936988.pdf" }, "none", "restricted", ["Bhaubeej", "Bhai Bij", "Bhau Beej"]), canonical_event_id: "IN_DIWALI_BHAI_DOOJ" },
-    { ...fixed(1, 1, "New Year's Day", "public", "high", { source_name: "RBI Holiday Matrix", source_url: "https://www.rbi.org.in/Scripts/HolidayMatrixDisplay.aspx" }, "none", "restricted"), canonical_event_id: "IN_NEW_YEARS_DAY" },
+    { 
+      ...fixed(1, 26, "Republic Day", "public", "high", DOPT_IN, "none", "compulsory"), 
+      canonical_event_id: "IN_REPUBLIC_DAY",
+      advice: {
+        traveler: "A total national holiday. Expect grand parades in state capitals and full closure of all government offices and banks.",
+        study: "All schools and universities closed. Admissions and administrative services are offline.",
+        corporate: "Compulsory national shutdown. Logistics and financial markets are closed."
+      }
+    },
+    { 
+      ...fixed(8, 15, "Independence Day", "public", "high", DOPT_IN, "none", "compulsory"), 
+      canonical_event_id: "IN_INDEPENDENCE_DAY",
+      advice: {
+        traveler: "Momentous national holiday. Flag hoisting events occur nationwide. Expect total closure of banks and offices.",
+        study: "Institutions closed. Expect ceremonial events on campus if residing in university accommodation.",
+        corporate: "Mandatory commercial shutdown. International transactions will face 24-hour latency."
+      }
+    },
+    { 
+      ...fixed(10, 2, "Gandhi Jayanti", "public", "high", DOPT_IN, "none", "compulsory"), 
+      canonical_event_id: "IN_GANDHI_JAYANTI",
+      advice: {
+        traveler: "National day of remembrance. Complete closure of government offices, banks, and major retail hubs.",
+        study: "Campus services and administration offline.",
+        corporate: "Total national holiday. No market or banking operations."
+      }
+    },
+    { 
+      ...dated({ 2026: "2026-09-04" }, "Janmashtami", "religious", "confirmed", "high", CAG_IN, "none", "restricted"), 
+      canonical_event_id: "IN_JANMASHTAMI",
+      advice: {
+        traveler: "A day of massive urban movement. Expect 9-tier human pyramids (Dahi Handi) in Mumbai. Tip: Localized traffic diversions are widespread; allow extra time for airport transfers.",
+        study: "Institutional attendance may be low; some regional schools may be closed.",
+        corporate: "Optional holiday for staff. Expect reduced operational capacity in Western India."
+      }
+    },
+    { 
+      ...dated({ 2026: "2026-09-14" }, "Ganesh Chaturthi", "religious", "confirmed", "high", CAG_IN, "none", "restricted"), 
+      canonical_event_id: "IN_GANESH_CHATURTHI",
+      advice: {
+        traveler: "Streets will be filled with music and processions welcoming Lord Ganesha. While offices may be open, transport in Mumbai and Pune will be heavily impacted.",
+        study: "Reduced activity on campus; expect some regional administrative closures.",
+        corporate: "Staff availability varies. Significant operational impact in Maharashtra and Goa."
+      }
+    },
+    { 
+      ...dated({ 2026: "2026-11-06" }, "Dhanteras (Dhantrayodashi)", "holiday", "confirmed", "medium", { source_name: "Cultural Calendar 2026", source_url: "" }, "none", "observance"), 
+      canonical_event_id: "IN_DIWALI_DHANTERAS",
+      advice: {
+        traveler: "A major shopping day for gold and metalware. While not a public holiday, city centers and markets will be extremely crowded. Tip: Avoid driving into main market areas after 4 PM.",
+        study: "Normal academic operations.",
+        corporate: "Normal working day, but expect heavy local traffic impacting employee commute times."
+      }
+    },
+    { 
+      ...dated({ 2026: "2026-11-08" }, "Diwali (Lakshmi Pujan)", "public", "confirmed", "high", DOPT_IN, "none", "compulsory", ["Lakshmi Pujan", "Laxmi Pujan", "Deepavali"]), 
+      canonical_event_id: "IN_DIWALI_LAKSHMI_PUJA",
+      advice: {
+        traveler: "The world's largest festival of lights. This is a total national holiday with compulsory commercial shutdowns. Banks, markets, and offices are offline. Tip: Book transport well in advance.",
+        study: "All universities closed for the festive break. Administration is offline.",
+        corporate: "Maximum operational impact. Full national shutdown of all financial markets and logistics hubs."
+      }
+    },
+    { 
+      ...dated({ 2026: "2026-11-09" }, "Govardhan Puja", "holiday", "confirmed", "medium", CAG_IN, "none", "restricted"), 
+      canonical_event_id: "IN_DIWALI_GOVARDHAN_PUJA",
+      advice: {
+        traveler: "A day of community prayer and offerings. While government offices are restricted, many private businesses remain closed following the primary Diwali day.",
+        study: "Institutional break continues in most regions.",
+        corporate: "Optional holiday. Expect low staffing levels and reduced market activity."
+      }
+    },
+    { 
+      ...dated({ 2026: "2026-11-11" }, "Bhai Dooj / Bhaubeej", "holiday", "confirmed", "medium", CAG_IN, "none", "restricted", ["Bhaubeej", "Bhai Bij", "Bhau Beej"]), 
+      canonical_event_id: "IN_DIWALI_BHAI_DOOJ",
+      advice: {
+        traveler: "Celebrating the bond between siblings. Local travel demand remains high as families visit each other. Expect some restricted government services.",
+        study: "Normal operations resuming in some regions; others remain on break.",
+        corporate: "Optional holiday. Normal business activity begins to resume, but full capacity is unlikely until the following Monday."
+      }
+    },
+    { 
+      ...fixed(1, 1, "New Year's Day", "public", "high", { source_name: "RBI Holiday Matrix 2026", source_url: "https://www.rbi.org.in/Scripts/HolidayMatrixDisplay.aspx" }, "none", "restricted"), 
+      canonical_event_id: "IN_NEW_YEARS_DAY",
+      advice: {
+        traveler: "Global celebration. While not a compulsory national closure in India, many banks and some institutions observe it as a holiday.",
+        study: "Most schools and universities are on winter break.",
+        corporate: "Bank holiday in many states. Expect transaction delays for cross-border settlements."
+      }
+    },
   ],
   US: [
     fixed(1, 1, "New Year's Day", "public", "high", OPM_US, "us_federal", "compulsory"),

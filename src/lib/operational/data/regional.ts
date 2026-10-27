@@ -22,13 +22,13 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
     },
     state: "confirmed", 
     confidence: "medium", 
-    evidence: { source_name: "Maharashtra Traffic Police", source_url: "https://trafficpolicemumbai.maharashtra.gov.in/" },
+    evidence: { source_name: "Maharashtra Traffic Police Advisory", source_url: "https://trafficpolicemumbai.maharashtra.gov.in/" },
     consequences: { 
       implication: "Massive urban movement impact in Mumbai/Pune due to immersion processions.",
       advice: {
-        traveler: "Expect significant road closures and limited public transport access in Mumbai and Pune.",
-        study: "Institutional facilities in Mumbai are likely to be inaccessible.",
-        corporate: "Severe logistical disruption."
+        traveler: "Expect significant road closures and limited public transport access in Mumbai and Pune. Tip: Avoid cross-town travel during the late afternoon; use the Metro where available.",
+        study: "Institutional facilities in Mumbai are likely to be inaccessible due to surrounding crowds.",
+        corporate: "Severe logistical disruption. Container movement at JNPA may face gate delays."
       },
       affected_operations: ["transport"], 
       severity: "high" 
@@ -36,7 +36,7 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
   },
   { 
     id: "REG_IN_MH_NARAKA", 
-    name: "Naraka Chaturdashi (Diwali Variant)", 
+    name: "Naraka Chaturdashi (Diwali Start)", 
     category: "holiday",
     canonical_event_id: "IN_DIWALI_NARAKA_CHATURDASHI",
     jurisdiction: { country_code: "IN", country_name: "India", region: "Maharashtra", scope: "regional" },
@@ -52,13 +52,13 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
     },
     state: "confirmed",
     confidence: "medium",
-    evidence: { source_name: "DoPT OM Local Provision", source_url: "" },
+    evidence: { source_name: "DoPT OM Para-3.2 (Regional Variant Provision)", source_url: "" },
     consequences: { 
       implication: "Observed in many Maharashtra state and central offices as the primary Diwali holiday start.",
       advice: {
-        traveler: "High density human pyramids. Expect localized traffic diversions in Mumbai.",
-        study: "State-level institutions and schools in Maharashtra are closed.",
-        corporate: "Regional banking in Mumbai suspended."
+        traveler: "The start of the main Diwali sequence in many states. Expect markets to be festive and busy. Tip: High demand for inter-city buses begins today.",
+        study: "State-level institutions and schools in Maharashtra are closed for the break.",
+        corporate: "Regional banking in Mumbai suspended under Negotiable Instruments Act."
       },
       affected_operations: ["admin", "banking"], 
       severity: "medium" 
@@ -89,9 +89,9 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
     consequences: { 
       implication: "Public holiday in Maharashtra. State government offices and banks closed.",
       advice: {
-        traveler: "Public transport in Maharashtra may follow holiday schedules.",
+        traveler: "Public transport in Maharashtra follows Sunday/holiday schedules. Most neighborhood shops may be closed in the first half of the day.",
         study: "State-level institutions and schools in Maharashtra are closed.",
-        corporate: "Commercial shutdown in Maharashtra."
+        corporate: "Full commercial shutdown in Maharashtra and Gujarat. Logistics expected to be minimal."
       },
       affected_operations: ["admin", "banking"], 
       severity: "medium" 

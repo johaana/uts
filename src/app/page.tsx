@@ -125,14 +125,12 @@ export default function HomePage() {
     const dedupedMatches = dedupeByEvent(matches).sort((a, b) => a.date.localeCompare(b.date));
     const uniqueDates = Array.from(new Set(dedupedMatches.map(m => m.date))).sort();
     
-    // OPERATIONAL ANALYSIS LOGIC
     const closureDates = Array.from(new Set(
       dedupedMatches
         .filter(m => m.holiday_status === 'compulsory')
         .map(m => m.date)
     ));
     
-    // Diwali Window Logic
     const diwaliRecords = dedupedMatches.filter(m => m.canonical_event_id?.startsWith('IN_DIWALI_'));
     let festivalSpan = 0;
     let diwaliRange = '';
@@ -146,7 +144,6 @@ export default function HomePage() {
     const nextDate = uniqueDates.find(d => d >= startDate);
     const nextDays = nextDate ? differenceInDays(new Date(nextDate + 'T00:00:00'), new Date(startDate + 'T00:00:00')) : '—';
     
-    // Calculate Longest Non-Working Sequence (Closures + Weekends)
     let maxRun = 0;
     const closureSet = new Set(closureDates);
     const start = parseISO(startDate);
