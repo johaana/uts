@@ -1,7 +1,6 @@
-
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Card, CardContent } from './ui/card';
@@ -18,11 +17,10 @@ import Autoplay from "embla-carousel-autoplay"
 import { useMediaQuery } from '@/hooks/use-media-query';
 
 function getFestivalImage(festival: any) {
-    const slug = festival.slug?.split('-')[0] || '';
+    const slug = festival?.slug?.split('-')[0] || '';
     const registry: Record<string, any> = placeholderImages;
     if (registry[slug]) return registry[slug];
     
-    // Manual mapping for international specials
     const mapping: Record<string, string> = {
         'harbin': 'iceFestival',
         'chinese': 'chineseNewYear',
@@ -36,37 +34,40 @@ function getFestivalImage(festival: any) {
     return registry[key] || registry.worldToday;
 }
 
+function useUniqueFestivals() {
+  return useMemo(() => {
+    if (!internationalEvents || !Array.isArray(internationalEvents)) return [];
+    return Array.from(new Map(
+        internationalEvents
+            .filter(item => item && item.name)
+            .map(item => [item.name.split(' (')[0], item])
+    ).values());
+  }, []);
+}
+
 function DesktopShowcase() {
-    const uniqueFestivals = Array.from(new Map(internationalEvents.map(item => [item.name.split(' (')[0], item])).values());
+    const uniqueFestivals = useUniqueFestivals();
     return (
         <Carousel
-            opts={{
-                align: "start",
-                loop: true,
-            }}
-            plugins={[
-                Autoplay({
-                  delay: 4000,
-                  stopOnInteraction: true,
-                }),
-            ]}
+            opts={{ align: "start", loop: true }}
+            plugins={[Autoplay({ delay: 4000, stopOnInteraction: true })]}
             className="w-full"
         >
             <CarouselContent className="-ml-2 md:-ml-4">
                 {uniqueFestivals.map((festival) => {
                     const img = getFestivalImage(festival);
                     return (
-                        <CarouselItem key={festival.slug} className="pl-2 md:pl-4 basis-4/5 sm:basis-1/2 lg:basis-1/3 xl:basis-1/4">
+                        <CarouselItem key={festival.slug || festival.name} className="pl-2 md:pl-4 basis-4/5 sm:basis-1/2 lg:basis-1/3 xl:basis-1/4">
                             <div className="p-1 h-full">
-                                 <Link href={festival.link!} className="group">
-                                    <Card className="h-full overflow-hidden transition-all duration-300 hover:shadow-2xl hover:-translate-y-2">
+                                 <Link href={festival.link || '#'} className="group">
+                                    <Card className="h-full overflow-hidden transition-all duration-300 hover:shadow-2xl hover:-translate-y-2 border-white/10 bg-[#171D3A]">
                                     <CardContent className="p-0">
                                         <div className="relative aspect-[4/3] w-full bg-secondary/30">
                                         <Image 
                                             src={img.url} 
                                             alt={festival.name} 
-                                            layout="fill" 
-                                            objectFit="cover"
+                                            fill 
+                                            className="object-cover"
                                             data-ai-hint={img.hint}
                                         />
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
@@ -75,7 +76,7 @@ function DesktopShowcase() {
                                         </h3>
                                         </div>
                                         <div className="p-4">
-                                            <p className="text-sm text-foreground/80 line-clamp-3">{festival.description}</p>
+                                            <p className="text-sm text-[#9AA1C0] line-clamp-3 font-medium">{festival.description}</p>
                                         </div>
                                     </CardContent>
                                     </Card>
@@ -92,41 +93,35 @@ function DesktopShowcase() {
 }
 
 function MobileShowcase() {
-  const uniqueFestivals = Array.from(new Map(internationalEvents.map(item => [item.name.split(' (')[0], item])).values());
+  const uniqueFestivals = useUniqueFestivals();
   
   return (
     <div className="relative">
       <Carousel
          opts={{ loop: true }}
-         plugins={[
-            Autoplay({
-              delay: 5000,
-              stopOnInteraction: true,
-            }),
-        ]}
+         plugins={[Autoplay({ delay: 5000, stopOnInteraction: true })]}
       >
         <CarouselContent>
           {uniqueFestivals.map((festival, index) => {
             const img = getFestivalImage(festival);
             return (
                 <CarouselItem key={index}>
-                <Link href={festival.link!} className="group">
-                    <Card className="overflow-hidden">
+                <Link href={festival.link || '#'} className="group">
+                    <Card className="overflow-hidden bg-[#171D3A] border-white/10">
                         <div className="relative w-full aspect-[4/3.2] overflow-hidden">
                             <Image
                                 src={img.url}
                                 alt={festival.name}
-                                layout="fill"
-                                objectFit="cover"
+                                fill
+                                className='object-cover transition-transform duration-500 ease-in-out group-hover:scale-105'
                                 data-ai-hint={img.hint}
-                                className='transition-transform duration-500 ease-in-out group-hover:scale-105'
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
-                            <div className="absolute bottom-4 left-4 right-4">
+                            <div className="absolute bottom-4 left-4 right-4 text-left">
                                 <h3 className="font-headline text-2xl font-bold text-white drop-shadow-md">
                                     {festival.name}
                                 </h3>
-                                 <p className="text-white/90 text-sm mt-1 line-clamp-2">{festival.description}</p>
+                                 <p className="text-white/70 text-sm mt-1 line-clamp-2">{festival.description}</p>
                             </div>
                         </div>
                     </Card>
@@ -145,9 +140,5 @@ function MobileShowcase() {
 export function InternationalFestivalsShowcase() {
   const isDesktop = useMediaQuery("(min-width: 768px)");
 
-  if (isDesktop) {
-      return <DesktopShowcase />;
-  }
-
-  return <MobileShowcase />;
+  return isDesktop ? <DesktopShowcase /> : <MobileShowcase />;
 }

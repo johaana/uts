@@ -2,8 +2,6 @@
 /**
  * @fileOverview Administrative Server Actions for Date Intelligence
  * Implements strict claim verification and Admin SDK writes.
- * Added Source Monitor Phase 1: Reachability Checker with SSRF protection.
- * Hardened Redirect Logic: Manual hop validation to prevent late-stage SSRF.
  */
 
 import { adminDb, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
@@ -61,16 +59,12 @@ export async function publishRecord(token: string, firestoreId: string) {
 export async function syncCanonical(token: string) {
   await requireAdmin(token);
   const rules = getCanonicalRules();
-  
-  // Data Honesty: Filter out placeholders for publication
   const publishable = rules.filter(isServable);
   
-  // Batch processing for large datasets
   for (let i = 0; i < publishable.length; i += 400) {
     const batch = adminDb.batch();
     publishable.slice(i, i + 400).forEach((r: any) => {
       const docRef = adminDb.collection('intelligence_records').doc(r.rule_id);
-      // Logic: high confidence goes to published, medium/others stay as draft for review
       const targetStatus = r.confidence === 'high' ? 'published' : 'draft';
       batch.set(docRef, clean({ ...r, status: targetStatus }), { merge: true });
     });
@@ -80,11 +74,6 @@ export async function syncCanonical(token: string) {
   return { success: true, count: publishable.length };
 }
 
-/**
- * Source Monitor Phase 1: Reachability Checker
- * Performs an in-memory health check of authoritative URLs with SSRF protection.
- * Manual Redirect Logic: Validates every Location header before following.
- */
 export async function checkSourceHealth(token: string) {
   await requireAdmin(token);
   const rules = getCanonicalRules();
@@ -125,21 +114,21 @@ export async function checkSourceHealth(token: string) {
 
     while (hopCount < maxHops) {
       if (!isUrlSafe(currentUrl)) {
-        return { 
-          url: initialUrl, name, status: 0, ok: false, 
-          error: hopCount === 0 ? 'FORBIDDEN_DESTINATION' : 'FORBIDDEN_REDIRECT', 
-          timestamp: new Date().toISOString() 
-        };
+        return { url: initialUrl, name, status: 0, ok: false, error: 'FORBIDDEN', timestamp: new Date().toISOString() };
       }
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
 
       try {
         const start = Date.now();
         const res = await fetch(currentUrl, { 
           method: 'HEAD', 
-          headers: { 'User-Agent': 'UtsavsMonitor/1.1 (+https://www.utsavs.com)' },
-          redirect: 'manual', // Manual handling for SSRF safety
-          signal: AbortSignal.timeout(5000) 
+          headers: { 'User-Agent': 'UtsavsMonitor/1.1' },
+          redirect: 'manual',
+          signal: controller.signal
         });
+        clearTimeout(timeoutId);
         const end = Date.now();
 
         if (res.status >= 300 && res.status < 400) {
@@ -151,25 +140,18 @@ export async function checkSourceHealth(token: string) {
         }
 
         return { 
-          url: initialUrl, 
-          name,
-          status: res.status, 
-          ok: res.ok, 
-          latency: end - start,
-          timestamp: new Date().toISOString()
+          url: initialUrl, name, status: res.status, ok: res.ok, 
+          latency: end - start, timestamp: new Date().toISOString()
         };
       } catch (e: any) {
+        clearTimeout(timeoutId);
         return { 
-          url: initialUrl, 
-          name,
-          status: 0, 
-          ok: false, 
-          error: e.name === 'TimeoutError' ? 'TIMEOUT' : 'FAILED',
-          timestamp: new Date().toISOString()
+          url: initialUrl, name, status: 0, ok: false, 
+          error: e.name === 'AbortError' ? 'TIMEOUT' : 'FAILED', 
+          timestamp: new Date().toISOString() 
         };
       }
     }
-
     return { url: initialUrl, name, status: 0, ok: false, error: 'TOO_MANY_HOPS', timestamp: new Date().toISOString() };
   }));
 

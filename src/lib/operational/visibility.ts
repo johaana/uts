@@ -39,11 +39,13 @@ export function verifiedCountryCount(rules: any[]): number {
  * Merges true duplicates based on canonical_event_id while preserving distinct occurrences.
  */
 export function dedupeByEvent<T extends { id: string; date: string; canonical_event_id?: string | null; jurisdiction: { country_code: string }; evidence?: any; confidence?: string }>(records: T[]): T[] {
-  const rank: Record<string, number> = { high: 3, medium: 2, provisional: 1, unsourced: 0 };
-  const score = (r: T) => (rank[r.confidence ?? 'unsourced'] ?? 0) + (r.evidence?.source_url ? 1 : 0);
+  const rank: Record<string, number> = { high: 3, medium: 2, provisional: 1, reference: 1, listed: 1, unsourced: 0 };
+  const score = (r: T) => (rank[r.confidence || 'unsourced'] ?? 0) + (r.evidence?.source_url ? 1 : 0);
   const map = new Map<string, T>();
   
   for (const r of records) {
+    if (!r.jurisdiction || !r.date) continue;
+    
     const key = r.canonical_event_id 
       ? `${r.canonical_event_id}|${r.jurisdiction.country_code}|${r.date}` 
       : r.id;

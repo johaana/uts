@@ -30,14 +30,25 @@ const monthData: { [key: string]: { img: any; tagline: string; next: string; pre
 export default function MonthPage() {
     const params = useParams();
     const monthName = (Array.isArray(params.month) ? params.month[0] : params.month) || "";
-    const monthIndex = monthName ? new Date(Date.parse(monthName + " 1, 2025")).getMonth() : -1;
-    const currentMonthData = monthName ? monthData[monthName.toLowerCase()] : null;
+    const currentMonthKey = monthName.toLowerCase();
+    const currentMonthData = monthData[currentMonthKey] || null;
+
+    const monthIndex = useMemo(() => {
+        if (!monthName) return -1;
+        try {
+            const date = new Date(Date.parse(monthName + " 1, 2025"));
+            return isNaN(date.getTime()) ? -1 : date.getMonth();
+        } catch {
+            return -1;
+        }
+    }, [monthName]);
     
-    const allGlobalEvents = [...allEvents, ...internationalEvents];
+    const allGlobalEvents = useMemo(() => [...allEvents, ...internationalEvents], []);
 
     const festivals = useMemo(() => {
         if (monthIndex === -1) return [];
         return allGlobalEvents.filter(event => {
+            if (!event || !event.date) return false;
             const dateStr = event.date.split(' - ')[0];
             const eventDate = parse(dateStr, 'MMM dd, yyyy', new Date());
             return isValid(eventDate) && eventDate.getMonth() === monthIndex;
@@ -51,8 +62,8 @@ export default function MonthPage() {
     if (!currentMonthData) {
         return (
             <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen flex flex-col items-center justify-center p-6">
-                <p>Invalid month. Please return to the calendar.</p>
-                <Link href="/calendar"><Button className="mt-4">Back to Calendar</Button></Link>
+                <p className="text-[#9AA1C0]">Invalid month. Please return to the calendar.</p>
+                <Link href="/calendar"><Button className="mt-4 bg-[#E8A33D] text-[#0F1428] font-bold">Back to Calendar</Button></Link>
             </div>
         )
     }
@@ -106,7 +117,7 @@ export default function MonthPage() {
                         <Button className="bg-white text-[#0F1428] font-bold uppercase text-[10px] tracking-widest px-8">Yearly View</Button>
                      </Link>
                      <Link href={`/calendar/${currentMonthData.next}`}>
-                        <Button variant="ghost" className="text-[#9AA1C0] hover:text-white font-bold uppercase text-[10px] tracking-widest">{currentMonthData.next} <ArrowRight className="w-3 h-3 ml-2" /></Button>
+                        <Button variant="ghost" className="text-[#9AA1C0] hover:text-white font-bold uppercase text-[10px] tracking-widest">{currentMonthData.next} <ArrowRight className="ml-2 w-4 h-4" /></Button>
                     </Link>
                 </div>
             </div>
