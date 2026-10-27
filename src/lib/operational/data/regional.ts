@@ -1,6 +1,7 @@
 /**
  * @fileOverview Regional Intelligence.
- * High-fidelity urban movement signals restored from authoritative fragments.
+ * High-fidelity urban movement signals.
+ * Narrative Audit: Corrected Naraka Chaturdashi advisory mapping.
  */
 import { DateIntelligenceRecord } from '../types';
 

@@ -377,18 +377,17 @@ export default function HomePage() {
                 </div>
 
                 <div className="pt-2 space-y-4 border-b border-white/10 pb-4 text-center">
-                  <div className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-[#4FD1C5]">DETERMINISTIC ANALYSIS</div>
+                  <div className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-[#4FD1C5]">JOURNEY IMPACT SUMMARY</div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="flex flex-col items-center p-3 bg-white/5 rounded-xl">
                       <b className="font-serif text-[28px] text-[#F0C888]">{checkerData.closureCount}</b>
                       <span className="text-[9px] text-[#6E7495] block font-bold uppercase tracking-widest mt-1">Confirmed Non-Working Days</span>
                     </div>
                     <div className="flex flex-col items-center p-3 bg-white/5 rounded-xl">
-                      <b className="font-serif text-[28px] text-[#4FD1C5]">{checkerData.festivalSpan}</b>
+                      <b className="font-serif text-[28px] text-[#4FD1C5]">{checkerData.count}</b>
                       <span className="text-[9px] text-[#6E7495] block font-bold uppercase tracking-widest mt-1">
-                        {checkerData.diwaliRange ? `Diwali Window` : `Festival Span`}
+                        Days Affected across journey
                       </span>
-                      {checkerData.diwaliRange && <span className="text-[8px] text-[#4FD1C5]/60 font-mono mt-0.5">{checkerData.diwaliRange}</span>}
                     </div>
                   </div>
                   {checkerData.longestRun >= 3 && (
@@ -425,7 +424,7 @@ export default function HomePage() {
                                  </div>
                               </div>
                            </div>
-                           {expandedRecord === r.id ? <ChevronUp className="w-4 h-4 text-[#6E7495] shrink-0" /> : <ChevronDown className="w-4 h-4 text-[#6E7495] shrink-0" />}
+                           {expandedRecord === r.id ? <ChevronUp className="w-4 h-4 text-[#6E7495] shrink-0" /> : <ChevronDown className="h-4 w-4 text-[#6E7495] shrink-0" />}
                         </button>
                         {expandedRecord === r.id && (
                           <div className="pb-8 space-y-5 animate-in fade-in slide-in-from-top-2 duration-300 px-5 md:px-20">
@@ -491,7 +490,7 @@ export default function HomePage() {
                     <p className="text-[#9AA1C0] text-sm font-medium">See the dates and places that may matter today across our global index.</p>
                   </div>
                   <Link href="/date-intelligence" className="mt-8">
-                     <Button variant="outline" className="font-bold border-white/10 text-white hover:bg-white/5">Explore today <ArrowRight className="ml-2 w-4 h-4" /></Button>
+                     <button className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-white/10 bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 font-bold text-white hover:bg-white/5">Explore today <ArrowRight className="ml-2 w-4 h-4" /></button>
                   </Link>
                </Card>
                <Card className="p-8 md:p-10 flex flex-col justify-between items-start bg-[#171D3A] border-white/10 text-left">
@@ -507,7 +506,7 @@ export default function HomePage() {
                     </p>
                   </div>
                   <Link href={nextEvent?.link || "/festivals/diwali"} className="mt-8">
-                     <Button variant="ghost" className="font-bold text-[#E8A33D] hover:text-white p-0 hover:bg-transparent">Check the date <ArrowRight className="ml-2 w-4 h-4" /></Button>
+                     <button className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 font-bold text-[#E8A33D] hover:text-white p-0 hover:bg-transparent">Check the date <ArrowRight className="ml-2 w-4 h-4" /></button>
                   </Link>
                </Card>
             </div>
@@ -522,7 +521,7 @@ export default function HomePage() {
                       <Zap className="w-3 h-3 text-[#E8A33D] fill-current" />
                       <span className="text-[10px] font-bold uppercase tracking-widest text-[#E8A33D]">Partner Opportunity</span>
                    </div>
-                   <h2 className="text-4xl md:text-7xl font-headline font-medium tracking-tight text-white leading-[0.95]">
+                   <h2 className="text-4xl md:text-7xl font-headline font-medium tracking-tighter text-white leading-[0.95]">
                      Drive ancillary services. <br/>
                      <span className="text-[#9AA1C0]">One widget at a time.</span>
                    </h2>
@@ -550,13 +549,13 @@ export default function HomePage() {
                 </div>
                 <div className="flex flex-col gap-4">
                   <Link href="/partners">
-                     <Button className="bg-[#E8A33D] text-[#0F1428] font-bold text-xs h-14 px-12 rounded-full hover:bg-white transition-all uppercase tracking-[0.2em] shadow-xl">
+                     <button className="inline-flex items-center justify-center whitespace-nowrap rounded-md ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-[#E8A33D] text-[#0F1428] font-bold text-xs h-14 px-12 rounded-full hover:bg-white transition-all uppercase tracking-[0.2em] shadow-xl">
                         View Partner Benefits
-                     </Button>
+                     </button>
                   </Link>
-                  <Button variant="ghost" className="text-[#9AA1C0] hover:text-white uppercase font-bold text-[10px] tracking-[0.2em]">
+                  <button className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 text-[#9AA1C0] hover:text-white uppercase font-bold text-[10px] tracking-[0.2em]">
                     Inquire About Agreement →
-                  </Button>
+                  </button>
                 </div>
              </div>
           </div>

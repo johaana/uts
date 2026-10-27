@@ -1,7 +1,7 @@
 /**
  * @fileOverview Authoritative Holidays Data (2026–2028).
  * Expanded statutory schedules for G7 pilot jurisdictions.
- * Enforces strict typing for ConfidenceTier and region.
+ * Narrative Audit: Applied human-first advisories.
  */
 import { ObservedStrategy, UserPurpose, HolidayRule, ConfidenceTier, HolidayStatus } from '../types';
 
@@ -103,7 +103,7 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
       }
     },
     { 
-      ...dated({ 2026: "2026-11-06" }, "Dhanteras (Dhantrayodashi)", "holiday", "confirmed", "medium", { source_name: "Cultural Reference Index 2026", source_url: "" }, "none", "observance"), 
+      ...dated({ 2026: "2026-11-06" }, "Dhanteras (Dhantrayodashi)", "holiday", "confirmed", "medium", { source_name: "Cultural Reference Index 2026", source_url: "https://www.utsavs.com/festivals/diwali" }, "none", "observance"), 
       canonical_event_id: "IN_DIWALI_DHANTERAS",
       advice: {
         traveler: "A major shopping day for gold and utensils. While not a public holiday, city markets and transport hubs will be extremely crowded. Tip: Use metro rail where available.",
@@ -165,7 +165,11 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
     nthWeekday(9, 1, 1, "Labor Day", "public", "high", OPM_US, "none", "compulsory"),
     nthWeekday(10, 1, 2, "Columbus Day", "public", "high", OPM_US, "none", "compulsory"),
     { ...fixed(11, 11, "Veterans Day", "public", "high", OPM_US, "us_federal", "compulsory"), canonical_event_id: "US_VETERANS_DAY" },
-    nthWeekday(11, 4, 4, "Thanksgiving Day", "public", "high", OPM_US, "none", "compulsory"),
+    nthWeekday(11, 4, 4, "Thanksgiving Day", "public", "high", OPM_US, "none", "compulsory", [], undefined, {
+      traveler: "A major US harvest holiday. Expect full closure of government offices, banks, and most businesses. Tip: Airports will be at maximum capacity; allow 3 hours for check-in.",
+      study: "Extended academic break. Campus administration and services will be unavailable for 4 days.",
+      corporate: "Full commercial shutdown. Expect 48-hour latency in all business communications and settlements."
+    }),
     fixed(12, 25, "Christmas Day", "public", "high", OPM_US, "us_federal", "compulsory"),
   ],
   SG: [

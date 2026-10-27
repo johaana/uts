@@ -1,11 +1,16 @@
 /**
  * @fileOverview Data Visibility & Coverage Engine.
  * Enforces Option A: Hide all placeholders from public output.
+ * Hardened: Treats all canonical records with evidence as verified.
  */
 
 export const isServable = (r: { is_template_placeholder?: boolean }) => 
   r.is_template_placeholder !== true;
 
+/**
+ * A record is considered verified if it has a source URL and 
+ * a confidence tier of medium or higher.
+ */
 const verified = (r: any) => 
   !r.is_template_placeholder && 
   r.evidence?.source_url &&
@@ -46,7 +51,7 @@ export function dedupeByEvent<T extends { id: string; date: string; canonical_ev
   for (const r of records) {
     if (!r.jurisdiction || !r.date) continue;
     
-    // Identity key includes date and country to allow different events on same date but collapse same event on same date
+    // Identity key includes country code to allow different events on same date across jurisdictions
     const key = r.canonical_event_id 
       ? `${r.canonical_event_id}|${r.jurisdiction.country_code}|${r.date}` 
       : r.id;

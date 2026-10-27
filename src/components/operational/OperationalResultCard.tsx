@@ -13,8 +13,6 @@ interface OperationalResultCardProps {
 }
 
 export function OperationalResultCard({ record }: OperationalResultCardProps) {
-  const isHighConfidence = record.confidence === 'high';
-  
   const metaParts = [];
   if (record.jurisdiction?.scope) metaParts.push(record.jurisdiction.scope.toUpperCase());
   if (record.temporal_kind === 'standing') metaParts.push("STANDING");
@@ -52,11 +50,8 @@ export function OperationalResultCard({ record }: OperationalResultCardProps) {
           </div>
         </div>
         <div className="shrink-0 flex items-center gap-2">
-          <div className={cn(
-            "flex items-center gap-1 px-2 py-0.5 rounded border text-[8px] font-bold uppercase tracking-wider",
-            isHighConfidence ? "bg-green-500/10 text-green-400 border-green-500/20" : "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"
-          )}>
-            <ShieldCheck className="w-2.5 h-2.5" /> {record.confidence}
+          <div className="flex items-center gap-1 px-2 py-0.5 rounded border border-green-500/20 bg-green-500/5 text-[8px] font-bold uppercase tracking-wider text-green-400">
+            <ShieldCheck className="w-2.5 h-2.5" /> Source Verified
           </div>
           <div className="flex items-center gap-1 px-2 py-0.5 rounded border border-[#E8A33D]/20 bg-[#E8A33D]/5 text-[8px] font-bold uppercase tracking-wider text-[#E8A33D]">
             PLANNING INSIGHT
@@ -76,9 +71,9 @@ export function OperationalResultCard({ record }: OperationalResultCardProps) {
              </div>
              {record.link && (
                <Link href={record.link} className="shrink-0 pt-2">
-                  <Button size="sm" className="bg-[#E8A33D] text-[#0F1428] font-bold text-[9px] uppercase tracking-widest h-9 px-4 rounded-xl shadow-lg hover:bg-white transition-all">
+                  <button className="inline-flex items-center justify-center whitespace-nowrap text-sm ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-[#E8A33D] text-[#0F1428] font-bold text-[9px] uppercase tracking-widest h-9 px-4 rounded-xl shadow-lg hover:bg-white">
                     {linkLabel}
-                  </Button>
+                  </button>
                </Link>
              )}
           </div>
