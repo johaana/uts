@@ -38,6 +38,14 @@ export type DateState =
   | "proposed"
   | "awaiting_confirmation";
 
+/** 
+ * Distinguishes the operational impact of a holiday.
+ * - compulsory: Mandatory statutory closure.
+ * - restricted: Optional holiday (e.g. for central govt staff).
+ * - observance: Cultural/religious event without mandatory closure.
+ */
+export type HolidayStatus = "compulsory" | "restricted" | "optional" | "observance" | "unverified";
+
 export type OperationalCategory = 
   | "holiday" 
   | "regional" 
@@ -74,6 +82,7 @@ export interface HolidayRule {
   aliases?: string[];
   type: OperationalCategory;
   status: DateState;
+  holiday_status?: HolidayStatus;
   purpose_relevance: UserPurpose[];
   confidence?: ConfidenceTier;
   evidence?: SourceEvidence;
@@ -108,6 +117,7 @@ export interface CanonicalRule {
   aliases?: string[];
   canonical_event_id?: string | null;
   category: OperationalCategory;
+  holiday_status: HolidayStatus;
   link?: string | null;
   date?: string | null;
   description?: string;
@@ -116,7 +126,7 @@ export interface CanonicalRule {
     country_code: string;
     country_name: string;
     region?: string;
-    scope: "national" | "regional" | "local" | "institutional";
+    scope: "national" | "regional" | "local" | "institutional" | "unverified";
   };
   institution?: Institution;
   purpose_relevance: UserPurpose[];

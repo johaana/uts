@@ -9,7 +9,8 @@ export const isServable = (r: { is_template_placeholder?: boolean }) =>
 const verified = (r: any) => 
   r.source_dataset === 'HOLIDAYS' && 
   !r.is_template_placeholder && 
-  r.confidence !== 'unsourced';
+  r.evidence?.source_url &&
+  ['high', 'medium'].includes(r.confidence || '');
 
 /**
  * Returns the coverage status for a given country code.
@@ -46,6 +47,7 @@ export function dedupeByEvent<T extends { id: string; date: string; canonical_ev
   for (const r of records) {
     if (!r.jurisdiction || !r.date) continue;
     
+    // Identity key includes date to allow different events on same date but collapse same event on same date
     const key = r.canonical_event_id 
       ? `${r.canonical_event_id}|${r.jurisdiction.country_code}|${r.date}` 
       : r.id;

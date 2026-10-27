@@ -3,7 +3,7 @@
  * Hardened deterministic identity and dataset provenance.
  */
 
-import { CanonicalRule, HolidayRule, TemporalKind, SourceEvidence, ConfidenceTier } from './types';
+import { CanonicalRule, HolidayRule, TemporalKind, SourceEvidence, ConfidenceTier, HolidayStatus } from './types';
 import { DATA_REGISTRY } from './data/registry';
 import { COUNTRY_LABELS } from '../calendar-intelligence';
 import { allEvents as libraryMetadata } from '../festival-data';
@@ -116,6 +116,7 @@ export function getCanonicalRules(): CanonicalRule[] {
         aliases: rule.aliases || [],
         canonical_event_id: (rule as any).canonical_event_id ?? null,
         category: rule.type || 'holiday',
+        holiday_status: rule.holiday_status || 'unverified',
         link: meta?.link || null,
         description: meta?.description || undefined,
         image: meta?.image || undefined,
@@ -123,7 +124,7 @@ export function getCanonicalRules(): CanonicalRule[] {
           country_code: cc, 
           country_name: COUNTRY_LABELS[cc] || cc, 
           region: rule.region,
-          scope: rule.region ? 'regional' : 'national' 
+          scope: rule.region ? 'regional' : (rule.holiday_status ? 'national' : 'unverified')
         },
         purpose_relevance: rule.purpose_relevance || ["travel", "business", "study", "workforce", "logistics"],
         temporal_kind: mapTemporalKind(rule),
@@ -182,6 +183,7 @@ export function getCanonicalRules(): CanonicalRule[] {
         id: `${rule_id}__CANONICAL`,
         canonical_event_id: (obj as any).canonical_event_id ?? null,
         category: obj.category || 'policy',
+        holiday_status: obj.holiday_status || 'unverified',
         source_dataset: set.name,
         temporal_kind: obj.temporal_kind || 'standing',
         state: obj.state || 'confirmed',
