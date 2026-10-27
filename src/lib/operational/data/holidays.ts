@@ -54,6 +54,9 @@ const MOM_SG = { source_name: "Ministry of Manpower Singapore", source_url: "htt
 const OPM_US = { source_name: "U.S. Office of Personnel Management", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" };
 const DOPT_IN = { source_name: "Dept of Personnel & Training (DoPT), Govt of India", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" };
 const CAG_IN = { source_name: "Comptroller and Auditor General of India", source_url: "https://cag.gov.in/uploads/media/Holiday-List-2026-06982ddd8e2f3c2-57681843.pdf" };
+const CAO_JP = { source_name: "Cabinet Office, Government of Japan", source_url: "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html" };
+const FWO_AU = { source_name: "Fair Work Ombudsman Australia", source_url: "https://www.fairwork.gov.au/employment-conditions/public-holidays" };
+const GOV_CA = { source_name: "Government of Canada", source_url: "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html" };
 
 export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
   IN: [
@@ -192,24 +195,110 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
   ],
   DE: [
     {
-      ...fixed(10, 3, "German Unity Day", "public", "high", { source_name: "BMI Germany" }, "none", "compulsory"),
+      ...fixed(10, 3, "German Unity Day", "public", "high", { source_name: "BMI Germany", source_url: "https://www.bmi.bund.de/EN/topics/constitution/state-symbols/national-holidays/national-holidays-node.html" }, "none", "compulsory"),
       advice: {
-        traveler: "National day of celebration. Expect government offices and banks to be closed nationwide. Retail availability varies by state.",
+        traveler: "National day of celebration. Expect all government offices and banks to be closed nationwide. Retail availability varies by state.",
         study: "University administration and campus services are offline.",
         corporate: "German financial markets (Xetra) and bank clearing are suspended today."
       }
     },
-    fixed(12, 25, "Christmas Day", "public", "high", { source_name: "BMI Germany" }, "none", "compulsory"),
+    fixed(12, 25, "Christmas Day", "public", "high", { source_name: "BMI Germany", source_url: "https://www.bmi.bund.de/EN/topics/constitution/state-symbols/national-holidays/national-holidays-node.html" }, "none", "compulsory"),
   ],
   FR: [
     {
-      ...fixed(7, 14, "Bastille Day", "public", "high", { source_name: "Service-Public France" }, "none", "compulsory"),
+      ...fixed(7, 14, "Bastille Day", "public", "high", { source_name: "Service-Public France", source_url: "https://www.service-public.fr/particuliers/vosdroits/F2405" }, "none", "compulsory"),
       advice: {
         traveler: "The French National Day. Spectacular military parades and fireworks, especially in Paris. Tip: Widespread closures of public offices and museums.",
         study: "University administration closed.",
         corporate: "French banking and financial markets offline."
       }
     },
-    fixed(12, 25, "Noël", "public", "high", { source_name: "Service-Public France" }, "none", "compulsory"),
+    fixed(12, 25, "Noël", "public", "high", { source_name: "Service-Public France", source_url: "https://www.service-public.fr/particuliers/vosdroits/F2405" }, "none", "compulsory"),
+  ],
+  JP: [
+    {
+      ...fixed(1, 1, "New Year's Day", "public", "high", CAO_JP, "none", "compulsory"),
+      advice: {
+        traveler: "A very significant holiday in Japan. Most businesses, including major department stores and museums, will be closed for 1-3 days.",
+        study: "University campuses fully closed.",
+        corporate: "Full market and banking shutdown. High operational inactivity in the Japanese corridor."
+      }
+    },
+    {
+      ...dated({ 2026: "2026-02-23" }, "Emperor's Birthday", "public", "confirmed", "high", CAO_JP, "if_sunday_then_monday", "compulsory"),
+      advice: {
+        traveler: "Celebrating the current Emperor. Public ceremonies at the Imperial Palace. Expect banks and government offices to be closed.",
+        study: "National holiday; no classes or admin services.",
+        corporate: "Japan Exchange Group (JPX) closed. Banking settlements suspended."
+      }
+    },
+    {
+      ...dated({ 2026: "2026-10-12" }, "Sports Day", "public", "confirmed", "high", CAO_JP, "none", "compulsory"),
+      advice: {
+        traveler: "A national holiday encouraging an active lifestyle. Expect all banks and government offices to be closed. Tip: Public parks and sport centers will be highly active.",
+        study: "University administration offline.",
+        corporate: "Market holiday; financial transactions will face 24-hour latency."
+      }
+    },
+    {
+      ...dated({ 2026: "2026-11-03" }, "Culture Day", "public", "confirmed", "high", CAO_JP, "if_sunday_then_monday", "compulsory"),
+      advice: {
+        traveler: "A day to promote culture and the arts. Many museums offer free entry. Tip: Expect major tourist sites to be crowded.",
+        study: "Institutional holiday; administrative services offline.",
+        corporate: "Japan financial markets closed for the observance."
+      }
+    }
+  ],
+  AU: [
+    {
+      ...fixed(1, 26, "Australia Day", "public", "high", FWO_AU, "if_weekend_then_monday", "compulsory"),
+      advice: {
+        traveler: "The national day of Australia. Expect community events, fireworks, and full closure of all banks and public offices.",
+        study: "Campus services offline.",
+        corporate: "National banking holiday; no settlement processing in the AUD corridor."
+      }
+    },
+    {
+      ...nthWeekday(10, 1, 1, "Labour Day", "public", "high", FWO_AU, "none", "compulsory", ["NSW", "ACT", "SA"]),
+      advice: {
+        traveler: "Regional public holiday in NSW, ACT, and SA. Expect banks and government offices to be closed in these states. Tip: Popular coastal spots will be crowded.",
+        study: "State-specific university closures apply.",
+        corporate: "Regional bank holiday; market activity in Sydney (ASX) is suspended today."
+      }
+    },
+    {
+      ...fixed(12, 25, "Christmas Day", "public", "high", FWO_AU, "if_weekend_then_monday", "compulsory"),
+      advice: {
+        traveler: "Total national holiday. Almost all businesses, including retail and supermarkets, are closed. Public transport follows a very limited schedule.",
+        study: "Full university shutdown.",
+        corporate: "Complete market and logistics shutdown."
+      }
+    }
+  ],
+  CA: [
+    {
+      ...fixed(7, 1, "Canada Day", "public", "high", GOV_CA, "if_sunday_then_monday", "compulsory"),
+      advice: {
+        traveler: "Celebrating the anniversary of Confederation. Expect large public gatherings and fireworks in major cities. All government offices and banks are closed.",
+        study: "Campus administration offline.",
+        corporate: "National bank and market (TSX) holiday."
+      }
+    },
+    {
+      ...nthWeekday(9, 1, 1, "Labour Day", "public", "high", GOV_CA, "none", "compulsory"),
+      advice: {
+        traveler: "The final long weekend of summer. Expect total closure of schools, government offices, and banks. Tip: Heavy highway traffic expected as families return from summer retreats.",
+        study: "Academic session break; admissions offices are closed.",
+        corporate: "Full market shutdown. Expect 48-hour latency in Canadian business communications."
+      }
+    },
+    {
+      ...fixed(12, 25, "Christmas Day", "public", "high", GOV_CA, "none", "compulsory"),
+      advice: {
+        traveler: "Statutory national holiday. Expect full closure of all banks, government offices, and major retail outlets.",
+        study: "Universities on winter break.",
+        corporate: "Total commercial shutdown across all Canadian provinces."
+      }
+    }
   ]
 };
