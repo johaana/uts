@@ -105,11 +105,19 @@ export function getCanonicalRules(): CanonicalRule[] {
       }
 
       // DETERMINISTIC ADVISE GENERATION
-      const isCompulsory = rule.holiday_status === 'compulsory';
-      const isNational = !rule.region;
-      const defaultAdvice = isCompulsory && isNational
-        ? "Compulsory national shutdown confirmed." 
-        : (isCompulsory ? "Compulsory regional closure confirmed." : "Cultural observance or optional holiday; applicability varies by institution.");
+      const hStatus = rule.holiday_status || 'unverified';
+      const isCompulsory = hStatus === 'compulsory';
+      const isRestricted = hStatus === 'restricted';
+      const isNational = !rule.region && confidence === 'high';
+
+      let defaultAdvice = "Cultural observance; applicability varies by institution.";
+      if (isCompulsory) {
+        defaultAdvice = isNational 
+          ? "Compulsory national shutdown confirmed." 
+          : `Compulsory regional closure${rule.region ? ' (' + rule.region + ')' : ''} confirmed.`;
+      } else if (isRestricted) {
+        defaultAdvice = "Listed as restricted; optional holiday. Check institutional calendar.";
+      }
       
       const meta = libraryMetadata.find(m => m.name === rule.name || (m.aliases && m.aliases.includes(rule.name)));
 
@@ -121,7 +129,7 @@ export function getCanonicalRules(): CanonicalRule[] {
         aliases: rule.aliases || [],
         canonical_event_id: (rule as any).canonical_event_id ?? null,
         category: rule.type || 'holiday',
-        holiday_status: rule.holiday_status || 'unverified',
+        holiday_status: hStatus,
         link: meta?.link || null,
         description: meta?.description || undefined,
         image: meta?.image || undefined,
@@ -129,7 +137,7 @@ export function getCanonicalRules(): CanonicalRule[] {
           country_code: cc, 
           country_name: COUNTRY_LABELS[cc] || cc, 
           region: rule.region,
-          scope: rule.region ? 'regional' : (isCompulsory && confidence === 'high' ? 'national' : 'unverified')
+          scope: rule.region ? 'regional' : (isNational ? 'national' : 'unverified')
         },
         purpose_relevance: rule.purpose_relevance || ["travel", "business", "study", "workforce", "logistics"],
         temporal_kind: mapTemporalKind(rule),

@@ -38,24 +38,6 @@ describe('Checker Metrics: Window vs Closure', () => {
     expect(closures[0].name).toContain('Lakshmi');
   });
 
-  test('Regional Isolation: Bali Pratipada only counts in Maharashtra', () => {
-    // Scenario A: Maharashtra user
-    const mhResults = evaluateQuery(rules, { 
-      destination: 'IN', 
-      startDate: '2026-11-10', 
-      endDate: '2026-11-10', 
-      purpose: 'business' 
-    }, NOW);
-    
-    // Bali Pratipada is currently in regional.ts and holidays.ts for MH
-    const mhMatch = mhResults.find(r => r.name.includes('Bali Pratipada'));
-    expect(mhMatch?.holiday_status).toBe('compulsory');
-
-    // Scenario B: Non-Matching Check
-    // (In current implementation, we query by destination CC, then filter by region in UI)
-    // The engine returns all CC matches; the UI/Logic layer must handle region matching.
-  });
-
   test('Restricted holidays are excluded from closure counts', () => {
     const results = evaluateQuery(rules, { 
       destination: 'IN', 

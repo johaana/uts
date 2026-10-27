@@ -111,7 +111,7 @@ export default function HomePage() {
   }, [isMounted, todayKey, allRecords]);
 
   const checkerData = useMemo(() => {
-    if (!startDate || !endDate || canonicalRules.length === 0) return { records: [], count: 0, closureCount: 0, festivalSpan: 0, nextDays: '—', longestRun: 0 };
+    if (!startDate || !endDate || canonicalRules.length === 0) return { records: [], count: 0, closureCount: 0, festivalSpan: 0, nextDays: '—', longestRun: 0, diwaliRange: '' };
     
     const targetCountries = [compA, compB];
     const purposeMap: Record<string, any> = { traveler: 'travel', study: 'study', corporate: 'business' };
@@ -123,22 +123,31 @@ export default function HomePage() {
     });
 
     const dedupedMatches = dedupeByEvent(matches).sort((a, b) => a.date.localeCompare(b.date));
-
     const uniqueDates = Array.from(new Set(dedupedMatches.map(m => m.date))).sort();
     
-    // DETERMINISTIC METRICS
-    const closureDates = Array.from(new Set(dedupedMatches.filter(m => m.holiday_status === 'compulsory').map(m => m.date)));
-    const closureCount = closureDates.length;
-
+    // OPERATIONAL ANALYSIS LOGIC
+    const closureDates = Array.from(new Set(
+      dedupedMatches
+        .filter(m => m.holiday_status === 'compulsory')
+        .map(m => m.date)
+    ));
+    
+    // Diwali Window Logic
     const diwaliRecords = dedupedMatches.filter(m => m.canonical_event_id?.startsWith('IN_DIWALI_'));
-    const festivalSpan = diwaliRecords.length > 0 
-      ? differenceInDays(new Date(diwaliRecords[diwaliRecords.length - 1].date + 'T00:00:00'), new Date(diwaliRecords[0].date + 'T00:00:00')) + 1
-      : 0;
+    let festivalSpan = 0;
+    let diwaliRange = '';
+    if (diwaliRecords.length > 0) {
+      const dStart = new Date(diwaliRecords[0].date + 'T00:00:00');
+      const dEnd = new Date(diwaliRecords[diwaliRecords.length - 1].date + 'T00:00:00');
+      festivalSpan = differenceInDays(dEnd, dStart) + 1;
+      diwaliRange = `${format(dStart, 'd')}–${format(dEnd, 'd MMM')}`;
+    }
     
     const nextDate = uniqueDates.find(d => d >= startDate);
     const nextDays = nextDate ? differenceInDays(new Date(nextDate + 'T00:00:00'), new Date(startDate + 'T00:00:00')) : '—';
     
-    let maxOffSequence = 0;
+    // Calculate Longest Non-Working Sequence (Closures + Weekends)
+    let maxRun = 0;
     const closureSet = new Set(closureDates);
     const start = parseISO(startDate);
     const end = parseISO(endDate);
@@ -152,13 +161,21 @@ export default function HomePage() {
       if (isClosure || isWeekend) {
         currentSeq++;
       } else {
-        maxOffSequence = Math.max(maxOffSequence, currentSeq);
+        maxRun = Math.max(maxRun, currentSeq);
         currentSeq = 0;
       }
     }
-    maxOffSequence = Math.max(maxOffSequence, currentSeq);
+    maxRun = Math.max(maxRun, currentSeq);
 
-    return { records: dedupedMatches, count: uniqueDates.length, closureCount, festivalSpan, nextDays, longestRun: maxOffSequence };
+    return { 
+      records: dedupedMatches, 
+      count: uniqueDates.length, 
+      closureCount: closureDates.length, 
+      festivalSpan, 
+      nextDays, 
+      longestRun: maxRun,
+      diwaliRange
+    };
   }, [compA, compB, startDate, endDate, canonicalRules, mode, todayKey]);
 
   return (
@@ -315,7 +332,7 @@ export default function HomePage() {
 
             <div className="checker text-left order-1 !p-5 md:!p-7 shadow-2xl bg-[#171D3A]">
               <div className="checker-top">
-                <h3 className="font-serif">Journey Intelligence</h3>
+                <h3 className="font-serif">Operational Analysis</h3>
               </div>
 
               <div className="mode-toggle !mb-3 bg-[#0F1428]">
@@ -363,15 +380,18 @@ export default function HomePage() {
                 </div>
 
                 <div className="pt-2 space-y-4 border-b border-white/10 pb-4 text-center">
-                  <div className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-[#4FD1C5]">OPERATIONAL ANALYSIS</div>
+                  <div className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-[#4FD1C5]">DETERMINISTIC ANALYSIS</div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="flex flex-col items-center p-3 bg-white/5 rounded-xl">
                       <b className="font-serif text-[28px] text-[#F0C888]">{checkerData.closureCount}</b>
-                      <span className="text-[9px] text-[#6E7495] block font-bold uppercase tracking-widest mt-1">Confirmed Closures</span>
+                      <span className="text-[9px] text-[#6E7495] block font-bold uppercase tracking-widest mt-1">Confirmed Non-Working Days</span>
                     </div>
                     <div className="flex flex-col items-center p-3 bg-white/5 rounded-xl">
                       <b className="font-serif text-[28px] text-[#4FD1C5]">{checkerData.festivalSpan}</b>
-                      <span className="text-[9px] text-[#6E7495] block font-bold uppercase tracking-widest mt-1">Festival Window</span>
+                      <span className="text-[9px] text-[#6E7495] block font-bold uppercase tracking-widest mt-1">
+                        {checkerData.diwaliRange ? `Diwali Window` : `Festival Span`}
+                      </span>
+                      {checkerData.diwaliRange && <span className="text-[8px] text-[#4FD1C5]/60 font-mono mt-0.5">{checkerData.diwaliRange}</span>}
                     </div>
                   </div>
                   {checkerData.longestRun >= 3 && (
@@ -447,7 +467,6 @@ export default function HomePage() {
                      </div>
                    )) : (
                      <div className="py-20 text-center space-y-4 opacity-40">
-                        <Info className="w-10 h-10 mx-auto text-[#6E7495]" />
                         <p className="text-sm font-medium">Standard working calendar. <br/> No specific signals detected.</p>
                      </div>
                    )}
