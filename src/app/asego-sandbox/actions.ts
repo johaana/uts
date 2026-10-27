@@ -2,8 +2,11 @@
 
 /**
  * @fileOverview Asego API UAT Discovery Server Actions
- * Handles multi-strategy header injection for forensic testing.
+ * Hardened for Step 2: Implements strict internal-only authorization.
  */
+
+import { cookies, headers } from 'next/headers';
+import { verifySession, getAuthoritativeUser } from '@/lib/server/admin';
 
 const BASE_URL = "https://dolphin.asego.in/api";
 
@@ -27,6 +30,33 @@ interface ActionResponse {
 }
 
 /**
+ * Hardened Sandbox Authorization
+ * Requirements: UTSAVS_INTERNAL_DEBUG must be active AND user must be an active admin.
+ */
+async function requireSandboxAdmin() {
+  if (process.env.UTSAVS_INTERNAL_DEBUG !== 'true') {
+    throw new Error('NOT_ENABLED: Sandbox is restricted to debugging environments.');
+  }
+
+  const cookieStore = await cookies();
+  const h = await headers();
+  const token = cookieStore.get('__session')?.value || h.get('authorization')?.split('Bearer ')[1];
+
+  if (!token) {
+    throw new Error('UNAUTHORIZED: Session token required.');
+  }
+
+  const decoded = await verifySession(token);
+  const user = await getAuthoritativeUser(decoded.uid);
+
+  if (user.role !== 'admin' || user.status !== 'active') {
+    throw new Error('UNAUTHORIZED: Principal admin permissions required.');
+  }
+
+  return user;
+}
+
+/**
  * Generic Fetch Wrapper with Strategy Support
  */
 async function asegoFetch(
@@ -45,21 +75,12 @@ async function asegoFetch(
     'Content-Type': 'application/json',
   };
 
-  // Forensic Header Injection based on Strategy
   if (creds) {
     switch (strategy) {
-      case 'bearer_sign':
-        headers['Authorization'] = `Bearer ${creds.sign}`;
-        break;
-      case 'bearer_ref':
-        headers['Authorization'] = `Bearer ${creds.reference}`;
-        break;
-      case 'custom_sign':
-        headers['Sign'] = creds.sign;
-        break;
-      case 'custom_ref':
-        headers['Reference'] = creds.reference;
-        break;
+      case 'bearer_sign': headers['Authorization'] = `Bearer ${creds.sign}`; break;
+      case 'bearer_ref': headers['Authorization'] = `Bearer ${creds.reference}`; break;
+      case 'custom_sign': headers['Sign'] = creds.sign; break;
+      case 'custom_ref': headers['Reference'] = creds.reference; break;
       case 'custom_both':
         headers['Sign'] = creds.sign;
         headers['Reference'] = creds.reference;
@@ -67,16 +88,12 @@ async function asegoFetch(
     }
   }
 
-  try {
-    const options: RequestInit = {
-      method,
-      headers,
-      cache: 'no-store'
-    };
+  // SAFETY GATE: Outbound requests are disabled during the Step 2 hardening process.
+  throw new Error("EXTERNAL_REQUESTS_DISABLED: Verification in progress.");
 
-    if (body) {
-      options.body = JSON.stringify(body);
-    }
+  try {
+    const options: RequestInit = { method, headers, cache: 'no-store' };
+    if (body) options.body = JSON.stringify(body);
 
     const response = await fetch(endpoint, options);
     const end = performance.now();
@@ -123,6 +140,7 @@ export async function testAsegoMaster(
   strategy: AuthStrategy = 'none',
   creds?: any
 ) {
+  await requireSandboxAdmin();
   const path = `/ext/b2b/v1/${type}`;
   return asegoFetch(path, 'GET', null, strategy, creds);
 }
@@ -134,6 +152,7 @@ export async function testAsegoPlans(
   strategy: AuthStrategy = 'none',
   creds?: any
 ) {
+  await requireSandboxAdmin();
   let path = '';
   switch(type) {
     case 'base': 
@@ -153,6 +172,7 @@ export async function testAsegoPlans(
 }
 
 export async function runEncryptionStep(type: 'encrypt' | 'decrypt', payload: { value: string, key: string, initVector: string }) {
+  await requireSandboxAdmin();
   const path = `/ext/b2b/v1/encryption/${type}`;
   return asegoFetch(path, 'POST', payload);
 }

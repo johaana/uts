@@ -1,7 +1,7 @@
 import 'server-only';
-import { headers } from 'next/headers';
+import { headers, cookies } from 'next/headers';
 import { FieldValue } from 'firebase-admin/firestore';
-import { adminDb } from './admin';
+import { adminDb, verifySession, getAuthoritativeUser } from './admin';
 import { validateOrigin } from './domain';
 
 /**
@@ -11,13 +11,14 @@ import { validateOrigin } from './domain';
  * Logic:
  * 1. Validates the Public ID (keyPrefix).
  * 2. Checks agency status and allowed domains.
- * 3. INTERNAL PREVIEWS: Require an explicit authenticated session, NOT just a header bypass.
+ * 3. INTERNAL PREVIEWS: Require an explicit, validated server-side session.
  */
 export async function resolveWidgetAccess(publicId: string): Promise<{ ok: false } | { ok: true; brandColor: string | null }> {
   // 1. ID Format Check
   if (!/^[0-9a-f]{16}$/.test(publicId)) return { ok: false };
   
   const h = await headers();
+  const cookieStore = await cookies();
   const origin = h.get('origin');
   const referer = h.get('referer');
   const fetchSite = h.get('sec-fetch-site');
@@ -39,35 +40,37 @@ export async function resolveWidgetAccess(publicId: string): Promise<{ ok: false
   
   if (!a.exists || !ad || ad.status !== 'active') return { ok: false };
   
-  // 3. Strict Origin/Domain Verification
-  // iframes cannot safely use secrets; they must use strictly enforced origin checks.
-  const allowed: string[] = Array.isArray(ad.allowedDomains) ? ad.allowedDomains : [];
-  
-  // If the request is same-origin (internal preview), it MUST have a valid session.
-  // We no longer grant access purely based on the Sec-Fetch-Site header.
+  // 3. Strict Origin/Session Verification
   const isInternalRequest = fetchSite === 'same-origin';
   
   if (isInternalRequest) {
-    // In a real implementation, we would verify the session cookie here.
-    // For the prototype, we ensure we are at least checking for the existence of 
-    // internal identifiers that indicate an authorized session.
-    const hasAuthSession = h.get('cookie')?.includes('__session') || h.get('authorization');
-    if (!hasAuthSession) {
-       console.warn('WIDGET_ACCESS_DENIED: Same-origin request missing session.');
-       return { ok: false };
+    // INTERNAL PREVIEW: Verify real session token
+    const token = cookieStore.get('__session')?.value || h.get('authorization')?.split('Bearer ')[1];
+    if (!token) return { ok: false };
+
+    try {
+      const decoded = await verifySession(token);
+      const user = await getAuthoritativeUser(decoded.uid);
+      
+      const isAdmin = user.role === 'admin';
+      const isOwner = user.agencyId === widgetData.agencyId;
+      const isActive = user.status === 'active';
+
+      if (!isActive || (!isAdmin && !isOwner)) {
+        console.warn('WIDGET_ACCESS_DENIED: Unauthorized internal session', { uid: decoded.uid, role: user.role });
+        return { ok: false };
+      }
+    } catch (e) {
+      return { ok: false };
     }
   } else {
-    // External request: check the origin or referer against the allow-list.
+    // EXTERNAL EMBED: Verify Domain Allow-list
+    const allowed: string[] = Array.isArray(ad.allowedDomains) ? ad.allowedDomains : [];
     const hasOriginMatch = origin && validateOrigin(origin, allowed);
     const hasRefererMatch = referer && validateOrigin(referer, allowed);
 
     if (!hasOriginMatch && !hasRefererMatch) {
-      console.warn('WIDGET_ACCESS_DENIED: Domain not in allow-list', { 
-        publicId, 
-        origin, 
-        referer, 
-        agencyId: widgetData.agencyId 
-      });
+      console.warn('WIDGET_ACCESS_DENIED: Domain not in allow-list', { publicId, origin, referer });
       return { ok: false };
     }
   }
