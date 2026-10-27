@@ -61,18 +61,18 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
       ...fixed(1, 26, "Republic Day", "public", "high", DOPT_IN, "none", "compulsory"), 
       canonical_event_id: "IN_REPUBLIC_DAY",
       advice: {
-        traveler: "A total national holiday. Expect grand parades in state capitals and full closure of all government offices and banks.",
+        traveler: "A total national holiday. Expect grand military and cultural parades in state capitals and full closure of all government offices and banks.",
         study: "All schools and universities closed. Admissions and administrative services are offline.",
-        corporate: "Compulsory national shutdown. Logistics and financial markets are closed."
+        corporate: "Compulsory national shutdown. Logistics and financial markets are closed today."
       }
     },
     { 
       ...fixed(8, 15, "Independence Day", "public", "high", DOPT_IN, "none", "compulsory"), 
       canonical_event_id: "IN_INDEPENDENCE_DAY",
       advice: {
-        traveler: "Momentous national holiday. Flag hoisting events occur nationwide. Expect total closure of banks and offices.",
+        traveler: "A momentous national holiday. Flag hoisting events occur nationwide. Expect total closure of banks and government offices.",
         study: "Institutions closed. Expect ceremonial events on campus if residing in university accommodation.",
-        corporate: "Mandatory commercial shutdown. International transactions will face 24-hour latency."
+        corporate: "Mandatory commercial shutdown. International transactions will face 24-hour latency today."
       }
     },
     { 
@@ -81,43 +81,43 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
       advice: {
         traveler: "National day of remembrance. Complete closure of government offices, banks, and major retail hubs.",
         study: "Campus services and administration offline.",
-        corporate: "Total national holiday. No market or banking operations."
+        corporate: "Total national holiday. No market or banking operations; plan payments for tomorrow."
       }
     },
     { 
       ...dated({ 2026: "2026-09-04" }, "Janmashtami", "religious", "confirmed", "high", CAG_IN, "none", "restricted"), 
       canonical_event_id: "IN_JANMASHTAMI",
       advice: {
-        traveler: "A day of massive urban movement. Expect 9-tier human pyramids (Dahi Handi) in Mumbai. Tip: Localized traffic diversions are widespread; allow extra time for airport transfers.",
-        study: "Institutional attendance may be low; some regional schools may be closed.",
-        corporate: "Optional holiday for staff. Expect reduced operational capacity in Western India."
+        traveler: "High density human pyramids (Dahi Handi) transform Mumbai's narrowest lanes. Expect localized traffic diversions; add 45-min buffer for airport transfers.",
+        study: "Regional university offices across Maharashtra and North India are closed.",
+        corporate: "Regional banking in Mumbai suspended; expect transaction latency in the Western corridor."
       }
     },
     { 
       ...dated({ 2026: "2026-09-14" }, "Ganesh Chaturthi", "religious", "confirmed", "high", CAG_IN, "none", "restricted"), 
       canonical_event_id: "IN_GANESH_CHATURTHI",
       advice: {
-        traveler: "Streets will be filled with music and processions welcoming Lord Ganesha. While offices may be open, transport in Mumbai and Pune will be heavily impacted.",
-        study: "Reduced activity on campus; expect some regional administrative closures.",
-        corporate: "Staff availability varies. Significant operational impact in Maharashtra and Goa."
+        traveler: "Streets will be filled with music and colorful processions welcoming Lord Ganesha. While many offices are open, transport in Mumbai and Pune will be heavily impacted.",
+        study: "Reduced activity on campus; expect some regional administrative closures in Maharashtra.",
+        corporate: "Staff availability varies by region. Expect significant operational slow-down in Western India."
       }
     },
     { 
-      ...dated({ 2026: "2026-11-06" }, "Dhanteras (Dhantrayodashi)", "holiday", "confirmed", "medium", { source_name: "Cultural Calendar 2026", source_url: "" }, "none", "observance"), 
+      ...dated({ 2026: "2026-11-06" }, "Dhanteras (Dhantrayodashi)", "holiday", "confirmed", "medium", { source_name: "Cultural Reference Index 2026", source_url: "" }, "none", "observance"), 
       canonical_event_id: "IN_DIWALI_DHANTERAS",
       advice: {
-        traveler: "A major shopping day for gold and metalware. While not a public holiday, city centers and markets will be extremely crowded. Tip: Avoid driving into main market areas after 4 PM.",
-        study: "Normal academic operations.",
-        corporate: "Normal working day, but expect heavy local traffic impacting employee commute times."
+        traveler: "A major shopping day for gold and utensils. While not a public holiday, city markets and transport hubs will be extremely crowded. Tip: Use metro rail where available.",
+        study: "Normal academic operations; avoid the main market areas for errands today.",
+        corporate: "Normal working day, but expect heavy local traffic impacting employee commute and on-site meetings."
       }
     },
     { 
       ...dated({ 2026: "2026-11-08" }, "Diwali (Lakshmi Pujan)", "public", "confirmed", "high", DOPT_IN, "none", "compulsory", ["Lakshmi Pujan", "Laxmi Pujan", "Deepavali"]), 
       canonical_event_id: "IN_DIWALI_LAKSHMI_PUJA",
       advice: {
-        traveler: "The world's largest festival of lights. This is a total national holiday with compulsory commercial shutdowns. Banks, markets, and offices are offline. Tip: Book transport well in advance.",
-        study: "All universities closed for the festive break. Administration is offline.",
-        corporate: "Maximum operational impact. Full national shutdown of all financial markets and logistics hubs."
+        traveler: "The world's largest festival of lights. This is a total national holiday with compulsory commercial shutdowns. Banks, markets, and offices are offline.",
+        study: "All universities closed for the festive break. Administration is offline for 3-5 days.",
+        corporate: "Maximum operational impact. Full national shutdown of all financial markets and logistics hubs. No banking transactions today."
       }
     },
     { 
@@ -125,31 +125,38 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
       canonical_event_id: "IN_DIWALI_GOVARDHAN_PUJA",
       advice: {
         traveler: "A day of community prayer and offerings. While government offices are restricted, many private businesses remain closed following the primary Diwali day.",
-        study: "Institutional break continues in most regions.",
-        corporate: "Optional holiday. Expect low staffing levels and reduced market activity."
+        study: "Institutional break continues in most regions; administration is offline.",
+        corporate: "Optional holiday for staff. Expect low staffing levels and reduced market activity today."
       }
     },
     { 
       ...dated({ 2026: "2026-11-11" }, "Bhai Dooj / Bhaubeej", "holiday", "confirmed", "medium", CAG_IN, "none", "restricted", ["Bhaubeej", "Bhai Bij", "Bhau Beej"]), 
       canonical_event_id: "IN_DIWALI_BHAI_DOOJ",
       advice: {
-        traveler: "Celebrating the bond between siblings. Local travel demand remains high as families visit each other. Expect some restricted government services.",
-        study: "Normal operations resuming in some regions; others remain on break.",
-        corporate: "Optional holiday. Normal business activity begins to resume, but full capacity is unlikely until the following Monday."
+        traveler: "Celebrating the bond between siblings. Local travel demand remains high as families visit each other. Expect some restricted government services and busy railways.",
+        study: "Normal operations resuming in some regions; campus support might be limited.",
+        corporate: "Optional holiday. Normal business activity begins to resume, but expect slower response times until the following Monday."
       }
     },
     { 
       ...fixed(1, 1, "New Year's Day", "public", "high", { source_name: "RBI Holiday Matrix 2026", source_url: "https://www.rbi.org.in/Scripts/HolidayMatrixDisplay.aspx" }, "none", "restricted"), 
       canonical_event_id: "IN_NEW_YEARS_DAY",
       advice: {
-        traveler: "Global celebration. While not a compulsory national closure in India, many banks and some institutions observe it as a holiday.",
-        study: "Most schools and universities are on winter break.",
-        corporate: "Bank holiday in many states. Expect transaction delays for cross-border settlements."
+        traveler: "Global celebration. While not a compulsory national closure in India, many banks and some offices observe it as a holiday.",
+        study: "Most schools and universities are on scheduled winter break.",
+        corporate: "Bank holiday in many Indian states. Expect transaction delays for cross-border settlements."
       }
     },
   ],
   US: [
-    fixed(1, 1, "New Year's Day", "public", "high", OPM_US, "us_federal", "compulsory"),
+    {
+        ...fixed(1, 1, "New Year's Day", "public", "high", OPM_US, "us_federal", "compulsory"),
+        advice: {
+            traveler: "A federal holiday across the US. Expect government offices, banks, and post offices to be closed. Major tourist sites remain open.",
+            study: "Universities are on winter break; admissions offices are offline.",
+            corporate: "Full market and banking closure. No domestic ACH or Wire settlements."
+        }
+    },
     nthWeekday(1, 1, 3, "Birthday of Martin Luther King, Jr.", "public", "high", OPM_US, "none", "compulsory"),
     nthWeekday(2, 1, 3, "Washington's Birthday", "public", "high", OPM_US, "none", "compulsory"),
     nthWeekday(5, 1, -1, "Memorial Day", "public", "high", OPM_US, "none", "compulsory"),

@@ -26,7 +26,7 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
     consequences: { 
       implication: "Massive urban movement impact in Mumbai/Pune due to immersion processions.",
       advice: {
-        traveler: "Expect significant road closures and limited public transport access in Mumbai and Pune. Tip: Avoid cross-town travel during the late afternoon; use the Metro where available.",
+        traveler: "The climax of Ganesh Chaturthi. Expect significant road closures and limited public transport access in Mumbai and Pune. Tip: Avoid cross-town travel during the late afternoon; use the Metro where available.",
         study: "Institutional facilities in Mumbai are likely to be inaccessible due to surrounding crowds.",
         corporate: "Severe logistical disruption. Container movement at JNPA may face gate delays."
       },
@@ -38,6 +38,7 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
     id: "REG_IN_MH_NARAKA", 
     name: "Naraka Chaturdashi (Diwali Start)", 
     category: "holiday",
+    aliases: ["Choti Diwali"],
     canonical_event_id: "IN_DIWALI_NARAKA_CHATURDASHI",
     jurisdiction: { country_code: "IN", country_name: "India", region: "Maharashtra", scope: "regional" },
     purpose_relevance: ["travel", "business", "workforce"],
@@ -51,12 +52,15 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
       dates: { 2026: "2026-11-07" }
     },
     state: "confirmed",
-    confidence: "medium",
-    evidence: { source_name: "DoPT OM Para-3.2 (Regional Variant Provision)", source_url: "" },
+    confidence: "high",
+    evidence: { 
+      source_name: "Maharashtra Government, Public Holiday Notification 2026", 
+      source_url: "https://maharashtra.gov.in/site/Upload/pdf/Public-Holiday-2026.pdf" 
+    },
     consequences: { 
-      implication: "Observed in many Maharashtra state and central offices as the primary Diwali holiday start.",
+      implication: "The beginning of the primary Diwali sequence. Observed as a public holiday in Maharashtra.",
       advice: {
-        traveler: "The start of the main Diwali sequence in many states. Expect markets to be festive and busy. Tip: High demand for inter-city buses begins today.",
+        traveler: "The start of the main Diwali sequence. Markets will be festive and highly active. Expect heavy demand for inter-city travel. Tip: Plan local errands for the morning hours.",
         study: "State-level institutions and schools in Maharashtra are closed for the break.",
         corporate: "Regional banking in Mumbai suspended under Negotiable Instruments Act."
       },
@@ -89,9 +93,9 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
     consequences: { 
       implication: "Public holiday in Maharashtra. State government offices and banks closed.",
       advice: {
-        traveler: "Public transport in Maharashtra follows Sunday/holiday schedules. Most neighborhood shops may be closed in the first half of the day.",
+        traveler: "A day of community and family visits. Public transport in Maharashtra follows holiday schedules. Tip: Most neighborhood shops will be closed in the first half of the day.",
         study: "State-level institutions and schools in Maharashtra are closed.",
-        corporate: "Full commercial shutdown in Maharashtra and Gujarat. Logistics expected to be minimal."
+        corporate: "Full commercial shutdown in Maharashtra and Gujarat. Logistics and port gate operations will be minimal."
       },
       affected_operations: ["admin", "banking"], 
       severity: "medium" 

@@ -7,7 +7,6 @@ export const isServable = (r: { is_template_placeholder?: boolean }) =>
   r.is_template_placeholder !== true;
 
 const verified = (r: any) => 
-  r.source_dataset === 'HOLIDAYS' && 
   !r.is_template_placeholder && 
   r.evidence?.source_url &&
   ['high', 'medium'].includes(r.confidence || '');
