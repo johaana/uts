@@ -127,7 +127,7 @@ export function getCanonicalRules(): CanonicalRule[] {
   datasets.forEach(set => {
     if (!set.data) return;
     set.data.forEach((obj: any) => {
-      // Non-mutating normalization
+      // Non-mutating normalization: Clone into new object
       const normalizedJurisdiction = obj.jurisdiction 
         ? { ...obj.jurisdiction } 
         : { country_code: obj.country, country_name: COUNTRY_LABELS[obj.country] || obj.country, scope: 'national' };
@@ -138,7 +138,7 @@ export function getCanonicalRules(): CanonicalRule[] {
       const baseText = obj.summary || obj.consequences?.implication || "Verified policy information; refer to source for detailed compliance rules.";
       const evidence: SourceEvidence = obj.evidence ?? { source_name: null, source_url: "" };
       
-      // FIX: Conservative confidence defaulting
+      // Conservative confidence defaulting: never auto-promote to high
       const confidence: ConfidenceTier = (evidence.source_url) ? (obj.confidence || 'medium') : 'unsourced';
 
       rules.push({

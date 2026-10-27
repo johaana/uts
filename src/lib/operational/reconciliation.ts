@@ -90,7 +90,7 @@ export function runReconciliation(): ReconciliationReport {
     timestamp: new Date().toISOString(),
     measured: {
       ...report,
-      firestore_records_fetched: diagnostics.firestore_fetched,
+      firestore_fetched: diagnostics.firestore_fetched,
       accepted_overrides: diagnostics.accepted_overrides,
       rejected_overrides_count: diagnostics.rejected_overrides.length,
     }

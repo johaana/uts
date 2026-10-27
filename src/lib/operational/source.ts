@@ -42,9 +42,9 @@ class AuthoritativeEngine {
         return;
       }
 
-      // Security: Override must carry a verified source
+      // Security: Override must carry verified evidence
       if (!raw.evidence?.source_url || raw.confidence !== 'high') {
-        this.syncDiagnostics.rejected_overrides.push(`ID ${raw.rule_id}: evidence insufficient`);
+        this.syncDiagnostics.rejected_overrides.push(`ID ${raw.rule_id}: evidence insufficient for override`);
         return;
       }
 
@@ -117,7 +117,7 @@ class AuthoritativeEngine {
   }
 
   async getStatus() {
-    return { available: true, version: "4.3.5-hardened" };
+    return { available: true, version: "4.4.2-hardened" };
   }
 }
 

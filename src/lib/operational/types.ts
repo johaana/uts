@@ -65,7 +65,7 @@ export interface SourceEvidence {
   source_url: string;
   link_label?: string;
   last_checked?: string;
-  evidence_reviewed?: boolean; // NEW: Explicit review flag
+  evidence_reviewed?: boolean;
 }
 
 export interface Institution {
@@ -186,7 +186,7 @@ export interface OperationalResult {
     source_connected: boolean;
     version?: string;
     now_resolved: string;
-    coverage?: 'not_yet_verified' | 'partial';
+    coverage?: 'not_yet_verified' | 'partial' | 'verified_pilot';
     year_coverage?: number[];
   };
 }
@@ -205,5 +205,8 @@ export interface ReconciliationReport {
     jurisdictions_count: number;
     total_canonical_rules: number;
     dataset_breakdown: Record<string, { raw: number; accepted: number; rejected: number; reasons: string[] }>;
+    firestore_fetched: number;
+    accepted_overrides: number;
+    rejected_overrides_count: number;
   };
 }

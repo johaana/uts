@@ -16,11 +16,15 @@ export const CORPORATE_TRAVEL_INTELLIGENCE_DATA: Partial<DateIntelligenceRecord>
     state: "confirmed", 
     confidence: "high", 
     evidence: { 
-      source_name: "U.S. Dept of State", 
+      source_name: "U.S. Dept of State — Business Visa", 
       source_url: "https://travel.state.gov/content/travel/en/us-visas/business.html",
       evidence_reviewed: true 
     },
-    consequences: { implication: "Standard business visit rules apply. ESTA available for qualifying VWP citizens.", affected_operations: ["visa"], severity: "medium" }
+    consequences: { 
+      implication: "Standard business visit rules apply. ESTA available for qualifying VWP citizens. Note: Limited to specific activities like meetings and negotiations.", 
+      affected_operations: ["visa"], 
+      severity: "medium" 
+    }
   },
   { 
     id: "CORP_GB_Standard_Visitor", 
@@ -32,11 +36,15 @@ export const CORPORATE_TRAVEL_INTELLIGENCE_DATA: Partial<DateIntelligenceRecord>
     state: "confirmed", 
     confidence: "high", 
     evidence: { 
-      source_name: "UK Home Office", 
+      source_name: "UK Home Office — Standard Visitor", 
       source_url: "https://www.gov.uk/standard-visitor",
       evidence_reviewed: true 
     },
-    consequences: { implication: "Business activities permitted under visitor status. Electronic Travel Authorisation (ETA) requirements expanding.", affected_operations: ["visa"], severity: "medium" }
+    consequences: { 
+      implication: "Business activities permitted under visitor status. Electronic Travel Authorisation (ETA) requirements expanding for non-visa nationals.", 
+      affected_operations: ["visa"], 
+      severity: "medium" 
+    }
   },
   { 
     id: "CORP_AF_BIZ", 
@@ -80,7 +88,7 @@ export const CORPORATE_TRAVEL_INTELLIGENCE_DATA: Partial<DateIntelligenceRecord>
     state: "confirmed", 
     confidence: "high", 
     evidence: { 
-      source_name: "Ministry of Foreign Affairs Algeria", 
+      source_name: "Ministry of Foreign Affairs Algeria — Consular", 
       source_url: "https://www.mfa.gov.dz/",
       evidence_reviewed: true 
     },
@@ -96,11 +104,11 @@ export const CORPORATE_TRAVEL_INTELLIGENCE_DATA: Partial<DateIntelligenceRecord>
     state: "confirmed", 
     confidence: "high", 
     evidence: { 
-      source_name: "Govern d'Andorra — Travel", 
+      source_name: "Govern d'Andorra — Travel to Andorra", 
       source_url: "https://www.govern.ad/en/ministries-and-secretaries-of-state/ministry-of-foreign-affairs/travel-to-andorra",
       evidence_reviewed: true 
     },
-    consequences: { implication: "Schengen rules effectively apply via France/Spain transit.", affected_operations: ["visa"], severity: "medium" } 
+    consequences: { implication: "Schengen rules effectively apply via France/Spain transit. No separate Andorra visa required.", affected_operations: ["visa"], severity: "medium" } 
   },
   { 
     id: "CORP_AU_BIZ", 
@@ -112,11 +120,11 @@ export const CORPORATE_TRAVEL_INTELLIGENCE_DATA: Partial<DateIntelligenceRecord>
     state: "confirmed", 
     confidence: "high", 
     evidence: { 
-      source_name: "DHA Australia — Business Visitor", 
+      source_name: "DHA Australia — Business Visitor Stream", 
       source_url: "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/visitor-600/business-visitor-stream",
       evidence_reviewed: true 
     },
-    consequences: { implication: "Specific business visitor stream required. Ordinary work for Australian businesses not permitted.", affected_operations: ["visa"], severity: "high" } 
+    consequences: { implication: "Specific business visitor stream required. Ordinary work for Australian businesses not permitted under this status.", affected_operations: ["visa"], severity: "high" } 
   },
   { 
     id: "CORP_AT_BIZ", 
@@ -128,11 +136,11 @@ export const CORPORATE_TRAVEL_INTELLIGENCE_DATA: Partial<DateIntelligenceRecord>
     state: "confirmed", 
     confidence: "high", 
     evidence: { 
-      source_name: "BMEIA Austria — Entry", 
+      source_name: "BMEIA Austria — Entry and Residence", 
       source_url: "https://www.bmeia.gv.at/en/travel-stay/entry-and-residence-in-austria/",
       evidence_reviewed: true 
     },
-    consequences: { implication: "Schengen business visa or visa-waiver rules apply.", affected_operations: ["visa"], severity: "medium" } 
+    consequences: { implication: "Schengen business visa or visa-waiver rules apply for meetings and trade fairs.", affected_operations: ["visa"], severity: "medium" } 
   },
   { 
     id: "CORP_AZ_BIZ", 
@@ -144,7 +152,7 @@ export const CORPORATE_TRAVEL_INTELLIGENCE_DATA: Partial<DateIntelligenceRecord>
     state: "confirmed", 
     confidence: "high", 
     evidence: { 
-      source_name: "Official e-Visa portal Azerbaijan", 
+      source_name: "Official e-Visa portal Azerbaijan (ASAN)", 
       source_url: "https://evisa.gov.az/en/",
       evidence_reviewed: true 
     },
@@ -164,7 +172,7 @@ export const CORPORATE_TRAVEL_INTELLIGENCE_DATA: Partial<DateIntelligenceRecord>
       source_url: "https://visa.gov.bd/",
       evidence_reviewed: true 
     },
-    consequences: { implication: "Business visa required; invitation letter usually mandatory.", affected_operations: ["visa"], severity: "high" } 
+    consequences: { implication: "Business visa required; invitation letter usually mandatory from a local counterpart.", affected_operations: ["visa"], severity: "high" } 
   },
   { 
     id: "CORP_BE_BIZ", 
@@ -176,11 +184,11 @@ export const CORPORATE_TRAVEL_INTELLIGENCE_DATA: Partial<DateIntelligenceRecord>
     state: "confirmed", 
     confidence: "high", 
     evidence: { 
-      source_name: "Belgium Immigration Office", 
+      source_name: "Belgium Immigration Office — Foreigners", 
       source_url: "https://dofi.ibz.be/en",
       evidence_reviewed: true 
     },
-    consequences: { implication: "Schengen harmonised rules for business stays apply.", affected_operations: ["visa"], severity: "medium" } 
+    consequences: { implication: "Schengen harmonised rules for business stays apply. Biometrics required for visa applicants.", affected_operations: ["visa"], severity: "medium" } 
   },
   { 
     id: "CORP_BR_BIZ", 
@@ -196,7 +204,7 @@ export const CORPORATE_TRAVEL_INTELLIGENCE_DATA: Partial<DateIntelligenceRecord>
       source_url: "https://www.gov.br/mre/pt-br/assuntos/portal-consular",
       evidence_reviewed: true 
     },
-    consequences: { implication: "VIVIS visa covers business meetings. Reciprocity rules apply to some nationalities.", affected_operations: ["visa"], severity: "medium" } 
+    consequences: { implication: "VIVIS visa covers business meetings. Reciprocity rules apply to some nationalities regarding fee and duration.", affected_operations: ["visa"], severity: "medium" } 
   },
   { 
     id: "CORP_CA_BIZ", 
@@ -208,11 +216,11 @@ export const CORPORATE_TRAVEL_INTELLIGENCE_DATA: Partial<DateIntelligenceRecord>
     state: "confirmed", 
     confidence: "high", 
     evidence: { 
-      source_name: "IRCC Canada — Visit", 
+      source_name: "IRCC Canada — Visit on Business", 
       source_url: "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada.html",
       evidence_reviewed: true 
     },
-    consequences: { implication: "eTA or Visitor Visa required. Limited to non-work activities.", affected_operations: ["visa"], severity: "medium" } 
+    consequences: { implication: "eTA or Visitor Visa required. Restricted to non-work activities like conferences and site visits.", affected_operations: ["visa"], severity: "medium" } 
   },
   { 
     id: "CORP_CN_BIZ", 
@@ -228,7 +236,7 @@ export const CORPORATE_TRAVEL_INTELLIGENCE_DATA: Partial<DateIntelligenceRecord>
       source_url: "https://en.nia.gov.cn/",
       evidence_reviewed: true 
     },
-    consequences: { implication: "M-Visa for commercial activities. Specific visa-free transit rules for major hubs.", affected_operations: ["visa"], severity: "high" } 
+    consequences: { implication: "M-Visa for commercial activities. Specific visa-free transit rules (24/72/144h) for major hubs.", affected_operations: ["visa"], severity: "high" } 
   },
   { 
     id: "CORP_FR_BIZ", 
@@ -244,7 +252,7 @@ export const CORPORATE_TRAVEL_INTELLIGENCE_DATA: Partial<DateIntelligenceRecord>
       source_url: "https://france-visas.gouv.fr/en/",
       evidence_reviewed: true 
     },
-    consequences: { implication: "Schengen business stay rules apply. EES/ETIAS requirements upcoming.", affected_operations: ["visa"], severity: "medium" } 
+    consequences: { implication: "Schengen business stay rules apply. EES/ETIAS requirements upcoming for non-visa nationals.", affected_operations: ["visa"], severity: "medium" } 
   },
   {
     id: "CORP_DK_BIZ",
@@ -256,7 +264,7 @@ export const CORPORATE_TRAVEL_INTELLIGENCE_DATA: Partial<DateIntelligenceRecord>
     state: "confirmed",
     confidence: "high",
     evidence: {
-      source_name: "Danish Immigration Service",
+      source_name: "Danish Immigration Service — Short-stay", 
       source_url: "https://www.nyidanmark.dk/en-GB/You-want-to-apply/Short-stay-visa",
       evidence_reviewed: true
     },

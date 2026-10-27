@@ -36,20 +36,21 @@ export const isSourced = (r: { evidence?: { source_name?: string | null; source_
 
 /**
  * A record is verified if it is sourced, not a placeholder, 
- * and has passed manual review (High Confidence).
+ * has passed manual review (High Confidence) AND evidence_reviewed is true.
  */
 export const isVerified = (r: { 
   is_template_placeholder?: boolean; 
   confidence?: string; 
-  evidence?: { source_name?: string | null; source_url?: string | null } | null 
+  evidence?: { source_name?: string | null; source_url?: string | null; evidence_reviewed?: boolean } | null 
 }) => 
   r.is_template_placeholder !== true && 
   r.confidence === 'high' && 
+  r.evidence?.evidence_reviewed === true &&
   isSourced(r);
 
 /**
  * Production Visibility Policy:
- * Only verified records (Sourced + High Confidence) appear on public outputs.
+ * Only verified records (Sourced + High Confidence + Reviewed) appear on public outputs.
  */
 export const isPubliclyVisible = (r: any) => isVerified(r);
 
@@ -67,7 +68,7 @@ export function coverageFor(rules: CanonicalRule[], cc: string): 'not_yet_verifi
   if (countryRules.length === 0) return 'not_yet_verified';
   
   const verifiedCount = countryRules.filter(isVerified).length;
-  if (verifiedCount > 5) return 'verified_pilot'; 
+  if (verifiedCount >= 5) return 'verified_pilot'; 
   return 'partial';
 }
 
