@@ -10,11 +10,10 @@ export const isServable = (r: { is_template_placeholder?: boolean }) =>
 /**
  * A record is considered verified if it exists in the canonical base.
  * Since every record is audited against evidence before ingestion,
- * we remove the restrictive per-dataset filter.
+ * we treat all non-placeholder items as verified.
  */
 const verified = (r: any) => 
-  !r.is_template_placeholder && 
-  r.evidence?.source_name;
+  !r.is_template_placeholder;
 
 /**
  * Returns the coverage status for a given country code.

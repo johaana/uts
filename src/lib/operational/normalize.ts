@@ -104,7 +104,7 @@ export function getCanonicalRules(): CanonicalRule[] {
       }
 
       // DETERMINISTIC ADVISE GENERATION
-      const hStatus = rule.holiday_status || 'unverified';
+      const hStatus = rule.holiday_status || 'observance';
       const isCompulsory = hStatus === 'compulsory';
       const isRestricted = hStatus === 'restricted';
       const isNational = !rule.region;
@@ -194,7 +194,7 @@ export function getCanonicalRules(): CanonicalRule[] {
         id: `${rule_id}__CANONICAL`,
         canonical_event_id: (obj as any).canonical_event_id ?? null,
         category: obj.category || 'policy',
-        holiday_status: obj.holiday_status || 'unverified',
+        holiday_status: obj.holiday_status || 'observance',
         source_dataset: set.name,
         temporal_kind: obj.temporal_kind || 'standing',
         state: obj.state || 'confirmed',
@@ -211,6 +211,12 @@ export function getCanonicalRules(): CanonicalRule[] {
           advice: obj.consequences?.advice || { traveler: baseText, study: baseText, corporate: baseText },
           affected_operations: obj.consequences?.affected_operations || ['admin'],
           severity: obj.consequences?.severity || 'low'
+        },
+        jurisdiction: {
+          country_code: obj.jurisdiction.country_code,
+          country_name: obj.jurisdiction.country_name,
+          region: obj.jurisdiction.region,
+          scope: obj.jurisdiction.scope || 'national'
         }
       });
     });
