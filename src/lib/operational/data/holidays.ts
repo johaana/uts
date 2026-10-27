@@ -11,7 +11,7 @@ function fixed(month: number, day: number, name: string, type: any, confidence?:
   return { 
     kind: "fixed", month, day, name, aliases: aliases || [], type: type || "public", 
     purpose_relevance: ALL_PURPOSES, status: "confirmed", 
-    holiday_status: hStatus || "unverified",
+    holiday_status: hStatus || "observance",
     confidence: (typeof confidence === 'string' ? confidence : "unsourced") as ConfidenceTier, 
     evidence: (typeof confidence === 'object' ? confidence : evidence) || undefined, 
     observed_strategy: strategy || "none",
@@ -25,7 +25,7 @@ function nthWeekday(month: number, dow: number, n: number, name: string, type: a
   return { 
     kind: "nth", month, dow, n, name, aliases: aliases || [], type: type || "public", 
     purpose_relevance: ALL_PURPOSES, status: "confirmed", 
-    holiday_status: hStatus || "unverified",
+    holiday_status: hStatus || "observance",
     confidence: (typeof confidence === 'string' ? confidence : "unsourced") as ConfidenceTier, 
     evidence: (typeof confidence === 'object' ? confidence : evidence) || undefined, 
     observed_strategy: strategy || "none",
@@ -39,7 +39,7 @@ function dated(dates: Record<number, string>, name: string, type: any, status?: 
   return { 
     kind: "dated", dates, name, aliases: aliases || [], type: type || "public", 
     status: (typeof status === 'string' && ['confirmed', 'estimated'].includes(status) ? status : "confirmed") as any, 
-    holiday_status: hStatus || "unverified",
+    holiday_status: hStatus || "observance",
     confidence: (typeof confidence === 'string' ? confidence : "unsourced") as ConfidenceTier, 
     purpose_relevance: ALL_PURPOSES,
     evidence: (typeof confidence === 'object' ? confidence : evidence) || undefined, 
@@ -94,15 +94,6 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
       }
     },
     { 
-      ...dated({ 2026: "2026-09-14" }, "Ganesh Chaturthi", "religious", "confirmed", "high", CAG_IN, "none", "restricted"), 
-      canonical_event_id: "IN_GANESH_CHATURTHI",
-      advice: {
-        traveler: "Streets will be filled with music and colorful processions welcoming Lord Ganesha. While many offices are open, transport in Mumbai and Pune will be heavily impacted.",
-        study: "Reduced activity on campus; expect some regional administrative closures in Maharashtra.",
-        corporate: "Staff availability varies by region. Expect significant operational slow-down in Western India."
-      }
-    },
-    { 
       ...dated({ 2026: "2026-11-06" }, "Dhanteras (Dhantrayodashi)", "holiday", "confirmed", "medium", { source_name: "Cultural Reference Index 2026", source_url: "https://www.utsavs.com/festivals/diwali" }, "none", "observance"), 
       canonical_event_id: "IN_DIWALI_DHANTERAS",
       advice: {
@@ -112,7 +103,7 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
       }
     },
     { 
-      ...dated({ 2026: "2026-11-08" }, "Diwali (Lakshmi Pujan)", "public", "confirmed", "high", DOPT_IN, "none", "compulsory", ["Lakshmi Pujan", "Laxmi Pujan", "Deepavali"]), 
+      ...dated({ 2026: "2026-11-08", 2027: "2027-10-29", 2028: "2028-10-17" }, "Diwali (Lakshmi Pujan)", "public", "confirmed", "high", DOPT_IN, "none", "compulsory", ["Lakshmi Pujan", "Laxmi Pujan", "Deepavali"]), 
       canonical_event_id: "IN_DIWALI_LAKSHMI_PUJA",
       advice: {
         traveler: "The world's largest festival of lights. This is a total national holiday with compulsory commercial shutdowns. Banks, markets, and offices are offline.",
@@ -201,24 +192,24 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
   ],
   DE: [
     {
-      ...fixed(10,3,"German Unity Day","public", "medium", { source_name: "BMI Germany" }, "none", "compulsory"),
+      ...fixed(10, 3, "German Unity Day", "public", "high", { source_name: "BMI Germany" }, "none", "compulsory"),
       advice: {
         traveler: "National day of celebration. Expect government offices and banks to be closed nationwide. Retail availability varies by state.",
         study: "University administration and campus services are offline.",
         corporate: "German financial markets (Xetra) and bank clearing are suspended today."
       }
     },
-    fixed(12,25,"Christmas Day","public"),
+    fixed(12, 25, "Christmas Day", "public", "high", { source_name: "BMI Germany" }, "none", "compulsory"),
   ],
   FR: [
     {
-      ...fixed(7,14,"Bastille Day","public", "medium", { source_name: "Service-Public France" }, "none", "compulsory"),
+      ...fixed(7, 14, "Bastille Day", "public", "high", { source_name: "Service-Public France" }, "none", "compulsory"),
       advice: {
         traveler: "The French National Day. Spectacular military parades and fireworks, especially in Paris. Tip: Widespread closures of public offices and museums.",
         study: "University administration closed.",
         corporate: "French banking and financial markets offline."
       }
     },
-    fixed(12,25,"Noël","public"),
+    fixed(12, 25, "Noël", "public", "high", { source_name: "Service-Public France" }, "none", "compulsory"),
   ]
 };

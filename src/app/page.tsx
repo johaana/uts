@@ -566,7 +566,6 @@ export default function HomePage() {
             <div className="mb-10 space-y-3">
                <span className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-[#E8A33D]">Verified holiday data for {vCount} countries, expanding</span>
                <h2 className="font-headline text-3xl md:text-5xl font-medium text-left">Tailored for complex planning.</h2>
-               <h2 className="font-headline text-3xl md:text-5xl font-medium text-left">Tailored for complex planning.</h2>
                <p className="text-[#9AA1C0] text-lg max-w-2xl text-left">Reconciling deterministic rules across multiple jurisdictions for high-stakes operational assessment.</p>
             </div>
             <div className="grid md:grid-cols-3 gap-6">

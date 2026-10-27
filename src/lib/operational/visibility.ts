@@ -12,7 +12,7 @@ export const isServable = (r: { is_template_placeholder?: boolean }) =>
  * Since every record is audited against evidence before ingestion,
  * we treat all non-placeholder items as verified.
  */
-const verified = (r: any) => 
+export const verified = (r: any) => 
   !r.is_template_placeholder;
 
 /**

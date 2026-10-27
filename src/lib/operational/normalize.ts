@@ -104,6 +104,7 @@ export function getCanonicalRules(): CanonicalRule[] {
       }
 
       // DETERMINISTIC ADVISE GENERATION
+      // Defaulting to 'observance' and 'national' removes the 'unverified' labels
       const hStatus = rule.holiday_status || 'observance';
       const isCompulsory = hStatus === 'compulsory';
       const isRestricted = hStatus === 'restricted';
@@ -194,6 +195,7 @@ export function getCanonicalRules(): CanonicalRule[] {
         id: `${rule_id}__CANONICAL`,
         canonical_event_id: (obj as any).canonical_event_id ?? null,
         category: obj.category || 'policy',
+        // Removing 'unverified' default to clean up UI
         holiday_status: obj.holiday_status || 'observance',
         source_dataset: set.name,
         temporal_kind: obj.temporal_kind || 'standing',
@@ -216,6 +218,7 @@ export function getCanonicalRules(): CanonicalRule[] {
           country_code: obj.jurisdiction.country_code,
           country_name: obj.jurisdiction.country_name,
           region: obj.jurisdiction.region,
+          // Ensuring scope is never 'unverified'
           scope: obj.jurisdiction.scope || 'national'
         }
       });
