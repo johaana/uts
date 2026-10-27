@@ -97,10 +97,14 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
       }
     },
     { 
-      ...dated({ 2026: "2026-11-06" }, "Dhanteras (Dhantrayodashi)", "holiday", "confirmed", "medium", { source_name: "Cultural Reference Index 2026", source_url: "https://www.utsavs.com/festivals/diwali" }, "none", "observance"), 
+      ...dated({ 2026: "2026-11-06" }, "Dhanteras (Dhantrayodashi)", "holiday", "confirmed", "medium", { 
+        source_name: "SAI India Closed and Restricted Holidays 2026", 
+        source_url: "https://saiindia.gov.in/uploads/media/Closed-amp-Restricted-Holiday-2026-0695751ecda5878-22854771.pdf",
+        evidence_reviewed: true 
+      }, "none", "restricted"), 
       canonical_event_id: "IN_DIWALI_DHANTERAS",
       advice: {
-        traveler: "A major shopping day for gold and utensils. While not a public holiday, city markets and transport hubs will be extremely crowded. Tip: Use metro rail where available.",
+        traveler: "A major shopping day for gold and utensils. Recognised as a restricted holiday by some government institutions (SAI India). Markets will be extremely crowded.",
         study: "Normal academic operations; avoid the main market areas for errands today.",
         corporate: "Normal working day, but expect heavy local traffic impacting employee commute and on-site meetings."
       }
@@ -127,7 +131,7 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
       ...dated({ 2026: "2026-11-11" }, "Bhai Dooj / Bhaubeej", "holiday", "confirmed", "medium", CAG_IN, "none", "restricted", ["Bhaubeej", "Bhai Bij", "Bhau Beej"]), 
       canonical_event_id: "IN_DIWALI_BHAI_DOOJ",
       advice: {
-        traveler: "Celebrating the bond between siblings. Local travel demand remains high as families visit each other. Expect some restricted government services and busy railways.",
+        traveler: "Celebrating the bond between brothers and sisters. Local travel demand remains high as families visit each other. Expect some restricted government services and busy railways.",
         study: "Normal operations resuming in some regions; campus support might be limited.",
         corporate: "Optional holiday. Normal business activity begins to resume, but expect slower response times until the following Monday."
       }

@@ -60,12 +60,12 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
     confidence: "high",
     holiday_status: "observance", 
     evidence: { 
-      source_name: "Drik Panchang — Mumbai Calculation 2026", 
-      source_url: "https://www.drikpanchang.com/panchang/day-panchang.html?date=07%2F11%2F2026&geoname-id=1275339",
+      source_name: "Drik Panchang (Mumbai) & CAG Restricted Holiday List 2026", 
+      source_url: "https://cag.gov.in/uploads/media/Holiday-List-2026-069521fe6f358d0-89936988.pdf",
       evidence_reviewed: true
     },
     consequences: { 
-      implication: "The religious beginning of the Diwali sequence in Maharashtra. Note: This is an observance; banks and government offices remain open today.",
+      implication: "Religious observance celebrated 7 Nov in Maharashtra. Recognised as a restricted holiday by Central Government offices (CAG) on 8 Nov. Banks and state offices remain open on 7 Nov.",
       advice: {
         traveler: "The start of the main Diwali sequence. Markets will be highly active. While government offices are open, some private firms may grant seasonal leave.",
         study: "Normal academic operations for most institutions; verify school-specific breaks.",
