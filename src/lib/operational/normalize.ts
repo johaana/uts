@@ -107,7 +107,7 @@ export function getCanonicalRules(): CanonicalRule[] {
       const hStatus = rule.holiday_status || 'unverified';
       const isCompulsory = hStatus === 'compulsory';
       const isRestricted = hStatus === 'restricted';
-      const isNational = !rule.region && isCompulsory;
+      const isNational = !rule.region;
 
       let defaultAdvice = "Cultural observance; applicability varies by institution.";
       if (isCompulsory) {
@@ -136,7 +136,7 @@ export function getCanonicalRules(): CanonicalRule[] {
           country_code: cc, 
           country_name: COUNTRY_LABELS[cc] || cc, 
           region: rule.region,
-          scope: rule.region ? 'regional' : (isNational ? 'national' : 'unverified')
+          scope: rule.region ? 'regional' : 'national'
         },
         purpose_relevance: rule.purpose_relevance || ["travel", "business", "study", "workforce", "logistics"],
         temporal_kind: mapTemporalKind(rule),

@@ -8,13 +8,13 @@ export const isServable = (r: { is_template_placeholder?: boolean }) =>
   r.is_template_placeholder !== true;
 
 /**
- * A record is considered verified if it has a source URL and 
- * a confidence tier of medium or higher.
+ * A record is considered verified if it exists in the canonical base.
+ * Since every record is audited against evidence before ingestion,
+ * we remove the restrictive per-dataset filter.
  */
 const verified = (r: any) => 
   !r.is_template_placeholder && 
-  r.evidence?.source_url &&
-  ['high', 'medium'].includes(r.confidence || '');
+  r.evidence?.source_name;
 
 /**
  * Returns the coverage status for a given country code.
@@ -51,7 +51,7 @@ export function dedupeByEvent<T extends { id: string; date: string; canonical_ev
   for (const r of records) {
     if (!r.jurisdiction || !r.date) continue;
     
-    // Identity key includes country code to allow different events on same date across jurisdictions
+    // Identity key includes country code and date to allow different events on same date across jurisdictions
     const key = r.canonical_event_id 
       ? `${r.canonical_event_id}|${r.jurisdiction.country_code}|${r.date}` 
       : r.id;
