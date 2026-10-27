@@ -12,7 +12,7 @@ import { evaluateQuery } from '@/lib/operational/engine';
 import { DateIntelligenceRecord, CanonicalRule } from '@/lib/operational/types';
 import { verifiedCountryCount, dedupeByEvent } from '@/lib/operational/visibility';
 import { format, addDays, differenceInDays, isAfter, isSameDay, parseISO, startOfToday } from 'date-fns';
-import { ChevronDown, ChevronUp, ShieldCheck, Clock, ExternalLink, Repeat, Zap, Globe, Layout, Shield, ArrowRight, CheckCircle, Info } from 'lucide-react';
+import { ChevronDown, ChevronUp, ShieldCheck, Clock, ExternalLink, Repeat, Zap, Globe, Layout, Shield, ArrowRight, CheckCircle, Info, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -91,24 +91,31 @@ export default function HomePage() {
     if (!isMounted || !todayKey || allRecords.length === 0) return [];
     const anchorDate = new Date(todayKey + 'T00:00:00');
     
-    const upcomingItems = allRecords.filter(r => {
+    // Logic: Include Today (isSameDay) and Future (isAfter)
+    const activeItems = allRecords.filter(r => {
       const d = new Date(r.date + 'T00:00:00');
-      return isAfter(d, anchorDate) && !isSameDay(d, anchorDate);
+      return isSameDay(d, anchorDate) || isAfter(d, anchorDate);
     }).sort((a, b) => a.date.localeCompare(b.date))
-    .slice(0, 10);
+    .slice(0, 15);
 
-    if (upcomingItems.length > 0) {
-        return upcomingItems.map((e: DateIntelligenceRecord) => ({
-            text: `${COUNTRY_LABELS[e.jurisdiction.country_code] || e.jurisdiction.country_code} — ${e.jurisdiction.region ? e.jurisdiction.region + ' — ' : ''}${e.name} · ${format(new Date(e.date + 'T00:00:00'), 'd MMM')}`,
-            isLive: false
-        }));
+    if (activeItems.length > 0) {
+        return activeItems.map((e: DateIntelligenceRecord) => {
+            const d = new Date(e.date + 'T00:00:00');
+            const isToday = isSameDay(d, anchorDate);
+            return {
+                text: `${COUNTRY_LABELS[e.jurisdiction.country_code] || e.jurisdiction.country_code} — ${e.jurisdiction.region ? e.jurisdiction.region + ' — ' : ''}${e.name} · ${format(d, 'd MMM')}`,
+                isLive: isToday,
+                isObservance: e.holiday_status === 'observance'
+            };
+        });
     }
 
     return [{
-      text: "Standard global working day · Source-verified coverage expanding.",
-      isLive: true
+      text: `Standard global working day · ${vCount} jurisdictions verified.`,
+      isLive: true,
+      isObservance: false
     }];
-  }, [isMounted, todayKey, allRecords]);
+  }, [isMounted, todayKey, allRecords, vCount]);
 
   const checkerData = useMemo(() => {
     if (!startDate || !endDate || canonicalRules.length === 0) return { records: [], count: 0, closureCount: 0, festivalSpan: 0, nextDays: '—', longestRun: 0, diwaliRange: '' };
@@ -280,7 +287,7 @@ export default function HomePage() {
                                       {nextEvent.link && (
                                         <div className="pl-3">
                                            <Link href={nextEvent.link}>
-                                              <button className="flex items-center gap-2 text-[10px] font-bold text-[#E8A33D] uppercase tracking-widest hover:translate-x-1 transition-transform">
+                                              <button className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest hover:translate-x-1 transition-transform text-[#E8A33D]">
                                                  Explore Guide <ArrowRight className="w-3 h-3" />
                                               </button>
                                            </Link>
@@ -318,6 +325,7 @@ export default function HomePage() {
                               item.isLive ? "bg-green-500 shadow-[0_0_5px_rgba(34,197,94,0.6)]" : "bg-[#6E7495]/40"
                             )}></span>
                           </span>
+                          {item.isObservance && <Sparkles className="w-3 h-3 text-[#E8A33D]" />}
                           <b className={cn("text-[13px]", !item.isLive && "text-[#6E7495] font-normal")}>{item.text}</b>
                         </span>
                       ))}
