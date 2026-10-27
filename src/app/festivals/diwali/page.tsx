@@ -11,18 +11,32 @@ import placeholderImages from '@/app/lib/placeholder-images.json';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import { getSource } from '@/lib/operational/source';
 
-export const metadata: Metadata = {
-  title: "Diwali: The Festival of Lights | Global Cultural Intelligence",
-  description: "Explore the cultural and spiritual significance of Diwali. Understand the traditions of the Festival of Lights, from Lakshmi Puja to the triumph of light over darkness.",
-  openGraph: {
-    images: [{ url: 'https://i.postimg.cc/TYs5B2K4/lakshmi_puja.webp', width: 1200, height: 800, alt: 'Diwali' }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    images: ['https://i.postimg.cc/TYs5B2K4/lakshmi_puja.webp'],
-  }
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const engine = getSource();
+  const records = await engine.getRecords();
+  const diwali = records.find(r => r.canonical_event_id === 'IN_DIWALI_LAKSHMI_PUJA');
+  
+  const title = diwali ? `Diwali 2026: Confirmed Date & Ritual Guide | Utsavs` : "Diwali: The Festival of Lights | Global Cultural Intelligence";
+  const description = diwali?.consequences?.implication || "Explore the cultural and spiritual significance of Diwali. Understand the traditions of the Festival of Lights, from Lakshmi Puja to the triumph of light over darkness.";
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      images: [{ url: 'https://i.postimg.cc/TYs5B2K4/lakshmi_puja.webp', width: 1200, height: 800, alt: 'Diwali' }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: ['https://i.postimg.cc/TYs5B2K4/lakshmi_puja.webp'],
+    }
+  };
+}
 
 const relatedContent: RelatedItem[] = [
     {

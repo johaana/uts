@@ -269,12 +269,13 @@ export async function createInstitutionalInquiry(sessionToken: string, payload: 
   title: string;
   type: 'student_cohort' | 'corporate_mice' | 'sports_tour' | 'major_event';
   rowCount: number;
+  manifestFormat: 'csv' | 'json' | 'xls' | 'other';
 }) {
   try {
     const { uid, user } = await requireActiveUser(sessionToken);
     if (!user.agencyId) throw new Error('UNAUTHORIZED');
 
-    const { title: rawTitle, type, rowCount } = payload;
+    const { title: rawTitle, type, rowCount, manifestFormat } = payload;
     const title = String(rawTitle ?? '').trim();
 
     if (title.length < 2 || title.length > 120) throw new Error('VALIDATION_ERROR: Invalid title length.');
@@ -282,8 +283,12 @@ export async function createInstitutionalInquiry(sessionToken: string, payload: 
       throw new Error('VALIDATION_ERROR: Invalid inquiry type.');
     }
     
-    if (!Number.isInteger(rowCount) || rowCount < 0 || rowCount > 100000) {
-      throw new Error('VALIDATION_ERROR: Traveller count must be an integer between 0 and 100,000.');
+    if (!Number.isInteger(rowCount) || rowCount < 1 || rowCount > 100000) {
+      throw new Error('VALIDATION_ERROR: Traveller count must be between 1 and 100,000.');
+    }
+
+    if (!['csv', 'json', 'xls', 'other'].includes(manifestFormat)) {
+      throw new Error('VALIDATION_ERROR: Invalid manifest format.');
     }
 
     const ref = adminDb.collection('institutional_inquiries').doc();
@@ -293,6 +298,7 @@ export async function createInstitutionalInquiry(sessionToken: string, payload: 
       requestedBy: uid,
       title,
       type,
+      manifestFormat,
       status: 'pending',
       rowCount,
       createdAt: FieldValue.serverTimestamp(),

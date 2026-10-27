@@ -11,18 +11,32 @@ import placeholderImages from '@/app/lib/placeholder-images.json';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { getSource } from '@/lib/operational/source';
 
-export const metadata: Metadata = {
-  title: "Onam: Kerala's Spirit & Harvest Festival | Utsavs",
-  description: "Experience the vibrant heart of Kerala. Learn about the homecoming of King Mahabali, the grand Onasadya feast, and the iconic Pookalam floral carpets.",
-  openGraph: {
-    images: [{ url: 'https://i.postimg.cc/0564g0S7/nandu-menon-h-GHldb-Cg-YDA-unsplash.jpg', width: 1200, height: 800, alt: 'Onam' }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    images: ['https://i.postimg.cc/0564g0S7/nandu-menon-h-GHldb-Cg-YDA-unsplash.jpg'],
-  }
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const engine = getSource();
+  const records = await engine.getRecords();
+  const onam = records.find(r => r.canonical_event_id === 'IN_ONAM');
+  
+  const title = onam ? `Onam 2026: Confirmed Date & Sadya Guide | Utsavs` : "Onam: Kerala's Spirit & Harvest Festival | Utsavs";
+  const description = onam?.consequences?.implication || "Experience the vibrant heart of Kerala. Learn about the homecoming of King Mahabali, the grand Onasadya feast, and the iconic Pookalam floral carpets.";
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      images: [{ url: 'https://i.postimg.cc/0564g0S7/nandu-menon-h-GHldb-Cg-YDA-unsplash.jpg', width: 1200, height: 800, alt: 'Onam' }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: ['https://i.postimg.cc/0564g0S7/nandu-menon-h-GHldb-Cg-YDA-unsplash.jpg'],
+    }
+  };
+}
 
 const relatedContent: RelatedItem[] = [
     {

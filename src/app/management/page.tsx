@@ -42,7 +42,8 @@ import {
   Key,
   Building2,
   FileUp,
-  AlertCircle
+  AlertCircle,
+  FileSpreadsheet
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -122,6 +123,7 @@ export default function ManagementPortalPage() {
   const [isInquiryModalOpen, setIsInquiryModalOpen] = useState(false);
   const [inquiryTitle, setInquiryTitle] = useState("");
   const [inquiryType, setInquiryType] = useState<'student_cohort' | 'corporate_mice' | 'sports_tour' | 'major_event'>('student_cohort');
+  const [inquiryManifestFormat, setInquiryManifestFormat] = useState<'csv' | 'json' | 'xls' | 'other'>('csv');
   const [inquiryRowCount, setInquiryRowCount] = useState(1);
   const [isSubmittingInquiry, setIsSubmittingInquiry] = useState(false);
 
@@ -360,11 +362,12 @@ export default function ManagementPortalPage() {
     const res = await createInstitutionalInquiry(token, { 
       title: inquiryTitle, 
       type: inquiryType, 
-      rowCount: inquiryRowCount 
+      rowCount: inquiryRowCount,
+      manifestFormat: inquiryManifestFormat
     });
 
     if (res.success) {
-      toast({ title: "Inquiry Created", description: "Metadata processed. Traveller data is not collected at this stage." });
+      toast({ title: "Inquiry Created", description: "Metadata processed. An internal desk agent will coordinate the secure transfer of your manifest." });
       setInquiryTitle("");
       setInquiryRowCount(1);
       setIsInquiryModalOpen(false);
@@ -513,9 +516,18 @@ export default function ManagementPortalPage() {
                           </select>
                        </div>
                        <div className="space-y-2">
-                          <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Number of Travellers</Label>
-                          <Input type="number" value={inquiryRowCount} onChange={e => setInquiryRowCount(Number(e.currentTarget.value))} min={1} max={100000} required className="bg-[#0F1428] border-white/10 h-12 rounded-xl" />
+                          <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Manifest Format</Label>
+                          <select value={inquiryManifestFormat} onChange={e => setInquiryManifestFormat(e.currentTarget.value as any)} className="w-full h-12 bg-[#0F1428] border border-white/10 rounded-xl px-3 text-sm text-white">
+                             <option value="csv">CSV Spreadsheet</option>
+                             <option value="xls">Excel (XLSX)</option>
+                             <option value="json">JSON Feed</option>
+                             <option value="other">Other / Custom</option>
+                          </select>
                        </div>
+                    </div>
+                    <div className="space-y-2">
+                       <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Number of Travellers</Label>
+                       <Input type="number" value={inquiryRowCount} onChange={e => setInquiryRowCount(Number(e.currentTarget.value))} min={1} max={100000} required className="bg-[#0F1428] border-white/10 h-12 rounded-xl" />
                     </div>
                  </div>
 
@@ -612,8 +624,9 @@ export default function ManagementPortalPage() {
                                  <span className="text-[10px] font-mono text-[#6E7495]">ID: {inquiry.id}</span>
                               </div>
                               <h3 className="text-2xl font-bold font-serif text-white">{inquiry.title}</h3>
-                              <div className="flex items-center gap-6 text-[11px] font-medium text-[#9AA1C0]">
+                              <div className="flex flex-wrap items-center gap-6 text-[11px] font-medium text-[#9AA1C0]">
                                  <span className="flex items-center gap-2"><Users className="w-3.5 h-3.5" /> {inquiry.rowCount} Travellers</span>
+                                 <span className="flex items-center gap-2 font-mono uppercase text-[#4FD1C5]"><FileSpreadsheet className="w-3.5 h-3.5" /> {inquiry.manifestFormat}</span>
                                  <span className="flex items-center gap-2"><Clock className="w-3.5 h-3.5" /> {inquiry.createdAt?.toDate().toLocaleDateString()}</span>
                               </div>
                            </div>
