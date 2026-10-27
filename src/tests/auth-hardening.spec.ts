@@ -1,19 +1,27 @@
 import { resolveWidgetAccess } from '@/lib/server/widget-access';
 import { testAsegoMaster } from '@/app/asego-sandbox/actions';
-import { adminDb, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
+import { verifySession, getAuthoritativeUser } from '@/lib/server/admin';
 import { headers, cookies } from 'next/headers';
 
 /**
  * @fileOverview Authorization Hardening Verification (Step 2)
  */
 
+const mockQuery = {
+  where: jest.fn().mockReturnThis(),
+  limit: jest.fn().mockReturnThis(),
+  get: jest.fn()
+};
+
+const mockDoc = {
+  get: jest.fn(),
+  set: jest.fn()
+};
+
 jest.mock('@/lib/server/admin', () => ({
   adminDb: {
-    collection: jest.fn().mockReturnThis(),
-    doc: jest.fn().mockReturnThis(),
-    where: jest.fn().mockReturnThis(),
-    limit: jest.fn().mockReturnThis(),
-    get: jest.fn()
+    collection: jest.fn().mockImplementation(() => mockQuery),
+    doc: jest.fn().mockImplementation(() => mockDoc),
   },
   verifySession: jest.fn(),
   getAuthoritativeUser: jest.fn()
@@ -37,8 +45,8 @@ describe('Step 2: Authorization Hardening', () => {
       (headers as jest.Mock).mockResolvedValue(new Map([['sec-fetch-site', 'same-origin']]));
       (cookies as jest.Mock).mockResolvedValue({ get: () => null });
       
-      (adminDb.get as jest.Mock).mockResolvedValueOnce({ empty: false, docs: [{ data: () => mockWidgetData, ref: { set: jest.fn() } }] });
-      (adminDb.get as jest.Mock).mockResolvedValueOnce({ exists: true, data: () => mockAgencyData });
+      (mockQuery.get as jest.Mock).mockResolvedValueOnce({ empty: false, docs: [{ data: () => mockWidgetData, ref: { set: jest.fn() } }] });
+      (mockDoc.get as jest.Mock).mockResolvedValueOnce({ exists: true, data: () => mockAgencyData });
 
       const res = await resolveWidgetAccess('1234567812345678');
       expect(res.ok).toBe(false);
@@ -51,8 +59,8 @@ describe('Step 2: Authorization Hardening', () => {
       (verifySession as jest.Mock).mockResolvedValue({ uid: 'user_1' });
       (getAuthoritativeUser as jest.Mock).mockResolvedValue({ role: 'agency_staff', agencyId: 'AG_OTHER', status: 'active' });
 
-      (adminDb.get as jest.Mock).mockResolvedValueOnce({ empty: false, docs: [{ data: () => mockWidgetData, ref: { set: jest.fn() } }] });
-      (adminDb.get as jest.Mock).mockResolvedValueOnce({ exists: true, data: () => mockAgencyData });
+      (mockQuery.get as jest.Mock).mockResolvedValueOnce({ empty: false, docs: [{ data: () => mockWidgetData, ref: { set: jest.fn() } }] });
+      (mockDoc.get as jest.Mock).mockResolvedValueOnce({ exists: true, data: () => mockAgencyData });
 
       const res = await resolveWidgetAccess('1234567812345678');
       expect(res.ok).toBe(false);
@@ -65,8 +73,8 @@ describe('Step 2: Authorization Hardening', () => {
       (verifySession as jest.Mock).mockResolvedValue({ uid: 'admin_1' });
       (getAuthoritativeUser as jest.Mock).mockResolvedValue({ role: 'admin', status: 'active' });
 
-      (adminDb.get as jest.Mock).mockResolvedValueOnce({ empty: false, docs: [{ data: () => mockWidgetData, ref: { set: jest.fn() } }] });
-      (adminDb.get as jest.Mock).mockResolvedValueOnce({ exists: true, data: () => mockAgencyData });
+      (mockQuery.get as jest.Mock).mockResolvedValueOnce({ empty: false, docs: [{ data: () => mockWidgetData, ref: { set: jest.fn() } }] });
+      (mockDoc.get as jest.Mock).mockResolvedValueOnce({ exists: true, data: () => mockAgencyData });
 
       const res = await resolveWidgetAccess('1234567812345678');
       expect(res.ok).toBe(true);
