@@ -54,7 +54,10 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
     fixed(10, 2, "Gandhi Jayanti", "public", "high", { source_name: "DoPT OM 2026" }),
     dated({ 2026: "2026-09-04" }, "Janmashtami", "religious", "confirmed", "high", { source_name: "CAG 2026" }),
     dated({ 2026: "2026-09-14" }, "Ganesh Chaturthi", "religious", "confirmed", "high", { source_name: "CAG 2026" }),
+    // Full Diwali Sequence 2026
+    { ...dated({ 2026: "2026-11-06" }, "Dhanteras (Dhantrayodashi)", "holiday", "confirmed", "high", { source_name: "Panchang 2026 Reference" }), canonical_event_id: "IN_DIWALI_DHANTERAS" },
     { ...dated({ 2026: "2026-11-08" }, "Diwali (Lakshmi Pujan)", "public", "confirmed", "high", { source_name: "Maharashtra Govt Gazette", source_url: "https://maharashtra.gov.in/site/Upload/pdf/Public-Holiday-2026.pdf" }, "none", ["Lakshmi Pujan", "Laxmi Pujan", "Deepavali"]), canonical_event_id: "IN_DIWALI_LAKSHMI_PUJA" },
+    { ...dated({ 2026: "2026-11-09" }, "Govardhan Puja", "holiday", "confirmed", "medium", { source_name: "CAG 2026" }), canonical_event_id: "IN_DIWALI_GOVARDHAN_PUJA" },
     { ...dated({ 2026: "2026-11-10" }, "Bali Pratipada (Diwali Padwa)", "holiday", "confirmed", "high", { source_name: "Maharashtra Govt Gazette", source_url: "https://maharashtra.gov.in/site/Upload/pdf/Public-Holiday-2026.pdf" }, "none", ["Diwali Padwa", "Bali Pujan", "Padwa"]), canonical_event_id: "IN_DIWALI_BALI_PRATIPADA" },
     { ...dated({ 2026: "2026-11-11" }, "Bhai Dooj / Bhaubeej", "holiday", "confirmed", "medium", { source_name: "CAG 2026" }, "none", ["Bhaubeej", "Bhai Bij", "Bhau Beej"]), canonical_event_id: "IN_DIWALI_BHAI_DOOJ" },
     fixed(1, 1, "New Year's Day", "public", "high"),
