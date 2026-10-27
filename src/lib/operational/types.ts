@@ -1,6 +1,6 @@
 /**
  * @fileOverview Canonical Data Types for Utsavs Operational Intelligence.
- * Supports 11 datasets and 5 explicit temporal types.
+ * Supports 11 datasets and 6 explicit temporal types.
  */
 
 export type TemporalKind =

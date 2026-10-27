@@ -1,6 +1,6 @@
 /**
- * @fileOverview Phase 3A Temporal Engine.
- * Implements Purpose-Aware Advice and Canonical Logic.
+ * @fileOverview Phase 4 Temporal Engine.
+ * Implements Purpose-Aware Advice and Canonical Recurrence Expansion.
  */
 
 import { 
@@ -13,10 +13,8 @@ import {
 } from './types';
 import { 
   format, 
-  startOfMonth, 
   addDays, 
   getDay, 
-  lastDayOfMonth, 
   parseISO,
   getYear
 } from 'date-fns';
@@ -29,6 +27,9 @@ export function resolveNow(): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 }
 
+/**
+ * Calculates Easter Sunday for a given year (Meeus/Jones/Butcher algorithm).
+ */
 export function getEaster(year: number): Date {
   const a = year % 19;
   const b = Math.floor(year / 100);
@@ -47,6 +48,9 @@ export function getEaster(year: number): Date {
   return new Date(Date.UTC(year, month - 1, day));
 }
 
+/**
+ * Evaluates canonical rules against a query window.
+ */
 export function evaluateQuery(rules: CanonicalRule[], query: OperationalQuery, now: Date): DateIntelligenceRecord[] {
   const queryStart = query.startDate;
   const queryEnd = query.endDate;
@@ -82,7 +86,6 @@ export function evaluateQuery(rules: CanonicalRule[], query: OperationalQuery, n
             results.push(materialize(rule, nominal, query.purpose));
           }
           
-          // Check for observed dates for dated rules too
           if (rule.rule_definition.observed_strategy && rule.rule_definition.observed_strategy !== "none") {
             const observed = applyObservedStrategy(nominal, rule.rule_definition.observed_strategy);
             if (observed && observed !== nominal && observed >= queryStart && observed <= queryEnd) {
@@ -95,6 +98,7 @@ export function evaluateQuery(rules: CanonicalRule[], query: OperationalQuery, n
     // 3. Handle standing policies
     else if (rule.temporal_kind === "standing") {
       if (matchStanding(rule, queryStart, queryEnd)) {
+        // Standing policies are rendered at the start of the query window or their valid_from date
         results.push(materialize(rule, rule.valid_from || queryStart, query.purpose));
       }
     }
@@ -109,6 +113,9 @@ export function evaluateQuery(rules: CanonicalRule[], query: OperationalQuery, n
   return results.sort((a, b) => a.date.localeCompare(b.date));
 }
 
+/**
+ * Transforms a CanonicalRule into a Date-Specific Instance.
+ */
 function materialize(
   rule: CanonicalRule, 
   date: string, 
@@ -134,7 +141,6 @@ function materialize(
     ? `${rule.name}${rule.jurisdiction.country_code === 'SG' ? ' (In Lieu)' : ' (Observed)'}`
     : rule.name;
 
-  // Namespaced ID to prevent cross-border same-day collisions
   const baseId = `${rule.rule_id}__${rule.jurisdiction.country_code}__${date}`;
   const materializedId = isObserved ? `${baseId}_OBS` : baseId;
 
@@ -159,6 +165,9 @@ function matchStanding(rule: CanonicalRule, start: string, end: string): boolean
   return validFrom <= end && validTo >= start;
 }
 
+/**
+ * Expands a rule definition into nominal and observed dates for a year.
+ */
 export function expandRecurrence(rule: HolidayRule, year: number): Array<{ date: string, kind: 'nominal' | 'observed', nominal?: string }> {
   const results: Array<{ date: string, kind: 'nominal' | 'observed', nominal?: string }> = [];
   let nominal: string | null = null;
