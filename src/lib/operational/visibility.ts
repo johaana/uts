@@ -47,7 +47,7 @@ export function dedupeByEvent<T extends { id: string; date: string; canonical_ev
   for (const r of records) {
     if (!r.jurisdiction || !r.date) continue;
     
-    // Identity key includes date to allow different events on same date but collapse same event on same date
+    // Identity key includes date and country to allow different events on same date but collapse same event on same date
     const key = r.canonical_event_id 
       ? `${r.canonical_event_id}|${r.jurisdiction.country_code}|${r.date}` 
       : r.id;

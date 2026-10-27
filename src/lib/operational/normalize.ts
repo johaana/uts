@@ -104,7 +104,12 @@ export function getCanonicalRules(): CanonicalRule[] {
         confidence = 'medium';
       }
 
-      const defaultAdvice = "Authoritative public holiday. Expect mandatory commercial and administrative shutdowns across the jurisdiction.";
+      // DETERMINISTIC ADVISE GENERATION
+      const isCompulsory = rule.holiday_status === 'compulsory';
+      const isNational = !rule.region;
+      const defaultAdvice = isCompulsory && isNational
+        ? "Compulsory national shutdown confirmed." 
+        : (isCompulsory ? "Compulsory regional closure confirmed." : "Cultural observance or optional holiday; applicability varies by institution.");
       
       const meta = libraryMetadata.find(m => m.name === rule.name || (m.aliases && m.aliases.includes(rule.name)));
 
@@ -124,7 +129,7 @@ export function getCanonicalRules(): CanonicalRule[] {
           country_code: cc, 
           country_name: COUNTRY_LABELS[cc] || cc, 
           region: rule.region,
-          scope: rule.region ? 'regional' : (rule.holiday_status ? 'national' : 'unverified')
+          scope: rule.region ? 'regional' : (isCompulsory && confidence === 'high' ? 'national' : 'unverified')
         },
         purpose_relevance: rule.purpose_relevance || ["travel", "business", "study", "workforce", "logistics"],
         temporal_kind: mapTemporalKind(rule),
@@ -138,7 +143,7 @@ export function getCanonicalRules(): CanonicalRule[] {
           implication: defaultAdvice, 
           advice: rule.advice || { traveler: defaultAdvice, study: defaultAdvice, corporate: defaultAdvice },
           affected_operations: ['government', 'banking'], 
-          severity: 'medium' 
+          severity: isCompulsory ? 'high' : 'low' 
         }
       });
     });
@@ -170,7 +175,6 @@ export function getCanonicalRules(): CanonicalRule[] {
       const evidence: SourceEvidence = obj.evidence ?? { source_name: null, source_url: "" };
       let confidence: ConfidenceTier = (evidence.source_name) ? (obj.confidence || 'high') : 'unsourced';
 
-      // Honest Confidence capping
       if (obj.state === 'estimated' && confidence === 'high') {
         confidence = 'medium';
       }

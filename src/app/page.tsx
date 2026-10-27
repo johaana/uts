@@ -12,7 +12,7 @@ import { evaluateQuery } from '@/lib/operational/engine';
 import { DateIntelligenceRecord, CanonicalRule } from '@/lib/operational/types';
 import { verifiedCountryCount, dedupeByEvent } from '@/lib/operational/visibility';
 import { format, addDays, differenceInDays, isAfter, isSameDay, parseISO, startOfToday } from 'date-fns';
-import { ChevronDown, ChevronUp, ShieldCheck, Clock, ExternalLink, Repeat, Zap, Globe, Layout, Shield, ArrowRight, CheckCircle } from 'lucide-react';
+import { ChevronDown, ChevronUp, ShieldCheck, Clock, ExternalLink, Repeat, Zap, Globe, Layout, Shield, ArrowRight, CheckCircle, Info } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -24,8 +24,8 @@ export default function HomePage() {
   const [allRecords, setAllRecords] = useState<DateIntelligenceRecord[]>([]);
   const [canonicalRules, setCanonicalRules] = useState<CanonicalRule[]>([]);
   const [mode, setMode] = useState<'traveler' | 'study' | 'corporate'>('traveler');
-  const [compA, setCompA] = useState('IN'); // Origin Default
-  const [compB, setCompB] = useState('US'); // Destination Default
+  const [compA, setCompA] = useState('IN'); 
+  const [compB, setCompB] = useState('US'); 
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [todayKey, setTodayKey] = useState('');
@@ -111,7 +111,7 @@ export default function HomePage() {
   }, [isMounted, todayKey, allRecords]);
 
   const checkerData = useMemo(() => {
-    if (!startDate || !endDate || canonicalRules.length === 0) return { records: [], count: 0, nextDays: '—', longestRun: 0, nextImplication: '' };
+    if (!startDate || !endDate || canonicalRules.length === 0) return { records: [], count: 0, closureCount: 0, festivalSpan: 0, nextDays: '—', longestRun: 0 };
     
     const targetCountries = [compA, compB];
     const purposeMap: Record<string, any> = { traveler: 'travel', study: 'study', corporate: 'business' };
@@ -124,38 +124,41 @@ export default function HomePage() {
 
     const dedupedMatches = dedupeByEvent(matches).sort((a, b) => a.date.localeCompare(b.date));
 
-    // Metric definition: Count of distinct days affected by at least one signal
     const uniqueDates = Array.from(new Set(dedupedMatches.map(m => m.date))).sort();
-    const count = uniqueDates.length;
+    
+    // DETERMINISTIC METRICS
+    const closureDates = Array.from(new Set(dedupedMatches.filter(m => m.holiday_status === 'compulsory').map(m => m.date)));
+    const closureCount = closureDates.length;
+
+    const diwaliRecords = dedupedMatches.filter(m => m.canonical_event_id?.startsWith('IN_DIWALI_'));
+    const festivalSpan = diwaliRecords.length > 0 
+      ? differenceInDays(new Date(diwaliRecords[diwaliRecords.length - 1].date + 'T00:00:00'), new Date(diwaliRecords[0].date + 'T00:00:00')) + 1
+      : 0;
     
     const nextDate = uniqueDates.find(d => d >= startDate);
     const nextDays = nextDate ? differenceInDays(new Date(nextDate + 'T00:00:00'), new Date(startDate + 'T00:00:00')) : '—';
     
-    const nextImplication = dedupedMatches.find(r => r.date === nextDate)?.consequences.implication || '';
-
     let maxOffSequence = 0;
-    const dateSet = new Set(uniqueDates);
+    const closureSet = new Set(closureDates);
     const start = parseISO(startDate);
     const end = parseISO(endDate);
     
     let currentSeq = 0;
     for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
       const dStr = format(d, 'yyyy-MM-dd');
-      const isHoliday = dateSet.has(dStr);
+      const isClosure = closureSet.has(dStr);
       const isWeekend = d.getDay() === 0 || d.getDay() === 6; 
       
-      if (isHoliday || isWeekend) {
+      if (isClosure || isWeekend) {
         currentSeq++;
       } else {
-        if (currentSeq >= 3) {
-          if (currentSeq > maxOffSequence) maxOffSequence = currentSeq;
-        }
+        maxOffSequence = Math.max(maxOffSequence, currentSeq);
         currentSeq = 0;
       }
     }
-    if (currentSeq >= 3 && currentSeq > maxOffSequence) maxOffSequence = currentSeq;
+    maxOffSequence = Math.max(maxOffSequence, currentSeq);
 
-    return { records: dedupedMatches, count, nextDays, longestRun: maxOffSequence, nextImplication };
+    return { records: dedupedMatches, count: uniqueDates.length, closureCount, festivalSpan, nextDays, longestRun: maxOffSequence };
   }, [compA, compB, startDate, endDate, canonicalRules, mode, todayKey]);
 
   return (
@@ -359,27 +362,28 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                <div className="pt-2 space-y-1 border-b border-white/10 pb-2 text-center">
-                  <div className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-[#4FD1C5]">CROSS-BORDER IMPACT</div>
-                  <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10 md:gap-32">
-                    <div className="flex flex-col items-center">
-                      <b className="font-serif text-[32px] text-[#F0C888]">{checkerData.count}</b>
-                      <span className="text-sm text-[#6E7495] block font-bold uppercase tracking-widest mt-0.5">days affected</span>
+                <div className="pt-2 space-y-4 border-b border-white/10 pb-4 text-center">
+                  <div className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-[#4FD1C5]">OPERATIONAL ANALYSIS</div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="flex flex-col items-center p-3 bg-white/5 rounded-xl">
+                      <b className="font-serif text-[28px] text-[#F0C888]">{checkerData.closureCount}</b>
+                      <span className="text-[9px] text-[#6E7495] block font-bold uppercase tracking-widest mt-1">Confirmed Closures</span>
                     </div>
-                    {checkerData.longestRun >= 3 && (
-                      <div className="flex flex-col items-center">
-                        <b className="font-serif text-[32px] text-[#F0C888]">{checkerData.longestRun}</b>
-                        <span className="text-sm text-[#6E7495] block font-bold uppercase tracking-widest mt-0.5">day long weekend</span>
-                      </div>
-                    )}
+                    <div className="flex flex-col items-center p-3 bg-white/5 rounded-xl">
+                      <b className="font-serif text-[28px] text-[#4FD1C5]">{checkerData.festivalSpan}</b>
+                      <span className="text-[9px] text-[#6E7495] block font-bold uppercase tracking-widest mt-1">Festival Window</span>
+                    </div>
                   </div>
-                  <div className="text-[11px] font-bold text-[#6E7495] mt-2 uppercase tracking-widest">
-                     {checkerData.count} days affected · {checkerData.records.length} events
-                  </div>
+                  {checkerData.longestRun >= 3 && (
+                     <div className="flex items-center justify-center gap-2 p-2 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
+                        <Zap className="w-3 h-3 text-[#E8A33D]" />
+                        <span className="text-[10px] font-bold text-[#F0C888] uppercase tracking-widest">{checkerData.longestRun}-day non-working sequence detected</span>
+                     </div>
+                  )}
                 </div>
 
                 <div className="checker-list max-h-[380px] overflow-y-auto custom-scrollbar pr-1 text-left">
-                   {checkerData.records.map((r) => (
+                   {checkerData.records.length > 0 ? checkerData.records.map((r) => (
                      <div key={r.id} className="border-b border-white/5 last:border-0 group">
                         <button 
                           onClick={() => setExpandedRecord(expandedRecord === r.id ? null : r.id)}
@@ -397,8 +401,10 @@ export default function HomePage() {
                                     </span>
                                     <span className={cn(
                                       "text-[8px] font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-widest border",
-                                      r.jurisdiction.scope === 'national' ? "bg-[#E8A33D]/10 text-[#F0C888] border-[#E8A33D]/20" : "bg-white/5 text-[#6E7495] border-white/10"
-                                    )}>{r.jurisdiction.scope.toUpperCase()}</span>
+                                      r.holiday_status === 'compulsory' ? "bg-red-500/10 text-red-400 border-red-500/20" : 
+                                      r.holiday_status === 'restricted' ? "bg-yellow-500/10 text-yellow-400 border-yellow-500/20" :
+                                      "bg-white/5 text-[#6E7495] border-white/10"
+                                    )}>{r.holiday_status?.toUpperCase() || 'OBSERVANCE'}</span>
                                  </div>
                               </div>
                            </div>
@@ -439,7 +445,12 @@ export default function HomePage() {
                           </div>
                         )}
                      </div>
-                   ))}
+                   )) : (
+                     <div className="py-20 text-center space-y-4 opacity-40">
+                        <Info className="w-10 h-10 mx-auto text-[#6E7495]" />
+                        <p className="text-sm font-medium">Standard working calendar. <br/> No specific signals detected.</p>
+                     </div>
+                   )}
                 </div>
               </div>
             </div>
