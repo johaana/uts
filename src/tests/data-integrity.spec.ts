@@ -111,8 +111,8 @@ describe('Corridor Coverage (Step 7.2)', () => {
 describe('India Date Invariants (Audit Point 2)', () => {
   test('Naraka Chaturdashi is 0-1 day before Diwali every year', () => {
     const rules = all.filter(r => r.jurisdiction.country_code === 'IN');
-    const diwali = rules.find(r => r.name === 'Diwali')?.rule_definition?.dates;
-    const naraka = rules.find(r => r.name.startsWith('Naraka'))?.rule_definition?.dates;
+    const diwali = rules.find(r => r.name.includes('Diwali') && r.name.includes('Pujan'))?.rule_definition?.dates;
+    const naraka = rules.find(r => r.name.includes('Naraka'))?.rule_definition?.dates;
 
     if (!diwali || !naraka) {
       console.warn("India dates not found in dataset.");

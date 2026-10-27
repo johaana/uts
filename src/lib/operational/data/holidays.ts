@@ -225,7 +225,7 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
       }
     },
     {
-      ...dated({ 2026: "2026-02-23" }, "Emperor's Birthday", "public", "confirmed", "high", CAO_JP, "if_sunday_then_monday", "compulsory"),
+      ...fixed(2, 23, "Emperor's Birthday", "public", "high", CAO_JP, "if_sunday_then_monday", "compulsory"),
       advice: {
         traveler: "Celebrating the current Emperor. Public ceremonies at the Imperial Palace. Expect banks and government offices to be closed.",
         study: "National holiday; no classes or admin services.",
@@ -233,7 +233,7 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
       }
     },
     {
-      ...dated({ 2026: "2026-10-12" }, "Sports Day", "public", "confirmed", "high", CAO_JP, "none", "compulsory"),
+      ...nthWeekday(10, 1, 2, "Sports Day", "public", "high", CAO_JP, "none", "compulsory"),
       advice: {
         traveler: "A national holiday encouraging an active lifestyle. Expect all banks and government offices to be closed. Tip: Public parks and sport centers will be highly active.",
         study: "University administration offline.",
@@ -241,11 +241,19 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
       }
     },
     {
-      ...dated({ 2026: "2026-11-03" }, "Culture Day", "public", "confirmed", "high", CAO_JP, "if_sunday_then_monday", "compulsory"),
+      ...fixed(11, 3, "Culture Day", "public", "high", CAO_JP, "if_sunday_then_monday", "compulsory"),
       advice: {
         traveler: "A day to promote culture and the arts. Many museums offer free entry. Tip: Expect major tourist sites to be crowded.",
         study: "Institutional holiday; administrative services offline.",
         corporate: "Japan financial markets closed for the observance."
+      }
+    },
+    {
+      ...fixed(11, 23, "Labor Thanksgiving Day", "public", "high", CAO_JP, "if_sunday_then_monday", "compulsory"),
+      advice: {
+        traveler: "A day of gratitude for work and production. Schools and government offices are closed. Many stores and restaurants remain open.",
+        study: "Academic holiday; no classes.",
+        corporate: "Banking and stock markets closed. Logistics may face slight delays due to reduced staffing."
       }
     }
   ],

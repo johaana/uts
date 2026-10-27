@@ -10,6 +10,7 @@ import { headers, cookies } from 'next/headers';
 jest.mock('@/lib/server/admin', () => ({
   adminDb: {
     collection: jest.fn().mockReturnThis(),
+    doc: jest.fn().mockReturnThis(),
     where: jest.fn().mockReturnThis(),
     limit: jest.fn().mockReturnThis(),
     get: jest.fn()
