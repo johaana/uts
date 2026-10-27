@@ -174,15 +174,51 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
   ],
   SG: [
     fixed(1, 1, "New Year's Day", "public", "high", MOM_SG, "none", "compulsory"),
-    dated({ 2026: "2026-02-17" }, "Chinese New Year (Day 1)", "public", "confirmed", "high", MOM_SG, "none", "compulsory"),
+    {
+      ...dated({ 2026: "2026-02-17" }, "Chinese New Year (Day 1)", "public", "confirmed", "high", MOM_SG, "none", "compulsory"),
+      advice: {
+        traveler: "Major festive period. Expect total closure of most retail, banks, and government offices for 2 days. Tip: Many restaurants will be closed or have holiday surcharges.",
+        study: "Campus administration offline. Student services on holiday mode.",
+        corporate: "Full market and banking shutdown. Logistics chains effectively paused in the region."
+      }
+    },
     dated({ 2026: "2026-02-18" }, "Chinese New Year (Day 2)", "public", "confirmed", "high", MOM_SG, "none", "compulsory"),
     dated({ 2026: "2026-03-20" }, "Hari Raya Puasa", "public", "estimated", "medium", MOM_SG, "none", "compulsory"),
     dated({ 2026: "2026-04-03" }, "Good Friday", "public", "confirmed", "high", MOM_SG, "none", "compulsory"),
     fixed(5, 1, "Labour Day", "public", "high", MOM_SG, "none", "compulsory"),
     dated({ 2026: "2026-05-27" }, "Hari Raya Haji", "public", "estimated", "medium", MOM_SG, "none", "compulsory"),
     dated({ 2026: "2026-05-31" }, "Vesak Day", "public", "confirmed", "high", MOM_SG, "if_sunday_then_monday", "compulsory"),
-    fixed(8, 9, "National Day", "public", "high", MOM_SG, "if_sunday_then_monday", "compulsory"),
+    {
+      ...fixed(8, 9, "National Day", "public", "high", MOM_SG, "if_sunday_then_monday", "compulsory"),
+      advice: {
+        traveler: "A proud celebration of statehood. Massive public parades around the Padang. Tip: Public transport will be diverted around the city center; use the MRT.",
+        study: "Public holiday; university facilities closed.",
+        corporate: "Financial markets and banking services suspended for the day."
+      }
+    },
     { ...dated({ 2026: "2026-11-08" }, "Deepavali", "public", "confirmed", "high", MOM_SG, "if_sunday_then_monday", "compulsory"), canonical_event_id: "SG_DEEPAVALI" },
     fixed(12, 25, "Christmas Day", "public", "high", MOM_SG, "none", "compulsory"),
+  ],
+  DE: [
+    {
+      ...fixed(10,3,"German Unity Day","public", "medium", { source_name: "BMI Germany" }, "none", "compulsory"),
+      advice: {
+        traveler: "National day of celebration. Expect government offices and banks to be closed nationwide. Retail availability varies by state.",
+        study: "University administration and campus services are offline.",
+        corporate: "German financial markets (Xetra) and bank clearing are suspended today."
+      }
+    },
+    fixed(12,25,"Christmas Day","public"),
+  ],
+  FR: [
+    {
+      ...fixed(7,14,"Bastille Day","public", "medium", { source_name: "Service-Public France" }, "none", "compulsory"),
+      advice: {
+        traveler: "The French National Day. Spectacular military parades and fireworks, especially in Paris. Tip: Widespread closures of public offices and museums.",
+        study: "University administration closed.",
+        corporate: "French banking and financial markets offline."
+      }
+    },
+    fixed(12,25,"Noël","public"),
   ]
 };
