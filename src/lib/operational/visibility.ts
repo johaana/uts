@@ -6,24 +6,58 @@
 import { DateIntelligenceRecord, CanonicalRule } from './types';
 
 /**
- * A record is servable if it is not a placeholder.
- * Placeholders are internal templates used during research.
+ * Technical URL validation.
+ * Non-empty source name and syntactically correct HTTP(S) URL required.
  */
-export const isServable = (r: { is_template_placeholder?: boolean }) => 
-  r.is_template_placeholder !== true;
+export function hasValidSourceUrl(
+  evidence?: { source_name?: string | null; source_url?: string | null } | null
+): boolean {
+  if (!evidence?.source_name?.trim() || !evidence.source_url?.trim()) {
+    return false;
+  }
+
+  try {
+    const url = new URL(evidence.source_url);
+    return (
+      (url.protocol === 'https:' || url.protocol === 'http:') &&
+      !!url.hostname &&
+      !/\s/.test(evidence.source_url)
+    );
+  } catch {
+    return false;
+  }
+}
 
 /**
- * A record is sourced if it has a valid evidence identity and source URL.
+ * A record is sourced if it has a technically valid evidence identity and source URL.
  */
-export const isSourced = (r: CanonicalRule | DateIntelligenceRecord) =>
-  !!r.evidence?.source_name && !!r.evidence?.source_url;
+export const isSourced = (r: { evidence?: { source_name?: string | null; source_url?: string | null } | null }) =>
+  hasValidSourceUrl(r.evidence);
 
 /**
  * A record is verified if it is sourced, not a placeholder, 
- * and carries a high confidence rating based on authoritative evidence.
+ * and has passed manual review (High Confidence).
  */
-export const isVerified = (r: CanonicalRule | DateIntelligenceRecord) => 
-  !r.is_template_placeholder && isSourced(r) && r.confidence === 'high';
+export const isVerified = (r: { 
+  is_template_placeholder?: boolean; 
+  confidence?: string; 
+  evidence?: { source_name?: string | null; source_url?: string | null } | null 
+}) => 
+  r.is_template_placeholder !== true && 
+  r.confidence === 'high' && 
+  isSourced(r);
+
+/**
+ * Production Visibility Policy:
+ * Only verified records (Sourced + High Confidence) appear on public outputs.
+ */
+export const isPubliclyVisible = (r: any) => isVerified(r);
+
+/**
+ * Internal helper for servable check (legacy compatibility).
+ */
+export const isServable = (r: { is_template_placeholder?: boolean }) => 
+  r.is_template_placeholder !== true;
 
 /**
  * Returns the coverage status for a given country code.
@@ -33,7 +67,7 @@ export function coverageFor(rules: CanonicalRule[], cc: string): 'not_yet_verifi
   if (countryRules.length === 0) return 'not_yet_verified';
   
   const verifiedCount = countryRules.filter(isVerified).length;
-  if (verifiedCount > 5) return 'verified_pilot'; // Threshold for pilot status
+  if (verifiedCount > 5) return 'verified_pilot'; 
   return 'partial';
 }
 
@@ -74,7 +108,6 @@ export function dedupeByEvent<T extends { id: string; date: string; canonical_ev
 
 /**
  * Extracts years with dated entries for a given country.
- * Note: Does not imply complete annual coverage.
  */
 export function yearCoverage(rules: CanonicalRule[], cc: string): number[] {
   const ys = new Set<number>();

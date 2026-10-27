@@ -19,23 +19,6 @@ export function validateRequiredFields(obj: any): { valid: boolean; issues: stri
 }
 
 /**
- * Validates a CanonicalRule object for schema compliance.
- */
-export function validateCanonicalRule(raw: any): { valid: boolean; issues: string[]; value?: CanonicalRule } {
-  const issues: string[] = [];
-  if (!raw) return { valid: false, issues: ["Null rule"] };
-  if (!raw.rule_id) issues.push("Missing rule_id");
-  if (!raw.name) issues.push("Missing name");
-  if (!raw.jurisdiction?.country_code) issues.push("Missing country_code");
-  
-  return { 
-    valid: issues.length === 0, 
-    issues, 
-    value: issues.length === 0 ? raw as CanonicalRule : undefined 
-  };
-}
-
-/**
  * Maps the internal rule kind to the public TemporalKind.
  */
 export function mapTemporalKind(rule: HolidayRule): TemporalKind {
@@ -154,7 +137,9 @@ export function getCanonicalRules(): CanonicalRule[] {
       const rule_id = generateRuleId(normalizedJurisdiction.country_code, obj, set.name);
       const baseText = obj.summary || obj.consequences?.implication || "Verified policy information; refer to source for detailed compliance rules.";
       const evidence: SourceEvidence = obj.evidence ?? { source_name: null, source_url: "" };
-      const confidence: ConfidenceTier = (evidence.source_url) ? (obj.confidence || 'high') : 'unsourced';
+      
+      // FIX: Conservative confidence defaulting
+      const confidence: ConfidenceTier = (evidence.source_url) ? (obj.confidence || 'medium') : 'unsourced';
 
       rules.push({
         ...obj,

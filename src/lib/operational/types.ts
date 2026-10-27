@@ -65,6 +65,7 @@ export interface SourceEvidence {
   source_url: string;
   link_label?: string;
   last_checked?: string;
+  evidence_reviewed?: boolean; // NEW: Explicit review flag
 }
 
 export interface Institution {

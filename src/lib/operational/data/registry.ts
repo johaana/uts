@@ -23,8 +23,12 @@ export const DATA_REGISTRY = {
       topic: "Federal Reserve", 
       purpose_relevance: ["business"],
       confidence: "high",
-      evidence: { source_name: "Federal Reserve Financial Services", source_url: "https://www.frbservices.org/about/holiday-schedules" },
-      summary: "Fedwire and ACH payment systems follow the Federal Reserve holiday schedule." 
+      evidence: { 
+        source_name: "Federal Reserve Financial Services", 
+        source_url: "https://www.frbservices.org/about/holiday-schedules",
+        evidence_reviewed: true
+      },
+      summary: "Fedwire and ACH payment systems follow the Federal Reserve holiday schedule. This determines dollar settlement availability." 
     },
     { 
       id: "BANK_EU_ECB", 
@@ -33,8 +37,12 @@ export const DATA_REGISTRY = {
       topic: "ECB / TARGET", 
       purpose_relevance: ["business"],
       confidence: "high",
-      evidence: { source_name: "European Central Bank (ECB)", source_url: "https://www.ecb.europa.eu/press/calendars/target2/html/index.en.html" },
-      summary: "TARGET2 settlement systems follow the ECB holiday calendar, impacting Euro zone payments." 
+      evidence: { 
+        source_name: "European Central Bank (ECB)", 
+        source_url: "https://www.ecb.europa.eu/press/calendars/target2/html/index.en.html",
+        evidence_reviewed: true
+      },
+      summary: "TARGET2 settlement systems follow the ECB holiday calendar, impacting Euro zone payments across all participating central banks." 
     }
   ],
   CORPORATE_MARKET_DEPTH_ADDITIONS: [
@@ -45,18 +53,12 @@ export const DATA_REGISTRY = {
       topic: "JPX", 
       purpose_relevance: ["business"],
       confidence: "high",
-      evidence: { source_name: "Japan Exchange Group (JPX)", source_url: "https://www.jpx.co.jp/english/corporate/about-jpx/calendar/" },
-      summary: "Trading sessions for TSE and OSE follow the official JPX operational calendar." 
-    },
-    { 
-      id: "MARKET_DE_XETRA", 
-      name: "Xetra",
-      country: "DE", 
-      topic: "Xetra", 
-      purpose_relevance: ["business"],
-      confidence: "high",
-      evidence: { source_name: "Deutsche Boerse Xetra", source_url: "https://www.xetra.com/xetra-en/trading/trading-calendar" },
-      summary: "German cash market trading sessions follow the Xetra operational calendar." 
+      evidence: { 
+        source_name: "Japan Exchange Group (JPX)", 
+        source_url: "https://www.jpx.co.jp/english/corporate/about-jpx/calendar/",
+        evidence_reviewed: true
+      },
+      summary: "Trading sessions for TSE and OSE follow the official JPX operational calendar. Separate from general Japanese bank holidays." 
     }
   ],
   CUSTOMS_INTELLIGENCE_DATA: [
@@ -67,7 +69,11 @@ export const DATA_REGISTRY = {
       topic: "Customs Operations", 
       purpose_relevance: ["logistics"],
       confidence: "high",
-      evidence: { source_name: "Singapore Customs", source_url: "https://www.customs.gov.sg/doing-business/import-operations/import-procedures/obtain-a-customs-import-permit/" },
+      evidence: { 
+        source_name: "Singapore Customs", 
+        source_url: "https://www.customs.gov.sg/doing-business/import-operations/import-procedures/obtain-a-customs-import-permit/",
+        evidence_reviewed: true
+      },
       summary: "Import and export activities require permits processed via the TradeNet system. Official business hours apply for administrative approvals." 
     }
   ],
@@ -79,7 +85,11 @@ export const DATA_REGISTRY = {
       topic: "Screening", 
       purpose_relevance: ["study"],
       confidence: "high",
-      evidence: { source_name: "U.S. Department of State — Visas", source_url: "https://travel.state.gov/content/travel/en/News/visas-news.html" },
+      evidence: { 
+        source_name: "U.S. Department of State — Visas", 
+        source_url: "https://travel.state.gov/content/travel/en/News/visas-news.html",
+        evidence_reviewed: true
+      },
       summary: "F-1/M-1/J-1 student visa applicants are subject to current screening and vetting protocols which can impact processing times." 
     }
   ],
@@ -91,7 +101,11 @@ export const DATA_REGISTRY = {
       topic: "SAT", 
       purpose_relevance: ["business"],
       confidence: "high",
-      evidence: { source_name: "SAT Mexico (Servicio de Administración Tributaria)", source_url: "https://wwwmat.sat.gob.mx/empresas/calendario" },
+      evidence: { 
+        source_name: "SAT Mexico (Servicio de Administración Tributaria)", 
+        source_url: "https://wwwmat.sat.gob.mx/empresas/calendario",
+        evidence_reviewed: true
+      },
       summary: "SAT administrative offices follow the official fiscal calendar for non-working days in Mexico." 
     }
   ],

@@ -27,7 +27,7 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
     consequences: { 
       implication: "Massive urban movement impact in Mumbai/Pune due to immersion processions.",
       advice: {
-        traveler: "The climax of Ganesh Chaturthi. Expect significant road closures and limited public transport access in Mumbai and Pune. Tip: Avoid cross-town travel during the late afternoon; use the Metro where available.",
+        traveler: "The climax of Ganesh Chaturthi. Expect significant road closures and limited public transport access in Mumbai and Pune.",
         study: "Institutional facilities in Mumbai are likely to be inaccessible due to surrounding crowds.",
         corporate: "Severe logistical disruption. Container movement at JNPA may face gate delays."
       },
@@ -54,7 +54,7 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
     },
     state: "confirmed",
     confidence: "high",
-    holiday_status: "observance", // NOT a public holiday per 2026 Maharashtra Gazette
+    holiday_status: "observance", 
     evidence: { 
       source_name: "Heavy Water Board 2026 Holiday List (Vadodara/Regional)", 
       source_url: "https://www.hwb.gov.in/holiday-list-0" 
@@ -62,7 +62,7 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
     consequences: { 
       implication: "The religious beginning of the Diwali sequence. Note: This is an observance; Maharashtra statutory public holidays for Diwali are 8 Nov and 10 Nov.",
       advice: {
-        traveler: "The start of the main Diwali sequence. Markets will be highly active. While government offices are open, many private firms may grant seasonal leave. Tip: Expect heavy local traffic in market areas.",
+        traveler: "The start of the main Diwali sequence. Markets will be highly active. While government offices are open, many private firms may grant seasonal leave.",
         study: "Normal academic operations for most institutions; verify school-specific breaks.",
         corporate: "Operational working day. No mandatory banking or market closure."
       },
@@ -96,9 +96,9 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
     consequences: { 
       implication: "Statutory public holiday in Maharashtra. State government offices and banks closed under Negotiable Instruments Act.",
       advice: {
-        traveler: "A day of community and family visits. Public transport in Maharashtra follows holiday schedules. Tip: Most neighborhood shops will be closed in the first half of the day.",
+        traveler: "A day of community and family visits. Public transport in Maharashtra follows holiday schedules.",
         study: "State-level institutions and schools in Maharashtra are closed.",
-        corporate: "Full commercial shutdown in Maharashtra and Gujarat. Logistics and port gate operations will be minimal."
+        corporate: "Mandatory closure for state offices and banks in Maharashtra. Normal operations continue in other states."
       },
       affected_operations: ["admin", "banking"], 
       severity: "high" 
