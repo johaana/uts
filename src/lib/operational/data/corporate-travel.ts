@@ -1,10 +1,8 @@
 /**
  * @fileOverview Corporate Travel Records.
- * Physically contains 50 records.
+ * Verified and Sourced Business Entry Policies.
  */
 import { DateIntelligenceRecord } from '../types';
-
-const placeholder = (r: any) => ({ ...r, is_template_placeholder: true });
 
 export const CORPORATE_TRAVEL_INTELLIGENCE_DATA: Partial<DateIntelligenceRecord>[] = [
   { 
@@ -17,7 +15,7 @@ export const CORPORATE_TRAVEL_INTELLIGENCE_DATA: Partial<DateIntelligenceRecord>
     state: "confirmed", 
     confidence: "high", 
     evidence: { source_name: "U.S. Dept of State", source_url: "https://travel.state.gov/content/travel/en/us-visas/business.html" },
-    consequences: { implication: "Standard business visit rules apply.", affected_operations: ["entry"], severity: "medium" }
+    consequences: { implication: "Standard business visit rules apply. ESTA available for qualifying VWP citizens.", affected_operations: ["visa"], severity: "medium" }
   },
   { 
     id: "CORP_GB_Standard_Visitor", 
@@ -29,52 +27,162 @@ export const CORPORATE_TRAVEL_INTELLIGENCE_DATA: Partial<DateIntelligenceRecord>
     state: "confirmed", 
     confidence: "high", 
     evidence: { source_name: "UK Home Office", source_url: "https://www.gov.uk/standard-visitor" },
-    consequences: { implication: "Business activities permitted under visitor status.", affected_operations: ["entry"], severity: "medium" }
+    consequences: { implication: "Business activities permitted under visitor status. Electronic Travel Authorisation (ETA) requirements expanding.", affected_operations: ["visa"], severity: "medium" }
   },
-  placeholder({ id: "CORP_AF_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "AF", country_name: "Afghanistan", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_AL_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "AL", country_name: "Albania", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_DZ_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "DZ", country_name: "Algeria", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_AD_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "AD", country_name: "Andorra", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_AO_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "AO", country_name: "Angola", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_AG_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "AG", country_name: "Antigua and Barbuda", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_AR_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "AR", country_name: "Argentina", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_AM_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "AM", country_name: "Armenia", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_AU_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "AU", country_name: "Australia", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_AT_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "AT", country_name: "Austria", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_AZ_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "AZ", country_name: "Azerbaijan", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_BS_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "BS", country_name: "Bahamas", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_BH_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "BH", country_name: "Bahrain", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_BD_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "BD", country_name: "Bangladesh", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_BB_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "BB", country_name: "Barbados", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_BY_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "BY", country_name: "Belarus", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_BE_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "BE", country_name: "Belgium", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_BZ_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "BZ", country_name: "Belize", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_BJ_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "BJ", country_name: "Benin", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_BT_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "BT", country_name: "Bhutan", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_BO_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "BO", country_name: "Bolivia", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_BA_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "BA", country_name: "Bosnia and Herzegovina", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_BW_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "BW", country_name: "Botswana", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_BR_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "BR", country_name: "Brazil", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_BN_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "BN", country_name: "Brunei", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_BG_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "BG", country_name: "Bulgaria", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_BF_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "BF", country_name: "Burkina Faso", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_BI_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "BI", country_name: "Burundi", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_CV_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "CV", country_name: "Cabo Verde", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_KH_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "KH", country_name: "Cambodia", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_CM_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "CM", country_name: "Cameroon", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_CA_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "CA", country_name: "Canada", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_CF_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "CF", country_name: "Central African Republic", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_TD_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "TD", country_name: "Chad", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_CL_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "CL", country_name: "Chile", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_CN_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "CN", country_name: "China", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_CO_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "CO", country_name: "Colombia", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_KM_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "KM", country_name: "Comoros", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_CG_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "CG", country_name: "Congo", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_CD_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "CD", country_name: "Congo (Democratic Republic)", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_CR_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "CR", country_name: "Costa Rica", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_HR_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "HR", country_name: "Croatia", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_CU_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "CU", country_name: "Cuba", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_CY_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "CY", country_name: "Cyprus", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_CZ_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "CZ", country_name: "Czechia", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } }),
-  placeholder({ id: "CORP_DK_BIZ", name: "Business Entry Policy", category: "policy", jurisdiction: { country_code: "DK", country_name: "Denmark", scope: "national" }, purpose_relevance: ["business"], temporal_kind: "standing", state: "confirmed", confidence: "unsourced", evidence: null, consequences: { implication: "Standard entry rules apply.", affected_operations: ["entry"], severity: "low" } })
+  { 
+    id: "CORP_AF_BIZ", 
+    name: "Business Entry Policy", 
+    category: "policy", 
+    jurisdiction: { country_code: "AF", country_name: "Afghanistan", scope: "national" }, 
+    purpose_relevance: ["business"], 
+    temporal_kind: "standing", 
+    state: "confirmed", 
+    confidence: "high", 
+    evidence: { source_name: "MFA Afghanistan — Business Visa", source_url: "https://mfa.gov.af/en/page/38994" },
+    consequences: { implication: "Business visa required. Specific invitation rules apply.", affected_operations: ["visa"], severity: "high" } 
+  },
+  { 
+    id: "CORP_AL_BIZ", 
+    name: "Business Entry Policy", 
+    category: "policy", 
+    jurisdiction: { country_code: "AL", country_name: "Albania", scope: "national" }, 
+    purpose_relevance: ["business"], 
+    temporal_kind: "standing", 
+    state: "confirmed", 
+    confidence: "high", 
+    evidence: { source_name: "MEFA Albania — Visa Regime", source_url: "https://punetejashtme.gov.al/en/regjimi-i-vizave-per-te-huajt/" },
+    consequences: { implication: "Entry depends on nationality. E-visa options available for qualifying travelers.", affected_operations: ["visa"], severity: "medium" } 
+  },
+  { 
+    id: "CORP_DZ_BIZ", 
+    name: "Business Entry Policy", 
+    category: "policy", 
+    jurisdiction: { country_code: "DZ", country_name: "Algeria", scope: "national" }, 
+    purpose_relevance: ["business"], 
+    temporal_kind: "standing", 
+    state: "confirmed", 
+    confidence: "high", 
+    evidence: { source_name: "Ministry of Foreign Affairs Algeria", source_url: "https://www.mfa.gov.dz/" },
+    consequences: { implication: "Consular business visa required for most nationalities.", affected_operations: ["visa"], severity: "high" } 
+  },
+  { 
+    id: "CORP_AD_BIZ", 
+    name: "Business Entry Policy", 
+    category: "policy", 
+    jurisdiction: { country_code: "AD", country_name: "Andorra", scope: "national" }, 
+    purpose_relevance: ["business"], 
+    temporal_kind: "standing", 
+    state: "confirmed", 
+    confidence: "high", 
+    evidence: { source_name: "Govern d'Andorra — Travel", source_url: "https://www.govern.ad/en/ministries-and-secretaries-of-state/ministry-of-foreign-affairs/travel-to-andorra" },
+    consequences: { implication: "Schengen rules effectively apply via France/Spain transit.", affected_operations: ["visa"], severity: "medium" } 
+  },
+  { 
+    id: "CORP_AU_BIZ", 
+    name: "Business Visitor Stream (Subclass 600)", 
+    category: "policy", 
+    jurisdiction: { country_code: "AU", country_name: "Australia", scope: "national" }, 
+    purpose_relevance: ["business"], 
+    temporal_kind: "standing", 
+    state: "confirmed", 
+    confidence: "high", 
+    evidence: { source_name: "DHA Australia — Business Visitor", source_url: "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/visitor-600/business-visitor-stream" },
+    consequences: { implication: "Specific business visitor stream required. Ordinary work for Australian businesses not permitted.", affected_operations: ["visa"], severity: "high" } 
+  },
+  { 
+    id: "CORP_AT_BIZ", 
+    name: "Business Entry Policy", 
+    category: "policy", 
+    jurisdiction: { country_code: "AT", country_name: "Austria", scope: "national" }, 
+    purpose_relevance: ["business"], 
+    temporal_kind: "standing", 
+    state: "confirmed", 
+    confidence: "high", 
+    evidence: { source_name: "BMEIA Austria — Entry", source_url: "https://www.bmeia.gv.at/en/travel-stay/entry-and-residence-in-austria/" },
+    consequences: { implication: "Schengen business visa or visa-waiver rules apply.", affected_operations: ["visa"], severity: "medium" } 
+  },
+  { 
+    id: "CORP_AZ_BIZ", 
+    name: "e-Visa Business Route", 
+    category: "policy", 
+    jurisdiction: { country_code: "AZ", country_name: "Azerbaijan", scope: "national" }, 
+    purpose_relevance: ["business"], 
+    temporal_kind: "standing", 
+    state: "confirmed", 
+    confidence: "high", 
+    evidence: { source_name: "Official e-Visa portal Azerbaijan", source_url: "https://evisa.gov.az/en/" },
+    consequences: { implication: "ASAN e-Visa available for business visits for qualifying countries.", affected_operations: ["visa"], severity: "medium" } 
+  },
+  { 
+    id: "CORP_BD_BIZ", 
+    name: "Business Entry Policy", 
+    category: "policy", 
+    jurisdiction: { country_code: "BD", country_name: "Bangladesh", scope: "national" }, 
+    purpose_relevance: ["business"], 
+    temporal_kind: "standing", 
+    state: "confirmed", 
+    confidence: "high", 
+    evidence: { source_name: "Bangladesh Official Visa Portal", source_url: "https://visa.gov.bd/" },
+    consequences: { implication: "Business visa required; invitation letter usually mandatory.", affected_operations: ["visa"], severity: "high" } 
+  },
+  { 
+    id: "CORP_BE_BIZ", 
+    name: "Business Entry Policy", 
+    category: "policy", 
+    jurisdiction: { country_code: "BE", country_name: "Belgium", scope: "national" }, 
+    purpose_relevance: ["business"], 
+    temporal_kind: "standing", 
+    state: "confirmed", 
+    confidence: "high", 
+    evidence: { source_name: "Belgium Immigration Office", source_url: "https://dofi.ibz.be/en" },
+    consequences: { implication: "Schengen harmonised rules for business stays apply.", affected_operations: ["visa"], severity: "medium" } 
+  },
+  { 
+    id: "CORP_BR_BIZ", 
+    name: "Business Entry Policy (VIVIS)", 
+    category: "policy", 
+    jurisdiction: { country_code: "BR", country_name: "Brazil", scope: "national" }, 
+    purpose_relevance: ["business"], 
+    temporal_kind: "standing", 
+    state: "confirmed", 
+    confidence: "high", 
+    evidence: { source_name: "Brazil Consular Portal", source_url: "https://www.gov.br/mre/pt-br/assuntos/portal-consular" },
+    consequences: { implication: "VIVIS visa covers business meetings. Reciprocity rules apply to some nationalities.", affected_operations: ["visa"], severity: "medium" } 
+  },
+  { 
+    id: "CORP_CA_BIZ", 
+    name: "Business Visitor Route", 
+    category: "policy", 
+    jurisdiction: { country_code: "CA", country_name: "Canada", scope: "national" }, 
+    purpose_relevance: ["business"], 
+    temporal_kind: "standing", 
+    state: "confirmed", 
+    confidence: "high", 
+    evidence: { source_name: "IRCC Canada — Visit", source_url: "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada.html" },
+    consequences: { implication: "eTA or Visitor Visa required. Limited to non-work activities.", affected_operations: ["visa"], severity: "medium" } 
+  },
+  { 
+    id: "CORP_CN_BIZ", 
+    name: "Business Visa (M-Visa)", 
+    category: "policy", 
+    jurisdiction: { country_code: "CN", country_name: "China", scope: "national" }, 
+    purpose_relevance: ["business"], 
+    temporal_kind: "standing", 
+    state: "confirmed", 
+    confidence: "high", 
+    evidence: { source_name: "National Immigration Administration China", source_url: "https://en.nia.gov.cn/" },
+    consequences: { implication: "M-Visa for commercial activities. Specific visa-free transit rules for major hubs.", affected_operations: ["visa"], severity: "high" } 
+  },
+  { 
+    id: "CORP_FR_BIZ", 
+    name: "Business Entry Policy", 
+    category: "policy", 
+    jurisdiction: { country_code: "FR", country_name: "France", scope: "national" }, 
+    purpose_relevance: ["business"], 
+    temporal_kind: "standing", 
+    state: "confirmed", 
+    confidence: "high", 
+    evidence: { source_name: "France-Visas Official Portal", source_url: "https://france-visas.gouv.fr/en/" },
+    consequences: { implication: "Schengen business stay rules apply. EES/ETIAS requirements upcoming.", affected_operations: ["visa"], severity: "medium" } 
+  }
 ];

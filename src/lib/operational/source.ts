@@ -1,13 +1,12 @@
 /**
  * @fileOverview Authoritative Source Aggregator.
  * 
- * PHASE 4: Provides expanded records for UI components while maintaining 
- * the governed Firestore layer as the production source of truth.
+ * Logic: Merges vetted governance overrides with the registry baseline.
  */
 import { CanonicalRule, DateIntelligenceRecord } from './types';
 import { getCanonicalRules, validateCanonicalRule } from './normalize';
 import { expandRecurrence } from './engine';
-import { isServable, dedupeByEvent } from './visibility';
+import { isServable, dedupeByEvent, isSourced } from './visibility';
 
 class AuthoritativeEngine {
   private rules: CanonicalRule[] = [];
@@ -41,9 +40,8 @@ class AuthoritativeEngine {
       const baseline = merged.get(override.rule_id);
 
       if (baseline) {
-        if (baseline.jurisdiction.country_code !== override.jurisdiction.country_code || 
-            baseline.temporal_kind !== override.temporal_kind) {
-          this.syncDiagnostics.rejected_overrides.push(`ID ${override.rule_id}: identity conflict`);
+        if (baseline.jurisdiction.country_code !== override.jurisdiction.country_code) {
+          this.syncDiagnostics.rejected_overrides.push(`ID ${override.rule_id}: jurisdiction conflict`);
           return;
         }
       }
@@ -56,8 +54,9 @@ class AuthoritativeEngine {
   }
 
   async getCanonicalRules(options?: { includeTemplates?: boolean }): Promise<CanonicalRule[]> {
+    // Policy: Only records with a verified source are active on the platform
     if (options?.includeTemplates) return this.rules;
-    return this.rules.filter(isServable);
+    return this.rules.filter(r => isServable(r) && isSourced(r));
   }
 
   /**
@@ -65,12 +64,15 @@ class AuthoritativeEngine {
    */
   async getRecords(): Promise<DateIntelligenceRecord[]> {
     const instances: DateIntelligenceRecord[] = [];
-    const years = [2025, 2026, 2027, 2028];
-    const servableRules = this.rules.filter(isServable);
+    const currentYear = new Date().getFullYear();
+    const horizon = [currentYear - 1, currentYear, currentYear + 1, currentYear + 2];
+    
+    // Active Policy: Only show sourced records
+    const activeRules = this.rules.filter(r => isServable(r) && isSourced(r));
 
-    servableRules.forEach(rule => {
+    activeRules.forEach(rule => {
       if ((rule.temporal_kind === 'recurring' || rule.temporal_kind === 'dated') && rule.rule_definition) {
-        years.forEach(y => {
+        horizon.forEach(y => {
           const occurrences = expandRecurrence(rule.rule_definition!, y);
           occurrences.forEach(occ => {
             const baseId = `${rule.rule_id}__${rule.jurisdiction.country_code}__${occ.date}`;
@@ -90,6 +92,14 @@ class AuthoritativeEngine {
           id: `${rule.rule_id}__${rule.jurisdiction.country_code}__${rule.date}`,
           date: rule.date 
         } as DateIntelligenceRecord);
+      } else if (rule.temporal_kind === 'standing') {
+        // Materialize standing policy at today's date for index visibility
+        const today = new Date().toISOString().split('T')[0];
+        instances.push({
+            ...rule,
+            id: `${rule.rule_id}__STANDING`,
+            date: today
+        } as DateIntelligenceRecord);
       }
     });
 
@@ -101,7 +111,7 @@ class AuthoritativeEngine {
   }
 
   async getStatus() {
-    return { available: true, version: "4.2.3-stable-aggregator" };
+    return { available: true, version: "4.3.0-trust-repair" };
   }
 }
 

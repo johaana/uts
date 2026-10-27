@@ -1,46 +1,56 @@
 /**
  * @fileOverview Data Visibility & Coverage Engine.
- * Enforces Option A: Hide all placeholders from public output.
- * Hardened: Treats all canonical records with evidence as verified.
+ * Enforces strict "No Source, No Fact" policy.
  */
 
+import { DateIntelligenceRecord, CanonicalRule } from './types';
+
+/**
+ * A record is servable if it is not a placeholder.
+ * Placeholders are internal templates used during research.
+ */
 export const isServable = (r: { is_template_placeholder?: boolean }) => 
   r.is_template_placeholder !== true;
 
 /**
- * A record is considered verified if it exists in the canonical base.
- * Since every record is audited against evidence before ingestion,
- * we treat all non-placeholder items as verified.
+ * A record is sourced if it has a valid evidence identity and source URL.
  */
-export const verified = (r: any) => 
-  !r.is_template_placeholder;
+export const isSourced = (r: CanonicalRule | DateIntelligenceRecord) =>
+  !!r.evidence?.source_name && !!r.evidence?.source_url;
+
+/**
+ * A record is verified if it is sourced, not a placeholder, 
+ * and carries a high confidence rating based on authoritative evidence.
+ */
+export const isVerified = (r: CanonicalRule | DateIntelligenceRecord) => 
+  !r.is_template_placeholder && isSourced(r) && r.confidence === 'high';
 
 /**
  * Returns the coverage status for a given country code.
  */
-export function coverageFor(rules: any[], cc: string): 'not_yet_verified' | 'partial' {
-  const verifiedCount = rules.filter(r => 
-    r.jurisdiction?.country_code === cc && 
-    verified(r)
-  ).length;
+export function coverageFor(rules: CanonicalRule[], cc: string): 'not_yet_verified' | 'partial' | 'verified_pilot' {
+  const countryRules = rules.filter(r => r.jurisdiction?.country_code === cc && !r.is_template_placeholder);
+  if (countryRules.length === 0) return 'not_yet_verified';
   
-  return verifiedCount === 0 ? 'not_yet_verified' : 'partial';
+  const verifiedCount = countryRules.filter(isVerified).length;
+  if (verifiedCount > 5) return 'verified_pilot'; // Threshold for pilot status
+  return 'partial';
 }
 
 /**
  * Returns the count of unique jurisdictions with verified holiday data.
  */
-export function verifiedCountryCount(rules: any[]): number {
+export function verifiedCountryCount(rules: CanonicalRule[]): number {
   const codes = rules
-    .filter(verified)
+    .filter(isVerified)
     .map(r => r.jurisdiction?.country_code);
     
   return new Set(codes).size;
 }
 
 /**
- * Deduplication and Year Coverage Logic
- * Merges true duplicates based on canonical_event_id while preserving distinct occurrences.
+ * Deduplication Logic
+ * Merges true duplicates while preserving distinct regional occurrences.
  */
 export function dedupeByEvent<T extends { id: string; date: string; canonical_event_id?: string | null; jurisdiction: { country_code: string }; evidence?: any; confidence?: string }>(records: T[]): T[] {
   const rank: Record<string, number> = { high: 3, medium: 2, provisional: 1, reference: 1, listed: 1, unsourced: 0 };
@@ -50,7 +60,6 @@ export function dedupeByEvent<T extends { id: string; date: string; canonical_ev
   for (const r of records) {
     if (!r.jurisdiction || !r.date) continue;
     
-    // Identity key includes country code and date to allow different events on same date across jurisdictions
     const key = r.canonical_event_id 
       ? `${r.canonical_event_id}|${r.jurisdiction.country_code}|${r.date}` 
       : r.id;
@@ -64,9 +73,10 @@ export function dedupeByEvent<T extends { id: string; date: string; canonical_ev
 }
 
 /**
- * Extracts unique years covered by dated rules for a given country.
+ * Extracts years with dated entries for a given country.
+ * Note: Does not imply complete annual coverage.
  */
-export function yearCoverage(rules: any[], cc: string): number[] {
+export function yearCoverage(rules: CanonicalRule[], cc: string): number[] {
   const ys = new Set<number>();
   rules.filter(r => r.jurisdiction?.country_code === cc && (r.temporal_kind === 'dated' || r.rule_definition?.kind === 'dated'))
     .forEach(r => {
