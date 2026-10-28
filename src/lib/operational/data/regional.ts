@@ -6,7 +6,7 @@
 import { DateIntelligenceRecord } from '../types';
 
 const MAH_GAZETTE_2026 = { 
-  source_name: "Maharashtra Government Gazette — Public Holidays 2026", 
+  source_name: "Maharashtra Government Gazette \u2014 Public Holidays 2026", 
   source_url: "https://maharashtra.gov.in/site/Upload/pdf/Public-Holiday-2026.pdf",
   evidence_reviewed: true
 };
