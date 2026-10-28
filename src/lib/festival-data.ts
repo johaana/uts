@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview Consumer Library Registry.
  * Acts as the metadata provider for canonical rules.

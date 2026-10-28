@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview Authoritative Holidays Data (2026–2028).
  * Fully normalized global registry with primary researched sources.
@@ -59,10 +58,10 @@ const CAO_JP = { source_name: "Cabinet Office, Government of Japan", source_url:
 const SERVICE_FR = { source_name: "Service-Public France", source_url: "https://www.service-public.fr/particuliers/vosdroits/F2405", evidence_reviewed: true };
 const BMI_DE = { source_name: "BMI Germany", source_url: "https://www.bmi.bund.de/EN/topics/constitution/state-symbols/national-holidays/national-holidays-node.html", evidence_reviewed: true };
 const BOE_ES = { source_name: "Bolet\u00edn Oficial del Estado (BOE) Spain", source_url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667", evidence_reviewed: true };
-const BOE_ES_2027 = { source_name: "Bolet\u00edn Oficial del Estado (BOE) Spain \u2014 2027 Resolution", source_url: "https://www.boe.es/eli/es/res/2026/10/08/%281%29", evidence_reviewed: true };
+const BOE_ES_2027 = { source_name: "Bolet\u00edn Oficial del Estado (BOE) Spain \u2014 2027 Labor Holidays", source_url: "https://www.boe.es/eli/es/res/2026/10/08/%281%29", evidence_reviewed: true };
 const CH_FED = { source_name: "ch.ch - Federal Swiss Public Holidays", source_url: "https://www.ch.ch/en/work/working-hours-and-rest-periods/public-holidays/", evidence_reviewed: true };
 const MGI_BR = { source_name: "Minist\u00e9rio da Gest\u00e3o (MGI) Brazil", source_url: "https://www.gov.br/gestao/pt-br/acesso-a-informacao/institucional/atos-normativos/2026/2026-portarias", evidence_reviewed: true };
-const MGI_BR_2026 = { source_name: "Minist\u00e9rio da Gest\u00e3o (MGI) Brazil \u2014 Portaria 11.460 \u0026 8.821", source_url: "https://www.gov.br/gestao/pt-br/acesso-a-informacao/institucional/atos-normativos/2026/2026-portarias", evidence_reviewed: true };
+const MGI_BR_2026 = { source_name: "Minist\u00e9rio da Gest\u00e3o (MGI) Brazil \u2014 2026 Normative Acts", source_url: "https://www.gov.br/gestao/pt-br/acesso-a-informacao/institucional/atos-normativos/2026/2026-portarias", evidence_reviewed: true };
 const DOF_MX = { source_name: "Diario Oficial de la Federaci\u00f3n (DOF) Mexico", source_url: "https://www.dof.gob.mx/", evidence_reviewed: true };
 const SETNEG_ID_2027 = { source_name: "State Secretariat of Indonesia \u2014 2027 Holidays", source_url: "https://setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2027", evidence_reviewed: true };
 const BOT_TH_2027 = { source_name: "Bank of Thailand \u2014 2027 Bank Holidays", source_url: "https://www.bot.or.th/en/financial-institutions-holiday.html", evidence_reviewed: true };
@@ -151,7 +150,7 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
     fixed(1, 1, "Año Nuevo", "public", "high", DOF_MX, "none", "compulsory"),
     nthWeekday(2, 1, 1, "Aniversario de la Constitución", "public", "high", DOF_MX, "none", "compulsory"),
     nthWeekday(3, 1, 3, "Natalicio de Benito Juárez", "public", "high", DOF_MX, "none", "compulsory"),
-    fixed(5, 1, "Día del Trabajo", "public", "high", DOF_MX, "none", "compulsory"),
+    fixed(5, 1, "Día del Trabalho", "public", "high", DOF_MX, "none", "compulsory"),
     fixed(9, 16, "Día de la Independencia", "public", "high", DOF_MX, "none", "compulsory"),
     nthWeekday(11, 1, 3, "Aniversario de la Revolución", "public", "high", DOF_MX, "none", "compulsory"),
     fixed(12, 25, "Navidad", "public", "high", DOF_MX, "none", "compulsory"),
@@ -172,19 +171,19 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
     dated({ 2027: "2027-08-17" }, "Hari Kemerdekaan Republik Indonesia", "public", "confirmed", "high", SETNEG_ID_2027, "none", "compulsory"),
     dated({ 2027: "2027-12-25" }, "Hari Raya Natal", "public", "confirmed", "high", SETNEG_ID_2027, "none", "compulsory"),
     // Religious dates subject to determination
-    dated({ 2027: "2027-03-10" }, "Hari Raya Idul Fitri 1448 Hijriah", "public", "provisional", "high", SETNEG_ID_2027, "none", "compulsory"),
-    dated({ 2027: "2027-03-11" }, "Hari Raya Idul Fitri 1448 Hijriah", "public", "provisional", "high", SETNEG_ID_2027, "none", "compulsory"),
+    dated({ 2027: "2027-04-10" }, "Hari Raya Idul Fitri 1448 Hijriah", "public", "provisional", "high", SETNEG_ID_2027, "none", "compulsory"),
+    dated({ 2027: "2027-04-11" }, "Hari Raya Idul Fitri 1448 Hijriah", "public", "provisional", "high", SETNEG_ID_2027, "none", "compulsory"),
     dated({ 2027: "2027-06-16" }, "Hari Raya Idul Adha 1448 Hijriah", "public", "provisional", "high", SETNEG_ID_2027, "none", "compulsory"),
     dated({ 2027: "2027-07-07" }, "Tahun Baru Islam 1449 Hijriah", "public", "provisional", "high", SETNEG_ID_2027, "none", "compulsory"),
     dated({ 2027: "2027-09-15" }, "Maulid Nabi Muhammad SAW", "public", "provisional", "high", SETNEG_ID_2027, "none", "compulsory"),
     // Collective Leave
     dated({ 2027: "2027-01-28" }, "Cuti Bersama Tahun Baru Imlek 2578 Kongzili", "holiday", "confirmed", "high", SETNEG_ID_2027, "none", "optional"),
     dated({ 2027: "2027-03-08" }, "Cuti Bersama Hari Suci Nyepi Tahun Baru Saka 1949", "holiday", "confirmed", "high", SETNEG_ID_2027, "none", "optional"),
-    dated({ 2027: "2027-03-12" }, "Cuti Bersama Hari Raya Idul Fitri 1448 Hijriah", "holiday", "confirmed", "high", SETNEG_ID_2027, "none", "optional"),
-    dated({ 2027: "2027-03-15" }, "Cuti Bersama Hari Raya Idul Fitri 1448 Hijriah", "holiday", "confirmed", "high", SETNEG_ID_2027, "none", "optional"),
-    dated({ 2027: "2027-03-16" }, "Cuti Bersama Hari Raya Idul Fitri 1448 Hijriah", "holiday", "confirmed", "high", SETNEG_ID_2027, "none", "optional"),
-    dated({ 2027: "2027-03-17" }, "Cuti Bersama Hari Raya Idul Fitri 1448 Hijriah", "holiday", "confirmed", "high", SETNEG_ID_2027, "none", "optional"),
-    dated({ 2027: "2027-03-18" }, "Cuti Bersama Hari Raya Idul Fitri 1448 Hijriah", "holiday", "confirmed", "high", SETNEG_ID_2027, "none", "optional"),
+    dated({ 2027: "2027-04-02" }, "Cuti Bersama Hari Raya Idul Fitri 1448 Hijriah", "holiday", "confirmed", "high", SETNEG_ID_2027, "none", "optional"),
+    dated({ 2027: "2027-04-05" }, "Cuti Bersama Hari Raya Idul Fitri 1448 Hijriah", "holiday", "confirmed", "high", SETNEG_ID_2027, "none", "optional"),
+    dated({ 2027: "2027-04-07" }, "Cuti Bersama Hari Raya Idul Fitri 1448 Hijriah", "holiday", "confirmed", "high", SETNEG_ID_2027, "none", "optional"),
+    dated({ 2027: "2027-04-08" }, "Cuti Bersama Hari Raya Idul Fitri 1448 Hijriah", "holiday", "confirmed", "high", SETNEG_ID_2027, "none", "optional"),
+    dated({ 2027: "2027-04-09" }, "Cuti Bersama Hari Raya Idul Fitri 1448 Hijriah", "holiday", "confirmed", "high", SETNEG_ID_2027, "none", "optional"),
     dated({ 2027: "2027-05-07" }, "Cuti Bersama Kenaikan Yesus Kristus", "holiday", "confirmed", "high", SETNEG_ID_2027, "none", "optional"),
     dated({ 2027: "2027-05-21" }, "Cuti Bersama Hari Raya Waisak 2571 BE", "holiday", "confirmed", "high", SETNEG_ID_2027, "none", "optional"),
     dated({ 2027: "2027-06-17" }, "Cuti Bersama Hari Raya Idul Adha 1448 Hijriah", "holiday", "confirmed", "high", SETNEG_ID_2027, "none", "optional"),

@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview Normalization Layer.
  * Hardened deterministic identity and non-mutating transformations.
@@ -23,7 +22,7 @@ function simplifyName(name: string): string {
 /**
  * Deterministic metadata resolver for cultural narratives.
  */
-function resolveMetadata(ruleName: string, countryCode: string, eventId: string | null) {
+export function resolveMetadata(ruleName: string, countryCode: string, eventId: string | null) {
   // 1. Priority: Match by stable canonical ID
   if (eventId) {
     const byId = libraryMetadata.find(m => m.canonical_event_id === eventId);
@@ -39,14 +38,26 @@ function resolveMetadata(ruleName: string, countryCode: string, eventId: string 
 
   // 3. Safe normalized match with jurisdiction guard
   const target = simplifyName(ruleName);
-  const matches = libraryMetadata.filter(m => 
+  const potentialMatches = libraryMetadata.filter(m => 
     simplifyName(m.name) === target || 
     m.aliases?.some(a => simplifyName(a) === target)
   );
 
+  // Filter potential matches by country compatibility
+  const matches = potentialMatches.filter(m => {
+    // If the library entry doesn't specify a country, it's a global candidate
+    if (!m.country && !m.region) return true;
+    
+    // If it does, it must match the rule's country name or code
+    const libCountry = m.country || m.region;
+    const ruleCountryName = COUNTRY_LABELS[countryCode];
+    return libCountry === ruleCountryName || libCountry === countryCode;
+  });
+
+  // Only return if unambiguous
   if (matches.length === 1) return matches[0];
   
-  // 4. Disambiguate by country if multiple normalized matches exist
+  // 4. Disambiguate by country name match if multiple exist
   if (matches.length > 1) {
     const geoMatch = matches.find(m => m.country === COUNTRY_LABELS[countryCode] || m.region === COUNTRY_LABELS[countryCode]);
     if (geoMatch) return geoMatch;
