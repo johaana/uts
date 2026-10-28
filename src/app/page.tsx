@@ -107,7 +107,7 @@ export default function HomePage() {
             const d = new Date(e.date + 'T00:00:00');
             const isToday = isSameDay(d, anchorDate);
             return {
-                text: `${COUNTRY_LABELS[e.jurisdiction.country_code] || e.jurisdiction.country_code} — ${e.jurisdiction.region ? e.jurisdiction.region + ' — ' : ''}${e.name} · ${format(d, 'd MMM')}`,
+                text: `${e.name} · ${e.jurisdiction.region || COUNTRY_LABELS[e.jurisdiction.country_code]} · ${format(d, 'd MMM')}`,
                 isLive: isToday,
                 isObservance: e.holiday_status === 'observance'
             };
@@ -228,10 +228,6 @@ export default function HomePage() {
                       {isMounted && todayKey ? format(new Date(todayKey + 'T00:00:00'), 'EEEE, d MMMM yyyy') : 'Loading...'}
                     </strong>
                   </div>
-                  <span className="hero-tracker-live flex items-center gap-1.5 opacity-60">
-                    <Clock className="w-2.5 h-2.5 text-[#4FD1C5]" />
-                    <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-[#4FD1C5]">Verified Feed</span>
-                  </span>
                 </div>
 
                 <div className="text-left bg-white/[0.01]">
@@ -253,7 +249,6 @@ export default function HomePage() {
                                  <div className="space-y-0.5">
                                     <div className="flex items-center gap-2">
                                        <span className="block text-[14px] font-bold group-hover:text-[#4FD1C5] transition-colors">{item.name}</span>
-                                       {item.holiday_status === 'observance' && <Sparkles className="w-3 h-3 text-[#E8A33D]" />}
                                     </div>
                                     <span className="block text-[9px] font-bold text-[#6E7495] uppercase tracking-widest font-mono">
                                        {COUNTRY_LABELS[item.jurisdiction.country_code]} · {item.jurisdiction.scope.toUpperCase()}
@@ -279,7 +274,6 @@ export default function HomePage() {
                                 <div className="pt-2 border-t border-white/5 flex items-center justify-between">
                                   <span className="text-[9px] font-bold text-[#6E7495] uppercase tracking-widest">Source: {item.evidence.source_name || 'Authoritative'}</span>
                                   <div className="flex items-center gap-1 text-green-500/60">
-                                    <ShieldCheck className="w-2.5 h-2.5" />
                                     <span className="text-[9px] font-bold uppercase">Verified</span>
                                   </div>
                                 </div>
@@ -301,7 +295,6 @@ export default function HomePage() {
                                    <div className="space-y-0.5 flex-1 min-w-0 pr-4">
                                       <div className="flex items-center gap-2">
                                         <span className="block text-[17px] font-bold text-[#F4F1E8]/90 leading-tight group-hover:text-[#4FD1C5] transition-colors">{nextEvent.name}</span>
-                                        {nextEvent.holiday_status === 'observance' && <Sparkles className="w-3.5 h-3.5 text-[#E8A33D]" />}
                                       </div>
                                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                                          <span className="text-[10px] font-mono font-bold text-[#4FD1C5] uppercase tracking-widest whitespace-nowrap">
@@ -361,7 +354,6 @@ export default function HomePage() {
                               item.isLive ? "bg-green-500 shadow-[0_0_5px_rgba(34,197,94,0.6)]" : "bg-[#6E7495]/40"
                             )}></span>
                           </span>
-                          {item.isObservance && <Sparkles className="w-3 h-3 text-[#E8A33D]" />}
                           <b className={cn("text-[13px]", !item.isLive && "text-[#6E7495] font-normal")}>{item.text}</b>
                         </span>
                       ))}
@@ -436,9 +428,8 @@ export default function HomePage() {
                   </div>
                   {checkerData.longestRun >= 3 && (
                      <div className="flex items-center justify-center gap-2 p-2 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
-                        <Zap className="w-3 h-3 text-[#E8A33D]" />
                         <span className="text-[10px] font-bold text-[#F0C888] uppercase tracking-widest">
-                          {checkerData.longestRun}-day non-working sequence detected: {checkerData.longestRunRange}
+                          Long weekend opportunity: {checkerData.longestRunRange}
                         </span>
                      </div>
                   )}
@@ -458,7 +449,6 @@ export default function HomePage() {
                               <div className="space-y-0.5 flex-1 min-w-0 pr-4">
                                  <div className="flex items-center gap-2">
                                     <span className="block font-bold text-[14px] group-hover:text-[#F0C888] transition-colors leading-snug break-words">{r.name}</span>
-                                    {r.holiday_status === 'observance' && <Sparkles className="w-3 h-3 text-[#E8A33D]" />}
                                  </div>
                                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                                     <span className="text-[9px] font-mono font-bold text-[#6E7495] uppercase tracking-widest">
@@ -498,12 +488,11 @@ export default function HomePage() {
                                    <span>Source: {r.evidence.source_name || 'Authoritative Source'}</span>
                                    {r.evidence.source_url && (
                                      <a href={r.evidence.source_url} target="_blank" rel="noopener noreferrer" className="text-[#4FD1C5] hover:underline flex items-center gap-0.5">
-                                       <ExternalLink className="w-2.5 h-2.5" />
+                                       View Original
                                      </a>
                                    )}
                                 </div>
                                 <div className="flex items-center gap-1.5 text-green-500/60">
-                                   <CheckCircle className="w-2.5 h-2.5" />
                                    <span>Verified</span>
                                 </div>
                              </div>

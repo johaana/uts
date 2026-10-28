@@ -97,7 +97,7 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
       }
     },
     { 
-      ...dated({ 2026: "2026-11-06" }, "Dhanteras (Dhantrayodashi)", "holiday", "confirmed", "medium", { 
+      ...dated({ 2026: "2026-11-06" }, "Dhanteras (Dhantrayodashi)", "holiday", "confirmed", "high", { 
         source_name: "SAI India Closed and Restricted Holidays 2026", 
         source_url: "https://saiindia.gov.in/uploads/media/Closed-amp-Restricted-Holiday-2026-0695751ecda5878-22854771.pdf",
         evidence_reviewed: true 

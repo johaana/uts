@@ -1,9 +1,9 @@
+
 'use client';
 
 import React from 'react';
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Info, Calendar, MapPin, ShieldCheck, ExternalLink, Landmark, ArrowRight } from "lucide-react";
 import { DateIntelligenceRecord } from '@/lib/operational/types';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
@@ -34,24 +34,22 @@ export function OperationalResultCard({ record }: OperationalResultCardProps) {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#9AA1C0] font-medium">
-            <span className="flex items-center gap-1">
-              <Calendar className="w-3 h-3 text-[#E8A33D]/60" /> 
+            <span>
               {record.temporal_kind === 'standing' ? 'Ongoing Policy' : record.date}
             </span>
-            <span className="flex items-center gap-1">
-              <MapPin className="w-3 h-3 text-[#E8A33D]/60" /> 
-              {record.jurisdiction.country_name}{record.jurisdiction.region ? ` · ${record.jurisdiction.region}` : ''}
+            <span>
+              Observed in: {record.jurisdiction.region || record.jurisdiction.country_name}
             </span>
             {record.institution && (
-              <span className="flex items-center gap-1 text-[#4FD1C5]">
-                <Landmark className="w-3 h-3" /> {record.institution.name}
+              <span className="text-[#4FD1C5]">
+                {record.institution.name}
               </span>
             )}
           </div>
         </div>
         <div className="shrink-0 flex items-center gap-2">
           <div className="flex items-center gap-1 px-2 py-0.5 rounded border border-green-500/20 bg-green-500/5 text-[8px] font-bold uppercase tracking-wider text-green-400">
-            <ShieldCheck className="w-2.5 h-2.5" /> Source Verified
+            Source Verified
           </div>
           <div className="flex items-center gap-1 px-2 py-0.5 rounded border border-[#E8A33D]/20 bg-[#E8A33D]/5 text-[8px] font-bold uppercase tracking-wider text-[#E8A33D]">
             PLANNING INSIGHT
@@ -62,8 +60,8 @@ export function OperationalResultCard({ record }: OperationalResultCardProps) {
         <div className="p-5 bg-white/5 rounded-2xl border border-white/5">
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
              <div className="flex-1 space-y-2">
-                <h4 className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#E8A33D] mb-2 flex items-center gap-2">
-                  <Info className="w-3 h-3" /> {record.temporal_kind === 'standing' ? 'Policy Context' : 'Human Narrative & Impact'}
+                <h4 className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#E8A33D] mb-2">
+                  {record.temporal_kind === 'standing' ? 'Policy Context' : 'Human Narrative & Impact'}
                 </h4>
                 <p className="text-[13.5px] font-medium leading-relaxed text-[#F4F1E8]/90 italic">
                   "{record.consequences.implication}"
@@ -85,8 +83,8 @@ export function OperationalResultCard({ record }: OperationalResultCardProps) {
             <div className="flex items-center gap-1.5">
               <span className="font-medium text-[#9AA1C0]">{record.evidence.source_name ?? 'No source recorded'}</span>
               {hasClickableUrl && (
-                <a href={record.evidence.source_url} target="_blank" rel="noopener noreferrer" className="text-[#4FD1C5] hover:underline flex items-center gap-0.5">
-                  View <ExternalLink className="w-2 w-2" />
+                <a href={record.evidence.source_url} target="_blank" rel="noopener noreferrer" className="text-[#4FD1C5] hover:underline">
+                  View Original
                 </a>
               )}
             </div>
