@@ -12,7 +12,7 @@ import { evaluateQuery } from '@/lib/operational/engine';
 import { DateIntelligenceRecord, CanonicalRule } from '@/lib/operational/types';
 import { verifiedCountryCount, dedupeByEvent } from '@/lib/operational/visibility';
 import { format, addDays, differenceInDays, isAfter, isSameDay, parseISO } from 'date-fns';
-import { ChevronDown, ChevronUp, ArrowRight, Info } from 'lucide-react';
+import { ChevronDown, ChevronUp, ArrowRight, Info, MousePointerClick } from 'lucide-react';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 
@@ -30,6 +30,8 @@ export default function HomePage() {
   const [expandedGlobal, setExpandedGlobal] = useState<string | null>(null);
   const [showNextAdvice, setShowNextAdvice] = useState(false);
   
+  const listRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     setIsMounted(true);
     // Anchor to Oct 28, 2026 for the production prototype
@@ -40,8 +42,7 @@ export default function HomePage() {
     const end = addDays(now, 60); 
     setEndDate(format(end, 'yyyy-MM-dd'));
 
-    // Secure Data Acquisition: Fetch through the internal API boundary 
-    // to prevent direct import of server-only modules in client bundle.
+    // Secure Data Acquisition: Fetch through the internal API boundary
     fetch('/api/v1/intelligence/all')
       .then(res => res.json())
       .then(data => {
@@ -84,6 +85,7 @@ export default function HomePage() {
   const nextEvent = useMemo(() => {
     if (!isMounted || !todayKey || allRecords.length === 0) return null;
     const anchorDate = new Date(todayKey + 'T00:00:00');
+    // Strictly chronological find
     return allRecords.find(r => {
       const d = new Date(r.date + 'T00:00:00');
       return isAfter(d, anchorDate) && !isSameDay(d, anchorDate) && r.temporal_kind !== 'standing';
@@ -94,13 +96,12 @@ export default function HomePage() {
     if (!isMounted || !todayKey || allRecords.length === 0) return [];
     const anchorDate = new Date(todayKey + 'T00:00:00');
     
-    // Hardened Ticker Logic: Strictly filter for the anchored year (2026) 
-    // and reduce look-ahead window to maintain visual freshness.
+    // Hardened Ticker Logic: Only show 2026 events within a tight 45-day window
     const activeItems = allRecords.filter(r => {
       const d = new Date(r.date + 'T00:00:00');
       return (isSameDay(d, anchorDate) || isAfter(d, anchorDate)) && 
-             differenceInDays(d, anchorDate) <= 45 && // Tighter window
-             d.getFullYear() === 2026 && // Strict year filter
+             differenceInDays(d, anchorDate) <= 45 &&
+             d.getFullYear() === 2026 &&
              r.temporal_kind !== 'standing';
     }).sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, 15);
@@ -123,7 +124,7 @@ export default function HomePage() {
   }, [isMounted, todayKey, allRecords, vCount]);
 
   const checkerData = useMemo(() => {
-    if (!startDate || !endDate || canonicalRules.length === 0) return { records: [], count: 0, closureCount: 0, festivalSpan: 0, nextDays: '—', longestRun: 0, longestRunRange: '' };
+    if (!startDate || !endDate || canonicalRules.length === 0) return { records: [], count: 0, opportunityCount: 0, opportunityRanges: [] };
     
     const targetCountries = [compA, compB];
     const purposeMap: Record<string, any> = { traveler: 'travel', study: 'study', corporate: 'business' };
@@ -135,56 +136,53 @@ export default function HomePage() {
     });
 
     const dedupedMatches = dedupeByEvent(matches).sort((a, b) => a.date.localeCompare(b.date));
-    const uniqueDates = Array.from(new Set(dedupedMatches.map(m => m.date))).sort();
+    const uniqueDates = Array.from(new Set(dedupedMatches.map(m => m.date)));
     
-    // Corrected Counting Rules: Count unique calendar dates where evidence supports a statutory closure.
-    const closureDates = Array.from(new Set(dedupedMatches.filter(m => m.holiday_status === 'compulsory').map(m => m.date)));
-    
-    const nextDate = uniqueDates.find(d => d >= startDate);
-    const nextDays = nextDate ? differenceInDays(new Date(nextDate + 'T00:00:00'), new Date(startDate + 'T00:00:00')) : '—';
-    
-    let maxRun = 0;
-    let maxRunStart: Date | null = null;
-    const closureSet = new Set(closureDates);
+    // Cluster Logic: Identify 3+ day sequences including weekends and ANY signal
     const start = parseISO(startDate);
     const end = parseISO(endDate);
-    let currentSeq = 0;
-    let currentStart: Date | null = null;
+    const signalDates = new Set(uniqueDates);
+    
+    let oppCount = 0;
+    const oppRanges: string[] = [];
+    let currentSeq: string[] = [];
 
     for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
       const dStr = format(d, 'yyyy-MM-dd');
-      const isClosure = closureSet.has(dStr);
+      const isSignal = signalDates.has(dStr);
       const isWeekend = d.getDay() === 0 || d.getDay() === 6; 
-      if (isClosure || isWeekend) {
-        if (currentSeq === 0) currentStart = new Date(d);
-        currentSeq++;
+
+      if (isSignal || isWeekend) {
+        currentSeq.push(dStr);
       } else {
-        if (currentSeq > maxRun) {
-          maxRun = currentSeq;
-          maxRunStart = new Date(currentStart!);
+        if (currentSeq.length >= 3) {
+          oppCount++;
+          oppRanges.push(currentSeq[0]);
         }
-        currentSeq = 0;
+        currentSeq = [];
       }
     }
-    if (currentSeq > maxRun) {
-      maxRun = currentSeq;
-      maxRunStart = new Date(currentStart!);
-    }
-
-    let longestRunRange = '';
-    if (maxRun >= 3 && maxRunStart) {
-       longestRunRange = `${format(maxRunStart, 'd MMM')} – ${format(addDays(maxRunStart, maxRun - 1), 'd MMM')}`;
+    if (currentSeq.length >= 3) {
+      oppCount++;
+      oppRanges.push(currentSeq[0]);
     }
 
     return { 
       records: dedupedMatches, 
       count: uniqueDates.length, 
-      closureCount: closureDates.length, 
-      nextDays, 
-      longestRun: maxRun,
-      longestRunRange
+      opportunityCount: oppCount,
+      opportunityRanges: oppRanges
     };
   }, [compA, compB, startDate, endDate, canonicalRules, mode, todayKey]);
+
+  const scrollToOpportunities = () => {
+    if (listRef.current) {
+      listRef.current.scrollIntoView({ behavior: 'smooth' });
+      if (checkerData.opportunityRanges.length > 0) {
+        setExpandedRecord(checkerData.records.find(r => r.date === checkerData.opportunityRanges[0])?.id || null);
+      }
+    }
+  };
 
   return (
     <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans text-left">
@@ -392,17 +390,22 @@ export default function HomePage() {
                 <div className="pt-2 space-y-4 border-b border-white/10 pb-4 text-center">
                   <div className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-[#4FD1C5]">JOURNEY IMPACT SUMMARY</div>
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="flex flex-col items-center p-4 bg-white/5 rounded-2xl relative group">
-                      <b className="font-serif text-[32px] text-[#F0C888]">{checkerData.closureCount}</b>
-                      <span className="text-[10px] text-[#6E7495] block font-bold uppercase tracking-widest mt-1">Verified Holiday & Closure Days</span>
+                    <button 
+                      onClick={scrollToOpportunities}
+                      className="flex flex-col items-center p-4 bg-white/5 rounded-2xl relative group hover:bg-[#E8A33D]/10 transition-colors cursor-pointer border border-transparent hover:border-[#E8A33D]/20"
+                    >
+                      <b className="font-serif text-[32px] text-[#F0C888]">{checkerData.opportunityCount}</b>
+                      <span className="text-[10px] text-[#6E7495] block font-bold uppercase tracking-widest mt-1">Long Weekend Opportunities</span>
                       
-                      {/* Contextual Explanation */}
                       <div className="absolute top-full left-0 right-0 mt-2 p-3 bg-[#1E2650] border border-white/10 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity z-20 shadow-2xl pointer-events-none">
+                         <div className="flex items-center gap-2 text-[10px] text-[#E8A33D] font-bold uppercase mb-1">
+                            <MousePointerClick className="w-3 h-3" /> Opens date list
+                         </div>
                          <p className="text-[10px] text-[#9AA1C0] leading-relaxed italic text-left">
-                            "Dates supported by evidence of a public holiday or applicable closure. Actual closures may vary by region, organisation and service."
+                            "Identified sequences of 3+ non-working days. Includes weekends combined with verified holidays or cultural observances."
                          </p>
                       </div>
-                    </div>
+                    </button>
                     <div className="flex flex-col items-center p-4 bg-white/5 rounded-2xl">
                       <b className="font-serif text-[32px] text-[#4FD1C5]">{checkerData.count}</b>
                       <span className="text-[10px] text-[#6E7495] block font-bold uppercase tracking-widest mt-1">
@@ -410,16 +413,9 @@ export default function HomePage() {
                       </span>
                     </div>
                   </div>
-                  {checkerData.longestRun >= 3 && (
-                     <div className="flex items-center justify-center gap-2 p-2 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
-                        <span className="text-[10px] font-bold text-[#F0C888] uppercase tracking-widest">
-                          Long weekend opportunity: {checkerData.longestRunRange}
-                        </span>
-                     </div>
-                  )}
                 </div>
 
-                <div className="checker-list max-h-[380px] overflow-y-auto custom-scrollbar pr-1 text-left">
+                <div ref={listRef} className="checker-list max-h-[380px] overflow-y-auto custom-scrollbar pr-1 text-left">
                    {checkerData.records.length > 0 ? checkerData.records.map((r) => (
                      <div key={r.id} className="border-b border-white/5 last:border-0 group">
                         <button 
@@ -436,14 +432,14 @@ export default function HomePage() {
                                  </div>
                                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                                     <span className="text-[9px] font-mono font-bold text-[#6E7495] uppercase tracking-widest">
-                                       {r.jurisdiction.region ? r.jurisdiction.region + ' · ' : ''}{COUNTRY_LABELS[r.jurisdiction.country_code] || r.jurisdiction.country_code}
+                                       Observed in: {r.jurisdiction.region || r.jurisdiction.country_name}
                                     </span>
                                     <span className={cn(
                                       "text-[8px] font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-widest border",
                                       r.holiday_status === 'compulsory' ? "bg-red-500/10 text-red-400 border-red-500/20" : 
                                       r.holiday_status === 'restricted' ? "bg-yellow-500/10 text-yellow-400 border-yellow-500/20" :
                                       "bg-white/5 text-[#6E7495] border-white/10"
-                                    )}>{r.holiday_status?.toUpperCase() || 'OBSERVANCE'}</span>
+                                    )}>{r.holiday_status === 'compulsory' ? 'STATUTORY CLOSURE' : r.holiday_status === 'restricted' ? 'OPTIONAL LEAVE' : 'CULTURAL OBSERVANCE'}</span>
                                  </div>
                               </div>
                            </div>
@@ -565,3 +561,4 @@ export default function HomePage() {
     </div>
   );
 }
+

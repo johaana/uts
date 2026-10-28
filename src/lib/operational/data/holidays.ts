@@ -1,7 +1,8 @@
 
+
 /**
  * @fileOverview Authoritative Holidays Data (2026–2028).
- * Expanded statutory schedules for G7 pilot jurisdictions.
+ * Expanded statutory schedules for G7+ pilot jurisdictions.
  * Narrative Audit: Applied human-first advisories.
  */
 import { ObservedStrategy, UserPurpose, HolidayRule, ConfidenceTier, HolidayStatus } from '../types';
@@ -54,7 +55,7 @@ function dated(dates: Record<number, string>, name: string, type: any, status?: 
 const MOM_SG = { source_name: "Ministry of Manpower Singapore", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays", evidence_reviewed: true };
 const OPM_US = { source_name: "U.S. Office of Personnel Management", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/", evidence_reviewed: true };
 const DOPT_IN = { source_name: "Dept of Personnel & Training (DoPT), Govt of India", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf", evidence_reviewed: true };
-const CAG_IN = { source_name: "Comptroller and Auditor General of India", source_url: "https://cag.gov.in/uploads/media/Holiday-List-2026-06982ddd8e2f3c2-57681843.pdf", evidence_reviewed: true };
+const CAG_IN = { source_name: "Comptroller and Auditor General of India", source_url: "https://cag.gov.in/uploads/media/Holiday-List-2026-069521fe6f358d0-89936988.pdf", evidence_reviewed: true };
 const CAO_JP = { source_name: "Cabinet Office, Government of Japan", source_url: "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html", evidence_reviewed: true };
 const FWO_AU = { source_name: "Fair Work Ombudsman Australia", source_url: "https://www.fairwork.gov.au/employment-conditions/public-holidays", evidence_reviewed: true };
 const GOV_CA = { source_name: "Government of Canada", source_url: "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html", evidence_reviewed: true };
@@ -347,3 +348,4 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
     }
   ]
 };
+
