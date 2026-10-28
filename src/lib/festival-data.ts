@@ -37,7 +37,7 @@ export const allEvents: FestivalEvent[] = [
         type: "Religious",
         link: "/festivals/ganesh-chaturthi", 
         image: "https://i.postimg.cc/SNGxJ8VJ/ganesh-chaturthi-festival.jpg", 
-        description: "Celebrating the arrival of Lord Ganesha. Expect full commercial closures in Maharashtra.", 
+        description: "Celebrates the birth of Lord Ganesha, the elephant-headed god of wisdom and beginnings. A spectacular ten-day festival characterized by the installation of handcrafted clay idols, vibrant music, and communal prayers.", 
         hint: "ganesha idol",
         slug: "ganesh-chaturthi"
     },
@@ -176,6 +176,17 @@ export const allEvents: FestivalEvent[] = [
         slug: "good-friday"
     },
     { 
+        name: "Dhanteras", 
+        date: "Nov 06, 2026",
+        region: "Nationwide",
+        type: "Holiday",
+        link: "/festivals/diwali", 
+        image: "https://i.postimg.cc/Rh92QWRF/dhanteras1.webp", 
+        description: "The festivities begin with Dhanteras. 'Dhan' means wealth. On this day, homes are deep-cleaned and decorated to welcome Goddess Lakshmi. Traditionally, it is an auspicious time to purchase gold, silver, or new utensils to invite good fortune.", 
+        hint: "gold coins",
+        slug: "dhanteras"
+    },
+    { 
         name: "Diwali (Lakshmi Pujan)", 
         date: "Nov 08, 2026",
         region: "Nationwide",
@@ -183,19 +194,30 @@ export const allEvents: FestivalEvent[] = [
         aliases: ["Lakshmi Pujan", "Lakshmi Puja", "Deepavali", "Diwali Amavasya"],
         link: "/festivals/diwali", 
         image: "https://i.postimg.cc/TYs5B2K4/lakshmi_puja.webp", 
-        description: "The main day of Diwali, for worshipping Goddess Lakshmi.", 
+        description: "The 'Festival of Lights' is a luminous celebration of the universal triumph of light over darkness and knowledge over ignorance. It commemorates Lord Rama's return to Ayodhya, marked by the lighting of countless earthen lamps (diyas) and the worship of Goddess Lakshmi for abundance.", 
         hint: "lakshmi ganesh puja",
         slug: "diwali"
     },
     { 
-        name: "Bali Pratipada (Diwali Padwa)", 
+        name: "Govardhan Puja", 
+        date: "Nov 09, 2026",
+        region: "North",
+        type: "Holiday",
+        link: "/festivals/diwali", 
+        image: "https://i.postimg.cc/TYs5B2K4/lakshmi_puja.webp", 
+        description: "Commemorates the legend of Lord Krishna lifting the Govardhan Hill to shield his community from torrential rains, symbolizing the sacred bond between humanity and nature. It is often celebrated with the preparation of elaborate food offerings representing the mountain.", 
+        hint: "mountain of food",
+        slug: "govardhan-puja"
+    },
+    { 
+        name: "Bali Pratipada", 
         date: "Nov 10, 2026",
         region: "West",
         type: "Holiday",
         aliases: ["Diwali Padwa", "Bali Pujan", "Padwa"],
         link: "/festivals/diwali", 
         image: "https://i.postimg.cc/TYs5B2K4/lakshmi_puja.webp", 
-        description: "The fourth day of Diwali, celebrated as Bali Pratipada in Maharashtra.", 
+        description: "Commemorates the victory of Lord Vishnu (in his Vamana avatar) over the demon king Bali. In many regions, it marks the start of a new calendar year and is celebrated with traditional rituals of homecoming and gratitude.", 
         hint: "diwali padwa",
         slug: "bali-pratipada"
     },
@@ -207,9 +229,31 @@ export const allEvents: FestivalEvent[] = [
         aliases: ["Bhaubeej", "Bhai Bij", "Bhau Beej", "Brother's Day"],
         link: "/blog/raksha-bandhan-the-true-spirit-of-siblinghood", 
         image: "https://i.postimg.cc/9MXxXQhY/Raksha-Bandhan.jpg", 
-        description: "A day celebrating the bond between brothers and sisters, marking the conclusion of the Diwali sequence.", 
+        description: "A day celebrating the lifelong bond between brothers and sisters. Sisters perform a protective 'tilak' ceremony and pray for their brothers' longevity, while brothers offer gifts and vows of protection, marking the heartwarming conclusion of the Diwali sequence.", 
         hint: "sibling bond",
         slug: "bhai-dooj"
+    },
+    { 
+        name: "Independence Day", 
+        date: "Aug 15, 2026",
+        region: "Nationwide",
+        type: "Holiday",
+        link: "/festivals/independence-day", 
+        image: "https://i.postimg.cc/W4kyBGYz/independence-day.avif", 
+        description: "Celebrating freedom from colonial rule and the birth of a sovereign nation.", 
+        hint: "indian flag",
+        slug: "independence-day"
+    },
+    { 
+        name: "Dussehra", 
+        date: "Oct 20, 2026",
+        region: "Nationwide",
+        type: "Holiday",
+        link: "/festivals/dussehra", 
+        image: "https://i.postimg.cc/wMVZW9fk/dussehra.jpg", 
+        description: "Vijayadashami marks the triumph of Lord Rama over the demon king Ravana, symbolizing the victory of righteousness (Dharma) over unrighteousness. It is celebrated with the burning of colossal effigies and grand processions.", 
+        hint: "dussehra celebration",
+        slug: "dussehra"
     },
     { 
         name: "Christmas Day", 
