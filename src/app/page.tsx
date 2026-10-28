@@ -146,10 +146,21 @@ export default function HomePage() {
 
     for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
       const dStr = format(d, 'yyyy-MM-dd');
-      const isSignal = signalDates.has(dStr);
       const isWeekend = d.getDay() === 0 || d.getDay() === 6; 
+      let isNonWorking = isWeekend;
 
-      if (isSignal || isWeekend) {
+      if (signalDates.has(dStr)) {
+        const matchesOnDate = dedupedMatches.filter(m => m.date === dStr);
+        if (mode === 'corporate') {
+          // In corporate mode, only count compulsory holidays as non-working
+          isNonWorking = isWeekend || matchesOnDate.some(m => m.holiday_status === 'compulsory');
+        } else {
+          // For travelers/study, count any signal (restricted/observance) as a "potential" non-working day/opportunity
+          isNonWorking = isWeekend || true; 
+        }
+      }
+
+      if (isNonWorking) {
         currentSeq.push(dStr);
       } else {
         if (currentSeq.length >= 3) {
@@ -561,4 +572,3 @@ export default function HomePage() {
     </div>
   );
 }
-

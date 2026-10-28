@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Normalization Layer.
  * Hardened deterministic identity and non-mutating transformations.
@@ -146,6 +147,7 @@ export function getCanonicalRules(): CanonicalRule[] {
         rule_id,
         id: `${rule_id}__CANONICAL`,
         source_dataset: set.name,
+        description: obj.description || undefined,
         jurisdiction: normalizedJurisdiction,
         temporal_kind: obj.temporal_kind || 'standing',
         state: obj.state || 'confirmed',

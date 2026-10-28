@@ -59,13 +59,24 @@ export function OperationalResultCard({ record }: OperationalResultCardProps) {
       <CardContent className="p-6 pt-2 space-y-4">
         <div className="p-5 bg-white/5 rounded-2xl border border-white/5">
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-             <div className="flex-1 space-y-2">
-                <h4 className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#E8A33D] mb-2">
-                  {record.temporal_kind === 'standing' ? 'Policy Context' : 'Human Narrative & Impact'}
-                </h4>
-                <p className="text-[13.5px] font-medium leading-relaxed text-[#F4F1E8]/90 italic">
-                  "{record.consequences.implication}"
-                </p>
+             <div className="flex-1 space-y-4">
+                <div className="space-y-2">
+                   <h4 className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#4FD1C5] mb-2">
+                     Cultural Narrative
+                   </h4>
+                   <p className="text-[13.5px] text-[#F4F1E8]/90 font-medium leading-relaxed">
+                      {record.description || "The underlying historical or religious significance for this date is being verified."}
+                   </p>
+                </div>
+
+                <div className="space-y-2 pt-2">
+                   <h4 className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#E8A33D] mb-2">
+                     {record.temporal_kind === 'standing' ? 'Policy Context' : 'Practical Impact'}
+                   </h4>
+                   <p className="text-[13.5px] font-medium leading-relaxed text-[#9AA1C0] italic">
+                     "{record.consequences.implication}"
+                   </p>
+                </div>
              </div>
              {record.link && (
                <Link href={record.link} className="shrink-0 pt-2">
