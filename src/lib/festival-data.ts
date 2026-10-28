@@ -28,7 +28,7 @@ export const allEvents: FestivalEvent[] = [
         type: "Cultural",
         link: "/festivals/diwali", 
         image: "https://i.postimg.cc/Rh92QWRF/dhanteras1.webp", 
-        description: "The first day of the Diwali sequence, celebrating wealth and prosperity. Traditionally, homes are deep-cleaned to welcome Goddess Lakshmi, and purchasing gold or new utensils is considered auspicious to invite good fortune.", 
+        description: "Dhanteras is the luminous beginning of the Diwali sequence, a day dedicated to celebrating prosperity and the arrival of good fortune. Traditionally, homes are deep-cleaned to welcome Goddess Lakshmi, and families often purchase new gold or utensils as a symbol of the wealth they hope to attract in the coming year.", 
         hint: "gold coins",
         slug: "dhanteras"
     },
@@ -40,7 +40,7 @@ export const allEvents: FestivalEvent[] = [
         type: "Religious",
         link: "/festivals/janmashtami", 
         image: "https://i.postimg.cc/T3ccXCRv/dahi-handi.jpg", 
-        description: "The birth of Lord Krishna, celebrated with human pyramids (Dahi Handi) and massive public processions.", 
+        description: "Janmashtami celebrates the birth of Lord Krishna, a central figure in Hindu tradition known for his wisdom and compassion. In cities like Mumbai, the 'Dahi Handi' ritual brings incredible energy to the streets, as teams form human pyramids to break earthen pots of butter, reenacting Krishna's playful childhood.", 
         hint: "dahi handi",
         slug: "janmashtami"
     },
@@ -52,7 +52,7 @@ export const allEvents: FestivalEvent[] = [
         type: "Religious",
         link: "/festivals/ganesh-chaturthi", 
         image: "https://i.postimg.cc/SNGxJ8VJ/ganesh-chaturthi-festival.jpg", 
-        description: "Celebrates the birth of Lord Ganesha, the elephant-headed god of wisdom and beginnings. A spectacular ten-day festival characterized by the installation of handcrafted clay idols, vibrant music, and communal prayers.", 
+        description: "Ganesh Chaturthi is a spectacular ten-day festival celebrating the birth of Lord Ganesha, the elephant-headed god of wisdom and the remover of obstacles. It's a time of immense creativity and community, marked by the installation of beautifully crafted clay idols and concluding with grand immersion processions.", 
         hint: "ganesha idol",
         slug: "ganesh-chaturthi"
     },
@@ -63,7 +63,7 @@ export const allEvents: FestivalEvent[] = [
         type: "Harvest",
         link: "/festivals/lohri", 
         image: "https://i.postimg.cc/MGgSRZNM/lohri-1.webp", 
-        description: "A popular Punjabi folk festival celebrating the winter solstice and harvest.", 
+        description: "Lohri is a vibrant Punjabi folk festival that celebrates the winter solstice and the passing of the shortest day of the year. It's a time of warmth and community, where families gather around bonfires to sing folk songs and express gratitude for a bountiful harvest.", 
         hint: "lohri bonfire",
         slug: "lohri"
     },
@@ -75,7 +75,7 @@ export const allEvents: FestivalEvent[] = [
         aliases: ["Uttarayan", "Maghi"], 
         link: "/festivals/makar-sankranti", 
         image: "https://i.postimg.cc/gJrdvSxD/makar-sankranti.jpg", 
-        description: "A festival marking the sun's transit into Capricorn, celebrated with kite flying and feasts.", 
+        description: "Makar Sankranti marks the sun's transition into Capricorn and the beginning of longer, warmer days. It's a joyful festival of renewal, famous for the sight of thousands of colorful kites filling the sky as people celebrate the change of seasons with traditional sweets.", 
         hint: "kites festival",
         slug: "makar-sankranti"
     },
@@ -86,7 +86,7 @@ export const allEvents: FestivalEvent[] = [
         type: "Harvest",
         link: "/festivals/pongal", 
         image: "https://i.postimg.cc/bvmpScwr/pongal.jpg", 
-        description: "A four-day harvest festival of gratitude to nature, celebrated in Tamil Nadu.", 
+        description: "Pongal is a heartfelt four-day harvest festival from Tamil Nadu, dedicated to giving thanks to nature. The name refers to the traditional boiling of rice in a new earthen pot until it overflows, representing the abundance and prosperity that families hope for in the coming year.", 
         hint: "pongal dish",
         slug: "pongal"
     },
@@ -98,7 +98,7 @@ export const allEvents: FestivalEvent[] = [
         type: "Holiday",
         link: "/festivals/republic-day", 
         image: "https://picsum.photos/seed/republic26/1200/800", 
-        description: "Celebrating the adoption of the Indian Constitution with a grand parade in New Delhi.", 
+        description: "Republic Day honors the date on which the Constitution of India came into effect, marking the country's transition to a sovereign republic. It's a day of immense national pride, most famously celebrated with the grand parade in New Delhi showcasing India's diverse cultural heritage.", 
         hint: "indian army parade",
         slug: "republic-day"
     },
@@ -109,7 +109,7 @@ export const allEvents: FestivalEvent[] = [
         type: "Seasonal",
         link: "/festivals/vasant-panchami", 
         image: "https://i.postimg.cc/15KsTQn2/Vasant-Panchami.webp", 
-        description: "A festival marking the arrival of spring, dedicated to the goddess Saraswati.", 
+        description: "Vasant Panchami heralds the arrival of spring, a season of new beginnings and growth. Dedicated to Saraswati, the goddess of wisdom and arts, it's a day when students and artists seek blessings for their intellectual and creative journeys.", 
         hint: "saraswati idol",
         slug: "vasant-panchami"
     },
@@ -120,7 +120,7 @@ export const allEvents: FestivalEvent[] = [
         type: "Religious",
         link: "/festivals/maha-shivaratri", 
         image: "https://i.postimg.cc/52NbWR80/mahashivratri.jpg", 
-        description: "A major festival dedicated to the worship of Lord Shiva.", 
+        description: "Maha Shivaratri is the 'Great Night of Shiva', a profound time for reflection and meditation. Unlike many festivals celebrated with public revelry, this is a solemn night of vigil where devotees pray for spiritual growth and the overcoming of darkness and ignorance.", 
         hint: "shiva statue",
         slug: "maha-shivaratri"
     },
@@ -131,7 +131,7 @@ export const allEvents: FestivalEvent[] = [
         type: "Religious",
         link: "/festivals/holika-dahan", 
         image: "https://i.postimg.cc/qBzWPvvf/holika-dahan.webp", 
-        description: "The sacred bonfire ritual on the eve of Holi, symbolizing the victory of truth over evil.", 
+        description: "On the eve of Holi, communities gather around a sacred bonfire for Holika Dahan. This ritual commemorates the legend of Prahlada and symbolizes the ultimate victory of truth and devotion over inner and outer evils.", 
         hint: "bonfire festival",
         slug: "holika-dahan"
     },
@@ -142,7 +142,7 @@ export const allEvents: FestivalEvent[] = [
         type: "Holiday",
         link: "/festivals/holi", 
         image: "https://i.postimg.cc/0276MjRN/Holi.jpg", 
-        description: "The vibrant festival of colors, celebrating spring, love, and the dissolution of social barriers.", 
+        description: "Holi is the exuberant Festival of Colors, a day when social barriers are joyfully set aside. People from all walks of life come together to douse each other in vibrant pigments, celebrating the arrival of spring, the power of love, and the spirit of universal brotherhood.", 
         hint: "holi celebration",
         slug: "holi"
     },
@@ -154,7 +154,7 @@ export const allEvents: FestivalEvent[] = [
         aliases: ["Ugadi", "Samvatsar Padvo"], 
         link: "/festivals/gudi-padwa", 
         image: "https://i.postimg.cc/DwjFvPcc/gudi-padwa.webp", 
-        description: "The Maharashtrian New Year celebration marking the arrival of spring.", 
+        description: "Gudi Padwa marks the start of the Hindu New Year in Maharashtra and the arrival of spring. The hoisting of the 'Gudi' flag outside homes is a beautiful symbol of victory and hope, believed to invite good fortune and protect the household from evil.", 
         hint: "gudi flag",
         slug: "gudi-padwa"
     },
@@ -165,7 +165,7 @@ export const allEvents: FestivalEvent[] = [
         type: "Religious",
         link: "/festivals/eid-al-fitr", 
         image: "https://i.postimg.cc/1tMsX8bp/eid-al-fitr.avif", 
-        description: "Marking the end of Ramadan with feasting, prayer, and communal charity.", 
+        description: "Eid al-Fitr is a joyful 'Festival of Breaking the Fast', marking the conclusion of the holy month of Ramadan. It's a day of deep gratitude, where families and friends gather for special prayers, feasting, and the sharing of gifts and charity.", 
         hint: "eid family",
         slug: "eid-al-fitr"
     },
@@ -176,7 +176,7 @@ export const allEvents: FestivalEvent[] = [
         type: "Religious",
         link: "/festivals/ram-navami", 
         image: "https://i.postimg.cc/Vvqmzy7S/ram-navami.webp", 
-        description: "Celebrating the birth of Lord Rama, the embodiment of virtue and righteousness.", 
+        description: "Ram Navami commemorates the birth of Lord Rama, the seventh avatar of Vishnu. He is revered as the ideal man who lived a life of absolute righteousness, and the day is spent in prayer and reflection on the values of duty and compassion.", 
         hint: "lord rama",
         slug: "ram-navami"
     },
@@ -187,7 +187,7 @@ export const allEvents: FestivalEvent[] = [
         type: "Religious",
         link: "/festivals/good-friday", 
         image: "https://picsum.photos/seed/gf26/1200/800", 
-        description: "A Christian holiday commemorating the crucifixion of Jesus Christ.", 
+        description: "Good Friday is a solemn Christian observance commemorating the crucifixion of Jesus Christ. It is a day of deep reflection and penance, leading to the celebration of hope and new life on Easter Sunday.", 
         hint: "church cross",
         slug: "good-friday"
     },
@@ -200,7 +200,7 @@ export const allEvents: FestivalEvent[] = [
         aliases: ["Lakshmi Pujan", "Lakshmi Puja", "Deepavali", "Diwali Amavasya", "Diwali"],
         link: "/festivals/diwali", 
         image: "https://i.postimg.cc/TYs5B2K4/lakshmi_puja.webp", 
-        description: "The 'Festival of Lights' is a luminous celebration of the universal triumph of light over darkness and knowledge over ignorance. It commemorates Lord Rama's return to Ayodhya, marked by the lighting of diyas and worship of Goddess Lakshmi.", 
+        description: "Diwali is the Festival of Lights, a time when millions of lamps are lit across India to celebrate the victory of light over darkness. It's a warm, joyful season marking Lord Rama's return to Ayodhya. Families gather to share sweets, light diyas, and welcome Goddess Lakshmi into their homes.", 
         hint: "lakshmi ganesh puja",
         slug: "diwali"
     },
@@ -212,7 +212,7 @@ export const allEvents: FestivalEvent[] = [
         type: "Holiday",
         link: "/festivals/diwali", 
         image: "https://i.postimg.cc/TYs5B2K4/lakshmi_puja.webp", 
-        description: "Commemorates Lord Krishna lifting the Govardhan Hill to protect his community from torrential rains, symbolizing the sacred bond between humanity and nature.", 
+        description: "Govardhan Puja commemorates the legend of Lord Krishna lifting the Govardhan Hill to protect his community from torrential rains. It's a beautiful celebration of the sacred bond between humanity and nature, marked by the preparation of elaborate food offerings.", 
         hint: "mountain of food",
         slug: "govardhan-puja"
     },
@@ -225,7 +225,7 @@ export const allEvents: FestivalEvent[] = [
         aliases: ["Diwali Padwa", "Bali Pujan", "Padwa"],
         link: "/festivals/diwali", 
         image: "https://i.postimg.cc/TYs5B2K4/lakshmi_puja.webp", 
-        description: "The Maharashtrian New Year, celebrating the victory of Lord Vishnu over the demon king Bali and the restoration of cosmic order.", 
+        description: "Bali Pratipada, often called Diwali Padwa, celebrates the victory of Lord Vishnu over the demon king Bali. In Maharashtra, it marks a fresh start for businesses and families, often coinciding with the beginning of a new financial year.", 
         hint: "diwali padwa",
         slug: "bali-pratipada"
     },
@@ -238,7 +238,7 @@ export const allEvents: FestivalEvent[] = [
         aliases: ["Bhaubeej", "Bhai Bij", "Bhau Beej"],
         link: "/blog/raksha-bandhan-the-true-spirit-of-siblinghood", 
         image: "https://i.postimg.cc/9MXxXQhY/Raksha-Bandhan.jpg", 
-        description: "A day celebrating the lifelong bond between brothers and sisters, marking the heartwarming conclusion of the Diwali sequence with a tilak ceremony and vows of protection.", 
+        description: "Bhai Dooj marks the heartwarming conclusion of the Diwali sequence, celebrating the lifelong bond between brothers and sisters. It's a day of mutual care and affection, where sisters pray for their brother's well-being and brothers vow lifelong protection.", 
         hint: "sibling bond",
         slug: "bhai-dooj"
     },
@@ -251,7 +251,7 @@ export const allEvents: FestivalEvent[] = [
         type: "Holiday",
         link: "/festivals/independence-day", 
         image: "https://i.postimg.cc/W4kyBGYz/independence-day.avif", 
-        description: "Celebrating freedom from colonial rule and the birth of a sovereign nation.", 
+        description: "Independence Day marks the historic moment in 1947 when India achieved freedom from colonial rule. It's a day of national pride and reflection on the shared values of liberty and democracy that define the modern nation.", 
         hint: "indian flag",
         slug: "independence-day"
     },
@@ -263,7 +263,7 @@ export const allEvents: FestivalEvent[] = [
         type: "Holiday",
         link: "/festivals/dussehra", 
         image: "https://i.postimg.cc/wMVZW9fk/dussehra.jpg", 
-        description: "Vijayadashami marks the triumph of Lord Rama over the demon king Ravana, symbolizing the victory of righteousness (Dharma) over unrighteousness.", 
+        description: "Dussehra, or Vijayadashami, celebrates the triumph of Lord Rama over the ten-headed demon king Ravana. It's a powerful reminder that righteousness (Dharma) eventually prevails over unrighteousness, culminating in the spectacular burning of effigies in public ceremonies.", 
         hint: "dussehra celebration",
         slug: "dussehra"
     },
@@ -276,7 +276,7 @@ export const allEvents: FestivalEvent[] = [
         type: "Cultural",
         link: "/festivals/songkran", 
         image: "https://i.postimg.cc/RhHJcbgG/songkran.avif", 
-        description: "The Thai New Year festival, a joyous celebration where water symbolizes purification, renewal, and the washing away of the past year's misfortunes.", 
+        description: "Songkran is the traditional Thai New Year, where water is the central symbol of purification. While famous for its massive public water fights, the heart of the festival is a time for cleaning homes, visiting temples, and showing respect to elders to welcome a fresh start.", 
         hint: "water festival",
         slug: "songkran"
     },
@@ -288,9 +288,21 @@ export const allEvents: FestivalEvent[] = [
         type: "Religious",
         link: "/festivals/nyepi", 
         image: "https://i.postimg.cc/T3Q13KWH/nyepi.webp", 
-        description: "The Balinese Day of Silence, dedicated to self-reflection and meditation. For 24 hours, the entire island comes to a standstill to hide from evil spirits.", 
+        description: "Nyepi is the Balinese Day of Silence, a unique time for deep self-reflection and meditation. For 24 hours, the entire island comes to a standstill—with no fire, no work, and no travel—in a collective act of spiritual cleansing and renewal.", 
         hint: "ogoh-ogoh statue",
         slug: "nyepi"
+    },
+    { 
+        name: "Obon", 
+        date: "Aug 13, 2026",
+        region: "Asia",
+        country: "Japan",
+        type: "Cultural",
+        link: "/festivals/obon-festival", 
+        image: "https://i.postimg.cc/jdW1Dkgy/obon1.jpg", 
+        description: "Obon is a serene Japanese festival dedicated to honoring the spirits of ancestors. It's a time for family reunions, traditional folk dances (Bon Odori), and the poignant lighting of lanterns to guide spirits back to their resting places.", 
+        hint: "japanese lanterns",
+        slug: "obon"
     },
     { 
         name: "Thanksgiving", 
@@ -301,7 +313,7 @@ export const allEvents: FestivalEvent[] = [
         type: "Holiday",
         link: "/festivals/thanksgiving", 
         image: "https://i.postimg.cc/Y0vY3MvN/thanksgiving1.webp", 
-        description: "A national holiday in the US and Canada celebrating the harvest and other blessings of the past year, rooted in a 1621 feast between Pilgrims and the Wampanoag.", 
+        description: "Thanksgiving is a national holiday focused on gratitude and family feasting. Rooted in a 1621 harvest meal, it's a day when millions of people travel to be with loved ones and pause to appreciate the year's blessings.", 
         hint: "thanksgiving dinner",
         slug: "thanksgiving"
     },
@@ -313,7 +325,7 @@ export const allEvents: FestivalEvent[] = [
         type: "New Year",
         link: "/festivals/chinese-new-year", 
         image: "https://i.postimg.cc/TYb4tV14/chinese-new-year.webp", 
-        description: "The Spring Festival is the most important holiday in Chinese culture, focusing on family reunions, honoring ancestors, and welcoming fortune.", 
+        description: "Chinese New Year, or the Spring Festival, is a vibrant celebration of family reunions and new beginnings. It's a time for honoring ancestors, sharing festive meals, and ushering in good fortune with iconic red decorations and fireworks.", 
         hint: "dragon dance",
         slug: "chinese-new-year"
     }

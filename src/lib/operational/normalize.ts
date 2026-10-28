@@ -43,25 +43,34 @@ export function resolveMetadata(ruleName: string, countryCode: string, eventId: 
     m.aliases?.some(a => simplifyName(a) === target)
   );
 
-  // Filter potential matches by country compatibility
   const matches = potentialMatches.filter(m => {
-    // If the library entry doesn't specify a country, it's a global candidate
     if (!m.country && !m.region) return true;
-    
-    // If it does, it must match the rule's country name or code
     const libCountry = m.country || m.region;
     const ruleCountryName = COUNTRY_LABELS[countryCode];
     return libCountry === ruleCountryName || libCountry === countryCode;
   });
 
-  // Only return if unambiguous
   if (matches.length === 1) return matches[0];
   
-  // 4. Disambiguate by country name match if multiple exist
   if (matches.length > 1) {
     const geoMatch = matches.find(m => m.country === COUNTRY_LABELS[countryCode] || m.region === COUNTRY_LABELS[countryCode]);
     if (geoMatch) return geoMatch;
   }
+
+  // 4. Keyword containment match (e.g. "Diwali (Lakshmi Pujan)" contains "Diwali")
+  const keywordMatches = libraryMetadata.filter(m => {
+     const libName = simplifyName(m.name);
+     if (libName.length < 4) return false; 
+     const rName = simplifyName(ruleName);
+     const isMatch = rName.includes(libName) || libName.includes(rName);
+     if (!isMatch) return false;
+     
+     if (!m.country && !m.region) return true;
+     const libCountry = m.country || m.region;
+     return libCountry === COUNTRY_LABELS[countryCode] || libCountry === countryCode;
+  });
+  
+  if (keywordMatches.length === 1) return keywordMatches[0];
 
   return null;
 }
@@ -100,7 +109,6 @@ function generateRuleId(cc: string, rule: any, datasetName: string): string {
   const cleanName = name.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, '');
   const regionPart = rule.region ? `_${rule.region.replace(/\s+/g, '_')}` : '';
   
-  // Create a fingerprint of the temporal definition
   let fingerprint = rule.kind || rule.temporal_kind || "policy";
   if (rule.kind === 'fixed') fingerprint += `_${rule.month}_${rule.day}`;
   else if (rule.kind === 'nth') fingerprint += `_${rule.month}_${rule.dow}_${rule.n}`;
@@ -112,7 +120,6 @@ function generateRuleId(cc: string, rule: any, datasetName: string): string {
 export function getCanonicalRules(): CanonicalRule[] {
   const rules: CanonicalRule[] = [];
 
-  // 1. Process Statutory Holidays
   Object.entries(DATA_REGISTRY.HOLIDAYS).forEach(([cc, holidayRules]) => {
     holidayRules.forEach((rule) => {
       if (!rule || !rule.name) return;
@@ -123,15 +130,13 @@ export function getCanonicalRules(): CanonicalRule[] {
       const confidence: ConfidenceTier = (evidence.source_url) ? (rule.confidence || 'medium') : 'unsourced';
       const hStatus = rule.holiday_status || 'observance';
       
-      // Narrative Logic: Derive from evidence and status
-      let defaultAdvice = "Cultural observance. Institutional closures and specific operational impacts should be verified against the official source.";
+      let defaultAdvice = "This is a cultural or religious observance. If you're planning a visit or a meeting, it's a good idea to confirm local opening hours or service availability in advance.";
       if (hStatus === 'compulsory') {
-        defaultAdvice = `Statutory public holiday confirmed by ${evidence.source_name || 'government authority'}. Widespread closures of public offices and banks expected.`;
+        defaultAdvice = "This is a statutory public holiday. You should expect government offices and banks to be closed, and other businesses may also operate on a modified schedule.";
       } else if (hStatus === 'restricted') {
-        defaultAdvice = "Restricted holiday; typically observed by government and bank employees. Private sector impact varies.";
+        defaultAdvice = "This is a restricted holiday. It is typically observed by government and bank employees, while private sector operations usually continue as normal.";
       }
       
-      // Stage 1: deterministic metadata resolution
       const meta = resolveMetadata(rule.name, cc, canonical_event_id);
 
       rules.push({
@@ -170,7 +175,6 @@ export function getCanonicalRules(): CanonicalRule[] {
     });
   });
 
-  // 2. Process Operational Datasets
   const datasets = [
     { name: 'REGIONAL', data: DATA_REGISTRY.REGIONAL_INTELLIGENCE },
     { name: 'STUDENT_EXTRA', data: DATA_REGISTRY.STUDENT_INTEL_EXTRA },
@@ -198,7 +202,6 @@ export function getCanonicalRules(): CanonicalRule[] {
       const evidence: SourceEvidence = obj.evidence ?? { source_name: null, source_url: "" };
       const confidence: ConfidenceTier = (evidence.source_url) ? (obj.confidence || 'medium') : 'unsourced';
 
-      // Map description for operational datasets if available
       const meta = resolveMetadata(obj.name || obj.topic, normalizedJurisdiction.country_code, obj.canonical_event_id || null);
 
       rules.push({
