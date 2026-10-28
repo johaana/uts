@@ -93,7 +93,10 @@ export default function HomePage() {
     
     const activeItems = allRecords.filter(r => {
       const d = new Date(r.date + 'T00:00:00');
-      return (isSameDay(d, anchorDate) || isAfter(d, anchorDate)) && r.temporal_kind !== 'standing';
+      // Show from Today until 120 days from now to prevent 2027 duplicates feeling like "old" data
+      return (isSameDay(d, anchorDate) || isAfter(d, anchorDate)) && 
+             differenceInDays(d, anchorDate) <= 120 &&
+             r.temporal_kind !== 'standing';
     }).sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, 15);
 
@@ -272,7 +275,7 @@ export default function HomePage() {
                                             {format(new Date(nextEvent.date + 'T00:00:00'), 'd MMMM yyyy')}
                                          </span>
                                          <span className="text-[8px] font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-widest bg-white/5 text-[#6E7495] border border-white/10 whitespace-nowrap">
-                                            {COUNTRY_LABELS[nextEvent.jurisdiction.country_code]} · {nextEvent.holiday_status === 'compulsory' ? 'NATIONAL' : nextEvent.holiday_status.toUpperCase()}
+                                            {COUNTRY_LABELS[nextEvent.jurisdiction.country_code]} · {nextEvent.holiday_status?.toUpperCase() || 'OBSERVANCE'}
                                          </span>
                                       </div>
                                    </div>

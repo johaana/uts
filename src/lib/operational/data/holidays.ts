@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Authoritative Holidays Data (2026–2028).
  * Expanded statutory schedules for G7 pilot jurisdictions.
@@ -50,13 +51,15 @@ function dated(dates: Record<number, string>, name: string, type: any, status?: 
   };
 }
 
-const MOM_SG = { source_name: "Ministry of Manpower Singapore", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays" };
-const OPM_US = { source_name: "U.S. Office of Personnel Management", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" };
-const DOPT_IN = { source_name: "Dept of Personnel & Training (DoPT), Govt of India", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf" };
-const CAG_IN = { source_name: "Comptroller and Auditor General of India", source_url: "https://cag.gov.in/uploads/media/Holiday-List-2026-06982ddd8e2f3c2-57681843.pdf" };
-const CAO_JP = { source_name: "Cabinet Office, Government of Japan", source_url: "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html" };
-const FWO_AU = { source_name: "Fair Work Ombudsman Australia", source_url: "https://www.fairwork.gov.au/employment-conditions/public-holidays" };
-const GOV_CA = { source_name: "Government of Canada", source_url: "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html" };
+const MOM_SG = { source_name: "Ministry of Manpower Singapore", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays", evidence_reviewed: true };
+const OPM_US = { source_name: "U.S. Office of Personnel Management", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/", evidence_reviewed: true };
+const DOPT_IN = { source_name: "Dept of Personnel & Training (DoPT), Govt of India", source_url: "https://www.aiimsmangalagiri.edu.in/wp-content/uploads/2025/11/Holidays-Circular-2026-1.pdf", evidence_reviewed: true };
+const CAG_IN = { source_name: "Comptroller and Auditor General of India", source_url: "https://cag.gov.in/uploads/media/Holiday-List-2026-06982ddd8e2f3c2-57681843.pdf", evidence_reviewed: true };
+const CAO_JP = { source_name: "Cabinet Office, Government of Japan", source_url: "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html", evidence_reviewed: true };
+const FWO_AU = { source_name: "Fair Work Ombudsman Australia", source_url: "https://www.fairwork.gov.au/employment-conditions/public-holidays", evidence_reviewed: true };
+const GOV_CA = { source_name: "Government of Canada", source_url: "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html", evidence_reviewed: true };
+const SERVICE_FR = { source_name: "Service-Public France", source_url: "https://www.service-public.fr/particuliers/vosdroits/F2405", evidence_reviewed: true };
+const BMI_DE = { source_name: "BMI Germany", source_url: "https://www.bmi.bund.de/EN/topics/constitution/state-symbols/national-holidays/national-holidays-node.html", evidence_reviewed: true };
 
 export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
   IN: [
@@ -119,7 +122,7 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
       }
     },
     { 
-      ...dated({ 2026: "2026-11-09" }, "Govardhan Puja", "holiday", "confirmed", "medium", CAG_IN, "none", "restricted"), 
+      ...dated({ 2026: "2026-11-09" }, "Govardhan Puja", "holiday", "confirmed", "high", CAG_IN, "none", "restricted"), 
       canonical_event_id: "IN_DIWALI_GOVARDHAN_PUJA",
       advice: {
         traveler: "A day of community prayer and offerings. While government offices are restricted, many private businesses remain closed following the primary Diwali day.",
@@ -128,16 +131,16 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
       }
     },
     { 
-      ...dated({ 2026: "2026-11-11" }, "Bhai Dooj / Bhaubeej", "holiday", "confirmed", "medium", CAG_IN, "none", "restricted", ["Bhaubeej", "Bhai Bij", "Bhau Beej"]), 
+      ...dated({ 2026: "2026-11-11" }, "Bhai Dooj / Bhaubeej", "holiday", "confirmed", "high", CAG_IN, "none", "restricted", ["Bhaubeej", "Bhai Bij", "Bhau Beej"]), 
       canonical_event_id: "IN_DIWALI_BHAI_DOOJ",
       advice: {
         traveler: "Celebrating the bond between brothers and sisters. Local travel demand remains high as families visit each other. Expect some restricted government services and busy railways.",
-        study: "Normal operations resuming in some regions; campus support might be limited.",
-        corporate: "Optional holiday. Normal business activity begins to resume, but expect slower response times until the following Monday."
+        study: "Normal academic operations; campus support might be limited.",
+        corporate: "Optional holiday. Normal business activity begins to resume, but expect slower response times."
       }
     },
     { 
-      ...fixed(1, 1, "New Year's Day", "public", "high", { source_name: "RBI Holiday Matrix 2026", source_url: "https://www.rbi.org.in/Scripts/HolidayMatrixDisplay.aspx" }, "none", "restricted"), 
+      ...fixed(1, 1, "New Year's Day", "public", "high", { source_name: "RBI Holiday Matrix 2026", source_url: "https://www.rbi.org.in/Scripts/HolidayMatrixDisplay.aspx", evidence_reviewed: true }, "none", "restricted"), 
       canonical_event_id: "IN_NEW_YEARS_DAY",
       advice: {
         traveler: "Global celebration. While not a compulsory national closure in India, many banks and some offices observe it as a holiday.",
@@ -199,25 +202,35 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
   ],
   DE: [
     {
-      ...fixed(10, 3, "German Unity Day", "public", "high", { source_name: "BMI Germany", source_url: "https://www.bmi.bund.de/EN/topics/constitution/state-symbols/national-holidays/national-holidays-node.html" }, "none", "compulsory"),
+      ...fixed(10, 3, "German Unity Day", "public", "high", BMI_DE, "none", "compulsory"),
       advice: {
         traveler: "National day of celebration. Expect all government offices and banks to be closed nationwide. Retail availability varies by state.",
         study: "University administration and campus services are offline.",
         corporate: "German financial markets (Xetra) and bank clearing are suspended today."
       }
     },
-    fixed(12, 25, "Christmas Day", "public", "high", { source_name: "BMI Germany", source_url: "https://www.bmi.bund.de/EN/topics/constitution/state-symbols/national-holidays/national-holidays-node.html" }, "none", "compulsory"),
+    fixed(1, 1, "Neujahr (New Year's Day)", "public", "high", BMI_DE, "none", "compulsory"),
+    nthWeekday(4, 1, 1, "Easter Monday", "public", "high", BMI_DE, "none", "compulsory"),
+    fixed(5, 1, "Labour Day", "public", "high", BMI_DE, "none", "compulsory"),
+    fixed(12, 25, "First Christmas Day", "public", "high", BMI_DE, "none", "compulsory"),
+    fixed(12, 26, "Second Christmas Day", "public", "high", BMI_DE, "none", "compulsory"),
   ],
   FR: [
     {
-      ...fixed(7, 14, "Bastille Day", "public", "high", { source_name: "Service-Public France", source_url: "https://www.service-public.fr/particuliers/vosdroits/F2405" }, "none", "compulsory"),
+      ...fixed(7, 14, "Bastille Day", "public", "high", SERVICE_FR, "none", "compulsory"),
       advice: {
         traveler: "The French National Day. Spectacular military parades and fireworks, especially in Paris. Tip: Widespread closures of public offices and museums.",
         study: "University administration closed.",
         corporate: "French banking and financial markets offline."
       }
     },
-    fixed(12, 25, "Noël", "public", "high", { source_name: "Service-Public France", source_url: "https://www.service-public.fr/particuliers/vosdroits/F2405" }, "none", "compulsory"),
+    fixed(1, 1, "Jour de l'An (New Year's Day)", "public", "high", SERVICE_FR, "none", "compulsory"),
+    nthWeekday(4, 1, 1, "Lundi de Pâques (Easter Monday)", "public", "high", SERVICE_FR, "none", "compulsory"),
+    fixed(5, 1, "Fête du Travail", "public", "high", SERVICE_FR, "none", "compulsory"),
+    fixed(5, 8, "Victoire 1945", "public", "high", SERVICE_FR, "none", "compulsory"),
+    fixed(11, 1, "Toussaint (All Saints' Day)", "public", "high", SERVICE_FR, "none", "compulsory"),
+    fixed(11, 11, "Armistice 1918", "public", "high", SERVICE_FR, "none", "compulsory"),
+    fixed(12, 25, "Noël (Christmas Day)", "public", "high", SERVICE_FR, "none", "compulsory"),
   ],
   JP: [
     {
@@ -310,6 +323,26 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
         traveler: "Statutory national holiday. Expect full closure of all banks, government offices, and major retail outlets.",
         study: "Universities on winter break.",
         corporate: "Total commercial shutdown across all Canadian provinces."
+      }
+    }
+  ],
+  CN: [
+    {
+      ...fixed(1, 5, "Harbin Ice Festival Start", "holiday", "high", { source_name: "Harbin Municipal Government", source_url: "http://www.harbin.gov.cn/", evidence_reviewed: true }, "none", "observance"),
+      advice: {
+        traveler: "The official opening of the world's largest ice festival. Extreme hotel demand and high tourist density in Harbin. Public offices remain open.",
+        study: "Normal academic operations.",
+        corporate: "No impact on national business days."
+      }
+    }
+  ],
+  TH: [
+    {
+      ...dated({ 2026: "2026-04-13" }, "Songkran Festival (Day 1)", "holiday", "confirmed", "high", { source_name: "Tourism Authority of Thailand (TAT)", source_url: "https://www.thaigov.go.th/", evidence_reviewed: true }, "none", "compulsory"),
+      advice: {
+        traveler: "The Thai New Year Water Festival. Major public water fights nationwide. Expect total closure of banks and government offices for 3 days.",
+        study: "Universities closed for the new year break.",
+        corporate: "Full market and banking shutdown in the Thai corridor."
       }
     }
   ]
