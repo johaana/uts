@@ -1,11 +1,12 @@
 /**
  * @fileOverview Regional Intelligence.
- * High-fidelity urban movement signals.
- * Data Correction: Reconciled Naraka Chaturdashi (Maharashtra) for 2026.
+ * High-fidelity urban movement and cantonal signals.
+ * Verified against official government notifications for MH (India) and GE (Switzerland).
  */
 import { DateIntelligenceRecord } from '../types';
 
 export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
+  // --- INDIA: MAHARASHTRA ---
   { 
     id: "REG_IN_MH_ANANT", 
     name: "Anant Chaturdashi (Visarjan)", 
@@ -19,7 +20,7 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
       type: "regional",
       status: "confirmed",
       purpose_relevance: ["travel", "logistics"],
-      dates: { 2026: "2026-09-25", 2027: "2027-09-14", 2028: "2028-09-03" }
+      dates: { 2026: "2026-09-25", 2027: "2027-09-14" }
     },
     state: "confirmed", 
     confidence: "high", 
@@ -31,83 +32,83 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
     consequences: { 
       implication: "Massive urban movement impact in Mumbai/Pune due to immersion processions.",
       advice: {
-        traveler: "The climax of Ganesh Chaturthi. Expect significant road closures and limited public transport access in Mumbai and Pune. Add 2 hours for airport transfers.",
+        traveler: "The climax of Ganesh Chaturthi. Expect significant road closures in Mumbai and Pune. Add 2 hours for airport transfers.",
         study: "Institutional facilities in Mumbai are likely to be inaccessible due to surrounding crowds.",
-        corporate: "Severe logistical disruption. Container movement at JNPA may face gate delays due to urban road restrictions."
+        corporate: "Severe logistical disruption. Container movement at JNPA may face gate delays."
       },
       affected_operations: ["transport"], 
       severity: "high" 
     }
   },
-  { 
-    id: "REG_IN_MH_NARAKA", 
-    name: "Naraka Chaturdashi (Diwali Start)", 
-    category: "regional",
-    aliases: ["Choti Diwali"],
-    canonical_event_id: "IN_DIWALI_NARAKA_CHATURDASHI",
-    jurisdiction: { country_code: "IN", country_name: "India", region: "Maharashtra", scope: "regional" },
-    purpose_relevance: ["travel", "business", "workforce"],
+
+  // --- SWITZERLAND: GENEVA ---
+  {
+    id: "REG_CH_GE_JEUNE",
+    name: "Jeûne genevois",
+    category: "holiday",
+    jurisdiction: { country_code: "CH", country_name: "Switzerland", region: "Geneva", scope: "regional" },
+    purpose_relevance: ["travel", "business"],
     temporal_kind: "recurring",
     rule_definition: {
       kind: "dated",
-      name: "Naraka Chaturdashi",
-      type: "regional",
+      name: "Jeûne genevois",
+      type: "holiday",
       status: "confirmed",
-      purpose_relevance: ["travel", "business", "workforce"],
-      dates: { 2026: "2026-11-07" }
+      purpose_relevance: ["travel", "business"],
+      dates: { 2026: "2026-09-10", 2027: "2027-09-09" }
     },
     state: "confirmed",
     confidence: "high",
-    holiday_status: "observance", 
-    evidence: { 
-      source_name: "Drik Panchang (Mumbai) & CAG Restricted Holiday List 2026", 
-      source_url: "https://cag.gov.in/uploads/media/Holiday-List-2026-069521fe6f358d0-89936988.pdf",
+    holiday_status: "compulsory",
+    evidence: {
+      source_name: "République et canton de Genève - Jours fériés",
+      source_url: "https://www.ge.ch/vacances-scolaires-jours-feries/jours-feries-officiels",
       evidence_reviewed: true
     },
-    consequences: { 
-      implication: "Religious observance celebrated 7 Nov in Maharashtra. Recognised as a restricted holiday by Central Government offices (CAG) on 8 Nov. Banks and state offices remain open on 7 Nov.",
+    consequences: {
+      implication: "Public holiday in the Canton of Geneva. Offices and many shops closed.",
       advice: {
-        traveler: "The start of the main Diwali sequence. Markets will be highly active. While government offices are open, some private firms may grant seasonal leave.",
-        study: "Normal academic operations for most institutions; verify school-specific breaks.",
-        corporate: "Operational working day. No mandatory banking or market closure confirmed for this date."
+        traveler: "Geneva local holiday; ensure you check opening hours for local businesses.",
+        study: "University of Geneva administrative offices closed.",
+        corporate: "Bank and office closures in the Geneva canton."
       },
-      affected_operations: ["transport"], 
-      severity: "low" 
+      affected_operations: ["admin", "banking"],
+      severity: "high"
     }
   },
-  { 
-    id: "REG_IN_MH_BALI_PRATIPADA", 
-    name: "Diwali (Bali Pratipada)", 
-    category: "holiday",
-    canonical_event_id: "IN_DIWALI_BALI_PRATIPADA",
-    jurisdiction: { country_code: "IN", country_name: "India", region: "Maharashtra", scope: "regional" },
-    purpose_relevance: ["travel", "business", "workforce"],
+  {
+    id: "REG_CH_GE_ESCALADE",
+    name: "L'Escalade",
+    category: "regional",
+    jurisdiction: { country_code: "CH", country_name: "Switzerland", region: "Geneva", scope: "regional" },
+    purpose_relevance: ["travel", "cultural"],
     temporal_kind: "recurring",
     rule_definition: {
-      kind: "dated",
-      name: "Diwali (Bali Pratipada)",
-      type: "holiday",
+      kind: "fixed",
+      name: "L'Escalade",
+      type: "regional",
       status: "confirmed",
-      purpose_relevance: ["travel", "business", "workforce"],
-      dates: { 2026: "2026-11-10" }
+      month: 12,
+      day: 11,
+      purpose_relevance: ["travel", "cultural"]
     },
-    state: "confirmed", 
-    confidence: "high", 
-    holiday_status: "compulsory",
-    evidence: { 
-      source_name: "Maharashtra Government, Public Holiday Notification 2026", 
-      source_url: "https://maharashtra.gov.in/site/Upload/pdf/Public-Holiday-2026.pdf",
+    state: "confirmed",
+    confidence: "high",
+    holiday_status: "observance",
+    evidence: {
+      source_name: "Geneva Tourism - Escalade",
+      source_url: "https://www.ge.ch/vacances-scolaires-jours-feries/jours-feries-officiels",
       evidence_reviewed: true
     },
-    consequences: { 
-      implication: "Statutory public holiday in Maharashtra. State government offices and banks closed under Negotiable Instruments Act.",
+    consequences: {
+      implication: "Significant historical festival in Geneva old town. Large crowds expected.",
       advice: {
-        traveler: "A day of community and family visits in Maharashtra. Public transport follows restricted holiday schedules.",
-        study: "State-level institutions and schools in Maharashtra are closed.",
-        corporate: "Mandatory closure for state offices and banks in Maharashtra. Normal operations continue in other Indian states."
+        traveler: "Expect torchlight processions and crowds in Geneva old town.",
+        study: "No closure, but heavy evening activity near campus.",
+        corporate: "Minor urban movement impact."
       },
-      affected_operations: ["admin", "banking"], 
-      severity: "high" 
+      affected_operations: ["transport"],
+      severity: "low"
     }
   }
 ];

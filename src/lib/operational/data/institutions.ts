@@ -1,7 +1,6 @@
-
 /**
  * @fileOverview Institutional Identity Registry.
- * Restored from authoritative source chunks 7-8.
+ * Restored from authoritative source chunks 7-8 and expanded with Top 10 Universities.
  */
 import { Institution } from '../types';
 
