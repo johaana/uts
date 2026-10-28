@@ -8,19 +8,19 @@ import { DateIntelligenceRecord } from '../types';
 export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
   // --- INDIA: MAHARASHTRA ---
   { 
-    id: "REG_IN_MH_ANANT", 
-    name: "Anant Chaturdashi (Visarjan)", 
+    id: "REG_IN_MH_NARAKA", 
+    name: "Naraka Chaturdashi", 
     category: "regional",
     jurisdiction: { country_code: "IN", country_name: "India", region: "Maharashtra", scope: "regional" },
-    purpose_relevance: ["travel", "logistics"],
+    purpose_relevance: ["travel"],
     temporal_kind: "recurring",
     rule_definition: {
       kind: "dated",
-      name: "Anant Chaturdashi (Visarjan)",
+      name: "Naraka Chaturdashi",
       type: "regional",
       status: "confirmed",
-      purpose_relevance: ["travel", "logistics"],
-      dates: { 2026: "2026-09-25", 2027: "2027-09-14" }
+      purpose_relevance: ["travel"],
+      dates: { 2026: "2026-11-07", 2027: "2027-10-28" }
     },
     state: "confirmed", 
     confidence: "high", 
@@ -30,13 +30,47 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
       evidence_reviewed: true
     },
     consequences: { 
-      implication: "Massive urban movement impact in Mumbai/Pune due to immersion processions.",
+      implication: "Major religious observance in Maharashtra. High evening market density.",
       advice: {
-        traveler: "The climax of Ganesh Chaturthi. Expect significant road closures in Mumbai and Pune. Add 2 hours for airport transfers.",
-        study: "Institutional facilities in Mumbai are likely to be inaccessible due to surrounding crowds.",
-        corporate: "Severe logistical disruption. Container movement at JNPA may face gate delays."
+        traveler: "Part of the Diwali sequence. Expect heavy traffic near market areas in Mumbai and Pune.",
+        study: "No primary institutional closure, but campus access may be slower due to local traffic.",
+        corporate: "Minor staff attendance impact as many observe morning rituals."
       },
       affected_operations: ["transport"], 
+      severity: "medium" 
+    }
+  },
+  { 
+    id: "REG_IN_MH_BALI", 
+    name: "Bali Pratipada (Diwali Padwa)", 
+    category: "holiday",
+    jurisdiction: { country_code: "IN", country_name: "India", region: "Maharashtra", scope: "regional" },
+    purpose_relevance: ["travel", "business"],
+    temporal_kind: "recurring",
+    rule_definition: {
+      kind: "dated",
+      name: "Bali Pratipada",
+      type: "holiday",
+      status: "confirmed",
+      purpose_relevance: ["travel", "business"],
+      dates: { 2026: "2026-11-10", 2027: "2027-10-31" }
+    },
+    state: "confirmed", 
+    confidence: "high", 
+    holiday_status: "compulsory",
+    evidence: { 
+      source_name: "Maharashtra Government, Public Holiday Notification 2026", 
+      source_url: "https://maharashtra.gov.in/site/Upload/pdf/Public-Holiday-2026.pdf",
+      evidence_reviewed: true
+    },
+    consequences: { 
+      implication: "Statutory public holiday in Maharashtra. State offices and banks closed.",
+      advice: {
+        traveler: "State-specific holiday. Banks and government offices in Mumbai are closed.",
+        study: "Regional university administrative offices closed.",
+        corporate: "Statutory closure in Maharashtra. RTGS/NEFT settlement affected locally."
+      },
+      affected_operations: ["banking", "admin"], 
       severity: "high" 
     }
   },
