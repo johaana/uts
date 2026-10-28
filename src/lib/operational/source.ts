@@ -1,3 +1,4 @@
+
 import 'server-only';
 /**
  * @fileOverview Authoritative Source Engine (Server-Only).
@@ -12,8 +13,6 @@ import { isPubliclyVisible, dedupeByEvent, isVerified } from './visibility';
 class AuthoritativeEngine {
   private static instance: AuthoritativeEngine;
   private baseline: CanonicalRule[] = [];
-  private lastSync: number = 0;
-  private cacheTTL = 60 * 1000; // 1 minute consistency window
 
   private constructor() {
     this.baseline = getCanonicalRules();
@@ -32,7 +31,6 @@ class AuthoritativeEngine {
   private async getEffectiveRules(): Promise<CanonicalRule[]> {
     if (!adminDb) return this.baseline;
 
-    // Fetch published overrides from Firestore
     try {
       const snap = await adminDb.collection('intelligence_records')
         .where('status', '==', 'published')
@@ -47,8 +45,8 @@ class AuthoritativeEngine {
         const override = doc.data() as Partial<CanonicalRule>;
         if (!override.rule_id) return;
 
-        // Validation: Only overrides with High Confidence and Reviewed evidence are accepted
-        if (override.confidence !== 'high' || override.evidence?.evidence_reviewed !== true) {
+        // Validation: Overrides require High Confidence OR explicit Awaiting Verification state
+        if (override.confidence !== 'high' && override.state !== 'awaiting_verification') {
           return; 
         }
 
@@ -73,7 +71,7 @@ class AuthoritativeEngine {
   public async getRecords(): Promise<DateIntelligenceRecord[]> {
     const rules = await this.getEffectiveRules();
     const instances: DateIntelligenceRecord[] = [];
-    const currentYear = 2026; // Fixed for prototype
+    const currentYear = 2026; 
     const horizon = [currentYear, currentYear + 1];
 
     const activeRules = rules.filter(r => isPubliclyVisible(r));
@@ -85,7 +83,6 @@ class AuthoritativeEngine {
           occurrences.forEach(occ => {
             const baseId = `${rule.rule_id}__${rule.jurisdiction.country_code}__${occ.date}`;
             
-            // Uncertainty Logic: If record is not verified, update advice
             const instance = { 
               ...rule, 
               id: occ.kind === 'observed' ? `${baseId}_OBS` : baseId,
@@ -95,9 +92,8 @@ class AuthoritativeEngine {
               observed_of: occ.kind === 'observed' ? `${rule.rule_id}__${rule.jurisdiction.country_code}__${occ.nominal}` : undefined
             } as DateIntelligenceRecord;
 
-            if (!isVerified(rule)) {
-              instance.consequences.implication = "Awaiting verification — this event is not yet confirmed for the selected date.";
-              instance.confidence = "unverified";
+            if (rule.confidence === 'unverified') {
+              instance.consequences.implication = `[Awaiting Verification] ${instance.consequences.implication || 'This event is expected but not yet confirmed for this date.'}`;
             }
 
             instances.push(instance);

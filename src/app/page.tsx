@@ -85,7 +85,6 @@ export default function HomePage() {
   const nextEvent = useMemo(() => {
     if (!isMounted || !todayKey || allRecords.length === 0) return null;
     const anchorDate = new Date(todayKey + 'T00:00:00');
-    // Strictly chronological find
     return allRecords.find(r => {
       const d = new Date(r.date + 'T00:00:00');
       return isAfter(d, anchorDate) && !isSameDay(d, anchorDate) && r.temporal_kind !== 'standing';
@@ -96,12 +95,11 @@ export default function HomePage() {
     if (!isMounted || !todayKey || allRecords.length === 0) return [];
     const anchorDate = new Date(todayKey + 'T00:00:00');
     
-    // Hardened Ticker Logic: Only show 2026 events within a tight 45-day window
+    // Hardened Ticker Logic: Rolling 60-day window, including 2027
     const activeItems = allRecords.filter(r => {
       const d = new Date(r.date + 'T00:00:00');
       return (isSameDay(d, anchorDate) || isAfter(d, anchorDate)) && 
-             differenceInDays(d, anchorDate) <= 45 &&
-             d.getFullYear() === 2026 &&
+             differenceInDays(d, anchorDate) <= 60 &&
              r.temporal_kind !== 'standing';
     }).sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, 15);
@@ -138,7 +136,6 @@ export default function HomePage() {
     const dedupedMatches = dedupeByEvent(matches).sort((a, b) => a.date.localeCompare(b.date));
     const uniqueDates = Array.from(new Set(dedupedMatches.map(m => m.date)));
     
-    // Cluster Logic: Identify 3+ day sequences including weekends and ANY signal
     const start = parseISO(startDate);
     const end = parseISO(endDate);
     const signalDates = new Set(uniqueDates);
@@ -274,9 +271,11 @@ export default function HomePage() {
                                          </span>
                                          <span className={cn(
                                            "text-[8px] font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-widest border border-white/10 whitespace-nowrap",
-                                           nextEvent.holiday_status === 'compulsory' ? "bg-red-500/10 text-red-400 border-red-500/20" : "bg-white/5 text-[#6E7495]"
+                                           nextEvent.holiday_status === 'compulsory' ? "bg-red-500/10 text-red-400 border-red-500/20" : 
+                                           nextEvent.confidence === 'unverified' ? "bg-blue-500/10 text-blue-400 border-blue-500/20" :
+                                           "bg-white/5 text-[#6E7495]"
                                          )}>
-                                            {COUNTRY_LABELS[nextEvent.jurisdiction.country_code]} · {nextEvent.holiday_status?.toUpperCase() || 'OBSERVANCE'}
+                                            {COUNTRY_LABELS[nextEvent.jurisdiction.country_code]} · {nextEvent.confidence === 'unverified' ? 'AWAITING VERIFICATION' : nextEvent.holiday_status?.toUpperCase() || 'OBSERVANCE'}
                                          </span>
                                       </div>
                                    </div>
@@ -437,9 +436,10 @@ export default function HomePage() {
                                     <span className={cn(
                                       "text-[8px] font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-widest border",
                                       r.holiday_status === 'compulsory' ? "bg-red-500/10 text-red-400 border-red-500/20" : 
+                                      r.confidence === 'unverified' ? "bg-blue-500/10 text-blue-400 border-blue-500/20" :
                                       r.holiday_status === 'restricted' ? "bg-yellow-500/10 text-yellow-400 border-yellow-500/20" :
                                       "bg-white/5 text-[#6E7495] border-white/10"
-                                    )}>{r.holiday_status === 'compulsory' ? 'STATUTORY CLOSURE' : r.holiday_status === 'restricted' ? 'OPTIONAL LEAVE' : 'CULTURAL OBSERVANCE'}</span>
+                                    )}>{r.confidence === 'unverified' ? 'AWAITING VERIFICATION' : r.holiday_status === 'compulsory' ? 'STATUTORY CLOSURE' : r.holiday_status === 'restricted' ? 'OPTIONAL LEAVE' : 'CULTURAL OBSERVANCE'}</span>
                                  </div>
                               </div>
                            </div>
@@ -472,8 +472,8 @@ export default function HomePage() {
                                      </a>
                                    )}
                                 </div>
-                                <div className="flex items-center gap-1.5 text-green-500/60">
-                                   <span>Verified</span>
+                                <div className={cn("flex items-center gap-1.5", r.confidence === 'unverified' ? "text-blue-400/60" : "text-green-500/60")}>
+                                   <span>{r.confidence === 'unverified' ? 'Pending' : 'Verified'}</span>
                                 </div>
                              </div>
                           </div>

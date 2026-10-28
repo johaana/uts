@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Institutional Identity Registry.
  * Restored from authoritative source chunks 7-8.
@@ -5,6 +6,7 @@
 import { Institution } from '../types';
 
 export const INSTITUTIONAL_IDENTITIES: Record<string, Institution> = {
+  // --- EXCHANGES ---
   KRX: { id: "KRX", name: "KRX (Korea Exchange)", country: "KR", type: "EXCHANGE" },
   GPW: { id: "GPW", name: "GPW (Warsaw Stock Exchange)", country: "PL", type: "EXCHANGE" },
   CSE_LK: { id: "CSE_LK", name: "CSE (Colombo Stock Exchange)", country: "LK", type: "EXCHANGE" },
@@ -23,15 +25,7 @@ export const INSTITUTIONAL_IDENTITIES: Record<string, Institution> = {
   ICE_MARKETS: { id: "ICE_MARKETS", name: "Intercontinental Exchange (ICE)", country: "US", type: "EXCHANGE" },
   CME_GROUP: { id: "CME_GROUP", name: "CME Group — Trading & Clearing", country: "US", type: "EXCHANGE" },
   IIBX: { id: "IIBX", name: "India International Bullion Exchange", country: "IN", type: "EXCHANGE" },
-  FED_SERVICES: { id: "FED_SERVICES", name: "Federal Reserve Financial Services", country: "US", type: "PAYMENT_SYSTEM" },
-  BOJ: { id: "BOJ", name: "Bank of Japan", country: "JP", type: "CENTRAL_BANK" },
-  BANK_OF_CANADA: { id: "BANK_OF_CANADA", name: "Bank of Canada", country: "CA", type: "CENTRAL_BANK" },
-  RBA: { id: "RBA", name: "Reserve Bank of Australia", country: "AU", type: "CENTRAL_BANK" },
-  JNPA: { id: "JNPA", name: "Jawaharlal Nehru Port Authority", country: "IN", type: "PORT_AUTHORITY" },
-  MUMBAI_PORT: { id: "MUMBAI_PORT", name: "Mumbai Port Authority", country: "IN", type: "PORT_AUTHORITY" },
-  US_FEDERAL: { id: "US_FEDERAL", name: "U.S. Federal Government", country: "US", type: "GOVERNMENT" },
   SIX: { id: "SIX", name: "SIX Swiss Exchange", country: "CH", type: "EXCHANGE" },
-  ECB: { id: "ECB", name: "European Central Bank", country: "EU", type: "CENTRAL_BANK" },
   EURONEXT: { id: "EURONEXT", name: "Euronext Cash & Derivatives Markets", country: "EU", type: "EXCHANGE" },
   XETRA: { id: "XETRA", name: "Deutsche Börse Xetra", country: "DE", type: "EXCHANGE" },
   BURSA_MALAYSIA: { id: "BURSA_MALAYSIA", name: "Bursa Malaysia", country: "MY", type: "EXCHANGE" },
@@ -39,11 +33,6 @@ export const INSTITUTIONAL_IDENTITIES: Record<string, Institution> = {
   SET_TH: { id: "SET_TH", name: "Stock Exchange of Thailand", country: "TH", type: "EXCHANGE" },
   HNX: { id: "HNX", name: "Hanoi Stock Exchange", country: "VN", type: "EXCHANGE" },
   PSE_PH: { id: "PSE_PH", name: "Philippine Stock Exchange", country: "PH", type: "EXCHANGE" },
-  UK_HC_DELHI: { id: "UK_HC_DELHI", name: "British High Commission New Delhi", country: "IN", type: "EMBASSY" },
-  DE_EMB_DELHI: { id: "DE_EMB_DELHI", name: "German Embassy New Delhi", country: "IN", type: "EMBASSY" },
-  JP_EMB_DELHI: { id: "JP_EMB_DELHI", name: "Embassy of Japan in India", country: "IN", type: "EMBASSY" },
-  SG_CUSTOMS: { id: "SG_CUSTOMS", name: "Singapore Customs", country: "SG", type: "CUSTOMS" },
-  PH_CUSTOMS: { id: "PH_CUSTOMS", name: "Philippines Bureau of Customs", country: "PH", type: "CUSTOMS" },
   SSE_CN: { id: "SSE_CN", name: "Shanghai Stock Exchange", country: "CN", type: "EXCHANGE" },
   TWSE: { id: "TWSE", name: "Taiwan Stock Exchange", country: "TW", type: "EXCHANGE" },
   B3_BR: { id: "B3_BR", name: "B3 — Brasil Bolsa Balcão", country: "BR", type: "EXCHANGE" },
@@ -57,10 +46,24 @@ export const INSTITUTIONAL_IDENTITIES: Record<string, Institution> = {
   QSE: { id: "QSE", name: "Qatar Stock Exchange", country: "QA", type: "EXCHANGE" },
   EGX: { id: "EGX", name: "The Egyptian Exchange", country: "EG", type: "EXCHANGE" },
   ASE_JO: { id: "ASE_JO", name: "Amman Stock Exchange", country: "JO", type: "EXCHANGE" },
-  SG_PORT_HEALTH: { id: "SG_PORT_HEALTH", name: "Singapore Port Health Office", country: "SG", type: "PORT_HEALTH" },
-  DHL_GLOBAL: { id: "DHL_GLOBAL", name: "DHL Express", country: "GLOBAL", type: "CARRIER" },
-  UPS_GLOBAL: { id: "UPS_GLOBAL", name: "UPS", country: "GLOBAL", type: "CARRIER" },
-  FEDEX_GLOBAL: { id: "FEDEX_GLOBAL", name: "FedEx", country: "GLOBAL", type: "CARRIER" },
+
+  // --- UNIVERSITIES ---
+  HARVARD: { id: "HARVARD", name: "Harvard University", country: "US", type: "UNIVERSITY" },
+  STANFORD: { id: "STANFORD", name: "Stanford University", country: "US", type: "UNIVERSITY" },
+  MIT: { id: "MIT", name: "Massachusetts Institute of Technology (MIT)", country: "US", type: "UNIVERSITY" },
+  YALE: { id: "YALE", name: "Yale University", country: "US", type: "UNIVERSITY" },
+  COLUMBIA: { id: "COLUMBIA", name: "Columbia University", country: "US", type: "UNIVERSITY" },
+  OXFORD: { id: "OXFORD", name: "University of Oxford", country: "GB", type: "UNIVERSITY" },
+  CAMBRIDGE: { id: "CAMBRIDGE", name: "University of Cambridge", country: "GB", type: "UNIVERSITY" },
+  UCL: { id: "UCL", name: "University College London (UCL)", country: "GB", type: "UNIVERSITY" },
+  LSE: { id: "LSE", name: "London School of Economics (LSE)", country: "GB", type: "UNIVERSITY" },
+  IMPERIAL: { id: "IMPERIAL", name: "Imperial College London", country: "GB", type: "UNIVERSITY" },
+
+  // --- CENTRAL BANKS ---
+  FED_SERVICES: { id: "FED_SERVICES", name: "Federal Reserve Financial Services", country: "US", type: "PAYMENT_SYSTEM" },
+  BOJ: { id: "BOJ", name: "Bank of Japan", country: "JP", type: "CENTRAL_BANK" },
+  BANK_OF_CANADA: { id: "BANK_OF_CANADA", name: "Bank of Canada", country: "CA", type: "CENTRAL_BANK" },
+  RBA: { id: "RBA", name: "Reserve Bank of Australia", country: "AU", type: "CENTRAL_BANK" },
   PBOC: { id: "PBOC", name: "People's Bank of China", country: "CN", type: "CENTRAL_BANK" },
   BOE: { id: "BOE", name: "Bank of England", country: "GB", type: "CENTRAL_BANK" },
   SAMA: { id: "SAMA", name: "Saudi Central Bank", country: "SA", type: "CENTRAL_BANK" },
@@ -69,5 +72,13 @@ export const INSTITUTIONAL_IDENTITIES: Record<string, Institution> = {
   SARB: { id: "SARB", name: "South African Reserve Bank", country: "ZA", type: "CENTRAL_BANK" },
   CBUAE: { id: "CBUAE", name: "Central Bank of the UAE", country: "AE", type: "CENTRAL_BANK" },
   BI: { id: "BI", name: "Bank Indonesia", country: "ID", type: "CENTRAL_BANK" },
+  ECB: { id: "ECB", name: "European Central Bank", country: "EU", type: "CENTRAL_BANK" },
+
+  // --- PORTS ---
+  JNPA: { id: "JNPA", name: "Jawaharlal Nehru Port Authority", country: "IN", type: "PORT_AUTHORITY" },
+  MUMBAI_PORT: { id: "MUMBAI_PORT", name: "Mumbai Port Authority", country: "IN", type: "PORT_AUTHORITY" },
+  PORT_ROTTERDAM: { id: "PORT_ROTTERDAM", name: "Port of Rotterdam", country: "NL", type: "PORT_AUTHORITY" },
+  PORT_SHANGHAI: { id: "PORT_SHANGHAI", name: "Port of Shanghai", country: "CN", type: "PORT_AUTHORITY" },
+  PORT_SINGAPORE: { id: "PORT_SINGAPORE", name: "Port of Singapore", country: "SG", type: "PORT_AUTHORITY" },
   RST: { id: "RST", name: "Rotterdam Shortsea Terminals", country: "NL", type: "TERMINAL_OPERATOR" }
 };

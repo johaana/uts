@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Data Visibility & Coverage Engine.
  * Updated for Phase 6: Honest Uncertainty Policy.
@@ -44,12 +45,13 @@ export const isVerified = (r: {
 /**
  * Production Visibility Policy:
  * 1. Verified records (Sourced + High Confidence + Reviewed) are always shown.
- * 2. PLACEHOLDERS are shown as "Awaiting Verification" to avoid false negatives.
+ * 2. UNVERIFIED / PLACEHOLDERS are shown as "Awaiting Verification".
  */
 export const isPubliclyVisible = (r: any) => {
   if (isVerified(r)) return true;
-  // If it's a known festival placeholder, we show it but the materialize logic 
-  // will label it as "Awaiting Verification".
+  // Permit unverified records if they represent an explicit "Awaiting Verification" state
+  if (r.confidence === 'unverified' || r.state === 'awaiting_verification') return true;
+  // If it's a known placeholder with a valid temporal definition, show it
   if (r.is_template_placeholder === true && r.rule_definition?.kind) return true;
   return false;
 };
@@ -74,14 +76,13 @@ export function verifiedCountryCount(rules: CanonicalRule[]): number {
 }
 
 export function dedupeByEvent<T extends { id: string; date: string; canonical_event_id?: string | null; jurisdiction: { country_code: string }; evidence?: any; confidence?: string }>(records: T[]): T[] {
-  const rank: Record<string, number> = { high: 4, medium: 3, provisional: 2, reference: 1, listed: 1, unsourced: 0 };
+  const rank: Record<string, number> = { high: 5, medium: 4, provisional: 3, reference: 2, listed: 2, unverified: 1, unsourced: 0 };
   const score = (r: T) => (rank[r.confidence || 'unsourced'] ?? 0) + (r.evidence?.source_url ? 1 : 0);
   const map = new Map<string, T>();
   
   for (const r of records) {
     if (!r.jurisdiction || !r.date) continue;
     
-    // Key based on Event + Country + Date
     const key = r.canonical_event_id 
       ? `${r.canonical_event_id}|${r.jurisdiction.country_code}|${r.date}` 
       : `${r.id}|${r.date}`;
