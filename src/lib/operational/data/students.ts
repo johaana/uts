@@ -24,7 +24,7 @@ export const STUDENT_POLICIES: Partial<DateIntelligenceRecord>[] = [
       implication: "Applicants must show CAN$23,448 for first-year living expenses.", 
       advice: {
         traveler: "Minimal impact on general travel.",
-        study: "For applications on or after 1 Sep 2026, a single applicant outside Quebec must show CAN$23,448 for first-year living expenses.",
+        study: "Applying for a study permit? As of September 2026, single applicants outside Quebec need to show proof of funds for first-year living expenses; check the latest IRCC guidance for the exact amount.",
         corporate: "No impact."
       },
       affected_operations: ["visa"], 
@@ -49,8 +49,8 @@ export const STUDENT_POLICIES: Partial<DateIntelligenceRecord>[] = [
       implication: "Eligible off-campus work up to 24 hours/week during session.", 
       advice: {
         traveler: "Normal travel rules.",
-        study: "Eligible off-campus work up to 24 hours/week during regular academic sessions; unlimited hours during scheduled breaks.",
-        corporate: "Staffing baseline: student employees limited to 24h/week."
+        study: "Planning to work off-campus in Canada? You're generally limited to 24 hours per week during term, with unlimited hours permitted during scheduled breaks.",
+        corporate: "Confirm student visa conditions before scheduling shifts; a 24-hour weekly limit usually applies during term."
       },
       affected_operations: ["employment"], 
       severity: "medium" 
@@ -75,8 +75,8 @@ export const STUDENT_POLICIES: Partial<DateIntelligenceRecord>[] = [
       implication: "Degree-level students can work up to 20 hours/week.", 
       advice: {
         traveler: "No impact.",
-        study: "Qualifying degree-level students can generally work up to 20 hours/week during term; other study types have different limits.",
-        corporate: "Staffing rules: student visa holders restricted to 20h/week."
+        study: "Studying at a UK university? Degree-level students can generally work up to 20 hours per week during term; be sure to check your specific visa sticker for any other conditions.",
+        corporate: "Confirm student employee work rights; a 20-hour weekly limit is standard during the academic term."
       },
       affected_operations: ["employment"], 
       severity: "medium" 
@@ -101,8 +101,8 @@ export const STUDENT_POLICIES: Partial<DateIntelligenceRecord>[] = [
       implication: "Requires full-time enrolment and limited authorised work.", 
       advice: {
         traveler: "No impact.",
-        study: "F-1 students have limited authorised work options, including qualifying on-campus work and practical training; unauthorised work can violate status.",
-        corporate: "Compliance: ensure student employees possess valid CPT/OPT authorisation."
+        study: "On an F-1 visa in the U.S.? Remember that work is generally limited to on-campus roles or pre-approved practical training (CPT/OPT); check with your DSO before starting any new position.",
+        corporate: "Verify work authorization before hiring student visa holders; F-1 status requires specific institutional approval for employment."
       },
       affected_operations: ["visa"], 
       severity: "high" 
@@ -127,8 +127,8 @@ export const STUDENT_POLICIES: Partial<DateIntelligenceRecord>[] = [
       implication: "Work limit of 48 hours per fortnight in session.", 
       advice: {
         traveler: "No impact.",
-        study: "Student visa holders can generally work up to 48 hours per fortnight while their course is in session.",
-        corporate: "Payroll: check student visa fortnightly hour caps."
+        study: "Studying in Australia? You can generally work up to 48 hours per fortnight while your course is in session. Check your visa conditions to confirm your specific limit.",
+        corporate: "Check fortnightly hour caps for student employees; a 48-hour limit per fortnight is the current Australian standard for most Student Visas."
       },
       affected_operations: ["employment"], 
       severity: "medium" 
@@ -153,8 +153,8 @@ export const STUDENT_POLICIES: Partial<DateIntelligenceRecord>[] = [
       implication: "Work up to 28 hours/week with required permission.", 
       advice: {
         traveler: "No impact.",
-        study: "With required permission, students can generally work up to 28 hours/week during term and up to 8 hours/day during long vacations.",
-        corporate: "Compliance: verify 'Permission to Engage in Activity other than that Permitted under the Status of Residence Previously Granted'."
+        study: "Planning to work part-time in Japan? With official permission, you can generally work up to 28 hours per week during term and up to 8 hours per day during university breaks.",
+        corporate: "Verify 'Permission to Engage in Activity other than that Permitted' for student employees in Japan; a 28-hour weekly limit is standard."
       },
       affected_operations: ["employment"], 
       severity: "medium" 
@@ -179,8 +179,8 @@ export const STUDENT_POLICIES: Partial<DateIntelligenceRecord>[] = [
       implication: "140 full or 280 half days per year.", 
       advice: {
         traveler: "No impact.",
-        study: "International students can generally work within statutory student limits, commonly 140 full or 280 half days/year.",
-        corporate: "Staffing: track annual student work-day quotas."
+        study: "Studying in Germany? International students can generally work up to 140 full or 280 half days per year; keep track of your days to ensure you stay within the limit.",
+        corporate: "Check annual student work-day quotas before scheduling long-term shifts; German law currently allows 140 full days per year for international students."
       },
       affected_operations: ["employment"], 
       severity: "medium" 
@@ -205,8 +205,8 @@ export const STUDENT_POLICIES: Partial<DateIntelligenceRecord>[] = [
       implication: "Work up to 964 hours per year permitted.", 
       advice: {
         traveler: "No impact.",
-        study: "Foreign students can work up to 964 hours/year under French rules.",
-        corporate: "Payroll: enforce 964-hour annual cap for student visas."
+        study: "Planning a student job in France? You're generally permitted to work up to 964 hours per year, which is roughly 60% of the standard working year.",
+        corporate: "Check annual hour caps for student employees; a 964-hour limit is standard for student visa holders in France."
       },
       affected_operations: ["employment"], 
       severity: "medium" 

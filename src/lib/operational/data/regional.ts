@@ -41,8 +41,8 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
     consequences: { 
       implication: "Major religious observance in Maharashtra. High evening market density.",
       advice: {
-        traveler: "Part of the Diwali sequence. Expect heavy traffic near market areas in Mumbai and Pune.",
-        study: "No primary institutional closure, but campus access may be slower due to local traffic.",
+        traveler: "Planning a market visit around Diwali? Check local traffic advisories before you leave, especially if you're travelling to a specific shopping area.",
+        study: "No primary institutional closure, but campus access may be slower due to local festive activity.",
         corporate: "Minor staff attendance impact as many observe morning rituals."
       },
       affected_operations: ["transport"], 
@@ -67,13 +67,17 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
     state: "confirmed", 
     confidence: "high", 
     holiday_status: "compulsory",
-    evidence: MAH_GAZETTE_2026,
+    evidence: { 
+      source_name: "Maharashtra Government Gazette \u2014 Public Holidays 2026", 
+      source_url: "https://maharashtra.gov.in/site/Upload/pdf/Public-Holiday-2026.pdf",
+      evidence_reviewed: true
+    },
     consequences: { 
       implication: "Statutory public holiday in Maharashtra. State offices and banks closed.",
       advice: {
-        traveler: "State-specific holiday. Banks and government offices in Mumbai are closed.",
+        traveler: "State-specific holiday in Maharashtra. If you need to visit a bank or government office in Mumbai, check if they will be operating.",
         study: "Regional university administrative offices closed.",
-        corporate: "Statutory closure in Maharashtra. RTGS/NEFT settlement affected locally."
+        corporate: "Statutory closure in Maharashtra. Check local bank schedules, as RTGS/NEFT settlement may be affected."
       },
       affected_operations: ["banking", "admin"], 
       severity: "high" 
@@ -107,9 +111,9 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
     consequences: {
       implication: "Public holiday in the Canton of Geneva. Offices and many shops closed.",
       advice: {
-        traveler: "Geneva local holiday; ensure you check opening hours for local businesses.",
+        traveler: "Geneva local holiday; ensure you check opening hours for local businesses if you're visiting the city.",
         study: "University of Geneva administrative offices closed.",
-        corporate: "Bank and office closures in the Geneva canton."
+        corporate: "Bank and office closures in the Geneva canton; confirm meeting status with local partners."
       },
       affected_operations: ["admin", "banking"],
       severity: "high"
@@ -142,9 +146,9 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
     consequences: {
       implication: "Significant historical festival in Geneva old town. Large crowds expected.",
       advice: {
-        traveler: "Expect torchlight processions and crowds in Geneva old town.",
-        study: "No closure, but heavy evening activity near campus.",
-        corporate: "Minor urban movement impact."
+        traveler: "Expect festive processions and larger crowds in Geneva old town. Planning your route in advance can help with local navigation.",
+        study: "No closure, but heavy evening activity near campus areas.",
+        corporate: "Minor urban movement impact in central Geneva."
       },
       affected_operations: ["transport"],
       severity: "low"

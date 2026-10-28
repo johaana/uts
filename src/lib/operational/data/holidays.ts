@@ -71,12 +71,54 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
     { ...fixed(1, 26, "Republic Day", "public", "high", DOPT_IN, "none", "compulsory"), canonical_event_id: "IN_REPUBLIC_DAY" },
     { ...fixed(8, 15, "Independence Day", "public", "high", DOPT_IN, "none", "compulsory"), canonical_event_id: "IN_INDEPENDENCE_DAY" },
     { ...fixed(10, 2, "Gandhi Jayanti", "public", "high", DOPT_IN, "none", "compulsory"), canonical_event_id: "IN_GANDHI_JAYANTI" },
-    { ...dated({ 2026: "2026-11-06", 2027: "2027-10-27" }, "Dhanteras", "holiday", "confirmed", "high", DOPT_IN, "none", "restricted"), canonical_event_id: "IN_DIWALI_DHANTERAS", advice: { traveler: "If you're visiting a popular market on Dhanteras, check local opening hours and transport advisories before setting out, as these areas often become very busy in the evenings.", study: "Standard administrative operations.", corporate: "Standard working day; expect localized traffic-related delays." } },
-    { ...dated({ 2026: "2026-11-08", 2027: "2027-10-29", 2028: "2028-10-17" }, "Diwali (Lakshmi Pujan)", "public", "confirmed", "high", DOPT_IN, "none", "compulsory"), canonical_event_id: "IN_DIWALI_LAKSHMI_PUJA", advice: { traveler: "Diwali is a major public holiday across India. If you're arranging travel or business meetings, confirm that specific offices or organisations will be operating, as widespread closures are common.", study: "All universities closed for break; administration offline for 3-5 days.", corporate: "Statutory public holiday. Most commercial and financial operations are suspended." } },
-    { ...dated({ 2026: "2026-11-09", 2027: "2027-10-30" }, "Govardhan Puja", "holiday", "confirmed", "high", DOPT_IN, "none", "restricted"), canonical_event_id: "IN_DIWALI_GOVARDHAN", advice: { traveler: "Govardhan Puja is a significant observance in several states. In participating regions, some local offices or bank branches may operate on a restricted schedule.", study: "State university offices in participating regions closed.", corporate: "Restricted holiday; expect reduced capacity in participating state offices." } },
-    { ...dated({ 2026: "2026-11-11", 2027: "2027-11-01" }, "Bhai Dooj", "holiday", "confirmed", "high", DOPT_IN, "none", "restricted"), canonical_event_id: "IN_DIWALI_BHAI_DOOJ", advice: { traveler: "Bhai Dooj is a day for family gatherings. You may notice an increase in local travel as people visit siblings, so allow a little extra time for local journeys.", study: "Standard administrative holiday in participating regions.", corporate: "Restricted holiday; minor impact on central operations." } },
-    { ...fixed(10, 20, "Dussehra", "holiday", "high", DOPT_IN, "none", "compulsory"), canonical_event_id: "IN_DUSSEHRA", advice: { traveler: "If you're planning to attend a Ravan Dahan ceremony, check local guidance for crowd management and road closures near the event areas.", study: "National holiday; universities and administrative offices closed.", corporate: "Statutory public holiday. Major commercial shutdown in most regions." } },
-    { ...dated({ 2026: "2026-08-27" }, "Ganesh Chaturthi", "holiday", "confirmed", "high", DOPT_IN, "none", "restricted"), canonical_event_id: "IN_GANESH_CHATURTHI", advice: { traveler: "If you're travelling in Maharashtra during Ganesh Chaturthi, check local guidance for road closures and procession routes, especially during the final immersion days.", study: "Regional impact; some institutions in participating states may be closed.", corporate: "Restricted holiday; significant operational impact in West India." } },
+    { ...dated({ 2026: "2026-11-06", 2027: "2027-10-27" }, "Dhanteras", "holiday", "confirmed", "high", DOPT_IN, "none", "restricted"), 
+      canonical_event_id: "IN_DIWALI_DHANTERAS", 
+      advice: { 
+        traveler: "Heading out to shop on Dhanteras? Check the market's opening hours and local transport updates before you leave. If you're visiting a particular area, planning your route ahead can save you a last-minute detour.", 
+        study: "Standard administrative operations.", 
+        corporate: "Standard working day; expect localized traffic-related delays in major market districts." 
+      } 
+    },
+    { ...dated({ 2026: "2026-11-08", 2027: "2027-10-29", 2028: "2028-10-17" }, "Diwali (Lakshmi Pujan)", "public", "confirmed", "high", DOPT_IN, "none", "compulsory"), 
+      canonical_event_id: "IN_DIWALI_LAKSHMI_PUJA", 
+      advice: { 
+        traveler: "If you're travelling or arranging meetings around Diwali, check the holiday calendar and confirm opening hours with the specific office or organisation. Schedules can vary by location and business.", 
+        study: "Most universities observe a mid-term break; check with the administration for specific closure dates.", 
+        corporate: "If you're arranging meetings around Diwali, check the holiday calendar and confirm opening hours with the specific organisation. Many commercial operations are suspended locally." 
+      } 
+    },
+    { ...dated({ 2026: "2026-11-09", 2027: "2027-10-30" }, "Govardhan Puja", "holiday", "confirmed", "high", DOPT_IN, "none", "restricted"), 
+      canonical_event_id: "IN_DIWALI_GOVARDHAN", 
+      advice: { 
+        traveler: "Planning a visit or a meeting on Govardhan Puja? It's worth checking local advisories, as some regional offices and services may operate on modified schedules.", 
+        study: "State university offices in participating regions closed.", 
+        corporate: "Restricted holiday; expect reduced capacity in participating state offices and local bank branches." 
+      } 
+    },
+    { ...dated({ 2026: "2026-11-11", 2027: "2027-11-01" }, "Bhai Dooj", "holiday", "confirmed", "high", DOPT_IN, "none", "restricted"), 
+      canonical_event_id: "IN_DIWALI_BHAI_DOOJ", 
+      advice: { 
+        traveler: "Bhai Dooj is traditionally a time for siblings to come together. If you're visiting family, it's worth confirming your travel arrangements and timing in advance.", 
+        study: "Standard administrative holiday in participating regions.", 
+        corporate: "Restricted holiday; confirm office availability with local counterparts." 
+      } 
+    },
+    { ...fixed(10, 20, "Dussehra", "holiday", "high", DOPT_IN, "none", "compulsory"), 
+      canonical_event_id: "IN_DUSSEHRA", 
+      advice: { 
+        traveler: "If you're planning to attend a Ravan Dahan ceremony, check local guidance for crowd management and road closures near the event areas.", 
+        study: "National holiday; universities and administrative offices closed.", 
+        corporate: "Statutory public holiday. If you have essential business, confirm opening hours with the specific organization." 
+      } 
+    },
+    { ...dated({ 2026: "2026-08-27" }, "Ganesh Chaturthi", "holiday", "confirmed", "high", DOPT_IN, "none", "restricted"), 
+      canonical_event_id: "IN_GANESH_CHATURTHI", 
+      advice: { 
+        traveler: "Travelling in Maharashtra during Ganesh Chaturthi? Be sure to check local guidance for road closures and procession routes, as these can change daily during the festival.", 
+        study: "Regional impact; some institutions in participating states may be closed.", 
+        corporate: "Restricted holiday; significant operational impact in West India. Confirm meeting status with local counterparts." 
+      } 
+    },
   ],
   US: [
     { ...fixed(1, 1, "New Year's Day", "public", "high", OPM_US, "us_federal", "compulsory") },

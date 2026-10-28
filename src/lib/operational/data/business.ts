@@ -20,7 +20,7 @@ export const BUSINESS_POLICIES: Partial<DateIntelligenceRecord>[] = [
       advice: {
         traveler: "Normal travel conditions.",
         study: "Standard administrative availability.",
-        corporate: "France working-day rules govern office and staffing availability; plan operations against the national statutory list."
+        corporate: "Doing business in France? Check the national statutory list for holiday closures, as these will affect office and staffing availability."
       },
       affected_operations: ["admin"], 
       severity: "low" 
@@ -41,7 +41,7 @@ export const BUSINESS_POLICIES: Partial<DateIntelligenceRecord>[] = [
       advice: {
         traveler: "Normal travel conditions.",
         study: "Standard administrative availability.",
-        corporate: "Germany public/working-day rules are the baseline for staffing; institutional and state-level variations apply."
+        corporate: "Working on a schedule in Germany? Be sure to check the national and state holiday lists, as these are the baseline for local office staffing."
       },
       affected_operations: ["admin"], 
       severity: "low" 
@@ -62,7 +62,7 @@ export const BUSINESS_POLICIES: Partial<DateIntelligenceRecord>[] = [
       advice: {
         traveler: "Normal travel conditions.",
         study: "Standard administrative availability.",
-        corporate: "U.S. Federal working-day rules are the baseline for corporate scheduling and staffing."
+        corporate: "Scheduling meetings in the U.S.? Confirm the federal holiday status, as these dates serve as the baseline for corporate and administrative availability."
       },
       affected_operations: ["admin"], 
       severity: "low" 
@@ -83,7 +83,7 @@ export const BUSINESS_POLICIES: Partial<DateIntelligenceRecord>[] = [
       advice: {
         traveler: "ATM services normally remain available during bank holidays.",
         study: "Banking services for tuition payments may be affected by regional branch closures.",
-        corporate: "State-specific RBI holiday lists govern banking availability for RTGS/NEFT; assume regional suspension of physical branch operations."
+        corporate: "Need to arrange a local transfer in India? Check the state-specific RBI holiday list, as physical branch operations and settlement cycles vary by region."
       },
       affected_operations: ["banking"], 
       severity: "medium" 

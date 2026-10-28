@@ -132,9 +132,11 @@ export function getCanonicalRules(): CanonicalRule[] {
       
       let defaultAdvice = "This is a cultural or religious observance. If you're planning a visit or a meeting, it's a good idea to confirm local opening hours or service availability in advance.";
       if (hStatus === 'compulsory') {
-        defaultAdvice = "This is a statutory public holiday. You should expect government offices and banks to be closed, and other businesses may also operate on a modified schedule.";
+        defaultAdvice = "Need to visit a government office or bank? Check the official holiday calendar and the institution's opening hours before you go.";
       } else if (hStatus === 'restricted') {
-        defaultAdvice = "This is a restricted holiday. It is typically observed by government and bank employees, while private sector operations usually continue as normal.";
+        defaultAdvice = "This is an optional holiday. It is typically observed by some government and bank employees, while private sector operations usually continue as normal. If you have an appointment, it's best to confirm it in advance.";
+      } else if (hStatus === 'unverified') {
+        defaultAdvice = "This date is expected to be a holiday but is awaiting official confirmation. Check for government announcements or local updates before making final plans.";
       }
       
       const meta = resolveMetadata(rule.name, cc, canonical_event_id);
