@@ -1,13 +1,12 @@
 /**
  * @fileOverview Data Visibility & Coverage Engine.
- * Enforces strict "No Source, No Fact" policy.
+ * Updated for Phase 6: Honest Uncertainty Policy.
  */
 
 import { DateIntelligenceRecord, CanonicalRule } from './types';
 
 /**
  * Technical URL validation.
- * Non-empty source name and syntactically correct HTTP(S) URL required.
  */
 export function hasValidSourceUrl(
   evidence?: { source_name?: string | null; source_url?: string | null } | null
@@ -29,12 +28,6 @@ export function hasValidSourceUrl(
 }
 
 /**
- * A record is sourced if it has a technically valid evidence identity and source URL.
- */
-export const isSourced = (r: { evidence?: { source_name?: string | null; source_url?: string | null } | null }) =>
-  hasValidSourceUrl(r.evidence);
-
-/**
  * A record is verified if it is sourced, not a placeholder, 
  * has passed manual review (High Confidence) AND evidence_reviewed is true.
  */
@@ -46,25 +39,25 @@ export const isVerified = (r: {
   r.is_template_placeholder !== true && 
   r.confidence === 'high' && 
   r.evidence?.evidence_reviewed === true &&
-  isSourced(r);
+  hasValidSourceUrl(r.evidence);
 
 /**
  * Production Visibility Policy:
- * Only verified records (Sourced + High Confidence + Reviewed) appear on public outputs.
+ * 1. Verified records (Sourced + High Confidence + Reviewed) are always shown.
+ * 2. PLACEHOLDERS are shown as "Awaiting Verification" to avoid false negatives.
  */
-export const isPubliclyVisible = (r: any) => isVerified(r);
+export const isPubliclyVisible = (r: any) => {
+  if (isVerified(r)) return true;
+  // If it's a known festival placeholder, we show it but the materialize logic 
+  // will label it as "Awaiting Verification".
+  if (r.is_template_placeholder === true && r.rule_definition?.kind) return true;
+  return false;
+};
 
-/**
- * Internal helper for servable check (legacy compatibility).
- */
-export const isServable = (r: { is_template_placeholder?: boolean }) => 
-  r.is_template_placeholder !== true;
+export const isServable = (r: any) => isPubliclyVisible(r);
 
-/**
- * Returns the coverage status for a given country code.
- */
 export function coverageFor(rules: CanonicalRule[], cc: string): 'not_yet_verified' | 'partial' | 'verified_pilot' {
-  const countryRules = rules.filter(r => r.jurisdiction?.country_code === cc && !r.is_template_placeholder);
+  const countryRules = rules.filter(r => r.jurisdiction?.country_code === cc);
   if (countryRules.length === 0) return 'not_yet_verified';
   
   const verifiedCount = countryRules.filter(isVerified).length;
@@ -72,9 +65,6 @@ export function coverageFor(rules: CanonicalRule[], cc: string): 'not_yet_verifi
   return 'partial';
 }
 
-/**
- * Returns the count of unique jurisdictions with verified holiday data.
- */
 export function verifiedCountryCount(rules: CanonicalRule[]): number {
   const codes = rules
     .filter(isVerified)
@@ -83,21 +73,18 @@ export function verifiedCountryCount(rules: CanonicalRule[]): number {
   return new Set(codes).size;
 }
 
-/**
- * Deduplication Logic
- * Merges true duplicates while preserving distinct regional occurrences.
- */
 export function dedupeByEvent<T extends { id: string; date: string; canonical_event_id?: string | null; jurisdiction: { country_code: string }; evidence?: any; confidence?: string }>(records: T[]): T[] {
-  const rank: Record<string, number> = { high: 3, medium: 2, provisional: 1, reference: 1, listed: 1, unsourced: 0 };
+  const rank: Record<string, number> = { high: 4, medium: 3, provisional: 2, reference: 1, listed: 1, unsourced: 0 };
   const score = (r: T) => (rank[r.confidence || 'unsourced'] ?? 0) + (r.evidence?.source_url ? 1 : 0);
   const map = new Map<string, T>();
   
   for (const r of records) {
     if (!r.jurisdiction || !r.date) continue;
     
+    // Key based on Event + Country + Date
     const key = r.canonical_event_id 
       ? `${r.canonical_event_id}|${r.jurisdiction.country_code}|${r.date}` 
-      : r.id;
+      : `${r.id}|${r.date}`;
       
     const prev = map.get(key);
     if (!prev || score(r) > score(prev)) {
@@ -107,9 +94,6 @@ export function dedupeByEvent<T extends { id: string; date: string; canonical_ev
   return [...map.values()];
 }
 
-/**
- * Extracts years with dated entries for a given country.
- */
 export function yearCoverage(rules: CanonicalRule[], cc: string): number[] {
   const ys = new Set<number>();
   rules.filter(r => r.jurisdiction?.country_code === cc && (r.temporal_kind === 'dated' || r.rule_definition?.kind === 'dated'))

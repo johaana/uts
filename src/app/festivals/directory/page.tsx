@@ -1,6 +1,6 @@
 /**
  * @fileOverview National Index (Directory)
- * Unified materialization: Uses the Temporal Engine as the sole source of occurrences.
+ * Updated for Phase 6: Jurisdiction-Aware Search and Server Boundary.
  */
 'use client';
 
@@ -11,7 +11,6 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ArrowRight, Search, RotateCcw, Zap, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { getSource } from '@/lib/operational/source';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { COUNTRY_LABELS } from '@/lib/calendar-intelligence';
@@ -31,10 +30,13 @@ function DirectoryPageContent() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        getSource().getRecords().then(data => {
-            setRecords(data);
+        // Use Fetch instead of direct Engine import to respect server boundary
+        fetch('/api/v1/intelligence/all')
+          .then(res => res.json())
+          .then(data => {
+            setRecords(data.records || []);
             setLoading(false);
-        });
+          });
     }, []);
 
     const resetFilters = () => {
@@ -46,17 +48,22 @@ function DirectoryPageContent() {
     const filteredAndSortedFestivals = useMemo(() => {
         if (loading) return [];
         
-        // Identity normalization: Ensure both Veterans Day and Bhai Dooj survive Nov 11
         let list = records.filter(festival => {
             const term = searchTerm.toLowerCase();
-            const nameMatch = festival.name.toLowerCase().includes(term) || 
-                             (festival.aliases && festival.aliases.some((alias: string) => alias.toLowerCase().includes(term)));
             
-            const regionMatch = selectedRegion === 'all' || 
+            // Jurisdiction-Aware Search: Event, Aliases, Country, State, Region
+            const nameMatch = festival.name.toLowerCase().includes(term);
+            const aliasMatch = festival.aliases && festival.aliases.some((a: string) => a.toLowerCase().includes(term));
+            const countryMatch = (COUNTRY_LABELS[festival.jurisdiction.country_code] || "").toLowerCase().includes(term);
+            const stateMatch = (festival.jurisdiction.region || "").toLowerCase().includes(term);
+            
+            const matchesSearch = nameMatch || aliasMatch || countryMatch || stateMatch;
+            
+            const matchesRegionFilter = selectedRegion === 'all' || 
                                 (festival.jurisdiction.region && festival.jurisdiction.region.toLowerCase().includes(selectedRegion.toLowerCase())) || 
                                 festival.jurisdiction.scope === 'national';
             
-            return nameMatch && regionMatch;
+            return matchesSearch && matchesRegionFilter;
         });
 
         if (sortOrder === "Name (A-Z)") {
@@ -80,7 +87,8 @@ function DirectoryPageContent() {
                         </div>
                         <h1 className="font-headline text-4xl md:text-8xl font-bold tracking-tighter leading-[0.95] text-white">Global Index.</h1>
                         <p className="text-xl text-[#9AA1C0] font-medium leading-relaxed max-w-2xl">
-                            The single source of truth for verified holiday intelligence. Reconciling deterministic rules across G7 pilot jurisdictions.
+                            The single source of truth for verified holiday intelligence. 
+                            <span className="text-white"> Search by event, country, or state.</span>
                         </p>
                     </div>
                 </div>
@@ -90,7 +98,7 @@ function DirectoryPageContent() {
                         <div className="relative flex-1 w-full group">
                             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6E7495] group-focus-within:text-[#E8A33D] transition-colors" />
                             <Input 
-                                placeholder="Search index (e.g. Bhaubeej, Labour Day)..." 
+                                placeholder="Search by name, country or state (e.g. Maharashtra)..." 
                                 className="pl-12 bg-transparent border-none focus-visible:ring-0 h-12 text-base text-white placeholder:text-[#6E7495]"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -132,9 +140,16 @@ function DirectoryPageContent() {
                                         <h2 className="font-headline text-2xl md:text-5xl font-bold text-white group-hover:text-[#E8A33D] transition-colors tracking-tight">
                                             {festival.name}
                                         </h2>
-                                        {festival.jurisdiction.region && (
-                                           <p className="text-xs font-bold text-[#6E7495] uppercase tracking-widest">Scope: {festival.jurisdiction.region}</p>
-                                        )}
+                                        <div className="flex flex-wrap items-center gap-4">
+                                           {festival.jurisdiction.region && (
+                                              <span className="text-[10px] font-bold text-[#E8A33D] uppercase tracking-widest border border-[#E8A33D]/20 px-2 py-0.5 rounded bg-[#E8A33D]/5">
+                                                 State: {festival.jurisdiction.region}
+                                              </span>
+                                           )}
+                                           <span className="text-[10px] font-bold text-[#6E7495] uppercase tracking-widest">
+                                              Scope: {festival.jurisdiction.scope}
+                                           </span>
+                                        </div>
                                         <p className="text-base text-[#9AA1C0] line-clamp-2 leading-relaxed max-w-3xl font-medium">
                                             {festival.description || festival.consequences.implication}
                                         </p>

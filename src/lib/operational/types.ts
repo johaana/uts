@@ -1,6 +1,6 @@
 /**
  * @fileOverview Canonical Data Types for Utsavs Operational Intelligence.
- * Supports 11 datasets and 6 explicit temporal types.
+ * Updated for Phase 6 Governance and Uncertainty states.
  */
 
 export type TemporalKind =
@@ -17,7 +17,7 @@ export type ObservedStrategy =
   | "none"
   | "if_sunday_then_monday"
   | "if_weekend_then_monday"
-  | "us_federal"; // Sat -> Fri, Sun -> Mon
+  | "us_federal"; 
 
 export type ConfidenceTier = 
   | "high" 
@@ -26,7 +26,8 @@ export type ConfidenceTier =
   | "estimated" 
   | "listed" 
   | "reference" 
-  | "unsourced";
+  | "unsourced"
+  | "unverified";
 
 export type DateState = 
   | "confirmed" 
@@ -36,13 +37,10 @@ export type DateState =
   | "annual_calendar_pending"
   | "lunar_estimate"
   | "proposed"
-  | "awaiting_confirmation";
+  | "awaiting_verification";
 
 /** 
  * Distinguishes the operational impact of a holiday.
- * - compulsory: Mandatory statutory closure.
- * - restricted: Optional holiday (e.g. for central govt staff).
- * - observance: Cultural/religious event without mandatory closure.
  */
 export type HolidayStatus = "compulsory" | "restricted" | "optional" | "observance" | "unverified";
 
@@ -188,25 +186,5 @@ export interface OperationalResult {
     now_resolved: string;
     coverage?: 'not_yet_verified' | 'partial' | 'verified_pilot';
     year_coverage?: number[];
-  };
-}
-
-export interface ReconciliationReport {
-  timestamp: string;
-  measured: {
-    physical_raw_records: number;
-    accepted_records: number;
-    rejected_records: number;
-    duplicate_rule_ids: number;
-    records_missing_source_name: number;
-    records_missing_source_url: number;
-    invalid_evidence_records: number;
-    records_missing_required_fields: number;
-    jurisdictions_count: number;
-    total_canonical_rules: number;
-    dataset_breakdown: Record<string, { raw: number; accepted: number; rejected: number; reasons: string[] }>;
-    firestore_fetched: number;
-    accepted_overrides: number;
-    rejected_overrides_count: number;
   };
 }

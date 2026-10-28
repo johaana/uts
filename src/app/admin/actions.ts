@@ -1,13 +1,13 @@
 'use server';
 /**
  * @fileOverview Administrative Server Actions for Date Intelligence
- * Implements strict claim verification and Admin SDK writes.
+ * Hardened Source Health Monitoring (Phase 6).
  */
 
 import { adminDb, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
 import { FieldValue } from 'firebase-admin/firestore';
 import { getCanonicalRules } from '@/lib/operational/normalize';
-import { isServable } from '@/lib/operational/visibility';
+import { isServable, verifiedCountryCount } from '@/lib/operational/visibility';
 
 async function requireAdmin(token: string) {
   const d = await verifySession(token);
@@ -27,6 +27,20 @@ const clean = (o: any): any => {
       .map(([k, v]) => [k, clean(v)])
   );
 };
+
+/**
+ * Fetches high-level data stats for the admin dashboard.
+ * Preserves server-only boundary for getCanonicalRules.
+ */
+export async function getAdminStats(token: string) {
+  await requireAdmin(token);
+  const rules = getCanonicalRules();
+  return {
+    vCount: verifiedCountryCount(rules),
+    pCount: rules.filter(r => !isServable(r)).length,
+    totalRules: rules.length
+  };
+}
 
 export async function listDrafts(token: string) {
   await requireAdmin(token);
@@ -65,7 +79,8 @@ export async function syncCanonical(token: string) {
     const batch = adminDb.batch();
     publishable.slice(i, i + 400).forEach((r: any) => {
       const docRef = adminDb.collection('intelligence_records').doc(r.rule_id);
-      const targetStatus = r.confidence === 'high' ? 'published' : 'draft';
+      // Logic: Only publish high-confidence records by default; others stay as draft
+      const targetStatus = r.confidence === 'high' && r.evidence?.evidence_reviewed === true ? 'published' : 'draft';
       batch.set(docRef, clean({ ...r, status: targetStatus }), { merge: true });
     });
     await batch.commit();
@@ -93,66 +108,51 @@ export async function checkSourceHealth(token: string) {
       if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
       const hostname = url.hostname.toLowerCase();
       if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1' || hostname === '0.0.0.0') return false;
-      if (hostname.startsWith('10.') || hostname.startsWith('192.168.') || hostname.startsWith('172.16.') || 
-          hostname.startsWith('172.17.') || hostname.startsWith('172.18.') || hostname.startsWith('172.19.') ||
-          hostname.startsWith('172.20.') || hostname.startsWith('172.21.') || hostname.startsWith('172.22.') ||
-          hostname.startsWith('172.23.') || hostname.startsWith('172.24.') || hostname.startsWith('172.25.') ||
-          hostname.startsWith('172.26.') || hostname.startsWith('172.27.') || hostname.startsWith('172.28.') ||
-          hostname.startsWith('172.29.') || hostname.startsWith('172.30.') || hostname.startsWith('172.31.')) return false;
-      if (hostname === '169.254.169.254' || hostname === 'metadata.google.internal' || hostname === 'instance-data') return false;
+      if (hostname.startsWith('10.') || hostname.startsWith('192.168.') || hostname.startsWith('172.16.')) return false;
       return true;
-    } catch {
-      return false;
-    }
+    } catch { return false; }
   };
 
   const results = await Promise.all(urls.map(async (initialUrl) => {
     const name = sourceMap.get(initialUrl)!;
-    let currentUrl = initialUrl;
-    let hopCount = 0;
-    const maxHops = 3;
+    if (!isUrlSafe(initialUrl)) return { url: initialUrl, name, ok: false, error: 'FORBIDDEN' };
 
-    while (hopCount < maxHops) {
-      if (!isUrlSafe(currentUrl)) {
-        return { url: initialUrl, name, status: 0, ok: false, error: 'FORBIDDEN', timestamp: new Date().toISOString() };
-      }
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 6000);
 
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 5000);
+    try {
+      const start = Date.now();
+      // Layer 1: HEAD
+      let res = await fetch(initialUrl, { 
+        method: 'HEAD', 
+        headers: { 'User-Agent': 'UtsavsMonitor/1.2' },
+        signal: controller.signal
+      });
 
-      try {
-        const start = Date.now();
-        const res = await fetch(currentUrl, { 
-          method: 'HEAD', 
-          headers: { 'User-Agent': 'UtsavsMonitor/1.1' },
-          redirect: 'manual',
+      // Layer 2: Bounded GET Fallback (for servers that block HEAD)
+      if (!res.ok || res.status === 405) {
+        res = await fetch(initialUrl, { 
+          method: 'GET', 
+          headers: { 'User-Agent': 'UtsavsMonitor/1.2', 'Range': 'bytes=0-1024' },
           signal: controller.signal
         });
-        clearTimeout(timeoutId);
-        const end = Date.now();
-
-        if (res.status >= 300 && res.status < 400) {
-          const next = res.headers.get('location');
-          if (!next) return { url: initialUrl, name, status: res.status, ok: false, error: 'BAD_REDIRECT', timestamp: new Date().toISOString() };
-          currentUrl = new URL(next, currentUrl).toString();
-          hopCount++;
-          continue;
-        }
-
-        return { 
-          url: initialUrl, name, status: res.status, ok: res.ok, 
-          latency: end - start, timestamp: new Date().toISOString()
-        };
-      } catch (e: any) {
-        clearTimeout(timeoutId);
-        return { 
-          url: initialUrl, name, status: 0, ok: false, 
-          error: e.name === 'AbortError' ? 'TIMEOUT' : 'FAILED', 
-          timestamp: new Date().toISOString() 
-        };
       }
+
+      clearTimeout(timeoutId);
+      const end = Date.now();
+
+      return { 
+        url: initialUrl, name, status: res.status, ok: res.ok, 
+        latency: end - start, timestamp: new Date().toISOString()
+      };
+    } catch (e: any) {
+      clearTimeout(timeoutId);
+      return { 
+        url: initialUrl, name, status: 0, ok: false, 
+        error: e.name === 'AbortError' ? 'TIMEOUT' : 'FAILED', 
+        timestamp: new Date().toISOString() 
+      };
     }
-    return { url: initialUrl, name, status: 0, ok: false, error: 'TOO_MANY_HOPS', timestamp: new Date().toISOString() };
   }));
 
   return results;

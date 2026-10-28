@@ -10,11 +10,10 @@ import {
   Loader2, 
   ChevronLeft,
   ChevronRight,
-  Repeat,
-  ArrowRight
+  ArrowRight,
+  Info
 } from "lucide-react";
 import { getOperationalImpact } from '@/lib/operational/adapter';
-import { getSource } from '@/lib/operational/source';
 import { OperationalQuery, OperationalResult, CanonicalRule } from '@/lib/operational/types';
 import { cn } from '@/lib/utils';
 import { OperationalResultCard } from '@/components/operational/OperationalResultCard';
@@ -54,9 +53,15 @@ export default function DateIntelligencePage() {
     const today = format(startOfToday(), 'yyyy-MM-dd');
     setQuery(prev => ({ ...prev, startDate: today, endDate: today }));
     
-    getSource().getCanonicalRules().then(rules => {
-      setCanonicalRules(rules);
-    });
+    // Fetch canonical rules through the secure internal API boundary
+    fetch('/api/v1/intelligence/all')
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === 'success') {
+          setCanonicalRules(data.rules);
+        }
+      })
+      .catch(console.error);
   }, []);
 
   const allAvailableCountries = useMemo(() => {
@@ -211,7 +216,7 @@ export default function DateIntelligencePage() {
                         <span>{COUNTRY_LABELS[origin]}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                         <span>{COUNTRY_LABELS[query.destination]}</span>
-                      </div>
+                   </div>
                    </div>
 
                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-white/10 border border-white/10 rounded-xl overflow-hidden">
@@ -229,17 +234,35 @@ export default function DateIntelligencePage() {
                       </div>
                    </div>
 
-                   <div className="pt-6">
+                   <div className="pt-6 space-y-4">
                       {isSearching ? (
                         <div className="flex items-center gap-3 text-[#9AA1C0] py-4">
                            <Loader2 className="w-5 h-5 animate-spin" />
                            <span className="text-sm font-medium italic">Reconciling cross-border calendars...</span>
                         </div>
                       ) : result && result.records.length > 0 ? (
-                        <div className="p-6 border border-primary/20 bg-primary/5 rounded-xl">
-                          <p className="text-sm font-medium leading-relaxed text-left">
-                            We identified {result.records.length} significant temporal or operational signal(s) for this specific journey.
-                          </p>
+                        <div className="space-y-4">
+                          <div className="p-5 border border-primary/20 bg-primary/5 rounded-xl text-left">
+                            <div className="flex items-start gap-3">
+                              <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                              <p className="text-[12px] font-medium leading-relaxed">
+                                Identified {result.records.length} significant temporal or operational signal(s) for this journey.
+                              </p>
+                            </div>
+                          </div>
+                          
+                          {/* Corrected Metric Area */}
+                          <div className="p-5 bg-white/5 border border-white/10 rounded-xl space-y-3">
+                             <div className="flex justify-between items-baseline">
+                                <span className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">Verified Holiday & Closure Days</span>
+                                <span className="text-2xl font-serif font-bold text-[#F0C888]">
+                                  {Array.from(new Set(result.records.filter(r => r.holiday_status === 'compulsory').map(r => r.date))).length}
+                                </span>
+                             </div>
+                             <p className="text-[10px] text-[#9AA1C0] leading-relaxed italic">
+                                "Dates supported by evidence of a public holiday or applicable closure. Actual closures may vary by region, organisation and service."
+                             </p>
+                          </div>
                         </div>
                       ) : (
                         <div className="p-6 text-center border border-dashed border-white/10 rounded-xl">

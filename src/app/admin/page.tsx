@@ -1,12 +1,11 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { 
-  ShieldCheck, 
   Lock, 
   Activity, 
   Database, 
@@ -16,14 +15,17 @@ import {
   Zap,
   Loader2,
   Globe,
-  AlertCircle,
   ExternalLink
 } from "lucide-react";
 import { useUser } from "@/firebase";
-import { listDrafts, publishRecord as publishAction, syncCanonical, checkSourceHealth } from "./actions";
+import { 
+  listDrafts, 
+  publishRecord as publishAction, 
+  syncCanonical, 
+  checkSourceHealth,
+  getAdminStats
+} from "./actions";
 import { COUNTRY_LABELS } from "@/lib/calendar-intelligence";
-import { getSource } from "@/lib/operational/source";
-import { verifiedCountryCount, isServable } from "@/lib/operational/visibility";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
@@ -39,6 +41,19 @@ export default function AdminGatePage() {
   const [pCount, setPCount] = useState(0);
   const [totalRules, setTotalRules] = useState(0);
 
+  const fetchStats = async () => {
+    if (!user) return;
+    try {
+      const token = await user.getIdToken();
+      const stats = await getAdminStats(token);
+      setVCount(stats.vCount);
+      setPCount(stats.pCount);
+      setTotalRules(stats.totalRules);
+    } catch (e) {
+      console.error("Error fetching stats");
+    }
+  };
+
   useEffect(() => {
     if (!user) {
       setIsAuthenticated(false);
@@ -48,12 +63,7 @@ export default function AdminGatePage() {
       setIsAuthenticated(r.claims.role === 'admin');
     });
 
-    const engine = getSource();
-    engine.getCanonicalRules({ includeTemplates: true }).then(rules => {
-      setVCount(verifiedCountryCount(rules));
-      setPCount(rules.filter(r => !isServable(r)).length);
-      setTotalRules(rules.length);
-    });
+    fetchStats();
   }, [user]);
 
   useEffect(() => {
@@ -110,6 +120,7 @@ export default function AdminGatePage() {
       const r = await syncCanonical(token);
       alert(`Data sync successful. ${r.count} canonical rules are now in review or published.`);
       fetchDrafts();
+      fetchStats();
     } catch (e) {
       alert("Synchronization failed.");
     } finally {

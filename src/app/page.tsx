@@ -1,19 +1,18 @@
 
 "use client";
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { 
   COUNTRY_LABELS, 
 } from '@/lib/calendar-intelligence';
-import { getSource } from '@/lib/operational/source';
 import { evaluateQuery } from '@/lib/operational/engine';
 import { DateIntelligenceRecord, CanonicalRule } from '@/lib/operational/types';
 import { verifiedCountryCount, dedupeByEvent } from '@/lib/operational/visibility';
 import { format, addDays, differenceInDays, isAfter, isSameDay, parseISO } from 'date-fns';
-import { ChevronDown, ChevronUp, ArrowRight } from 'lucide-react';
+import { ChevronDown, ChevronUp, ArrowRight, Info } from 'lucide-react';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 
@@ -41,13 +40,17 @@ export default function HomePage() {
     const end = addDays(now, 60); 
     setEndDate(format(end, 'yyyy-MM-dd'));
 
-    const engine = getSource();
-    engine.getRecords().then(records => {
-      setAllRecords(records);
-    });
-    engine.getCanonicalRules({ includeTemplates: true }).then(rules => {
-      setCanonicalRules(rules);
-    });
+    // Secure Data Acquisition: Fetch through the internal API boundary 
+    // to prevent direct import of server-only modules in client bundle.
+    fetch('/api/v1/intelligence/all')
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === 'success') {
+          setAllRecords(data.records || []);
+          setCanonicalRules(data.rules || []);
+        }
+      })
+      .catch(console.error);
   }, []);
 
   const vCount = useMemo(() => verifiedCountryCount(canonicalRules), [canonicalRules]);
@@ -91,11 +94,13 @@ export default function HomePage() {
     if (!isMounted || !todayKey || allRecords.length === 0) return [];
     const anchorDate = new Date(todayKey + 'T00:00:00');
     
+    // Hardened Ticker Logic: Strictly filter for the anchored year (2026) 
+    // and reduce look-ahead window to maintain visual freshness.
     const activeItems = allRecords.filter(r => {
       const d = new Date(r.date + 'T00:00:00');
-      // Show from Today until 120 days from now to prevent 2027 duplicates feeling like "old" data
       return (isSameDay(d, anchorDate) || isAfter(d, anchorDate)) && 
-             differenceInDays(d, anchorDate) <= 120 &&
+             differenceInDays(d, anchorDate) <= 45 && // Tighter window
+             d.getFullYear() === 2026 && // Strict year filter
              r.temporal_kind !== 'standing';
     }).sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, 15);
@@ -131,13 +136,15 @@ export default function HomePage() {
 
     const dedupedMatches = dedupeByEvent(matches).sort((a, b) => a.date.localeCompare(b.date));
     const uniqueDates = Array.from(new Set(dedupedMatches.map(m => m.date))).sort();
+    
+    // Corrected Counting Rules: Count unique calendar dates where evidence supports a statutory closure.
     const closureDates = Array.from(new Set(dedupedMatches.filter(m => m.holiday_status === 'compulsory').map(m => m.date)));
+    
     const nextDate = uniqueDates.find(d => d >= startDate);
     const nextDays = nextDate ? differenceInDays(new Date(nextDate + 'T00:00:00'), new Date(startDate + 'T00:00:00')) : '—';
     
     let maxRun = 0;
     let maxRunStart: Date | null = null;
-    let maxRunEnd: Date | null = null;
     const closureSet = new Set(closureDates);
     const start = parseISO(startDate);
     const end = parseISO(endDate);
@@ -155,7 +162,6 @@ export default function HomePage() {
         if (currentSeq > maxRun) {
           maxRun = currentSeq;
           maxRunStart = new Date(currentStart!);
-          maxRunEnd = addDays(new Date(d), -1);
         }
         currentSeq = 0;
       }
@@ -245,12 +251,6 @@ export default function HomePage() {
                                      </Link>
                                   </div>
                                 )}
-                                <div className="pt-2 border-t border-white/5 flex items-center justify-between">
-                                  <span className="text-[9px] font-bold text-[#6E7495] uppercase tracking-widest">Source: {item.evidence.source_name || 'Authoritative'}</span>
-                                  <div className="flex items-center gap-1 text-green-500/60">
-                                    <span className="text-[9px] font-bold uppercase">Verified</span>
-                                  </div>
-                                </div>
                              </div>
                            )}
                         </div>
@@ -274,7 +274,10 @@ export default function HomePage() {
                                          <span className="text-[10px] font-mono font-bold text-[#4FD1C5] uppercase tracking-widest whitespace-nowrap">
                                             {format(new Date(nextEvent.date + 'T00:00:00'), 'd MMMM yyyy')}
                                          </span>
-                                         <span className="text-[8px] font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-widest bg-white/5 text-[#6E7495] border border-white/10 whitespace-nowrap">
+                                         <span className={cn(
+                                           "text-[8px] font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-widest border border-white/10 whitespace-nowrap",
+                                           nextEvent.holiday_status === 'compulsory' ? "bg-red-500/10 text-red-400 border-red-500/20" : "bg-white/5 text-[#6E7495]"
+                                         )}>
                                             {COUNTRY_LABELS[nextEvent.jurisdiction.country_code]} · {nextEvent.holiday_status?.toUpperCase() || 'OBSERVANCE'}
                                          </span>
                                       </div>
@@ -389,13 +392,20 @@ export default function HomePage() {
                 <div className="pt-2 space-y-4 border-b border-white/10 pb-4 text-center">
                   <div className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-[#4FD1C5]">JOURNEY IMPACT SUMMARY</div>
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="flex flex-col items-center p-3 bg-white/5 rounded-xl">
-                      <b className="font-serif text-[28px] text-[#F0C888]">{checkerData.closureCount}</b>
-                      <span className="text-[9px] text-[#6E7495] block font-bold uppercase tracking-widest mt-1">Confirmed Non-Working Days</span>
+                    <div className="flex flex-col items-center p-4 bg-white/5 rounded-2xl relative group">
+                      <b className="font-serif text-[32px] text-[#F0C888]">{checkerData.closureCount}</b>
+                      <span className="text-[10px] text-[#6E7495] block font-bold uppercase tracking-widest mt-1">Verified Holiday & Closure Days</span>
+                      
+                      {/* Contextual Explanation */}
+                      <div className="absolute top-full left-0 right-0 mt-2 p-3 bg-[#1E2650] border border-white/10 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity z-20 shadow-2xl pointer-events-none">
+                         <p className="text-[10px] text-[#9AA1C0] leading-relaxed italic text-left">
+                            "Dates supported by evidence of a public holiday or applicable closure. Actual closures may vary by region, organisation and service."
+                         </p>
+                      </div>
                     </div>
-                    <div className="flex flex-col items-center p-3 bg-white/5 rounded-xl">
-                      <b className="font-serif text-[28px] text-[#4FD1C5]">{checkerData.count}</b>
-                      <span className="text-[9px] text-[#6E7495] block font-bold uppercase tracking-widest mt-1">
+                    <div className="flex flex-col items-center p-4 bg-white/5 rounded-2xl">
+                      <b className="font-serif text-[32px] text-[#4FD1C5]">{checkerData.count}</b>
+                      <span className="text-[10px] text-[#6E7495] block font-bold uppercase tracking-widest mt-1">
                         Days Affected across journey
                       </span>
                     </div>

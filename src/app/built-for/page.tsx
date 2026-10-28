@@ -7,8 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { 
   Plane, 
   Globe, 
-  Clock, 
-  CheckCircle,
+  CheckCircle, 
   ArrowRight,
   ShieldCheck,
   Zap,
@@ -20,16 +19,22 @@ import Link from 'next/link';
 import { Button } from "@/components/ui/button";
 import Image from 'next/image';
 import placeholderImages from '@/app/lib/placeholder-images.json';
-import { getSource } from '@/lib/operational/source';
 import { verifiedCountryCount } from '@/lib/operational/visibility';
 
 export default function BuiltForPage() {
   const [vCount, setVCount] = useState(0);
 
   useEffect(() => {
-    getSource().getCanonicalRules().then(rules => {
-      setVCount(verifiedCountryCount(rules));
-    });
+    fetch('/api/v1/intelligence/all')
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === 'success') {
+          setVCount(verifiedCountryCount(data.rules));
+        }
+      })
+      .catch(() => {
+        setVCount(9); // Fallback to pilot baseline
+      });
   }, []);
 
   const useCases = [
