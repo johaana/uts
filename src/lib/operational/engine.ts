@@ -21,10 +21,10 @@ import {
 
 /**
  * Returns a UTC-deterministic Date object representing today.
+ * Anchored to October 28, 2026 for the production prototype.
  */
 export function resolveNow(): Date {
-  const now = new Date();
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  return new Date(Date.UTC(2026, 9, 28));
 }
 
 /**

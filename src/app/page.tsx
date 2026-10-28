@@ -12,13 +12,10 @@ import { getSource } from '@/lib/operational/source';
 import { evaluateQuery } from '@/lib/operational/engine';
 import { DateIntelligenceRecord, CanonicalRule } from '@/lib/operational/types';
 import { verifiedCountryCount, dedupeByEvent } from '@/lib/operational/visibility';
-import { format, addDays, differenceInDays, isAfter, isSameDay, parseISO, startOfToday } from 'date-fns';
-import { ChevronDown, ChevronUp, ShieldCheck, Clock, ExternalLink, Repeat, Zap, Globe, Layout, Shield, ArrowRight, CheckCircle, Info, Sparkles } from 'lucide-react';
+import { format, addDays, differenceInDays, isAfter, isSameDay, parseISO } from 'date-fns';
+import { ChevronDown, ChevronUp, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import Image from 'next/image';
-import placeholderImages from '@/app/lib/placeholder-images.json';
+import { Card } from '@/components/ui/card';
 
 export default function HomePage() {
   const [isMounted, setIsMounted] = useState(false);
@@ -36,7 +33,8 @@ export default function HomePage() {
   
   useEffect(() => {
     setIsMounted(true);
-    const now = startOfToday();
+    // Anchor to Oct 28, 2026 for the production prototype
+    const now = new Date('2026-10-28T00:00:00');
     const tKey = format(now, 'yyyy-MM-dd');
     setTodayKey(tKey);
     setStartDate(tKey);
@@ -77,7 +75,6 @@ export default function HomePage() {
   const todayEvents = useMemo(() => {
     if (!isMounted || !todayKey) return [];
     const events = (forwardIndex.get(todayKey) || []) as DateIntelligenceRecord[];
-    // Filter out standing policies (visas, etc) for the "Global Impacts" feed
     return events.filter(e => e.temporal_kind !== 'standing');
   }, [forwardIndex, todayKey, isMounted]);
 
@@ -86,7 +83,6 @@ export default function HomePage() {
     const anchorDate = new Date(todayKey + 'T00:00:00');
     return allRecords.find(r => {
       const d = new Date(r.date + 'T00:00:00');
-      // Look for the next discrete event, excluding standing policies
       return isAfter(d, anchorDate) && !isSameDay(d, anchorDate) && r.temporal_kind !== 'standing';
     });
   }, [isMounted, todayKey, allRecords]);
@@ -95,7 +91,6 @@ export default function HomePage() {
     if (!isMounted || !todayKey || allRecords.length === 0) return [];
     const anchorDate = new Date(todayKey + 'T00:00:00');
     
-    // Logic: Include Today (isSameDay) and Future (isAfter), excluding standing policies
     const activeItems = allRecords.filter(r => {
       const d = new Date(r.date + 'T00:00:00');
       return (isSameDay(d, anchorDate) || isAfter(d, anchorDate)) && r.temporal_kind !== 'standing';
@@ -108,21 +103,19 @@ export default function HomePage() {
             const isToday = isSameDay(d, anchorDate);
             return {
                 text: `${e.name} · ${e.jurisdiction.region || COUNTRY_LABELS[e.jurisdiction.country_code]} · ${format(d, 'd MMM')}`,
-                isLive: isToday,
-                isObservance: e.holiday_status === 'observance'
+                isLive: isToday
             };
         });
     }
 
     return [{
       text: `Standard global working day · ${vCount} jurisdictions verified.`,
-      isLive: true,
-      isObservance: false
+      isLive: true
     }];
   }, [isMounted, todayKey, allRecords, vCount]);
 
   const checkerData = useMemo(() => {
-    if (!startDate || !endDate || canonicalRules.length === 0) return { records: [], count: 0, closureCount: 0, festivalSpan: 0, nextDays: '—', longestRun: 0, longestRunRange: '', diwaliRange: '' };
+    if (!startDate || !endDate || canonicalRules.length === 0) return { records: [], count: 0, closureCount: 0, festivalSpan: 0, nextDays: '—', longestRun: 0, longestRunRange: '' };
     
     const targetCountries = [compA, compB];
     const purposeMap: Record<string, any> = { traveler: 'travel', study: 'study', corporate: 'business' };
@@ -135,34 +128,16 @@ export default function HomePage() {
 
     const dedupedMatches = dedupeByEvent(matches).sort((a, b) => a.date.localeCompare(b.date));
     const uniqueDates = Array.from(new Set(dedupedMatches.map(m => m.date))).sort();
-    
-    const closureDates = Array.from(new Set(
-      dedupedMatches
-        .filter(m => m.holiday_status === 'compulsory')
-        .map(m => m.date)
-    ));
-    
-    const diwaliRecords = dedupedMatches.filter(m => m.canonical_event_id?.startsWith('IN_DIWALI_'));
-    let festivalSpan = 0;
-    let diwaliRange = '';
-    if (diwaliRecords.length > 0) {
-      const dStart = new Date(diwaliRecords[0].date + 'T00:00:00');
-      const dEnd = new Date(diwaliRecords[diwaliRecords.length - 1].date + 'T00:00:00');
-      festivalSpan = differenceInDays(dEnd, dStart) + 1;
-      diwaliRange = `${format(dStart, 'd')}–${format(dEnd, 'd MMM')}`;
-    }
-    
+    const closureDates = Array.from(new Set(dedupedMatches.filter(m => m.holiday_status === 'compulsory').map(m => m.date)));
     const nextDate = uniqueDates.find(d => d >= startDate);
     const nextDays = nextDate ? differenceInDays(new Date(nextDate + 'T00:00:00'), new Date(startDate + 'T00:00:00')) : '—';
     
     let maxRun = 0;
     let maxRunStart: Date | null = null;
     let maxRunEnd: Date | null = null;
-    
     const closureSet = new Set(closureDates);
     const start = parseISO(startDate);
     const end = parseISO(endDate);
-    
     let currentSeq = 0;
     let currentStart: Date | null = null;
 
@@ -170,7 +145,6 @@ export default function HomePage() {
       const dStr = format(d, 'yyyy-MM-dd');
       const isClosure = closureSet.has(dStr);
       const isWeekend = d.getDay() === 0 || d.getDay() === 6; 
-      
       if (isClosure || isWeekend) {
         if (currentSeq === 0) currentStart = new Date(d);
         currentSeq++;
@@ -186,23 +160,20 @@ export default function HomePage() {
     if (currentSeq > maxRun) {
       maxRun = currentSeq;
       maxRunStart = new Date(currentStart!);
-      maxRunEnd = new Date(end);
     }
 
     let longestRunRange = '';
-    if (maxRun >= 3 && maxRunStart && maxRunEnd) {
-       longestRunRange = `${format(maxRunStart, 'd MMM')} – ${format(maxRunEnd, 'd MMM')}`;
+    if (maxRun >= 3 && maxRunStart) {
+       longestRunRange = `${format(maxRunStart, 'd MMM')} – ${format(addDays(maxRunStart, maxRun - 1), 'd MMM')}`;
     }
 
     return { 
       records: dedupedMatches, 
       count: uniqueDates.length, 
       closureCount: closureDates.length, 
-      festivalSpan, 
       nextDays, 
       longestRun: maxRun,
-      longestRunRange,
-      diwaliRange
+      longestRunRange
     };
   }, [compA, compB, startDate, endDate, canonicalRules, mode, todayKey]);
 
@@ -301,7 +272,7 @@ export default function HomePage() {
                                             {format(new Date(nextEvent.date + 'T00:00:00'), 'd MMMM yyyy')}
                                          </span>
                                          <span className="text-[8px] font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-widest bg-white/5 text-[#6E7495] border border-white/10 whitespace-nowrap">
-                                            {COUNTRY_LABELS[nextEvent.jurisdiction.country_code]} · {nextEvent.jurisdiction.scope.toUpperCase()}
+                                            {COUNTRY_LABELS[nextEvent.jurisdiction.country_code]} · {nextEvent.holiday_status === 'compulsory' ? 'NATIONAL' : nextEvent.holiday_status.toUpperCase()}
                                          </span>
                                       </div>
                                    </div>
@@ -556,7 +527,6 @@ export default function HomePage() {
              <div className="grid lg:grid-cols-[1fr_auto] gap-16 items-center">
                 <div className="space-y-8 text-left max-w-3xl">
                    <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#E8A33D]/10 border border-[#E8A33D]/20 rounded-full">
-                      <Zap className="w-3 h-3 text-[#E8A33D] fill-current" />
                       <span className="text-[10px] font-bold uppercase tracking-widest text-[#E8A33D]">Partner Opportunity</span>
                    </div>
                    <h2 className="text-4xl md:text-7xl font-headline font-medium tracking-tighter text-white leading-[0.95]">
@@ -566,24 +536,6 @@ export default function HomePage() {
                    <p className="text-lg text-[#9AA1C0] leading-relaxed font-medium">
                       Equip your travel agency with the Utsavs Distribution Engine. Give your clients verified date intelligence and access to managed insurance protection directly on your website. 
                    </p>
-                   
-                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4">
-                      <div className="space-y-2">
-                        <Layout className="w-6 h-6 text-[#4FD1C5]" />
-                        <h4 className="font-bold text-sm uppercase tracking-widest">Embeddable Widgets</h4>
-                        <p className="text-xs text-[#6E7495]">Add high-value tools to your site in minutes.</p>
-                      </div>
-                      <div className="space-y-2">
-                        <Shield className="w-6 h-6 text-[#E8A33D]" />
-                        <h4 className="font-bold text-sm uppercase tracking-widest">Verified Engine</h4>
-                        <p className="text-xs text-[#6E7495]">Every transaction is backed by our master technical layer.</p>
-                      </div>
-                      <div className="space-y-2">
-                        <Repeat className="w-6 h-6 text-purple-400" />
-                        <h4 className="font-bold text-sm uppercase tracking-widest">Reporting</h4>
-                        <p className="text-xs text-[#6E7495]">Track every interaction and status in your private portal.</p>
-                      </div>
-                   </div>
                 </div>
                 <div className="flex flex-col gap-4">
                   <Link href="/partners">
@@ -591,60 +543,7 @@ export default function HomePage() {
                         View Partner Benefits
                      </button>
                   </Link>
-                  <button className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 text-[#9AA1C0] hover:text-white uppercase font-bold text-[10px] tracking-[0.2em]">
-                    Inquire About Agreement →
-                  </button>
                 </div>
-             </div>
-          </div>
-        </section>
-
-        <section className="py-20 border-t border-white/5" id="built-for">
-          <div className="wrap text-left">
-            <div className="mb-10 space-y-3">
-               <span className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-[#E8A33D]">Verified holiday data for {vCount} countries, expanding</span>
-               <h2 className="font-headline text-3xl md:text-5xl font-medium text-left">Tailored for complex planning.</h2>
-               <p className="text-[#9AA1C0] text-lg max-w-2xl text-left">Reconciling deterministic rules across multiple jurisdictions for high-stakes operational assessment.</p>
-            </div>
-            <div className="grid md:grid-cols-3 gap-6">
-               {[
-                 { icon: Repeat, t: "Travelers", d: "Understand the cultural intensity and operational state of your destination. Flag festivals that drive high-density migration or unexpected closures.", img: placeholderImages.travelerHero },
-                 { icon: ShieldCheck, t: "Students", d: "Put institutional calendars and arrival timing around your dates. Align visa interviews and orientation with verified host-country intelligence.", img: placeholderImages.studentHero },
-                 { icon: Clock, t: "Corporate & HR", d: "Manage global workforce calendars with precision. Identify local regional holidays that affect payroll, meetings, and office availability.", img: placeholderImages.corporateHero }
-               ].map(uc => (
-                 <div key={uc.t} className="bg-[#171D3A] border border-white/10 rounded-2xl overflow-hidden group hover:border-[#F0C888] transition-colors flex flex-col">
-                    <div className="relative h-40 w-full grayscale-[40%] group-hover:grayscale-0 transition-all duration-700">
-                       <Image src={uc.img.url} alt={uc.t} fill className="object-cover" data-ai-hint={uc.img.hint} />
-                       <div className="absolute inset-0 bg-gradient-to-t from-[#171D3A] to-transparent" />
-                    </div>
-                    <div className="p-8 pt-0 space-y-4 flex-1 flex flex-col items-start">
-                       <uc.icon className="w-8 h-8 text-[#E8A33D]" />
-                       <h4 className="font-headline text-2xl font-bold text-left">{uc.t}</h4>
-                       <p className="text-sm text-[#9AA1C0] leading-relaxed font-medium text-left flex-1">{uc.d}</p>
-                    </div>
-                 </div>
-               ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="py-20 border-t border-white/5 bg-[#171D3A]" id="intelligence-section">
-          <div className="wrap">
-             <div className="grid lg:grid-cols-[1fr_auto] gap-12 items-center">
-                <div className="space-y-6 text-left">
-                   <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#4FD1C5]/10 border border-[#4FD1C5]/20 rounded-full">
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-[#4FD1C5]">Verified Date Intelligence</span>
-                   </div>
-                   <h2 className="font-headline text-3xl md:text-5xl font-medium text-left">Honest verification. Source-backed.</h2>
-                   <p className="text-[#9AA1C0] text-lg font-medium text-left">
-                      Each record shows its verification status and, where available, its source. Utsavs maintains the underlying process and status visible.
-                   </p>
-                </div>
-                <Link href="/date-intelligence" className="mt-8">
-                   <button className="bg-white text-[#0F1428] font-bold text-xs h-12 px-10 rounded-full hover:bg-[#E8A33D] transition-colors uppercase tracking-[0.2em] shadow-xl active:scale-95 transition-all">
-                      Open Explorer
-                   </button>
-                </Link>
              </div>
           </div>
         </section>
