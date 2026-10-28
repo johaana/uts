@@ -1,9 +1,15 @@
 /**
  * @fileOverview Regional Intelligence.
  * High-fidelity urban movement and cantonal signals.
- * Verified against official government notifications for MH (India) and GE (Switzerland).
+ * Verified against official government notifications.
  */
 import { DateIntelligenceRecord } from '../types';
+
+const MAH_GAZETTE_2026 = { 
+  source_name: "Maharashtra Government Gazette — Public Holidays 2026", 
+  source_url: "https://maharashtra.gov.in/site/Upload/pdf/Public-Holiday-2026.pdf",
+  evidence_reviewed: true
+};
 
 export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
   // --- INDIA: MAHARASHTRA ---
@@ -24,6 +30,9 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
     },
     state: "confirmed", 
     confidence: "high", 
+    // NOTE: Discrepancy observed. Maharashtra regional record identifies 7 Nov 2026. 
+    // Central Govt (DoPT) Restricted list identifies 8 Nov 2026. 
+    // Preserving regional record pending further state-level verification.
     evidence: { 
       source_name: "Maharashtra Government, Public Holiday Notification 2026", 
       source_url: "https://maharashtra.gov.in/site/Upload/pdf/Public-Holiday-2026.pdf",
@@ -58,11 +67,7 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
     state: "confirmed", 
     confidence: "high", 
     holiday_status: "compulsory",
-    evidence: { 
-      source_name: "Maharashtra Government, Public Holiday Notification 2026", 
-      source_url: "https://maharashtra.gov.in/site/Upload/pdf/Public-Holiday-2026.pdf",
-      evidence_reviewed: true
-    },
+    evidence: MAH_GAZETTE_2026,
     consequences: { 
       implication: "Statutory public holiday in Maharashtra. State offices and banks closed.",
       advice: {
