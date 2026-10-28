@@ -10,6 +10,52 @@ import { COUNTRY_LABELS } from '../calendar-intelligence';
 import { allEvents as libraryMetadata } from '../festival-data';
 
 /**
+ * Normalizes a string for comparison by removing common suffixes, 
+ * punctuation and forcing lowercase.
+ */
+function simplifyName(name: string): string {
+  return name.toLowerCase()
+    .replace(/( day| festival|'s| pujan| puja)/g, '')
+    .replace(/[^a-z0-9]/g, '')
+    .trim();
+}
+
+/**
+ * Deterministic metadata resolver for cultural narratives.
+ */
+function resolveMetadata(ruleName: string, countryCode: string, eventId: string | null) {
+  // 1. Priority: Match by stable canonical ID
+  if (eventId) {
+    const byId = libraryMetadata.find(m => m.canonical_event_id === eventId);
+    if (byId) return byId;
+  }
+
+  // 2. Exact name or registered alias match
+  const exact = libraryMetadata.find(m => 
+    m.name === ruleName || 
+    m.aliases?.includes(ruleName)
+  );
+  if (exact) return exact;
+
+  // 3. Safe normalized match with jurisdiction guard
+  const target = simplifyName(ruleName);
+  const matches = libraryMetadata.filter(m => 
+    simplifyName(m.name) === target || 
+    m.aliases?.some(a => simplifyName(a) === target)
+  );
+
+  if (matches.length === 1) return matches[0];
+  
+  // 4. Disambiguate by country if multiple normalized matches exist
+  if (matches.length > 1) {
+    const geoMatch = matches.find(m => m.country === COUNTRY_LABELS[countryCode] || m.region === COUNTRY_LABELS[countryCode]);
+    if (geoMatch) return geoMatch;
+  }
+
+  return null;
+}
+
+/**
  * Validates basic required fields for any data object.
  */
 export function validateRequiredFields(obj: any): { valid: boolean; issues: string[] } {
@@ -60,6 +106,7 @@ export function getCanonicalRules(): CanonicalRule[] {
     holidayRules.forEach((rule) => {
       if (!rule || !rule.name) return;
       const rule_id = generateRuleId(cc, rule, 'HOLIDAYS');
+      const canonical_event_id = (rule as any).canonical_event_id ?? null;
       
       const evidence: SourceEvidence = rule.evidence ?? { source_name: null, source_url: "" };
       const confidence: ConfidenceTier = (evidence.source_url) ? (rule.confidence || 'medium') : 'unsourced';
@@ -73,7 +120,8 @@ export function getCanonicalRules(): CanonicalRule[] {
         defaultAdvice = "Restricted holiday; typically observed by government and bank employees. Private sector impact varies.";
       }
       
-      const meta = libraryMetadata.find(m => m.name === rule.name || (m.aliases && m.aliases.includes(rule.name)));
+      // Stage 1: deterministic metadata resolution
+      const meta = resolveMetadata(rule.name, cc, canonical_event_id);
 
       rules.push({
         id: `${rule_id}__CANONICAL`, 
@@ -81,7 +129,7 @@ export function getCanonicalRules(): CanonicalRule[] {
         source_dataset: 'HOLIDAYS',
         name: rule.name,
         aliases: rule.aliases || [],
-        canonical_event_id: (rule as any).canonical_event_id ?? null,
+        canonical_event_id,
         category: rule.type || 'holiday',
         holiday_status: hStatus,
         link: meta?.link || null,
@@ -128,7 +176,6 @@ export function getCanonicalRules(): CanonicalRule[] {
   datasets.forEach(set => {
     if (!set.data) return;
     set.data.forEach((obj: any) => {
-      // Non-mutating normalization: Clone into new object
       const normalizedJurisdiction = obj.jurisdiction 
         ? { ...obj.jurisdiction } 
         : { country_code: obj.country, country_name: COUNTRY_LABELS[obj.country] || obj.country, scope: 'national' };
@@ -138,16 +185,17 @@ export function getCanonicalRules(): CanonicalRule[] {
       const rule_id = generateRuleId(normalizedJurisdiction.country_code, obj, set.name);
       const baseText = obj.summary || obj.consequences?.implication || "Verified policy information; refer to source for detailed compliance rules.";
       const evidence: SourceEvidence = obj.evidence ?? { source_name: null, source_url: "" };
-      
-      // Conservative confidence defaulting: never auto-promote to high
       const confidence: ConfidenceTier = (evidence.source_url) ? (obj.confidence || 'medium') : 'unsourced';
+
+      // Map description for operational datasets if available
+      const meta = resolveMetadata(obj.name || obj.topic, normalizedJurisdiction.country_code, obj.canonical_event_id || null);
 
       rules.push({
         ...obj,
         rule_id,
         id: `${rule_id}__CANONICAL`,
         source_dataset: set.name,
-        description: obj.description || undefined,
+        description: obj.description || meta?.description || undefined,
         jurisdiction: normalizedJurisdiction,
         temporal_kind: obj.temporal_kind || 'standing',
         state: obj.state || 'confirmed',
