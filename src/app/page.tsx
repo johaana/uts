@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -75,7 +76,9 @@ export default function HomePage() {
 
   const todayEvents = useMemo(() => {
     if (!isMounted || !todayKey) return [];
-    return (forwardIndex.get(todayKey) || []) as DateIntelligenceRecord[];
+    const events = (forwardIndex.get(todayKey) || []) as DateIntelligenceRecord[];
+    // Filter out standing policies (visas, etc) for the "Global Impacts" feed
+    return events.filter(e => e.temporal_kind !== 'standing');
   }, [forwardIndex, todayKey, isMounted]);
 
   const nextEvent = useMemo(() => {
@@ -83,7 +86,8 @@ export default function HomePage() {
     const anchorDate = new Date(todayKey + 'T00:00:00');
     return allRecords.find(r => {
       const d = new Date(r.date + 'T00:00:00');
-      return isAfter(d, anchorDate) && !isSameDay(d, anchorDate);
+      // Look for the next discrete event, excluding standing policies
+      return isAfter(d, anchorDate) && !isSameDay(d, anchorDate) && r.temporal_kind !== 'standing';
     });
   }, [isMounted, todayKey, allRecords]);
 
@@ -91,10 +95,10 @@ export default function HomePage() {
     if (!isMounted || !todayKey || allRecords.length === 0) return [];
     const anchorDate = new Date(todayKey + 'T00:00:00');
     
-    // Logic: Include Today (isSameDay) and Future (isAfter)
+    // Logic: Include Today (isSameDay) and Future (isAfter), excluding standing policies
     const activeItems = allRecords.filter(r => {
       const d = new Date(r.date + 'T00:00:00');
-      return isSameDay(d, anchorDate) || isAfter(d, anchorDate);
+      return (isSameDay(d, anchorDate) || isAfter(d, anchorDate)) && r.temporal_kind !== 'standing';
     }).sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, 15);
 
@@ -118,7 +122,7 @@ export default function HomePage() {
   }, [isMounted, todayKey, allRecords, vCount]);
 
   const checkerData = useMemo(() => {
-    if (!startDate || !endDate || canonicalRules.length === 0) return { records: [], count: 0, closureCount: 0, festivalSpan: 0, nextDays: '—', longestRun: 0, diwaliRange: '' };
+    if (!startDate || !endDate || canonicalRules.length === 0) return { records: [], count: 0, closureCount: 0, festivalSpan: 0, nextDays: '—', longestRun: 0, longestRunRange: '', diwaliRange: '' };
     
     const targetCountries = [compA, compB];
     const purposeMap: Record<string, any> = { traveler: 'travel', study: 'study', corporate: 'business' };
@@ -152,24 +156,43 @@ export default function HomePage() {
     const nextDays = nextDate ? differenceInDays(new Date(nextDate + 'T00:00:00'), new Date(startDate + 'T00:00:00')) : '—';
     
     let maxRun = 0;
+    let maxRunStart: Date | null = null;
+    let maxRunEnd: Date | null = null;
+    
     const closureSet = new Set(closureDates);
     const start = parseISO(startDate);
     const end = parseISO(endDate);
     
     let currentSeq = 0;
+    let currentStart: Date | null = null;
+
     for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
       const dStr = format(d, 'yyyy-MM-dd');
       const isClosure = closureSet.has(dStr);
       const isWeekend = d.getDay() === 0 || d.getDay() === 6; 
       
       if (isClosure || isWeekend) {
+        if (currentSeq === 0) currentStart = new Date(d);
         currentSeq++;
       } else {
-        maxRun = Math.max(maxRun, currentSeq);
+        if (currentSeq > maxRun) {
+          maxRun = currentSeq;
+          maxRunStart = new Date(currentStart!);
+          maxRunEnd = addDays(new Date(d), -1);
+        }
         currentSeq = 0;
       }
     }
-    maxRun = Math.max(maxRun, currentSeq);
+    if (currentSeq > maxRun) {
+      maxRun = currentSeq;
+      maxRunStart = new Date(currentStart!);
+      maxRunEnd = new Date(end);
+    }
+
+    let longestRunRange = '';
+    if (maxRun >= 3 && maxRunStart && maxRunEnd) {
+       longestRunRange = `${format(maxRunStart, 'd MMM')} – ${format(maxRunEnd, 'd MMM')}`;
+    }
 
     return { 
       records: dedupedMatches, 
@@ -178,6 +201,7 @@ export default function HomePage() {
       festivalSpan, 
       nextDays, 
       longestRun: maxRun,
+      longestRunRange,
       diwaliRange
     };
   }, [compA, compB, startDate, endDate, canonicalRules, mode, todayKey]);
@@ -221,11 +245,20 @@ export default function HomePage() {
                              onClick={() => setExpandedGlobal(expandedGlobal === item.id ? null : item.id)}
                              className="w-full flex items-center justify-between px-5 py-3 md:py-2.5 hover:bg-white/5 transition-all text-left group"
                            >
-                              <div className="space-y-0.5 flex-1 min-w-0 pr-4">
-                                 <span className="block text-[14px] font-bold group-hover:text-[#4FD1C5] transition-colors">{item.name}</span>
-                                 <span className="block text-[9px] font-bold text-[#6E7495] uppercase tracking-widest font-mono">
-                                    {COUNTRY_LABELS[item.jurisdiction.country_code]} · {item.jurisdiction.scope.toUpperCase()}
-                                 </span>
+                              <div className="flex items-center gap-3 flex-1 min-w-0 pr-4">
+                                 <div className="relative flex h-1.5 w-1.5 shrink-0">
+                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-500 opacity-75"></span>
+                                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-green-500 shadow-[0_0_5px_rgba(34,197,94,0.6)]"></span>
+                                 </div>
+                                 <div className="space-y-0.5">
+                                    <div className="flex items-center gap-2">
+                                       <span className="block text-[14px] font-bold group-hover:text-[#4FD1C5] transition-colors">{item.name}</span>
+                                       {item.holiday_status === 'observance' && <Sparkles className="w-3 h-3 text-[#E8A33D]" />}
+                                    </div>
+                                    <span className="block text-[9px] font-bold text-[#6E7495] uppercase tracking-widest font-mono">
+                                       {COUNTRY_LABELS[item.jurisdiction.country_code]} · {item.jurisdiction.scope.toUpperCase()}
+                                    </span>
+                                 </div>
                               </div>
                               {expandedGlobal === item.id ? <ChevronUp className="w-4 h-4 text-[#6E7495] shrink-0" /> : <ChevronDown className="w-4 h-4 text-[#6E7495] shrink-0" />}
                            </button>
@@ -266,7 +299,10 @@ export default function HomePage() {
                                    className="w-full flex items-center justify-between text-left group"
                                  >
                                    <div className="space-y-0.5 flex-1 min-w-0 pr-4">
-                                      <span className="block text-[17px] font-bold text-[#F4F1E8]/90 leading-tight group-hover:text-[#4FD1C5] transition-colors">{nextEvent.name}</span>
+                                      <div className="flex items-center gap-2">
+                                        <span className="block text-[17px] font-bold text-[#F4F1E8]/90 leading-tight group-hover:text-[#4FD1C5] transition-colors">{nextEvent.name}</span>
+                                        {nextEvent.holiday_status === 'observance' && <Sparkles className="w-3.5 h-3.5 text-[#E8A33D]" />}
+                                      </div>
                                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                                          <span className="text-[10px] font-mono font-bold text-[#4FD1C5] uppercase tracking-widest whitespace-nowrap">
                                             {format(new Date(nextEvent.date + 'T00:00:00'), 'd MMMM yyyy')}
@@ -401,7 +437,9 @@ export default function HomePage() {
                   {checkerData.longestRun >= 3 && (
                      <div className="flex items-center justify-center gap-2 p-2 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
                         <Zap className="w-3 h-3 text-[#E8A33D]" />
-                        <span className="text-[10px] font-bold text-[#F0C888] uppercase tracking-widest">{checkerData.longestRun}-day non-working sequence detected</span>
+                        <span className="text-[10px] font-bold text-[#F0C888] uppercase tracking-widest">
+                          {checkerData.longestRun}-day non-working sequence detected: {checkerData.longestRunRange}
+                        </span>
                      </div>
                   )}
                 </div>
@@ -418,7 +456,10 @@ export default function HomePage() {
                                 {format(new Date(r.date + 'T00:00:00'), 'EEE, dd MMM')}
                               </div>
                               <div className="space-y-0.5 flex-1 min-w-0 pr-4">
-                                 <span className="block font-bold text-[14px] group-hover:text-[#F0C888] transition-colors leading-snug break-words">{r.name}</span>
+                                 <div className="flex items-center gap-2">
+                                    <span className="block font-bold text-[14px] group-hover:text-[#F0C888] transition-colors leading-snug break-words">{r.name}</span>
+                                    {r.holiday_status === 'observance' && <Sparkles className="w-3 h-3 text-[#E8A33D]" />}
+                                 </div>
                                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                                     <span className="text-[9px] font-mono font-bold text-[#6E7495] uppercase tracking-widest">
                                        {r.jurisdiction.region ? r.jurisdiction.region + ' · ' : ''}{COUNTRY_LABELS[r.jurisdiction.country_code] || r.jurisdiction.country_code}
