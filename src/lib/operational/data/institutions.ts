@@ -55,8 +55,8 @@ export const INSTITUTIONAL_IDENTITIES: Record<string, Institution> = {
   OXFORD: { id: "OXFORD", name: "University of Oxford", country: "GB", type: "UNIVERSITY" },
   CAMBRIDGE: { id: "CAMBRIDGE", name: "University of Cambridge", country: "GB", type: "UNIVERSITY" },
   UCL: { id: "UCL", name: "University College London (UCL)", country: "GB", type: "UNIVERSITY" },
-  LSE: { id: "LSE", name: "London School of Economics (LSE)", country: "GB", type: "UNIVERSITY" },
   IMPERIAL: { id: "IMPERIAL", name: "Imperial College London", country: "GB", type: "UNIVERSITY" },
+  LSE: { id: "LSE", name: "London School of Economics (LSE)", country: "GB", type: "UNIVERSITY" },
 
   // --- CENTRAL BANKS ---
   FED_SERVICES: { id: "FED_SERVICES", name: "Federal Reserve Financial Services", country: "US", type: "PAYMENT_SYSTEM" },

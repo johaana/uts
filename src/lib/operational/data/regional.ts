@@ -6,7 +6,7 @@
 import { DateIntelligenceRecord } from '../types';
 
 const MAH_GAZETTE_2026 = { 
-  source_name: "Maharashtra Government Gazette \u2014 Public Holidays 2026", 
+  source_name: "Maharashtra Government Gazette — Public Holidays 2026", 
   source_url: "https://maharashtra.gov.in/site/Upload/pdf/Public-Holiday-2026.pdf",
   evidence_reviewed: true
 };
@@ -68,7 +68,7 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
     confidence: "high", 
     holiday_status: "compulsory",
     evidence: { 
-      source_name: "Maharashtra Government Gazette \u2014 Public Holidays 2026", 
+      source_name: "Maharashtra Government Gazette — Public Holidays 2026", 
       source_url: "https://maharashtra.gov.in/site/Upload/pdf/Public-Holiday-2026.pdf",
       evidence_reviewed: true
     },
@@ -124,7 +124,7 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
     name: "L'Escalade",
     category: "regional",
     jurisdiction: { country_code: "CH", country_name: "Switzerland", region: "Geneva", scope: "regional" },
-    purpose_relevance: ["travel", "cultural"],
+    purpose_relevance: ["travel"],
     temporal_kind: "recurring",
     rule_definition: {
       kind: "fixed",
@@ -133,7 +133,7 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
       status: "confirmed",
       month: 12,
       day: 11,
-      purpose_relevance: ["travel", "cultural"]
+      purpose_relevance: ["travel"]
     },
     state: "confirmed",
     confidence: "high",

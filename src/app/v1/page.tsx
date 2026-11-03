@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -14,11 +13,6 @@ import {
   ArrowRight, 
   Globe, 
   ShieldCheck, 
-  Landmark, 
-  Briefcase, 
-  Plane,
-  Clock,
-  Info
 } from "lucide-react";
 import { getOperationalImpact } from '@/lib/operational/adapter';
 import { OperationalQuery, OperationalResult } from '@/lib/operational/types';
@@ -79,16 +73,14 @@ export default function V1Page() {
   const handleCheckImpact = async () => {
     if (!query.startDate || !query.endDate) return;
     setIsSearching(true);
-    setTimeout(async () => {
-      try {
-        const impact = await getOperationalImpact(query);
-        setResult(impact);
-      } catch (e) {
-        console.error(e);
-      } finally {
-        setIsSearching(false);
-      }
-    }, 600);
+    try {
+      const impact = await getOperationalImpact(query);
+      setResult(impact);
+    } catch (e) {
+      console.error('ORCHESTRATOR_ACTION_FAIL:', e);
+    } finally {
+      setIsSearching(false);
+    }
   };
 
   return (

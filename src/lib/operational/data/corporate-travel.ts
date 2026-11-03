@@ -254,20 +254,20 @@ export const CORPORATE_TRAVEL_INTELLIGENCE_DATA: Partial<DateIntelligenceRecord>
     },
     consequences: { implication: "Schengen business stay rules apply. EES/ETIAS requirements upcoming for non-visa nationals.", affected_operations: ["visa"], severity: "medium" } 
   },
-  {
-    id: "CORP_DK_BIZ",
-    name: "Business Entry Policy",
-    category: "policy",
-    jurisdiction: { country_code: "DK", country_name: "Denmark", scope: "national" },
-    purpose_relevance: ["business"],
-    temporal_kind: "standing",
-    state: "confirmed",
-    confidence: "high",
-    evidence: {
+  { 
+    id: "CORP_DK_BIZ", 
+    name: "Business Entry Policy", 
+    category: "policy", 
+    jurisdiction: { country_code: "DK", country_name: "Denmark", scope: "national" }, 
+    purpose_relevance: ["business"], 
+    temporal_kind: "standing", 
+    state: "confirmed", 
+    confidence: "high", 
+    evidence: { 
       source_name: "Danish Immigration Service — Short-stay", 
       source_url: "https://www.nyidanmark.dk/en-GB/You-want-to-apply/Short-stay-visa",
-      evidence_reviewed: true
+      evidence_reviewed: true 
     },
-    consequences: { implication: "Schengen visa or visa-waiver rules apply for short-term business stays.", affected_operations: ["visa"], severity: "medium" }
+    consequences: { implication: "Schengen visa or visa-waiver rules apply for short-term business stays.", affected_operations: ["visa"], severity: "medium" } 
   }
 ];

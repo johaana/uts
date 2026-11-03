@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { ShieldCheck, Info, Calendar, MapPin } from "lucide-react";
+import { ShieldCheck, Info } from "lucide-react";
 import { getOperationalImpact } from "@/lib/operational/adapter";
 import { COUNTRY_LABELS } from "@/lib/calendar-intelligence";
 import { format, startOfToday } from "date-fns";
@@ -17,7 +17,7 @@ interface DateIntelWidgetProps {
 
 /**
  * @fileOverview Embeddable Date Intelligence Widget
- * This component is designed to be shared with agencies to show travel impact.
+ * This component utilizes a Server Action to fetch operational impact safely.
  */
 export function DateIntelWidget({ 
   countryCode = "IN", 
@@ -37,6 +37,9 @@ export function DateIntelWidget({
       purpose: "travel"
     }).then(res => {
       setImpact(res);
+      setLoading(false);
+    }).catch(err => {
+      console.error('WIDGET_DATA_FAILURE:', err);
       setLoading(false);
     });
   }, [countryCode]);

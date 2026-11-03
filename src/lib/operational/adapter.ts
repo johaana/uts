@@ -1,3 +1,4 @@
+'use server';
 /**
  * @fileOverview Operational Data Adapter
  * 

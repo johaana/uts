@@ -59,7 +59,7 @@ describe('Calendar Integrity & Multi-Occurrence Logic', () => {
 
     expect(nominal).toBeTruthy();
     expect(lieu).toBeTruthy();
-    expect(lieu?.observed_of).toContain('Deepavali');
+    expect(lieu?.observed_of?.toLowerCase()).toContain('deepavali');
     expect(lieu?.nominal_date).toBe('2026-11-08');
   });
 

@@ -81,6 +81,14 @@ function generateRuleId(cc: string, rule: any, datasetName: string): string {
   return `RULE_${cc}${regionPart}_${datasetName}_${cleanName}_${fingerprint}`.toUpperCase();
 }
 
+/** Validates that a rule contains required identity fields. */
+export function validateRequiredFields(rule: any): string[] {
+  const missing: string[] = [];
+  if (!rule.name && !rule.topic) missing.push('name');
+  if (!rule.jurisdiction && !rule.country && !rule.country_code) missing.push('jurisdiction');
+  return missing;
+}
+
 export function getCanonicalRules(): CanonicalRule[] {
   const rules: CanonicalRule[] = [];
 

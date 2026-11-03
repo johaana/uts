@@ -19,6 +19,8 @@ import { cn } from '@/lib/utils';
 import { OperationalResultCard } from '@/components/operational/OperationalResultCard';
 import { COUNTRY_LABELS } from '@/lib/calendar-intelligence';
 import { format, startOfToday, addDays } from 'date-fns';
+import { evaluateQuery, resolveNow } from '@/lib/operational/engine';
+import { dedupeByEvent } from '@/lib/operational/visibility';
 
 const LENS_LABELS = {
   all: "All intelligence",
@@ -71,27 +73,26 @@ export default function DateIntelligencePage() {
 
   const handleSearch = async (overrideQuery?: any) => {
     const q = overrideQuery || query;
-    if (!q.startDate) return; // Wait for hydration
+    if (!q.startDate || canonicalRules.length === 0) return; // Wait for hydration
     
     setIsSearching(true);
-    setTimeout(async () => {
+    // Use a small delay for visual feedback on query resolution
+    setTimeout(() => {
       try {
-        // Combined impact for both Origin and Destination
-        const impact = await getOperationalImpact(q);
-        const originImpact = await getOperationalImpact({
-            ...q,
-            destination: origin
-        });
+        const now = resolveNow();
+        const matches = evaluateQuery(canonicalRules, q, now);
+        const originMatches = evaluateQuery(canonicalRules, { ...q, destination: origin }, now);
 
-        // Merge records but keep them distinct by jurisdiction
         const combinedRecords = [
-            ...originImpact.records.map(r => ({ ...r, originContext: true })),
-            ...impact.records
+            ...dedupeByEvent(originMatches).map(r => ({ ...r, originContext: true })),
+            ...dedupeByEvent(matches)
         ];
 
         setResult({
-            ...impact,
-            records: combinedRecords
+            status: 'results_found',
+            records: combinedRecords,
+            query_context: q,
+            metadata: { timestamp: new Date().toISOString(), source_connected: true, now_resolved: now.toISOString() }
         });
       } catch (e) {
         console.error(e);
@@ -101,12 +102,12 @@ export default function DateIntelligencePage() {
     }, 400);
   };
 
-  // Run initial search once query is hydrated
+  // Run initial search once rules are loaded and query is hydrated
   useEffect(() => {
-    if (query.startDate) {
+    if (query.startDate && canonicalRules.length > 0) {
       handleSearch();
     }
-  }, [query.startDate, origin]);
+  }, [query.startDate, origin, canonicalRules]);
 
   const changeDate = (days: number) => {
     if (!query.startDate) return;
@@ -115,14 +116,12 @@ export default function DateIntelligencePage() {
     const dateStr = format(target, 'yyyy-MM-dd');
     const newQuery = { ...query, startDate: dateStr, endDate: dateStr };
     setQuery(newQuery);
-    handleSearch(newQuery);
   };
 
   const setToday = () => {
     const dateStr = format(startOfToday(), 'yyyy-MM-dd');
     const newQuery = { ...query, startDate: dateStr, endDate: dateStr };
     setQuery(newQuery);
-    handleSearch(newQuery);
   };
 
   return (

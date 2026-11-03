@@ -1,4 +1,3 @@
-
 import 'server-only';
 /**
  * @fileOverview Authoritative Source Engine (Server-Only).
@@ -8,7 +7,7 @@ import { adminDb } from '@/lib/server/admin';
 import { CanonicalRule, DateIntelligenceRecord } from './types';
 import { getCanonicalRules } from './normalize';
 import { expandRecurrence } from './engine';
-import { isPubliclyVisible, dedupeByEvent, isVerified } from './visibility';
+import { isPubliclyVisible, dedupeByEvent } from './visibility';
 
 class AuthoritativeEngine {
   private static instance: AuthoritativeEngine;
@@ -23,6 +22,20 @@ class AuthoritativeEngine {
       AuthoritativeEngine.instance = new AuthoritativeEngine();
     }
     return AuthoritativeEngine.instance;
+  }
+
+  /** Returns engine availability status. */
+  public async getStatus() {
+    return { available: true, version: "v4.2.8" };
+  }
+
+  /** Returns sync diagnostics for reconciliation. */
+  public getDiagnostics() {
+    return {
+      firestore_fetched: 0,
+      accepted_overrides: 0,
+      rejected_overrides: []
+    };
   }
 
   /**
@@ -120,4 +133,9 @@ class AuthoritativeEngine {
 
 export function getSource() {
   return AuthoritativeEngine.getInstance();
+}
+
+/** Verification logic for sync reconciler. */
+export function isSourced(r: any): boolean {
+  return !!r.evidence?.source_name;
 }

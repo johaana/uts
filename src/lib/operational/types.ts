@@ -169,7 +169,7 @@ export interface CanonicalRule {
   };
   consequences: {
     implication: string;
-    advice: {
+    advice?: {
       traveler: string;
       study: string;
       corporate: string;
@@ -210,5 +210,25 @@ export interface OperationalResult {
     now_resolved: string;
     coverage?: 'not_yet_verified' | 'partial' | 'verified_pilot';
     year_coverage?: number[];
+  };
+}
+
+export interface ReconciliationReport {
+  timestamp: string;
+  measured: {
+    physical_raw_records: number;
+    accepted_records: number;
+    rejected_records: number;
+    duplicate_rule_ids: number;
+    records_missing_source_name: number;
+    records_missing_source_url: number;
+    invalid_evidence_records: number;
+    records_missing_required_fields: number;
+    jurisdictions_count: number;
+    total_canonical_rules: number;
+    dataset_breakdown: Record<string, any>;
+    firestore_fetched: number;
+    accepted_overrides: number;
+    rejected_overrides_count: number;
   };
 }

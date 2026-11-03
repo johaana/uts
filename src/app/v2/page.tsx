@@ -12,7 +12,6 @@ import {
   ArrowRight, 
 } from "lucide-react";
 import { getOperationalImpact } from '@/lib/operational/adapter';
-import { getSource } from '@/lib/operational/source';
 import { OperationalQuery, OperationalResult, CanonicalRule } from '@/lib/operational/types';
 import { cn } from '@/lib/utils';
 import { Header } from '@/components/header';
@@ -40,9 +39,14 @@ export default function V2Page() {
       endDate: format(addDays(today, 14), 'yyyy-MM-dd')
     }));
 
-    getSource().getCanonicalRules().then(rules => {
-      setCanonicalRules(rules);
-    });
+    fetch('/api/v1/intelligence/all')
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === 'success') {
+          setCanonicalRules(data.rules || []);
+        }
+      })
+      .catch(console.error);
   }, []);
 
   const businessCountries = useMemo(() => {

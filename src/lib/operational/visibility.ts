@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview Data Visibility & Coverage Engine.
  * Updated for Phase 6: Honest Uncertainty Policy.
@@ -60,9 +59,9 @@ export const isServable = (r: any) => isPubliclyVisible(r);
 
 export function coverageFor(rules: CanonicalRule[], cc: string): 'not_yet_verified' | 'partial' | 'verified_pilot' {
   const countryRules = rules.filter(r => r.jurisdiction?.country_code === cc);
-  if (countryRules.length === 0) return 'not_yet_verified';
-  
   const verifiedCount = countryRules.filter(isVerified).length;
+  
+  if (verifiedCount === 0) return 'not_yet_verified';
   if (verifiedCount >= 5) return 'verified_pilot'; 
   return 'partial';
 }
