@@ -1,13 +1,36 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { getSource } from '@/lib/operational/source';
+import { verifySession, getAuthoritativeUser } from '@/lib/server/admin';
 
 /**
- * @fileOverview Internal Data Provider Route
- * Provides materialized records and canonical rules for internal UI components.
- * This route is restricted to Same-Origin requests for internal usage.
+ * @fileOverview Internal Data Provider Route (SECURED)
+ * Provides full registry access including drafts/templates for authorized users.
  */
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    const authHeader = req.headers.get('authorization');
+    const token = authHeader?.startsWith('Bearer ') ? authHeader.substring(7) : null;
+
+    if (!token) {
+      return NextResponse.json({ status: "error", message: "UNAUTHENTICATED" }, { status: 401 });
+    }
+
+    // 1. Verify Session Identity
+    const decoded = await verifySession(token);
+    
+    // 2. Resolve Authoritative Metadata
+    const user = await getAuthoritativeUser(decoded.uid);
+
+    // 3. Status Check
+    if (user.status !== 'active') {
+      return NextResponse.json({ status: "error", message: "ACCOUNT_SUSPENDED" }, { status: 403 });
+    }
+
+    // 4. Role Authorization
+    if (!['admin', 'agency_owner', 'agency_staff'].includes(user.role)) {
+      return NextResponse.json({ status: "error", message: "UNAUTHORIZED_ROLE" }, { status: 403 });
+    }
+
     const engine = getSource();
     const records = await engine.getRecords();
     const rules = await engine.getCanonicalRules({ includeTemplates: true });
@@ -18,11 +41,20 @@ export async function GET() {
       rules
     }, {
       headers: {
-        'Cache-Control': 'private, max-age=60'
+        'Cache-Control': 'private, no-store'
       }
     });
-  } catch (error) {
-    console.error('INTERNAL_DATA_PROVIDER_ERROR:', error);
-    return NextResponse.json({ status: "error", message: "Failed to fetch internal dataset." }, { status: 500 });
+  } catch (error: any) {
+    const message = String(error?.message || '');
+    const status = message.includes('UNAUTHORIZED') ? 401 : 500;
+    
+    if (status === 500) {
+      console.error('INTERNAL_DATA_PROVIDER_ERROR:', error);
+    }
+
+    return NextResponse.json({ 
+      status: "error", 
+      message: status === 401 ? "Invalid session" : "Authentication service error" 
+    }, { status });
   }
 }

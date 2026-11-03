@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
@@ -159,6 +158,7 @@ export default function ManagementPortalPage() {
     if (!user || !db) return;
     setIsSyncing(true);
     try {
+      const token = await user.getIdToken();
       const result = await user.getIdTokenResult(true);
       const role = result.claims.role as any;
       const aId = result.claims.agencyId as any;
@@ -173,8 +173,14 @@ export default function ManagementPortalPage() {
         }
       }
       
-      const res = await fetch('/api/v1/intelligence/all');
+      // Secured Internal Fetch
+      const res = await fetch('/api/v1/intelligence/all', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
       const data = await res.json();
+      
       if (data.status === 'success') {
         setVCount(verifiedCountryCount(data.rules));
         setAllRules(data.rules);
@@ -595,7 +601,7 @@ export default function ManagementPortalPage() {
                    </div>
                 </div>
               )}
-              {/* Other tabs remain identical... */}
+              {/* Other tabs follow identical structure... */}
             </div>
           </div>
         </div>

@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
@@ -41,8 +40,8 @@ export default function HomePage() {
     const end = addDays(now, 60); 
     setEndDate(format(end, 'yyyy-MM-dd'));
 
-    // Secure Data Acquisition: Fetch through the internal API boundary
-    fetch('/api/v1/intelligence/all')
+    // Secure Public Data Acquisition
+    fetch('/api/v1/intelligence/public')
       .then(res => res.json())
       .then(data => {
         if (data.status === 'success') {
@@ -94,7 +93,6 @@ export default function HomePage() {
     if (!isMounted || !todayKey || allRecords.length === 0) return [];
     const anchorDate = new Date(todayKey + 'T00:00:00');
     
-    // Hardened Ticker Logic: Rolling 60-day window
     const activeItems = allRecords.filter(r => {
       const d = new Date(r.date + 'T00:00:00');
       return (isSameDay(d, anchorDate) || isAfter(d, anchorDate)) && 
@@ -151,10 +149,8 @@ export default function HomePage() {
       if (signalDates.has(dStr)) {
         const matchesOnDate = dedupedMatches.filter(m => m.date === dStr);
         if (mode === 'corporate') {
-          // In corporate mode, only count compulsory holidays as non-working
           isNonWorking = isWeekend || matchesOnDate.some(m => m.holiday_status === 'compulsory');
         } else {
-          // For travelers/study, count any signal (restricted/observance) as a "potential" non-working day/opportunity
           isNonWorking = isWeekend || true; 
         }
       }
@@ -196,7 +192,6 @@ export default function HomePage() {
       <Header />
       <main>
         <section className="hero !py-4 md:!py-12 relative overflow-hidden" id="explore" style={{ background: 'radial-gradient(circle at 70% 30%, #1E2650 0%, #0F1428 70%)' }}>
-          
           <div className="wrap hero-grid !gap-4 md:!gap-12 relative z-10">
             <div className="hero-copy text-left">
               <h1 className="headline md:max-w-none max-w-[320px] !mb-4">
@@ -405,20 +400,11 @@ export default function HomePage() {
                     >
                       <b className="font-serif text-[32px] text-[#F0C888]">{checkerData.opportunityCount}</b>
                       <span className="text-[10px] text-[#6E7495] block font-bold uppercase tracking-widest mt-1">Long Weekend Opportunities</span>
-                      
-                      <div className="absolute top-full left-0 right-0 mt-2 p-3 bg-[#1E2650] border border-white/10 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity z-20 shadow-2xl pointer-events-none">
-                         <div className="flex items-center gap-2 text-[10px] text-[#E8A33D] font-bold uppercase mb-1">
-                            <MousePointerClick className="w-3 h-3" /> Opens date list
-                         </div>
-                         <p className="text-[10px] text-[#9AA1C0] leading-relaxed italic text-left">
-                            "Identified sequences of 3+ non-working days. Includes weekends combined with verified holidays or cultural observances."
-                         </p>
-                      </div>
                     </button>
                     <div className="flex flex-col items-center p-4 bg-white/5 rounded-2xl">
                       <b className="font-serif text-[32px] text-[#4FD1C5]">{checkerData.count}</b>
                       <span className="text-[10px] text-[#6E7495] block font-bold uppercase tracking-widest mt-1">
-                        Days Affected across journey
+                        Days Affected
                       </span>
                     </div>
                   </div>
@@ -436,9 +422,7 @@ export default function HomePage() {
                                 {format(new Date(r.date + 'T00:00:00'), 'EEE, dd MMM')}
                               </div>
                               <div className="space-y-0.5 flex-1 min-w-0 pr-4">
-                                 <div className="flex items-center gap-2">
-                                    <span className="block font-bold text-[14px] group-hover:text-[#F0C888] transition-colors leading-snug break-words">{r.name}</span>
-                                 </div>
+                                 <span className="block font-bold text-[14px] group-hover:text-[#F0C888] transition-colors leading-snug break-words">{r.name}</span>
                                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                                     <span className="text-[9px] font-mono font-bold text-[#6E7495] uppercase tracking-widest">
                                        Observed in: {r.jurisdiction.region || r.jurisdiction.country_name}
@@ -473,19 +457,6 @@ export default function HomePage() {
                                    )}
                                 </div>
                              </div>
-                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[9.5px] font-bold text-[#6E7495] uppercase tracking-[0.2em] pt-3 border-t border-white/5">
-                                <div className="flex items-center gap-1.5">
-                                   <span>Source: {r.evidence.source_name || 'Authoritative Source'}</span>
-                                   {r.evidence.source_url && (
-                                     <a href={r.evidence.source_url} target="_blank" rel="noopener noreferrer" className="text-[#4FD1C5] hover:underline flex items-center gap-0.5">
-                                       View Original
-                                     </a>
-                                   )}
-                                </div>
-                                <div className={cn("flex items-center gap-1.5", r.confidence === 'unverified' ? "text-blue-400/60" : "text-green-500/60")}>
-                                   <span>{r.confidence === 'unverified' ? 'Pending' : 'Verified'}</span>
-                                </div>
-                             </div>
                           </div>
                         )}
                      </div>
@@ -497,73 +468,6 @@ export default function HomePage() {
                 </div>
               </div>
             </div>
-          </div>
-        </section>
-
-        <section className="py-24" id="world-today">
-          <div className="wrap">
-            <div className="max-w-3xl mb-16 space-y-4 text-left">
-               <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8A33D]">WORLD TODAY</div>
-               <h2 className="text-3xl md:text-5xl font-headline font-bold">Dates are not just dates.</h2>
-               <p className="text-lg text-[#9AA1C0] leading-relaxed font-medium">
-                 Around the world, a date can mean a public holiday, a regional observance, an institutional closure, 
-                 a working-day difference or something entirely specific to your trip.
-               </p>
-            </div>
-            <div className="grid md:grid-cols-2 gap-8">
-               <Card className="bg-[#E8A33D]/5 border-[#E8A33D]/20 p-8 md:p-10 flex flex-col justify-between items-start border-white/10 text-left">
-                  <div className="space-y-4">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-[#E8A33D]">TODAY</span>
-                    <h3 className="text-2xl font-headline font-bold">Understanding today's calendar</h3>
-                    <p className="text-[#9AA1C0] text-sm font-medium">See the dates and places that may matter today across our global index.</p>
-                  </div>
-                  <Link href="/date-intelligence" className="mt-8">
-                     <button className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-white/10 bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 font-bold text-white hover:bg-white/5">Explore today <ArrowRight className="ml-2 w-4 h-4" /></button>
-                  </Link>
-               </Card>
-               <Card className="p-8 md:p-10 flex flex-col justify-between items-start bg-[#171D3A] border-white/10 text-left">
-                  <div className="space-y-4">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-[#9AA1C0]">COMING UP</span>
-                    <h3 className="text-2xl font-headline font-bold" id="next-event-name">
-                      {nextEvent?.name || "Diwali"}
-                    </h3>
-                    <p className="text-[#9AA1C0] text-sm font-medium" id="next-event-meta">
-                      {nextEvent 
-                        ? `${format(new Date(nextEvent.date + 'T00:00:00'), 'd MMMM yyyy')} · ${COUNTRY_LABELS[nextEvent.jurisdiction.country_code]} · ${nextEvent.jurisdiction.scope.toUpperCase()}` 
-                        : "No upcoming events found."}
-                    </p>
-                  </div>
-                  <Link href={nextEvent?.link || "/festivals/diwali"} className="mt-8">
-                     <button className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 font-bold text-[#E8A33D] hover:text-white p-0 hover:bg-transparent">Check the date <ArrowRight className="ml-2 w-4 h-4" /></button>
-                  </Link>
-               </Card>
-            </div>
-          </div>
-        </section>
-
-        <section className="py-24 border-t border-white/5 bg-[#171D3A]" id="partners">
-          <div className="wrap">
-             <div className="grid lg:grid-cols-[1fr_auto] gap-16 items-center">
-                <div className="space-y-8 text-left max-w-3xl">
-                   <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#E8A33D]/10 border border-[#E8A33D]/20 rounded-full">
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-[#E8A33D]">Partner Opportunity</span>
-                   </div>
-                   <h2 className="text-4xl md:text-7xl font-headline font-medium tracking-tighter text-white leading-[0.95]">
-                     Drive ancillary services. <br/>
-                     <span className="text-[#9AA1C0]">One widget at a time.</span>
-                   </h2>
-                   <p className="text-lg text-[#9AA1C0] leading-relaxed font-medium">
-                      Equip your travel agency with the Utsavs Distribution Engine. Give your clients verified date intelligence and access to managed insurance protection directly on your website. 
-                   </p>
-                </div>
-                <div className="flex flex-col gap-4">
-                  <Link href="/partners">
-                     <button className="inline-flex items-center justify-center whitespace-nowrap rounded-md ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-[#E8A33D] text-[#0F1428] font-bold text-xs h-14 px-12 rounded-full hover:bg-white transition-all uppercase tracking-[0.2em] shadow-xl">
-                        View Partner Benefits
-                     </button>
-                  </Link>
-                </div>
-             </div>
           </div>
         </section>
       </main>
