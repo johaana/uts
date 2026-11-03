@@ -133,13 +133,6 @@ function materialize(
 
   const adviceKey = mapping[purpose] || purpose;
   
-  // Layer B (Practical Tip) selection
-  let materialAdvice = (rule.consequences.advice as any)?.[adviceKey] || rule.consequences.implication;
-
-  if (isObserved) {
-    materialAdvice = `[Substitute Holiday] ${materialAdvice}`;
-  }
-  
   const materializedName = isObserved 
     ? `${rule.name}${rule.jurisdiction.country_code === 'SG' ? ' (In Lieu)' : ' (Observed)'}`
     : rule.name;
@@ -153,12 +146,25 @@ function materialize(
   // Explicitly construct the advice object to ensure all required strings are present
   const sourceAdvice = rule.consequences.advice;
 
-  if (sourceAdvice) {
+  if (sourceAdvice && sourceAdvice.traveler && sourceAdvice.study && sourceAdvice.corporate) {
     finalizedConsequences.advice = {
-      traveler: sourceAdvice.traveler || rule.consequences.implication,
-      study: sourceAdvice.study || rule.consequences.implication,
-      corporate: sourceAdvice.corporate || rule.consequences.implication
+      traveler: sourceAdvice.traveler,
+      study: sourceAdvice.study,
+      corporate: sourceAdvice.corporate
     };
+  } else {
+    // If incomplete, default to the base implication for all purposes
+    finalizedConsequences.advice = {
+      traveler: rule.consequences.implication,
+      study: rule.consequences.implication,
+      corporate: rule.consequences.implication
+    };
+  }
+
+  if (isObserved) {
+    finalizedConsequences.advice.traveler = `[Substitute Holiday] ${finalizedConsequences.advice.traveler}`;
+    finalizedConsequences.advice.study = `[Substitute Holiday] ${finalizedConsequences.advice.study}`;
+    finalizedConsequences.advice.corporate = `[Substitute Holiday] ${finalizedConsequences.advice.corporate}`;
   }
 
   return {

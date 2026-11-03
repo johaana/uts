@@ -1,6 +1,7 @@
 /**
  * @fileOverview Data Visibility & Coverage Engine.
- * Updated for Phase 6: Honest Uncertainty Policy.
+ * PURE LOGIC MODULE - Safe for client-side imports.
+ * No dependencies on source.ts or firebase-admin.
  */
 
 import { DateIntelligenceRecord, CanonicalRule } from './types';
@@ -58,6 +59,9 @@ export const isPubliclyVisible = (r: any) => {
 
 export const isServable = (r: any) => isPubliclyVisible(r);
 
+/**
+ * Pure coverage calculation based on passed rules.
+ */
 export function coverageFor(rules: CanonicalRule[], cc: string): 'not_yet_verified' | 'partial' | 'verified_pilot' {
   const countryRules = rules.filter(r => r.jurisdiction?.country_code === cc);
   // Tighten verification: must have at least one high-confidence verified holiday record
@@ -68,6 +72,9 @@ export function coverageFor(rules: CanonicalRule[], cc: string): 'not_yet_verifi
   return 'partial';
 }
 
+/**
+ * Pure country count based on passed rules.
+ */
 export function verifiedCountryCount(rules: CanonicalRule[]): number {
   const codes = rules
     .filter(isVerified)

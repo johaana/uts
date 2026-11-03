@@ -1,34 +1,39 @@
 import { NextResponse } from 'next/server';
 import { getSource } from '@/lib/operational/source';
+import { isPubliclyVisible } from '@/lib/operational/visibility';
 
 /**
- * @fileOverview Public Intelligence Data Provider
- * Provides filtered access to verified and publicly servable records.
- * Anonymous access is allowed.
+ * @fileOverview Public Intelligence API Endpoint.
+ * Returns only verified and publicly visible records.
  */
 export async function GET() {
   try {
     const engine = getSource();
     
-    // getRecords() and getCanonicalRules() already apply isPubliclyVisible filtering
-    const records = await engine.getRecords();
-    const rules = await engine.getCanonicalRules();
+    // Explicitly fetch only publicly visible canonical rules
+    const rules = await engine.getCanonicalRules({ includeTemplates: false });
+    
+    // Fetch and filter materialized records
+    const allRecords = await engine.getRecords();
+    const publicRecords = allRecords.filter(r => isPubliclyVisible(r));
 
-    return NextResponse.json({ 
+    const response = NextResponse.json({
       status: "success",
-      records,
-      rules
+      rules,
+      records: publicRecords
     }, {
       headers: {
-        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=59',
-        'Access-Control-Allow-Origin': '*'
+        // Cache public results for 5 minutes at the edge
+        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600'
       }
     });
-  } catch (error) {
-    console.error('PUBLIC_DATA_PROVIDER_ERROR:', error);
+
+    return response;
+  } catch (error: any) {
+    console.error('PUBLIC_INTELLIGENCE_API_ERROR:', error);
     return NextResponse.json({ 
       status: "error", 
-      message: "Authentication service error" 
+      message: "Internal source failure" 
     }, { status: 500 });
   }
 }
