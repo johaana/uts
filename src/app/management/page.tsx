@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
@@ -84,6 +85,7 @@ export default function ManagementPortalPage() {
   const [agencyData, setAgencyData] = useState<any>(null);
   const [isSyncing, setIsSyncing] = useState(false);
   const [vCount, setVCount] = useState(0);
+  const [allRules, setAllRules] = useState<any[]>([]);
   
   const [loginEmail, setLoginEmail] = useState("");
   const [isSendingLink, setIsSendingLink] = useState(false);
@@ -175,8 +177,15 @@ export default function ManagementPortalPage() {
       const data = await res.json();
       if (data.status === 'success') {
         setVCount(verifiedCountryCount(data.rules));
+        setAllRules(data.rules);
+        
+        const today = startOfToday();
+        const limitDate = addDays(today, 30);
+        setRadarEvents(data.records.filter((r: any) => isAfter(new Date(r.date + 'T00:00:00'), today) && new Date(r.date + 'T00:00:00') <= limitDate));
       }
 
+    } catch (err) {
+      console.error("Management Portal Error:", err);
     } finally {
       setIsSyncing(false);
     }
@@ -185,19 +194,6 @@ export default function ManagementPortalPage() {
   useEffect(() => {
     if (user && db) resolvePermissions();
   }, [user, db]);
-
-  useEffect(() => {
-    const fetchRadar = async () => {
-      const res = await fetch('/api/v1/intelligence/all');
-      const data = await res.json();
-      if (data.status === 'success') {
-        const today = startOfToday();
-        const limitDate = addDays(today, 30);
-        setRadarEvents(data.records.filter((r: any) => isAfter(new Date(r.date + 'T00:00:00'), today) && new Date(r.date + 'T00:00:00') <= limitDate));
-      }
-    };
-    fetchRadar();
-  }, []);
 
   const runAdmin = async (label: string, fn: (token: string) => Promise<{ success: boolean; error?: string; widgetPublicId?: string; widgetSecret?: string }>) => {
     if (!user) return;

@@ -11,7 +11,7 @@ import {
 import { evaluateQuery } from '@/lib/operational/engine';
 import { DateIntelligenceRecord, CanonicalRule } from '@/lib/operational/types';
 import { verifiedCountryCount, dedupeByEvent } from '@/lib/operational/visibility';
-import { format, addDays, differenceInDays, isAfter, isSameDay, parseISO } from 'date-fns';
+import { format, addDays, differenceInDays, isAfter, isSameDay, parseISO, startOfToday } from 'date-fns';
 import { ChevronDown, ChevronUp, ArrowRight, Info, MousePointerClick } from 'lucide-react';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
@@ -34,8 +34,7 @@ export default function HomePage() {
 
   useEffect(() => {
     setIsMounted(true);
-    // Anchor to Oct 28, 2026 for the production prototype
-    const now = new Date('2026-10-28T00:00:00');
+    const now = startOfToday();
     const tKey = format(now, 'yyyy-MM-dd');
     setTodayKey(tKey);
     setStartDate(tKey);
@@ -95,7 +94,7 @@ export default function HomePage() {
     if (!isMounted || !todayKey || allRecords.length === 0) return [];
     const anchorDate = new Date(todayKey + 'T00:00:00');
     
-    // Hardened Ticker Logic: Rolling 60-day window, including 2027
+    // Hardened Ticker Logic: Rolling 60-day window
     const activeItems = allRecords.filter(r => {
       const d = new Date(r.date + 'T00:00:00');
       return (isSameDay(d, anchorDate) || isAfter(d, anchorDate)) && 
@@ -531,7 +530,7 @@ export default function HomePage() {
                     <p className="text-[#9AA1C0] text-sm font-medium" id="next-event-meta">
                       {nextEvent 
                         ? `${format(new Date(nextEvent.date + 'T00:00:00'), 'd MMMM yyyy')} · ${COUNTRY_LABELS[nextEvent.jurisdiction.country_code]} · ${nextEvent.jurisdiction.scope.toUpperCase()}` 
-                        : "29 October 2026 · India · National"}
+                        : "No upcoming events found."}
                     </p>
                   </div>
                   <Link href={nextEvent?.link || "/festivals/diwali"} className="mt-8">

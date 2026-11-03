@@ -21,10 +21,10 @@ import {
 
 /**
  * Returns a UTC-deterministic Date object representing today.
- * Anchored to October 28, 2026 for the production prototype.
+ * Returns the current date in production.
  */
 export function resolveNow(): Date {
-  return new Date(Date.UTC(2026, 9, 28));
+  return new Date();
 }
 
 /**
@@ -151,17 +151,15 @@ function materialize(
   const finalizedConsequences = { ...rule.consequences };
   
   // Explicitly construct the advice object to ensure all required strings are present
-  const sourceAdvice = rule.consequences.advice || {
-    traveler: rule.consequences.implication,
-    study: rule.consequences.implication,
-    corporate: rule.consequences.implication
-  };
+  const sourceAdvice = rule.consequences.advice;
 
-  finalizedConsequences.advice = {
-    traveler: sourceAdvice.traveler || rule.consequences.implication,
-    study: sourceAdvice.study || rule.consequences.implication,
-    corporate: sourceAdvice.corporate || rule.consequences.implication
-  };
+  if (sourceAdvice) {
+    finalizedConsequences.advice = {
+      traveler: sourceAdvice.traveler || rule.consequences.implication,
+      study: sourceAdvice.study || rule.consequences.implication,
+      corporate: sourceAdvice.corporate || rule.consequences.implication
+    };
+  }
 
   return {
     ...rule,
