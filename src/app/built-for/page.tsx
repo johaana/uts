@@ -25,7 +25,7 @@ export default function BuiltForPage() {
   const [vCount, setVCount] = useState(0);
 
   useEffect(() => {
-    fetch('/api/v1/intelligence/all')
+    fetch('/api/v1/intelligence/public')
       .then(res => res.json())
       .then(data => {
         if (data.status === 'success') {
@@ -156,7 +156,7 @@ export default function BuiltForPage() {
             </div>
 
             {/* BULK BUSINESS SECTION */}
-            <section className="py-24 bg-[#171D3A] rounded-[48px] p-12 md:p-20 border border-white/5 relative overflow-hidden">
+            <section className="py-24 bg-white/5 rounded-[48px] p-12 md:p-20 border border-white/5 relative overflow-hidden">
                <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-[#4FD1C5]/10 blur-[120px]"></div>
                <div className="grid lg:grid-cols-[1fr_400px] gap-12 items-center relative z-10">
                   <div className="space-y-8 text-left max-w-3xl">

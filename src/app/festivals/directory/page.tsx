@@ -30,11 +30,17 @@ function DirectoryPageContent() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        // Use Fetch instead of direct Engine import to respect server boundary
-        fetch('/api/v1/intelligence/all')
+        // Fetch from the public data provider
+        fetch('/api/v1/intelligence/public')
           .then(res => res.json())
           .then(data => {
-            setRecords(data.records || []);
+            if (data.status === 'success') {
+              setRecords(data.records || []);
+            }
+            setLoading(false);
+          })
+          .catch(err => {
+            console.error('DIRECTORY_FETCH_FAILURE:', err);
             setLoading(false);
           });
     }, []);

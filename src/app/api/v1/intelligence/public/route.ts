@@ -2,14 +2,17 @@ import { NextResponse } from 'next/server';
 import { getSource } from '@/lib/operational/source';
 
 /**
- * @fileOverview Public Registry Provider
- * Provides only servable (verified) rules and records for anonymous UI components.
+ * @fileOverview Public Intelligence Data Provider
+ * Provides filtered access to verified and publicly servable records.
+ * Anonymous access is allowed.
  */
 export async function GET() {
   try {
     const engine = getSource();
+    
+    // getRecords() and getCanonicalRules() already apply isPubliclyVisible filtering
     const records = await engine.getRecords();
-    const rules = await engine.getCanonicalRules({ includeTemplates: false });
+    const rules = await engine.getCanonicalRules();
 
     return NextResponse.json({ 
       status: "success",
@@ -17,14 +20,15 @@ export async function GET() {
       rules
     }, {
       headers: {
-        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600'
+        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=59',
+        'Access-Control-Allow-Origin': '*'
       }
     });
   } catch (error) {
     console.error('PUBLIC_DATA_PROVIDER_ERROR:', error);
     return NextResponse.json({ 
       status: "error", 
-      message: "Failed to fetch public dataset." 
+      message: "Authentication service error" 
     }, { status: 500 });
   }
 }
