@@ -159,7 +159,7 @@ function materialize(
       ...rule.consequences,
       advice: {
         ...rule.consequences.advice,
-        [adviceKey]: materialAdvice // Ensure purpose-specific advice is prioritized
+        [adviceKey]: materialAdvice 
       }
     }
   };

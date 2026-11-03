@@ -19,8 +19,10 @@ export function OperationalResultCard({ record }: OperationalResultCardProps) {
 
   const hasClickableUrl = record.evidence?.source_url && record.evidence.source_url.trim().length > 0;
   
-  const isBlog = record.category === 'global_expansion' || record.id.startsWith('BLOG_');
-  const linkLabel = isBlog ? "Read the Story →" : "Explore Guide →";
+  // Purpose-aware advice extraction (Layer B)
+  // This expects engine.ts to have populated the appropriate purpose into a specific advice field
+  // but we can also resolve it here from context if needed.
+  const proTip = record.consequences.advice?.traveler || record.consequences.advice?.corporate || record.consequences.advice?.study;
 
   return (
     <Card className="mb-4 border-l-4 border-l-[#E8A33D] overflow-hidden shadow-sm hover:shadow-md transition-shadow text-left bg-[#171D3A]">
@@ -39,21 +41,18 @@ export function OperationalResultCard({ record }: OperationalResultCardProps) {
             <span>
               {record.jurisdiction.region || record.jurisdiction.country_name}
             </span>
-            {record.institution && (
-              <span className="text-[#4FD1C5]">
-                {record.institution.name}
-              </span>
-            )}
           </div>
         </div>
         <div className="shrink-0 flex items-center gap-2">
-          <div className="flex items-center gap-1 px-2 py-0.5 rounded border border-green-500/20 bg-green-500/5 text-[8px] font-bold uppercase tracking-wider text-green-400">
-            Source Verified
-          </div>
+          {record.confidence === 'high' && (
+             <div className="flex items-center gap-1 px-2 py-0.5 rounded border border-green-500/20 bg-green-500/5 text-[8px] font-bold uppercase tracking-wider text-green-400">
+               Verified
+             </div>
+          )}
         </div>
       </CardHeader>
       <CardContent className="p-6 pt-2 space-y-6">
-        {/* Layer A: Cultural Story */}
+        {/* Layer A: Cultural Narrative */}
         {record.description && (
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.25em] text-[#4FD1C5]">
@@ -65,14 +64,14 @@ export function OperationalResultCard({ record }: OperationalResultCardProps) {
           </div>
         )}
 
-        {/* Layer B: Practical Tip */}
-        {record.consequences.advice?.traveler && (
+        {/* Layer B: Pro Tip (Practical Intelligence) */}
+        {proTip && (
           <div className="p-4 bg-[#E8A33D]/5 border-l-2 border-[#E8A33D] rounded-r-lg space-y-1.5">
             <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.25em] text-[#E8A33D]">
-              <Zap className="w-3 h-3" /> Pro Tip
+              <Zap className="w-3 h-3" /> Good to know
             </div>
             <p className="text-[13px] font-medium leading-relaxed italic text-[#F4F1E8]/90">
-              "{record.consequences.advice.traveler}"
+              "{proTip}"
             </p>
           </div>
         )}
@@ -89,7 +88,7 @@ export function OperationalResultCard({ record }: OperationalResultCardProps) {
              {record.link && (
                <Link href={record.link} className="shrink-0">
                   <button className="inline-flex items-center justify-center whitespace-nowrap text-sm ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-white/5 text-white border border-white/10 font-bold text-[9px] uppercase tracking-widest h-9 px-4 rounded-xl hover:bg-white hover:text-black transition-all">
-                    {linkLabel}
+                    Explore Guide →
                   </button>
                </Link>
              )}
@@ -107,10 +106,6 @@ export function OperationalResultCard({ record }: OperationalResultCardProps) {
                 </a>
               )}
             </div>
-          </div>
-          <div className="md:text-right">
-             <p className="font-bold uppercase tracking-widest text-[#6E7495]/60">Verified Date</p>
-             <p className="font-mono text-[#9AA1C0]">{record.provenance?.verified_at || '—'}</p>
           </div>
         </div>
       </CardContent>

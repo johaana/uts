@@ -21,35 +21,29 @@ function simplifyName(name: string): string {
 
 /**
  * Deterministic 4-tier metadata resolver for cultural narratives.
- * Implements strict Jurisdiction Guard.
+ * Implements strict Jurisdiction Guard at every tier.
  */
 export function resolveMetadata(ruleName: string, countryCode: string, eventId: string | null): EditorialContent | null {
-  const normalizedRule = simplifyName(ruleName);
-  
-  // Tier 1: Exact Stable ID Match
+  // Jurisdiction Guard: library entries must either be global (null) or match the countryCode exactly.
+  const isCompatible = (e: EditorialContent) => e.country_code === null || e.country_code === countryCode;
+
+  // Tier 1: Exact Stable ID Match (High Priority)
   if (eventId) {
-    const byId = EDITORIAL_REGISTRY.find(e => 
-      e.canonical_event_id === eventId && 
-      (e.country_code === null || e.country_code === countryCode)
-    );
-    if (byId) return byId;
+    const byId = EDITORIAL_REGISTRY.filter(e => e.canonical_event_id === eventId && isCompatible(e));
+    if (byId.length === 1) return byId[0];
+    if (byId.length > 1) return null; // Flag Ambiguity
   }
 
   // Tier 2: Explicit Alias Match with Jurisdiction Guard
-  const byAlias = EDITORIAL_REGISTRY.find(e => 
-    e.aliases.includes(ruleName) && 
-    (e.country_code === null || e.country_code === countryCode)
-  );
-  if (byAlias) return byAlias;
+  const byAlias = EDITORIAL_REGISTRY.filter(e => e.aliases.includes(ruleName) && isCompatible(e));
+  if (byAlias.length === 1) return byAlias[0];
+  if (byAlias.length > 1) return null; // Flag Ambiguity
 
   // Tier 3: Normalized Name Match with Jurisdiction Guard
-  const candidates = EDITORIAL_REGISTRY.filter(e => {
-    const nameMatch = simplifyName(e.title) === normalizedRule;
-    const geoMatch = e.country_code === null || e.country_code === countryCode;
-    return nameMatch && geoMatch;
-  });
+  const normalizedRule = simplifyName(ruleName);
+  const candidates = EDITORIAL_REGISTRY.filter(e => simplifyName(e.title) === normalizedRule && isCompatible(e));
 
-  // Tier 4: Fail Safe - Only return if unambiguous
+  // Tier 4: Fail Safe / Ambiguity Check
   if (candidates.length === 1) return candidates[0];
 
   return null;
@@ -102,10 +96,10 @@ export function getCanonicalRules(): CanonicalRule[] {
       
       const meta = resolveMetadata(rule.name, cc, canonical_event_id);
       
-      // Default advice serves as the "Operational Fact" layer baseline
-      let defaultAdvice = "Refer to official local guidance for closure status.";
-      if (hStatus === 'compulsory') defaultAdvice = "Statutory public holiday; check official institution calendars for confirmed closures.";
-      if (hStatus === 'restricted') defaultAdvice = "Optional/restricted holiday; private sector and market operations typically continue.";
+      // Layer C: Operational Fact baseline
+      let operationalFact = "Refer to official local guidance for closure status.";
+      if (hStatus === 'compulsory') operationalFact = "Statutory public holiday; check official institution calendars for confirmed closures.";
+      if (hStatus === 'restricted') operationalFact = "Optional/restricted holiday; private sector and market operations typically continue.";
 
       rules.push({
         id: `${rule_id}__CANONICAL`, 
@@ -132,12 +126,13 @@ export function getCanonicalRules(): CanonicalRule[] {
         rule_definition: rule,
         is_template_placeholder: (rule as any).is_template_placeholder === true,
         provenance: rule.version_info || { version: "v4.2.8", verified_at: "2026-10-28" },
+        editorial_data: meta || undefined, // For API structured response
         consequences: { 
-          implication: defaultAdvice, // Layer C: Operational Fact
+          implication: operationalFact, // Layer C: Operational Fact
           advice: {
-            traveler: meta?.practical_tips || rule.advice?.traveler || defaultAdvice, // Layer B: Practical Tip
-            study: rule.advice?.study || defaultAdvice,
-            corporate: rule.advice?.corporate || defaultAdvice
+            traveler: meta?.practical_tips || rule.advice?.traveler || operationalFact, // Layer B: Practical Tip
+            study: rule.advice?.study || operationalFact,
+            corporate: rule.advice?.corporate || operationalFact
           },
           affected_operations: ['government', 'banking'], 
           severity: hStatus === 'compulsory' ? 'high' : 'low' 
@@ -188,6 +183,7 @@ export function getCanonicalRules(): CanonicalRule[] {
         evidence,
         holiday_status: obj.holiday_status || 'observance',
         provenance: obj.version_info || { version: "v4.2.8", verified_at: "2026-10-28" },
+        editorial_data: meta || undefined,
         consequences: {
           implication: baseText,
           advice: obj.consequences?.advice || { traveler: baseText, study: baseText, corporate: baseText },

@@ -89,7 +89,7 @@ export interface EditorialContent {
   subdivision_codes?: string[];
   content_scope: "global" | "national" | "regional" | "local";
   cultural_story: string;
-  additional_insight?: string; // Phase B "Additional Insight" layer
+  additional_insight?: string; 
   practical_tips?: string;
   short_summary?: string;
   source_references?: string[];
@@ -160,6 +160,7 @@ export interface CanonicalRule {
   valid_to?: string;   
   rule_definition?: HolidayRule;
   is_template_placeholder?: boolean;
+  editorial_data?: EditorialContent;
   provenance?: {
     version: string;
     verified_at: string;

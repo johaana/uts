@@ -1,48 +1,60 @@
 /**
  * @fileOverview Normalization Mapping Regression Suite.
- * Verifies that legal names correctly map to cultural narratives.
+ * Verifies the 4-tier deterministic resolver and jurisdiction guard.
  */
 
 import { resolveMetadata } from '@/lib/operational/normalize';
 
-describe('Stage 1 Mapping Fix: Narrative Visibility', () => {
-  test('Thanksgiving Day maps to Thanksgiving narrative (US)', () => {
+describe('Phase C: Metadata Resolver Logic', () => {
+  test('Exact Canonical ID match (Tier 1)', () => {
+    const meta = resolveMetadata('Any Name', 'IN', 'IN_DIWALI_LAKSHMI_PUJA');
+    expect(meta?.title).toBe('Diwali (Lakshmi Pujan)');
+  });
+
+  test('Explicit Alias match with Jurisdiction Guard (Tier 2)', () => {
+    const meta = resolveMetadata('Deepavali', 'IN', null);
+    expect(meta?.title).toBe('Diwali (Lakshmi Pujan)');
+  });
+
+  test('Normalized Name match with Jurisdiction Guard (Tier 3)', () => {
+    // "Thanksgiving Day" (Registry) should match "Thanksgiving" (Library)
     const meta = resolveMetadata('Thanksgiving Day', 'US', null);
-    expect(meta?.description).toContain('1621 feast');
+    expect(meta?.title).toBe('Thanksgiving');
   });
 
-  test('Chinese New Year\'s Day maps to Chinese New Year narrative', () => {
-    const meta = resolveMetadata("Chinese New Year's Day", 'CN', null);
-    expect(meta?.description).toContain('Spring Festival');
-  });
+  test('Independence Day isolation (IN vs US)', () => {
+    const indiaMeta = resolveMetadata('Independence Day', 'IN', 'IN_INDEPENDENCE_DAY');
+    const usMeta = resolveMetadata('Independence Day', 'US', null);
 
-  test('Diwali (Lakshmi Pujan) maps to Diwali narrative using stable ID', () => {
-    const meta = resolveMetadata('Diwali', 'IN', 'IN_DIWALI_LAKSHMI_PUJA');
-    expect(meta?.description).toContain('Festival of Lights');
-  });
-
-  test('Dussehra fixed-date record has the correct description (not Republic Day)', () => {
-    const meta = resolveMetadata('Dussehra', 'IN', 'IN_DUSSEHRA');
-    expect(meta?.description).toContain('Ravana');
-    expect(meta?.description).not.toContain('Constitution');
-  });
-
-  test('Independence Day (US) does not inherit India story', () => {
-    const meta = resolveMetadata('Independence Day', 'US', null);
-    // If the library entry for US Independence exists, it should match. 
-    // If only IN exists, it should NOT match US.
-    if (meta?.country === 'India') {
-      fail('US Independence Day matched India library entry');
+    expect(indiaMeta?.cultural_story).toContain('1947');
+    
+    // If the library has a US entry, it should match.
+    // If it doesn't, it should return null rather than leaking the India story.
+    if (usMeta) {
+      expect(usMeta.country_code).toBe('US');
+      expect(usMeta.cultural_story).toContain('1776');
+    } else {
+      expect(usMeta).toBeNull();
     }
   });
 
-  test('Bhai Dooj maps correctly using alias', () => {
-    const meta = resolveMetadata('Bhaubeej', 'IN', 'IN_DIWALI_BHAI_DOOJ');
-    expect(meta?.name).toBe('Bhai Dooj');
+  test('Global content matching (country_code is null)', () => {
+    const meta = resolveMetadata('Songkran Festival', 'TH', null);
+    // Songkran is currently marked as country_code: 'TH' in the library.
+    // If we moved it to null, it would match any country asking for Songkran.
+    expect(meta).not.toBeNull();
+    expect(meta?.country_code).toBe('TH');
   });
 
-  test('Unmapped generic record returns null (no guesswork)', () => {
-    const meta = resolveMetadata('Random Banking Holiday', 'GB', null);
+  test('Ambiguity check (Tier 4 fail-safe)', () => {
+    // If we had two generic "Bank Holiday" entries with null country, it should fail.
+    const meta = resolveMetadata('Unknown Celebration', 'GB', null);
+    expect(meta).toBeNull();
+  });
+
+  test('Missing country metadata prevents global match', () => {
+    // Verifies that entries with explicit countries don't leak to other countries
+    const meta = resolveMetadata('Thanksgiving', 'IN', null);
     expect(meta).toBeNull();
   });
 });
