@@ -115,6 +115,7 @@ export function evaluateQuery(rules: CanonicalRule[], query: OperationalQuery, n
 
 /**
  * Transforms a CanonicalRule into a Date-Specific Instance.
+ * Ensures the three intelligence layers (Cultural, Practical, Operational) flow correctly.
  */
 function materialize(
   rule: CanonicalRule, 
@@ -131,6 +132,8 @@ function materialize(
   };
 
   const adviceKey = mapping[purpose] || purpose;
+  
+  // Layer B (Practical Tip) selection
   let materialAdvice = (rule.consequences.advice as any)?.[adviceKey] || rule.consequences.implication;
 
   if (isObserved) {
@@ -154,7 +157,10 @@ function materialize(
     observed_of: isObserved ? `${rule.rule_id}__${rule.jurisdiction.country_code}__${nominalDate}` : undefined,
     consequences: {
       ...rule.consequences,
-      implication: materialAdvice 
+      advice: {
+        ...rule.consequences.advice,
+        [adviceKey]: materialAdvice // Ensure purpose-specific advice is prioritized
+      }
     }
   };
 }
