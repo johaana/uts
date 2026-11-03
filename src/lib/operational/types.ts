@@ -75,6 +75,29 @@ export interface Institution {
   hours_source?: string;
 }
 
+/**
+ * Shared Editorial Registry Model (Phase B)
+ * Encapsulates the "Human Story" and practical intelligence.
+ */
+export interface EditorialContent {
+  id: string;
+  canonical_event_id: string | null;
+  slug: string;
+  title: string;
+  aliases: string[];
+  country_code: string | null; // NULL implies global/unambiguous
+  subdivision_codes?: string[];
+  content_scope: "global" | "national" | "regional" | "local";
+  cultural_story: string;
+  additional_insight?: string; // Phase B "Additional Insight" layer
+  practical_tips?: string;
+  short_summary?: string;
+  source_references?: string[];
+  language: string;
+  editorial_status: "draft" | "reviewed" | "published";
+  last_reviewed_at: string;
+}
+
 export interface HolidayRule {
   kind: RuleKind;
   name: string;
