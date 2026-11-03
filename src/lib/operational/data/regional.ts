@@ -5,12 +5,6 @@
  */
 import { DateIntelligenceRecord } from '../types';
 
-const MAH_GAZETTE_2026 = { 
-  source_name: "Maharashtra Government Gazette — Public Holidays 2026", 
-  source_url: "https://maharashtra.gov.in/site/Upload/pdf/Public-Holiday-2026.pdf",
-  evidence_reviewed: true
-};
-
 export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
   // --- INDIA: MAHARASHTRA ---
   { 
@@ -30,9 +24,6 @@ export const REGIONAL_SIGNALS: Partial<DateIntelligenceRecord>[] = [
     },
     state: "confirmed", 
     confidence: "high", 
-    // NOTE: Discrepancy observed. Maharashtra regional record identifies 7 Nov 2026. 
-    // Central Govt (DoPT) Restricted list identifies 8 Nov 2026. 
-    // Preserving regional record pending further state-level verification.
     evidence: { 
       source_name: "Maharashtra Government, Public Holiday Notification 2026", 
       source_url: "https://maharashtra.gov.in/site/Upload/pdf/Public-Holiday-2026.pdf",

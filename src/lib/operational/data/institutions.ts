@@ -18,7 +18,7 @@ export const INSTITUTIONAL_IDENTITIES: Record<string, Institution> = {
   TMX: { id: "TMX", name: "TMX Group — TSX / TSXV / Montréal Exchange", country: "CA", type: "EXCHANGE" },
   ASX: { id: "ASX", name: "ASX — Australian Securities Exchange", country: "AU", type: "EXCHANGE" },
   HKEX: { id: "HKEX", name: "Hong Kong Exchanges and Clearing", country: "HK", type: "EXCHANGE" },
-  LSE: { id: "LSE", name: "London Stock Exchange", country: "GB", type: "EXCHANGE" },
+  LSE_EXCHANGE: { id: "LSE_EXCHANGE", name: "London Stock Exchange", country: "GB", type: "EXCHANGE" },
   SGX: { id: "SGX", name: "SGX (Singapore Exchange)", country: "SG", type: "EXCHANGE" },
   CBOE_US: { id: "CBOE_US", name: "Cboe Global Markets — U.S. Equities", country: "US", type: "EXCHANGE" },
   ICE_MARKETS: { id: "ICE_MARKETS", name: "Intercontinental Exchange (ICE)", country: "US", type: "EXCHANGE" },

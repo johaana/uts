@@ -147,6 +147,22 @@ function materialize(
   const baseId = `${rule.rule_id}__${rule.jurisdiction.country_code}__${date}`;
   const materializedId = isObserved ? `${baseId}_OBS` : baseId;
 
+  // Finalize consequences with mandatory advice fields
+  const finalizedConsequences = { ...rule.consequences };
+  
+  // Explicitly construct the advice object to ensure all required strings are present
+  const sourceAdvice = rule.consequences.advice || {
+    traveler: rule.consequences.implication,
+    study: rule.consequences.implication,
+    corporate: rule.consequences.implication
+  };
+
+  finalizedConsequences.advice = {
+    traveler: sourceAdvice.traveler || rule.consequences.implication,
+    study: sourceAdvice.study || rule.consequences.implication,
+    corporate: sourceAdvice.corporate || rule.consequences.implication
+  };
+
   return {
     ...rule,
     id: materializedId,
@@ -155,13 +171,7 @@ function materialize(
     is_observed: isObserved,
     nominal_date: nominalDate,
     observed_of: isObserved ? `${rule.rule_id}__${rule.jurisdiction.country_code}__${nominalDate}` : undefined,
-    consequences: {
-      ...rule.consequences,
-      advice: {
-        ...rule.consequences.advice,
-        [adviceKey]: materialAdvice 
-      }
-    }
+    consequences: finalizedConsequences
   };
 }
 

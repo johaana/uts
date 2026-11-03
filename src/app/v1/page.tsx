@@ -14,14 +14,15 @@ import {
   Globe, 
   ShieldCheck, 
 } from "lucide-react";
-import { getOperationalImpact } from '@/lib/operational/adapter';
-import { OperationalQuery, OperationalResult } from '@/lib/operational/types';
+import { OperationalQuery, OperationalResult, CanonicalRule } from '@/lib/operational/types';
 import { cn } from '@/lib/utils';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { OperationalResultCard } from '@/components/operational/OperationalResultCard';
 import { UpcomingFestivalsCarousel } from '@/components/UpcomingFestivalsCarousel';
 import { format, startOfToday, addDays } from 'date-fns';
+import { evaluateQuery, resolveNow } from '@/lib/operational/engine';
+import { dedupeByEvent } from '@/lib/operational/visibility';
 
 function TripAdvisory({ result }: { result: OperationalResult }) {
   const hasImpacts = result.records.length > 0;
@@ -52,6 +53,7 @@ function TripAdvisory({ result }: { result: OperationalResult }) {
 }
 
 export default function V1Page() {
+  const [canonicalRules, setCanonicalRules] = useState<CanonicalRule[]>([]);
   const [query, setQuery] = useState<OperationalQuery>({
     destination: 'IN',
     startDate: '',
@@ -63,24 +65,51 @@ export default function V1Page() {
 
   useEffect(() => {
     const today = startOfToday();
+    const todayStr = format(today, 'yyyy-MM-dd');
     setQuery(prev => ({
       ...prev,
-      startDate: format(today, 'yyyy-MM-dd'),
+      startDate: todayStr,
       endDate: format(addDays(today, 14), 'yyyy-MM-dd')
     }));
+
+    // Fetch rules for client-side evaluation
+    fetch('/api/v1/intelligence/all')
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === 'success') {
+          setCanonicalRules(data.rules);
+        }
+      })
+      .catch(console.error);
   }, []);
 
   const handleCheckImpact = async () => {
-    if (!query.startDate || !query.endDate) return;
+    if (!query.startDate || !query.endDate || canonicalRules.length === 0) return;
     setIsSearching(true);
-    try {
-      const impact = await getOperationalImpact(query);
-      setResult(impact);
-    } catch (e) {
-      console.error('ORCHESTRATOR_ACTION_FAIL:', e);
-    } finally {
-      setIsSearching(false);
-    }
+    
+    // Perform evaluation on the client to avoid server boundary issues
+    setTimeout(() => {
+      try {
+        const now = resolveNow();
+        const matches = evaluateQuery(canonicalRules, query, now);
+        const deduped = dedupeByEvent(matches);
+
+        setResult({
+          status: 'results_found',
+          records: deduped,
+          query_context: query,
+          metadata: { 
+            timestamp: new Date().toISOString(), 
+            source_connected: true, 
+            now_resolved: now.toISOString() 
+          }
+        });
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setIsSearching(false);
+      }
+    }, 400);
   };
 
   return (
@@ -149,7 +178,7 @@ export default function V1Page() {
                     <Button 
                       className="w-full font-bold h-12 transition-all active:scale-[0.98]" 
                       onClick={handleCheckImpact}
-                      disabled={isSearching}
+                      disabled={isSearching || canonicalRules.length === 0}
                     >
                       {isSearching ? <Loader2 className="animate-spin w-4 h-4 mr-2" /> : null}
                       Check Impact

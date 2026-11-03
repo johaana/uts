@@ -39,6 +39,7 @@ export const isVerified = (r: {
   r.is_template_placeholder !== true && 
   r.confidence === 'high' && 
   r.evidence?.evidence_reviewed === true &&
+  !!r.evidence?.source_name &&
   hasValidSourceUrl(r.evidence);
 
 /**
@@ -59,7 +60,8 @@ export const isServable = (r: any) => isPubliclyVisible(r);
 
 export function coverageFor(rules: CanonicalRule[], cc: string): 'not_yet_verified' | 'partial' | 'verified_pilot' {
   const countryRules = rules.filter(r => r.jurisdiction?.country_code === cc);
-  const verifiedCount = countryRules.filter(isVerified).length;
+  // Tighten verification: must have at least one high-confidence verified holiday record
+  const verifiedCount = countryRules.filter(r => r.source_dataset === 'HOLIDAYS' && isVerified(r)).length;
   
   if (verifiedCount === 0) return 'not_yet_verified';
   if (verifiedCount >= 5) return 'verified_pilot'; 
