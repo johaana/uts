@@ -50,9 +50,11 @@ function dated(dates: Record<number, string>, name: string, type: any, status?: 
 const MOM_SG = { source_name: "Ministry of Manpower Singapore", source_url: "https://www.mom.gov.sg/employment-practices/public-holidays", evidence_reviewed: true };
 const OPM_US = { source_name: "U.S. Office of Personnel Management", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/", evidence_reviewed: true };
 const DOPT_IN = { source_name: "Dept of Personnel & Training (DoPT), Govt of India", source_url: "https://fnpo.org/files/Holiday_2026.pdf", evidence_reviewed: true };
+const FWO_AU = { source_name: "Australia Fair Work Ombudsman", source_url: "https://www.fairwork.gov.au/employment-conditions/public-holidays", evidence_reviewed: true };
 
 export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
   IN: [
+    { ...fixed(1, 1, "New Year's Day", "public", "high", DOPT_IN, "none", "compulsory"), canonical_event_id: "IN_NEW_YEAR" },
     { ...fixed(1, 26, "Republic Day", "public", "high", DOPT_IN, "none", "compulsory"), canonical_event_id: "IN_REPUBLIC_DAY" },
     { ...fixed(8, 15, "Independence Day", "public", "high", DOPT_IN, "none", "compulsory"), canonical_event_id: "IN_INDEPENDENCE_DAY" },
     { ...fixed(10, 2, "Gandhi Jayanti", "public", "high", DOPT_IN, "none", "compulsory"), canonical_event_id: "IN_GANDHI_JAYANTI" },
@@ -62,6 +64,7 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
     { ...dated({ 2026: "2026-11-11", 2027: "2027-11-01" }, "Bhai Dooj", "holiday", "confirmed", "high", DOPT_IN, "none", "restricted"), canonical_event_id: "IN_DIWALI_BHAI_DOOJ" },
     { ...fixed(10, 20, "Dussehra", "holiday", "high", DOPT_IN, "none", "compulsory"), canonical_event_id: "IN_DUSSEHRA" },
     { ...dated({ 2026: "2026-08-27" }, "Ganesh Chaturthi", "holiday", "confirmed", "high", DOPT_IN, "none", "restricted"), canonical_event_id: "IN_GANESH_CHATURTHI" },
+    { ...fixed(12, 25, "Christmas Day", "public", "high", DOPT_IN, "none", "compulsory"), canonical_event_id: "IN_CHRISTMAS" },
   ],
   US: [
     { ...fixed(1, 1, "New Year's Day", "public", "high", OPM_US, "us_federal", "compulsory") },
@@ -81,5 +84,18 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
     fixed(5, 1, "Labour Day", "public", "high", MOM_SG, "none", "compulsory"),
     fixed(8, 9, "National Day", "public", "high", MOM_SG, "if_sunday_then_monday", "compulsory"),
     fixed(12, 25, "Christmas Day", "public", "high", MOM_SG, "none", "compulsory"),
+  ],
+  AU: [
+    fixed(1, 1, "New Year's Day", "public", "high", FWO_AU, "if_weekend_then_monday", "compulsory"),
+    fixed(1, 26, "Australia Day", "public", "high", FWO_AU, "if_weekend_then_monday", "compulsory"),
+    dated({ 2026: "2026-04-03", 2027: "2027-03-26" }, "Good Friday", "public", "confirmed", "high", FWO_AU, "none", "compulsory"),
+    dated({ 2026: "2026-04-04", 2027: "2027-03-27" }, "Easter Saturday", "public", "confirmed", "high", FWO_AU, "none", "compulsory"),
+    dated({ 2026: "2026-04-05", 2027: "2027-03-28" }, "Easter Sunday", "public", "confirmed", "high", FWO_AU, "none", "compulsory"),
+    dated({ 2026: "2026-04-06", 2027: "2027-03-29" }, "Easter Monday", "public", "confirmed", "high", FWO_AU, "none", "compulsory"),
+    fixed(4, 25, "Anzac Day", "public", "high", FWO_AU, "none", "compulsory"),
+    nthWeekday(6, 1, 2, "King's Birthday", "public", "high", FWO_AU, "none", "compulsory"),
+    nthWeekday(10, 1, 1, "Labour Day", "public", "high", FWO_AU, "none", "compulsory", [], "New South Wales"),
+    fixed(12, 25, "Christmas Day", "public", "high", FWO_AU, "if_weekend_then_monday", "compulsory"),
+    fixed(12, 26, "Boxing Day", "public", "high", FWO_AU, "if_weekend_then_monday", "compulsory"),
   ]
 };
