@@ -61,29 +61,90 @@ const SC_CN = { source_name: "State Council of the People's Republic of China", 
 
 export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
   IN: [
-    { ...fixed(1, 1, "New Year's Day", "public", "high", DOPT_IN, "none", "compulsory"), canonical_event_id: "IN_NEW_YEAR" },
-    { ...fixed(1, 26, "Republic Day", "public", "high", DOPT_IN, "none", "compulsory"), canonical_event_id: "IN_REPUBLIC_DAY" },
-    { ...fixed(8, 15, "Independence Day", "public", "high", DOPT_IN, "none", "compulsory"), canonical_event_id: "IN_INDEPENDENCE_DAY" },
-    { ...fixed(10, 2, "Gandhi Jayanti", "public", "high", DOPT_IN, "none", "compulsory"), canonical_event_id: "IN_GANDHI_JAYANTI" },
-    { ...dated({ 2026: "2026-11-06", 2027: "2027-10-27" }, "Dhanteras", "holiday", "confirmed", "high", DOPT_IN, "none", "restricted"), canonical_event_id: "IN_DIWALI_DHANTERAS" },
-    { ...dated({ 2026: "2026-11-08", 2027: "2027-10-29" }, "Diwali (Lakshmi Pujan)", "public", "confirmed", "high", DOPT_IN, "none", "compulsory"), canonical_event_id: "IN_DIWALI_LAKSHMI_PUJA" },
+    { ...fixed(1, 1, "New Year's Day", "public", "high", DOPT_IN, "none", "compulsory"), 
+      advice: {
+        traveler: "Quiet national holiday. Public transport runs on holiday schedules.",
+        study: "University administrative offices closed for New Year observation.",
+        corporate: "Limited staffing in corporate offices. Banking and clearing systems remain operational but with reduced capacity."
+      },
+      canonical_event_id: "IN_NEW_YEAR" 
+    },
+    { ...fixed(1, 26, "Republic Day", "public", "high", DOPT_IN, "none", "compulsory"), 
+      advice: {
+        traveler: "High security and major parades in Delhi. Expect significant road closures and crowds.",
+        study: "All educational institutions closed for national observance.",
+        corporate: "Mandatory national holiday. All banks, financial markets, and offices closed nationwide."
+      },
+      canonical_event_id: "IN_REPUBLIC_DAY" 
+    },
+    { ...fixed(8, 15, "Independence Day", "public", "high", DOPT_IN, "none", "compulsory"), 
+      advice: {
+        traveler: "National pride celebrations. Kite flying events in major cities; check for local park closures.",
+        study: "National holiday; campuses closed.",
+        corporate: "Mandatory national holiday. Complete commercial and financial shutdown across the subcontinent."
+      },
+      canonical_event_id: "IN_INDEPENDENCE_DAY" 
+    },
+    { ...fixed(10, 2, "Gandhi Jayanti", "public", "high", DOPT_IN, "none", "compulsory"), 
+      advice: {
+        traveler: "Dry day nationwide; alcohol sales prohibited in public venues. Solemn national observance.",
+        study: "University services suspended for national holiday.",
+        corporate: "National holiday. All government offices and most private establishments closed."
+      },
+      canonical_event_id: "IN_GANDHI_JAYANTI" 
+    },
+    { ...dated({ 2026: "2026-11-06", 2027: "2027-10-27" }, "Dhanteras", "holiday", "confirmed", "high", DOPT_IN, "none", "restricted"), 
+      advice: {
+        traveler: "Extremely high density in shopping districts and gold markets. Add 1 hour for urban transfers.",
+        study: "Standard campus operations continue, but high student activity in local markets.",
+        corporate: "Restricted holiday. Commercial activity peaks in retail; expect reduced attendance in afternoon hours."
+      },
+      canonical_event_id: "IN_DIWALI_DHANTERAS" 
+    },
+    { ...dated({ 2026: "2026-11-08", 2027: "2027-10-29" }, "Diwali (Lakshmi Pujan)", "public", "confirmed", "high", DOPT_IN, "none", "compulsory"), 
+      advice: {
+        traveler: "Maximum national impact. Total commercial shutdown. Massive evening celebrations; avoid road travel during puja hours.",
+        study: "Academic break in progress; all administrative services offline.",
+        corporate: "Complete national commercial and financial shutdown. All markets and banks closed for Vikram Samvat New Year."
+      },
+      canonical_event_id: "IN_DIWALI_LAKSHMI_PUJA" 
+    },
     { ...dated({ 2026: "2026-11-09", 2027: "2027-10-30" }, "Govardhan Puja", "holiday", "confirmed", "high", DOPT_IN, "none", "restricted"), canonical_event_id: "IN_DIWALI_GOVARDHAN" },
     { ...dated({ 2026: "2026-11-11", 2027: "2027-11-01" }, "Bhai Dooj", "holiday", "confirmed", "high", DOPT_IN, "none", "restricted"), canonical_event_id: "IN_DIWALI_BHAI_DOOJ" },
     { ...dated({ 2026: "2026-10-20", 2027: "2027-10-09" }, "Dussehra", "holiday", "confirmed", "high", DOPT_IN, "none", "compulsory"), canonical_event_id: "IN_DUSSEHRA" },
-    { ...dated({ 2026: "2026-03-04", 2027: "2027-03-22" }, "Holi", "holiday", "confirmed", "high", DOPT_IN, "none", "compulsory"), canonical_event_id: "IN_HOLI" },
+    { ...dated({ 2026: "2026-03-04", 2027: "2027-03-22" }, "Holi", "holiday", "confirmed", "high", DOPT_IN, "none", "compulsory"), 
+      advice: {
+        traveler: "Public color play until 2 PM. Most public transport and businesses suspended during morning hours.",
+        study: "Major student festival; most campuses observe holidays and host internal events.",
+        corporate: "National holiday. Full office and bank closures across most states."
+      },
+      canonical_event_id: "IN_HOLI" 
+    },
     { ...dated({ 2026: "2026-08-27", 2027: "2027-09-04" }, "Ganesh Chaturthi", "holiday", "confirmed", "high", DOPT_IN, "none", "restricted"), canonical_event_id: "IN_GANESH_CHATURTHI" },
     { ...fixed(12, 25, "Christmas Day", "public", "high", DOPT_IN, "none", "compulsory"), canonical_event_id: "IN_CHRISTMAS" },
   ],
   US: [
     { ...fixed(1, 1, "New Year's Day", "public", "high", OPM_US, "us_federal", "compulsory") },
-    nthWeekday(1, 1, 3, "Birthday of Martin Luther King, Jr.", "public", "high", OPM_US, "none", "compulsory"),
+    { ...nthWeekday(1, 1, 3, "Birthday of Martin Luther King, Jr.", "public", "high", OPM_US, "none", "compulsory"),
+      advice: {
+        traveler: "Federal holiday. Normal travel conditions; some public museums may have modified hours.",
+        study: "Federal holiday; no classes at public universities. Admissions offices closed.",
+        corporate: "Banking: CLOSED (No settlement). Markets: OPEN (Limited session). Federal offices closed."
+      }
+    },
     nthWeekday(2, 1, 3, "Washington's Birthday", "public", "high", OPM_US, "none", "compulsory"),
     nthWeekday(5, 1, -1, "Memorial Day", "public", "high", OPM_US, "none", "compulsory"),
     fixed(6, 19, "Juneteenth National Independence Day", "public", "high", OPM_US, "us_federal", "compulsory"),
     fixed(7, 4, "Independence Day", "public", "high", OPM_US, "us_federal", "compulsory"),
     nthWeekday(9, 1, 1, "Labor Day", "public", "high", OPM_US, "none", "compulsory"),
     nthWeekday(10, 1, 2, "Columbus Day", "public", "high", OPM_US, "none", "compulsory"),
-    fixed(11, 11, "Veterans Day", "public", "high", OPM_US, "us_federal", "compulsory"),
+    { ...fixed(11, 11, "Veterans Day", "public", "high", OPM_US, "us_federal", "compulsory"),
+      advice: {
+        traveler: "Normal travel status. Public ceremonies at national monuments.",
+        study: "Campus operations vary; verify with institutional calendar.",
+        corporate: "Banking: CLOSED (No Fed settlement). Markets: OPEN (Normal trading). Plan for 24h payment delay."
+      }
+    },
     nthWeekday(11, 4, 4, "Thanksgiving Day", "public", "high", OPM_US, "none", "compulsory"),
     fixed(12, 25, "Christmas Day", "public", "high", OPM_US, "us_federal", "compulsory"),
   ],
@@ -91,7 +152,13 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
     fixed(1, 1, "New Year's Day", "public", "high", GOV_UK, "if_weekend_then_monday", "compulsory"),
     fixed(1, 2, "2nd January", "public", "high", GOV_UK, "if_weekend_then_monday", "compulsory", [], "Scotland"),
     dated({ 2026: "2026-04-03", 2027: "2027-03-26" }, "Good Friday", "public", "confirmed", "high", GOV_UK, "none", "compulsory"),
-    dated({ 2026: "2026-04-06", 2027: "2027-03-29" }, "Easter Monday", "public", "confirmed", "high", GOV_UK, "none", "compulsory"),
+    { ...dated({ 2026: "2026-04-06", 2027: "2027-03-29" }, "Easter Monday", "public", "confirmed", "high", GOV_UK, "none", "compulsory"),
+      advice: {
+        traveler: "Bank holiday. Widespread rail engineering works often scheduled; check itineraries.",
+        study: "University admin offices closed for spring break.",
+        corporate: "Banking: CLOSED (No settlement). Markets: CLOSED (LSE suspended). Complete financial halt in UK."
+      }
+    },
     nthWeekday(5, 1, 1, "Early May bank holiday", "public", "high", GOV_UK, "none", "compulsory"),
     nthWeekday(5, 1, -1, "Spring bank holiday", "public", "high", GOV_UK, "none", "compulsory"),
     nthWeekday(8, 1, 1, "Summer bank holiday", "public", "high", GOV_UK, "none", "compulsory", [], "Scotland"),

@@ -125,7 +125,7 @@ export default function HomePage() {
   }, [isMounted, todayKey, allRecords, vCount]);
 
   const checkerData = useMemo(() => {
-    if (!startDate || !endDate || canonicalRules.length === 0) return { records: [], count: 0, opportunityCount: 0, opportunityRanges: [] };
+    if (!startDate || !endDate || canonicalRules.length === 0) return { records: [], count: 0, opportunityCount: 0, opportunityRanges: [], nationalCount: 0, regionalCount: 0 };
     
     const targetCountries = [compA, compB];
     const purposeMap: Record<string, any> = { traveler: 'travel', study: 'study', corporate: 'business' };
@@ -188,11 +188,16 @@ export default function HomePage() {
       oppRanges.push(currentSeq[0]);
     }
 
+    const nationalCount = dedupedMatches.filter(r => r.jurisdiction.scope === 'national').length;
+    const regionalCount = dedupedMatches.filter(r => r.jurisdiction.scope === 'regional' || r.jurisdiction.scope === 'local').length;
+
     return { 
       records: dedupedMatches, 
       count: uniqueDates.length, 
       opportunityCount: oppCount,
-      opportunityRanges: oppRanges
+      opportunityRanges: oppRanges,
+      nationalCount,
+      regionalCount
     };
   }, [compA, compB, startDate, endDate, canonicalRules, mode, todayKey]);
 
@@ -362,7 +367,7 @@ export default function HomePage() {
 
             <div className="checker text-left order-1 !p-5 md:!p-7 shadow-2xl bg-[#171D3A]">
               <div className="checker-top">
-                <h3 className="font-serif">Journey Intelligence</h3>
+                <h3 className="font-serif text-[#F4F1E8]">Journey Intelligence</h3>
               </div>
 
               <div className="mode-toggle !mb-3 bg-[#0F1428]">
@@ -417,13 +422,19 @@ export default function HomePage() {
                       className="flex flex-col items-center p-4 bg-white/5 rounded-2xl relative group hover:bg-[#E8A33D]/10 transition-colors cursor-pointer border border-transparent hover:border-[#E8A33D]/20"
                     >
                       <b className="font-serif text-[32px] text-[#F0C888]">{checkerData.opportunityCount}</b>
-                      <span className="text-[10px] text-[#6E7495] block font-bold uppercase tracking-widest mt-1">Long Weekend / Holiday Opportunities</span>
+                      <span className="text-[10px] text-[#6E7495] block font-bold uppercase tracking-widest mt-1">
+                        {mode === 'traveler' ? "Holiday / Travel Opportunities" : mode === 'study' ? "School / Admin Access Gaps" : "Bank / Office Execution Risks"}
+                      </span>
                     </button>
                     <div className="flex flex-col items-center p-4 bg-white/5 rounded-2xl">
                       <b className="font-serif text-[32px] text-[#4FD1C5]">{checkerData.count}</b>
                       <span className="text-[10px] text-[#6E7495] block font-bold uppercase tracking-widest mt-1">
                         Days Affected
                       </span>
+                      <div className="mt-2 flex gap-3 text-[9px] font-bold uppercase text-[#6E7495]">
+                         <span className="flex items-center gap-1.5"><div className="w-1 h-1 rounded-full bg-[#E8A33D]" /> {checkerData.nationalCount} Nat.</span>
+                         <span className="flex items-center gap-1.5"><div className="w-1 h-1 rounded-full bg-[#4FD1C5]" /> {checkerData.regionalCount} Reg.</span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -441,7 +452,7 @@ export default function HomePage() {
                           onClick={() => setExpandedRecord(expandedRecord === r.id ? null : r.id)}
                           className="w-full flex items-center justify-between py-6 md:py-4 hover:bg-white/[0.02] transition-all text-left"
                         >
-                           <div className="flex items-center gap-4 md:gap-5 flex-1 min-w-0">
+                           <div className="flex items-center gap-4 md:gap-5 flex-1 min-w-0 pr-4">
                               <div className="impact-date w-16 md:w-20 shrink-0 font-mono text-[10px] text-[#6E7495] uppercase text-left leading-tight">
                                 {format(new Date(r.date + 'T00:00:00'), 'EEE, dd MMM')}
                               </div>

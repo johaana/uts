@@ -105,9 +105,12 @@ export function getCanonicalRules(): CanonicalRule[] {
       const meta = resolveMetadata(rule.name, cc, canonical_event_id);
       
       // Layer C: Operational Fact baseline
-      let operationalFact = "Refer to official local guidance for closure status.";
-      if (hStatus === 'compulsory') operationalFact = "Statutory public holiday; check official institution calendars for confirmed closures.";
-      if (hStatus === 'restricted') operationalFact = "Optional/restricted holiday; private sector and market operations typically continue.";
+      let operationalFact = rule.consequences?.implication;
+      if (!operationalFact) {
+        if (hStatus === 'compulsory') operationalFact = "Statutory public holiday; check official institution calendars for confirmed closures.";
+        else if (hStatus === 'restricted') operationalFact = "Optional/restricted holiday; private sector and market operations typically continue.";
+        else operationalFact = "Refer to official local guidance for closure status.";
+      }
 
       rules.push({
         id: `${rule_id}__CANONICAL`, 
@@ -142,7 +145,7 @@ export function getCanonicalRules(): CanonicalRule[] {
             study: rule.advice?.study || operationalFact,
             corporate: rule.advice?.corporate || operationalFact
           },
-          affected_operations: ['government', 'banking'], 
+          affected_operations: rule.consequences?.affected_operations || ['government', 'banking'], 
           severity: hStatus === 'compulsory' ? 'high' : 'low' 
         }
       });
@@ -155,6 +158,7 @@ export function getCanonicalRules(): CanonicalRule[] {
     { name: 'STUDY_TIMING', data: DATA_REGISTRY.STUDY_INSTITUTIONAL_TIMING },
     { name: 'CORPORATE_INTEL', data: DATA_REGISTRY.CORPORATE_INTELLIGENCE },
     { name: 'CORPORATE_TRAVEL', data: DATA_REGISTRY.CORPORATE_TRAVEL_INTELLIGENCE_DATA },
+    { name: 'CONSULAR', data: DATA_REGISTRY.CONSULAR_INTELLIGENCE },
     { name: 'BANKING', data: DATA_REGISTRY.BANKING_INTELLIGENCE_DATA },
     { name: 'MARKETS', data: DATA_REGISTRY.CORPORATE_MARKET_DEPTH_ADDITIONS },
     { name: 'CUSTOMS', data: DATA_REGISTRY.CUSTOMS_INTELLIGENCE_DATA },

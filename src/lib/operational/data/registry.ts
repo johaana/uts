@@ -8,6 +8,7 @@ import { BUSINESS_POLICIES } from './business';
 import { REGIONAL_SIGNALS } from './regional';
 import { STUDY_INSTITUTIONAL_TIMING } from './study';
 import { CORPORATE_TRAVEL_INTELLIGENCE_DATA } from './corporate-travel';
+import { CONSULAR_INTELLIGENCE } from './consular';
 
 export const DATA_REGISTRY = {
   HOLIDAYS: HOLIDAY_RULES,
@@ -15,6 +16,7 @@ export const DATA_REGISTRY = {
   CORPORATE_TRAVEL_INTELLIGENCE_DATA,
   REGIONAL_INTELLIGENCE: REGIONAL_SIGNALS,
   STUDENT_INTEL_EXTRA: STUDENT_POLICIES,
+  CONSULAR_INTELLIGENCE,
   BANKING_INTELLIGENCE_DATA: [
     { 
       id: "BANK_US_FED", 

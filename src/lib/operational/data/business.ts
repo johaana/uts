@@ -96,6 +96,36 @@ export const BUSINESS_POLICIES: Partial<DateIntelligenceRecord>[] = [
     }
   },
   {
+    id: "BIZ_US_BANKING_VETS_27",
+    name: "Veterans Day (Banking Pause)",
+    category: "banking",
+    jurisdiction: { country_code: "US", country_name: "United States", scope: "national" },
+    purpose_relevance: ["business"],
+    temporal_kind: "recurring",
+    rule_definition: {
+       kind: "fixed",
+       month: 11,
+       day: 11,
+       name: "Veterans Day",
+       type: "banking",
+       status: "confirmed",
+       purpose_relevance: ["business"]
+    },
+    state: "confirmed",
+    confidence: "high",
+    evidence: { source_name: "Federal Reserve Financial Services", source_url: "https://www.frbservices.org/about/holiday-schedules", last_checked: "2026-10-28", evidence_reviewed: true },
+    consequences: {
+       implication: "Banking: CLOSED (No Fedwire/ACH settlement). Markets: OPEN (Normal trading).",
+       advice: {
+          traveler: "No impact on general travel.",
+          study: "Admissions and financial aid offices at most public universities closed.",
+          corporate: "U.S. Federal Reserve settlement systems (Fedwire/ACH) are offline. While stock markets are open, cross-border payments will experience a 24-hour settlement lag."
+       },
+       affected_operations: ["banking"],
+       severity: "high"
+    }
+  },
+  {
     id: "BIZ_FR_CALENDAR",
     name: "Business-day calendar",
     category: "policy",
