@@ -57,6 +57,7 @@ const IRCC_CA = { source_name: "Government of Canada", source_url: "https://www.
 const GOV_UK = { source_name: "UK Government Bank Holidays", source_url: "https://www.gov.uk/bank-holidays", evidence_reviewed: true };
 const IMMD_HK = { source_name: "HK Immigration Department - Public Holidays", source_url: "https://www.gov.hk/en/about/abouthk/holiday/", evidence_reviewed: true };
 const MINT_GH = { source_name: "Ministry of the Interior (MINT), Ghana", source_url: "https://www.mint.gov.gh/statutory-public-holidays/", evidence_reviewed: true };
+const SC_CN = { source_name: "State Council of the People's Republic of China", source_url: "https://english.www.gov.cn/policies/latestreleases/202411/12/content_WS6732cdb0c6d0ad19356262b9.html", evidence_reviewed: true };
 
 export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
   IN: [
@@ -99,13 +100,13 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
     fixed(12, 26, "Boxing Day", "public", "high", GOV_UK, "if_weekend_then_monday", "compulsory"),
   ],
   CN: [
-    fixed(1, 1, "New Year's Day", "public", "medium"),
-    dated({ 2026: "2026-02-17", 2027: "2027-02-06" }, "Chinese New Year (Spring Festival)", "public", "confirmed", "high", { source_name: "State Council China" }, "none", "compulsory"),
-    dated({ 2026: "2026-04-04", 2027: "2027-04-04" }, "Qingming Festival", "public", "confirmed", "high", { source_name: "State Council China" }, "none", "compulsory"),
-    fixed(5, 1, "Labor Day", "public", "high", { source_name: "State Council China" }, "none", "compulsory"),
-    dated({ 2026: "2026-06-19", 2027: "2027-06-09" }, "Dragon Boat Festival", "public", "confirmed", "high", { source_name: "State Council China" }, "none", "compulsory"),
-    dated({ 2026: "2026-09-25", 2027: "2027-10-06" }, "Mid-Autumn Festival", "public", "confirmed", "high", { source_name: "State Council China" }, "none", "compulsory"),
-    fixed(10, 1, "National Day", "public", "high", { source_name: "State Council China" }, "none", "compulsory"),
+    fixed(1, 1, "New Year's Day", "public", "high", SC_CN, "none", "compulsory"),
+    dated({ 2026: "2026-02-17", 2027: "2027-02-06" }, "Chinese New Year (Spring Festival)", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
+    dated({ 2026: "2026-04-04", 2027: "2027-04-04" }, "Qingming Festival", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
+    fixed(5, 1, "Labor Day", "public", "high", SC_CN, "none", "compulsory"),
+    dated({ 2026: "2026-06-19", 2027: "2027-06-09" }, "Dragon Boat Festival", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
+    dated({ 2026: "2026-09-25", 2027: "2027-10-06" }, "Mid-Autumn Festival", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
+    fixed(10, 1, "National Day", "public", "high", SC_CN, "none", "compulsory"),
   ],
   HK: [
     fixed(1, 1, "New Year's Day", "public", "high", IMMD_HK),
