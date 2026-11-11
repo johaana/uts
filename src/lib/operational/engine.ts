@@ -129,26 +129,24 @@ function materialize(
   const baseId = `${rule.rule_id}__${rule.jurisdiction.country_code}__${date}`;
   const materializedId = isObserved ? `${baseId}_OBS` : baseId;
 
-  // Finalize consequences with mandatory advice fields
-  // HARDENED: Use JSON stringify/parse for a deep clone to avoid modifying the base rule 
-  // and accumulating prefixes like [Substitute Holiday] across multiple lookups.
+  // HARDENED: Perform a deep clone of the consequences to avoid prefix accumulation
+  // across multiple lookups of the same underlying rule.
   const finalizedConsequences = JSON.parse(JSON.stringify(rule.consequences));
   
-  // Explicitly ensure the advice object contains required strings for all modes
-  const sourceAdvice = finalizedConsequences.advice;
-
-  if (!sourceAdvice || !sourceAdvice.traveler || !sourceAdvice.study || !sourceAdvice.corporate) {
+  // Ensure the advice object exists
+  if (!finalizedConsequences.advice) {
     finalizedConsequences.advice = {
-      traveler: sourceAdvice?.traveler || finalizedConsequences.implication,
-      study: sourceAdvice?.study || finalizedConsequences.implication,
-      corporate: sourceAdvice?.corporate || finalizedConsequences.implication
+      traveler: finalizedConsequences.implication,
+      study: finalizedConsequences.implication,
+      corporate: finalizedConsequences.implication
     };
   }
 
   if (isObserved) {
-    finalizedConsequences.advice.traveler = `[Substitute Holiday] ${finalizedConsequences.advice.traveler}`;
-    finalizedConsequences.advice.study = `[Substitute Holiday] ${finalizedConsequences.advice.study}`;
-    finalizedConsequences.advice.corporate = `[Substitute Holiday] ${finalizedConsequences.advice.corporate}`;
+    const prefix = "[Substitute Holiday] ";
+    finalizedConsequences.advice.traveler = prefix + finalizedConsequences.advice.traveler;
+    finalizedConsequences.advice.study = prefix + finalizedConsequences.advice.study;
+    finalizedConsequences.advice.corporate = prefix + finalizedConsequences.advice.corporate;
   }
 
   return {

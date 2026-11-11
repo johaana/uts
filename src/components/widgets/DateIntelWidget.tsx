@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { ShieldCheck, Info } from "lucide-react";
+import { ShieldCheck, Info, BookOpen, ExternalLink } from "lucide-react";
 import { getOperationalImpact } from "@/lib/operational/adapter";
 import { COUNTRY_LABELS } from "@/lib/calendar-intelligence";
 import { format, startOfToday } from "date-fns";
@@ -17,7 +17,7 @@ interface DateIntelWidgetProps {
 
 /**
  * @fileOverview Embeddable Date Intelligence Widget
- * This component utilizes a Server Action to fetch operational impact safely.
+ * Now enriched with full cultural narratives and source links.
  */
 export function DateIntelWidget({ 
   countryCode = "IN", 
@@ -50,19 +50,19 @@ export function DateIntelWidget({
   const borderColor = theme === "dark" ? "border-white/10" : "border-[#DED9D0]";
 
   return (
-    <Card className={cn("overflow-hidden rounded-2xl shadow-xl transition-all hover:scale-[1.02]", bgColor, borderColor, className)}>
-      <div className="p-4 border-b border-white/5 flex items-center justify-between">
+    <Card className={cn("overflow-hidden rounded-2xl shadow-xl transition-all hover:scale-[1.01]", bgColor, borderColor, className)}>
+      <div className="p-4 border-b border-white/5 flex items-center justify-between bg-white/5">
         <div className="flex flex-col items-start leading-none">
           <span className="text-[18px] font-serif font-bold text-white">Utsavs</span>
           <span className="text-[7px] font-mono font-bold text-[#E8A33D] uppercase tracking-[0.2em]">Intelligence</span>
         </div>
         <div className="flex items-center gap-1.5 text-green-500/80">
           <ShieldCheck className="w-2.5 h-2.5" />
-          <span className="text-[8px] font-bold uppercase tracking-widest">Verified</span>
+          <span className="text-[8px] font-bold uppercase tracking-widest">Verified Engine</span>
         </div>
       </div>
       
-      <CardContent className="p-5 space-y-4 text-left">
+      <CardContent className="p-5 space-y-6 text-left">
         <div className="space-y-1">
           <p className="text-[9px] font-mono font-bold text-[#4FD1C5] uppercase tracking-widest">Global Pulse</p>
           <h3 className={cn("text-lg font-bold leading-tight", textColor)}>
@@ -78,24 +78,51 @@ export function DateIntelWidget({
              <div className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
           </div>
         ) : impact?.records.length > 0 ? (
-          <div className="space-y-3">
-             {impact.records.slice(0, 2).map((r: any) => (
-               <div key={r.id} className="p-3 bg-white/5 rounded-xl border border-white/5 space-y-1.5">
-                  <span className="block text-[11px] font-bold text-white/90">{r.name}</span>
-                  <p className="text-[9px] leading-relaxed text-[#9AA1C0] italic">"{r.consequences.implication}"</p>
+          <div className="space-y-4">
+             {impact.records.slice(0, 1).map((r: any) => (
+               <div key={r.id} className="space-y-4">
+                  <div className="p-3 bg-white/5 rounded-xl border border-white/5 space-y-2">
+                     <span className="block text-[12px] font-bold text-white/90">{r.name}</span>
+                     <p className="text-[9px] leading-relaxed text-[#9AA1C0] italic">"{r.consequences.implication}"</p>
+                  </div>
+                  
+                  {r.description && (
+                    <div className="space-y-1.5">
+                       <div className="flex items-center gap-1.5 text-[8px] font-bold uppercase text-[#4FD1C5]">
+                          <BookOpen className="w-2.5 h-2.5" /> Context
+                       </div>
+                       <p className={cn("text-[10px] leading-relaxed font-medium line-clamp-3", mutedColor)}>
+                          {r.description}
+                       </p>
+                    </div>
+                  )}
+
+                  {r.evidence?.source_name && (
+                    <div className="pt-3 border-t border-white/5 space-y-1">
+                       <p className="text-[7px] font-bold uppercase tracking-widest text-[#6E7495]">Source Evidence</p>
+                       <div className="flex items-center justify-between gap-4">
+                          <span className="text-[8px] font-medium text-[#9AA1C0] truncate">{r.evidence.source_name}</span>
+                          {r.evidence.source_url && (
+                             <a href={r.evidence.source_url} target="_blank" rel="noopener noreferrer" className="text-[#4FD1C5] shrink-0">
+                                <ExternalLink className="w-2.5 h-2.5" />
+                             </a>
+                          )}
+                       </div>
+                    </div>
+                  )}
                </div>
              ))}
           </div>
         ) : (
-          <div className="py-6 text-center space-y-2 border border-dashed border-white/5 rounded-xl bg-white/[0.02]">
+          <div className="py-8 text-center space-y-2 border border-dashed border-white/5 rounded-xl bg-white/[0.02]">
             <Info className="w-4 h-4 mx-auto opacity-20" />
-            <p className={cn("text-[10px] italic font-medium", mutedColor)}>Standard operational day.</p>
+            <p className={cn("text-[10px] italic font-medium", mutedColor)}>Standard operational status. <br/> No public closures recorded.</p>
           </div>
         )}
 
-        <div className="pt-2 border-t border-white/5 flex items-center justify-between">
-           <span className="text-[7px] font-bold text-[#6E7495] uppercase tracking-widest">Powered by Utsavs API</span>
-           <button className="text-[8px] font-bold text-[#E8A33D] uppercase tracking-widest hover:underline">Full Intel →</button>
+        <div className="pt-2 border-t border-white/5 flex items-center justify-between opacity-60">
+           <span className="text-[7px] font-bold text-[#6E7495] uppercase tracking-widest">Global Holiday Intelligence v4.2</span>
+           {agencyId && <span className="text-[7px] font-mono text-[#6E7495]">REF: {agencyId}</span>}
         </div>
       </CardContent>
     </Card>

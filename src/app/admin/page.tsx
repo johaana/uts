@@ -224,7 +224,7 @@ export default function AdminGatePage() {
                                    <span className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">{COUNTRY_LABELS[record.jurisdiction?.country_code] || 'Global'}</span>
                                 </div>
                                 <h4 className="text-xl font-bold font-serif text-white">{record.name}</h4>
-                                <p className="text-sm text-[#9AA1C0] italic leading-relaxed">"{record.consequences?.implication}"</p>
+                                <p className="text-xs text-[#9AA1C0] italic leading-relaxed">"{record.consequences?.implication}"</p>
                              </div>
                              <div className="flex items-center gap-3 shrink-0">
                                 <Button 
@@ -261,9 +261,9 @@ export default function AdminGatePage() {
                   <div className="flex items-center justify-between">
                      <div className="space-y-1">
                         <h3 className="text-xl font-bold font-serif flex items-center gap-2">
-                          <Globe className="w-5 h-5 text-[#4FD1C5]" /> Source Monitor
+                          <Globe className="w-5 h-5 text-[#4FD1C5]" /> Source Health Monitor
                         </h3>
-                        <p className="text-xs text-[#6E7495] font-medium">Reachability check for authoritative evidence sources.</p>
+                        <p className="text-xs text-[#6E7495] font-medium">Reachability check for authoritative evidence sources and gazette PDFs.</p>
                      </div>
                      <Button 
                        onClick={runHealthCheck} 
@@ -272,7 +272,7 @@ export default function AdminGatePage() {
                        className="border-white/10 text-[10px] uppercase font-bold tracking-widest h-10 px-6 rounded-full"
                      >
                        {isMonitoring ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-2" /> : <RefreshCw className="w-3.5 h-3.5 mr-2" />}
-                       {isMonitoring ? 'Pinging...' : 'Verify Sources'}
+                       {isMonitoring ? 'Pinging Nodes...' : 'Verify Sources'}
                      </Button>
                   </div>
 

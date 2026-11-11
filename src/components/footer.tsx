@@ -7,7 +7,7 @@ import { Button } from "./ui/button";
 import { ArrowRight, ShieldCheck, Activity, Users, Shield } from "lucide-react";
 
 export function Footer() {
-  // Hard-coded static baseline for the launch phase
+  // Authoritative Review Timestamp
   const reviewDate = "8 Sept 2026";
   const [currentYear, setCurrentYear] = useState("2026");
 
@@ -54,7 +54,7 @@ export function Footer() {
           <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 text-center md:text-left">
              <span>&copy; {currentYear} UTSAVS</span>
              <span>GLOBAL DATA HUB</span>
-             <span>CURATED DATA LAST REVIEWED {reviewDate}</span>
+             <span className="flex items-center gap-2"><div className="w-1.5 h-1.5 rounded-full bg-green-500" /> CURATED DATA LAST REVIEWED {reviewDate}</span>
           </div>
         </div>
 

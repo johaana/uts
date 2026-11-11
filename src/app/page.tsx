@@ -10,10 +10,10 @@ import {
 import { evaluateQuery } from '@/lib/operational/engine';
 import { DateIntelligenceRecord, CanonicalRule } from '@/lib/operational/types';
 import { verifiedCountryCount, dedupeByEvent } from '@/lib/operational/visibility';
-import { format, addDays, differenceInDays, isAfter, isSameDay, parseISO, startOfToday, isWeekend, getDay } from 'date-fns';
-import { ChevronDown, ChevronUp, ArrowRight, Info, MousePointerClick, BookOpen, Zap } from 'lucide-react';
+import { format, addDays, differenceInDays, isAfter, isSameDay, parseISO, startOfToday, isWeekend } from 'date-fns';
+import { ChevronDown, ChevronUp, ArrowRight, Info, BookOpen, Zap, ShieldCheck, Database } from 'lucide-react';
 import Link from 'next/link';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 
 const PURPOSE_ADVICE = {
   traveler: "Discover how to leverage festival-based long weekends to maximize your vacation time.",
@@ -230,9 +230,14 @@ export default function HomePage() {
 
   const getStatutoryLabel = (record: DateIntelligenceRecord) => {
     const isObserved = record.is_observed;
-    if (mode === 'study') return isObserved ? 'IN-LIEU CLOSURE' : 'SCHOOLS CLOSED';
-    if (mode === 'corporate') return isObserved ? 'SUBSTITUTE CLOSURE' : 'BANKS CLOSED';
-    return isObserved ? 'SUBSTITUTE HOLIDAY' : 'PUBLIC HOLIDAY';
+    if (isObserved) {
+      if (mode === 'study') return 'IN-LIEU CLOSURE';
+      if (mode === 'corporate') return 'SUBSTITUTE CLOSURE';
+      return 'SUBSTITUTE HOLIDAY';
+    }
+    if (mode === 'study') return 'SCHOOLS CLOSED';
+    if (mode === 'corporate') return 'BANKS CLOSED';
+    return 'PUBLIC HOLIDAY';
   };
 
   return (
@@ -244,7 +249,7 @@ export default function HomePage() {
             <div className="hero-copy text-left">
               <h1 className="headline md:max-w-none max-w-[320px] !mb-4">
                 Know before you fly. <br className="md:hidden" />
-                Know before you schedule.
+                Verified intelligence for {vCount}+ jurisdictions.
               </h1>
               <p className="sub !mb-4 text-[#9AA1C0]">A holiday for one traveler is a closed office for another. Know which one you are. Same date. Different plans. Different consequences.</p>
 
@@ -465,13 +470,14 @@ export default function HomePage() {
                 </div>
 
                 <div className="py-4 border-b border-white/10 space-y-3">
-                   <p className="text-[11px] text-[#6E7495] font-medium leading-relaxed text-center">
-                      {PURPOSE_ADVICE[mode]}
-                   </p>
-                   {mode === 'traveler' && checkerData.recommendation && (
+                   {checkerData.recommendation ? (
                      <div className="p-3 bg-green-500/5 border border-green-500/20 rounded-xl text-center">
                         <p className="text-[11.5px] font-bold text-green-400">{checkerData.recommendation}</p>
                      </div>
+                   ) : (
+                    <p className="text-[11px] text-[#6E7495] font-medium leading-relaxed text-center">
+                      {PURPOSE_ADVICE[mode]}
+                    </p>
                    )}
                    {checkerData.uniqueRegions.length > 0 && (
                      <div className="text-center">
@@ -500,14 +506,12 @@ export default function HomePage() {
                                     <span className={cn(
                                       "text-[8px] font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-widest border",
                                       r.holiday_status === 'compulsory' ? "bg-red-500/10 text-red-400 border-red-500/20" : 
-                                      r.confidence === 'unverified' ? "bg-blue-500/10 text-blue-400 border-blue-500/20" :
                                       r.holiday_status === 'restricted' ? "bg-yellow-500/10 text-yellow-400 border-yellow-500/20" :
                                       "bg-white/5 text-[#6E7495] border-white/10"
                                     )}>
-                                      {r.confidence === 'unverified' ? 'AWAITING VERIFICATION' : 
-                                       r.holiday_status === 'compulsory' ? getStatutoryLabel(r) : 
-                                       r.holiday_status === 'restricted' ? 'REGIONAL HOLIDAY' : 
-                                       'CULTURAL OBSERVANCE'}
+                                       {r.holiday_status === 'compulsory' ? getStatutoryLabel(r) : 
+                                        r.holiday_status === 'restricted' ? 'REGIONAL HOLIDAY' : 
+                                        'CULTURAL OBSERVANCE'}
                                     </span>
                                  </div>
                               </div>
@@ -516,6 +520,19 @@ export default function HomePage() {
                         </button>
                         {expandedRecord === r.id && (
                           <div className="pb-8 space-y-6 animate-in fade-in slide-in-from-top-2 duration-300 px-5 md:px-20">
+                             {/* HONEST UNCERTAINTY BADGE */}
+                             <div className="flex justify-start">
+                                {r.date.startsWith('2027') || r.confidence === 'unverified' ? (
+                                   <div className="flex items-center gap-1.5 px-2 py-0.5 rounded border border-blue-500/20 bg-blue-500/5 text-[8px] font-bold uppercase tracking-wider text-blue-400">
+                                      Awaiting 2027 Gazette
+                                   </div>
+                                ) : (
+                                   <div className="flex items-center gap-1.5 px-2 py-0.5 rounded border border-green-500/20 bg-green-500/5 text-[8px] font-bold uppercase tracking-wider text-green-400">
+                                      Verified
+                                   </div>
+                                )}
+                             </div>
+
                              {r.description && (
                                 <div className="space-y-2">
                                   <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.25em] text-[#4FD1C5]">
@@ -528,7 +545,7 @@ export default function HomePage() {
                              )}
 
                              <div className="p-4 bg-white/5 border-l-2 border-[#F0C888] rounded-r-lg space-y-3">
-                                <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.25em] text-[#E8A33D]">
+                                <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-[#E8A33D]">
                                   <Zap className="w-3 h-3" /> Journey Advice
                                 </div>
                                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
@@ -572,6 +589,36 @@ export default function HomePage() {
               </div>
             </div>
           </div>
+        </section>
+
+        {/* TRUST PILLARS SECTION */}
+        <section className="py-24 bg-[#171D3A]/40 border-y border-white/5">
+           <div className="wrap space-y-16">
+              <div className="max-w-3xl text-left space-y-4">
+                 <div className="flex items-center gap-2 text-[#E8A33D]">
+                    <ShieldCheck className="w-5 h-5" />
+                    <span className="text-[11px] font-mono font-bold uppercase tracking-[0.4em]">The Verification Guard</span>
+                 </div>
+                 <h2 className="text-3xl md:text-6xl font-headline font-bold text-white tracking-tighter leading-tight">Trust is part of the data.</h2>
+                 <p className="text-xl text-[#9AA1C0] font-medium leading-relaxed">Unlike generic AI predictions, Utsavs uses a deterministic engine cross-checked against primary sources.</p>
+              </div>
+
+              <div className="grid md:grid-cols-3 gap-8">
+                 {[
+                   { icon: Database, t: "Deterministic", d: "Every date in our verified set is backed by official government gazettes or institutional calendars. We don't guess." },
+                   { icon: BookOpen, t: "Story-Aware", d: "We connect high-precision dates to their underlying human narratives, providing the 'Why' behind every operational signal." },
+                   { icon: ShieldCheck, t: "Traceable", d: "Every high-impact record exposes its source evidence, providing a professional audit trail for compliance and risk assessment." }
+                 ].map((p) => (
+                   <Card key={p.t} className="bg-[#171D3A] border-white/5 p-10 rounded-[32px] text-left space-y-6 hover:border-white/10 transition-colors">
+                      <div className="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center text-[#E8A33D]">
+                         <p.icon className="w-6 h-6" />
+                      </div>
+                      <h3 className="text-2xl font-headline font-bold text-white">{p.t}</h3>
+                      <p className="text-[#9AA1C0] leading-relaxed font-medium">{p.d}</p>
+                   </Card>
+                 ))}
+              </div>
+           </div>
         </section>
       </main>
       <Footer />

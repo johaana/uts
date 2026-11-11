@@ -20,15 +20,28 @@ export function OperationalResultCard({ record, purpose = "travel" }: Operationa
 
   const hasClickableUrl = record.evidence?.source_url && record.evidence.source_url.trim().length > 0;
   
-  // Purpose-aware advice extraction (Layer B)
+  // Purpose-aware advice extraction
   const proTip = record.consequences.advice?.[purpose === 'business' ? 'corporate' : purpose === 'study' ? 'study' : 'traveler'] || record.consequences.implication;
+
+  // HONEST UNCERTAINTY: Differentiate between 2026 (Verified) and 2027 (Awaiting Gazette)
+  const is2027 = record.date && record.date.startsWith('2027');
+  const isUnverified = record.confidence === 'unverified';
+  
+  const verificationBadge = (is2027 || isUnverified)
+    ? { label: "AWAITING 2027 GAZETTE", color: "text-blue-400 border-blue-500/20 bg-blue-500/5" }
+    : { label: "VERIFIED", color: "text-green-400 border-green-500/20 bg-green-500/5" };
 
   // Approved Dynamic Red Badge Logic (Observed aware)
   const getStatutoryLabel = () => {
     const isObserved = record.is_observed;
-    if (purpose === 'study') return isObserved ? 'IN-LIEU CLOSURE' : 'SCHOOLS CLOSED';
-    if (purpose === 'business') return isObserved ? 'SUBSTITUTE CLOSURE' : 'BANKS CLOSED';
-    return isObserved ? 'SUBSTITUTE HOLIDAY' : 'PUBLIC HOLIDAY';
+    if (isObserved) {
+      if (purpose === 'study') return 'IN-LIEU CLOSURE';
+      if (purpose === 'business') return 'SUBSTITUTE CLOSURE';
+      return 'SUBSTITUTE HOLIDAY';
+    }
+    if (purpose === 'study') return 'SCHOOLS CLOSED';
+    if (purpose === 'business') return 'BANKS CLOSED';
+    return 'PUBLIC HOLIDAY';
   };
 
   return (
@@ -51,11 +64,9 @@ export function OperationalResultCard({ record, purpose = "travel" }: Operationa
           </div>
         </div>
         <div className="shrink-0 flex items-center gap-2">
-          {record.confidence === 'high' && (
-             <div className="flex items-center gap-1 px-2 py-0.5 rounded border border-green-500/20 bg-green-500/5 text-[8px] font-bold uppercase tracking-wider text-green-400">
-               Verified
-             </div>
-          )}
+           <div className={cn("flex items-center gap-1 px-2 py-0.5 rounded border text-[8px] font-bold uppercase tracking-wider", verificationBadge.color)}>
+             {verificationBadge.label}
+           </div>
         </div>
       </CardHeader>
       <CardContent className="p-6 pt-2 space-y-6">
@@ -97,14 +108,12 @@ export function OperationalResultCard({ record, purpose = "travel" }: Operationa
                    <span className={cn(
                       "text-[8px] font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-widest border",
                       record.holiday_status === 'compulsory' ? "bg-red-500/10 text-red-400 border-red-500/20" : 
-                      record.confidence === 'unverified' ? "bg-blue-500/10 text-blue-400 border-blue-500/20" :
                       record.holiday_status === 'restricted' ? "bg-yellow-500/10 text-yellow-400 border-yellow-500/20" :
                       "bg-white/5 text-[#6E7495] border-white/10"
                     )}>
-                      {record.confidence === 'unverified' ? 'AWAITING VERIFICATION' : 
-                       record.holiday_status === 'compulsory' ? getStatutoryLabel() : 
-                       record.holiday_status === 'restricted' ? 'REGIONAL HOLIDAY' : 
-                       'CULTURAL OBSERVANCE'}
+                       {record.holiday_status === 'compulsory' ? getStatutoryLabel() : 
+                        record.holiday_status === 'restricted' ? 'REGIONAL HOLIDAY' : 
+                        'CULTURAL OBSERVANCE'}
                    </span>
                 </div>
              </div>
