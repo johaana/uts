@@ -115,12 +115,6 @@ export default function DateIntelligencePage() {
     setQuery(newQuery);
   };
 
-  const setToday = () => {
-    const dateStr = format(startOfToday(), 'yyyy-MM-dd');
-    const newQuery = { ...query, startDate: dateStr, endDate: dateStr };
-    setQuery(newQuery);
-  };
-
   return (
     <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
       <Header />
@@ -134,7 +128,108 @@ export default function DateIntelligencePage() {
                 Identify the planning friction between two jurisdictions. Track holidays, travel signals and institutional evidence in a single view.
               </p>
             </div>
-            {/* Explorer interface remains identical... */}
+
+            <div className="bg-[#171D3A] border border-white/10 rounded-[32px] overflow-hidden shadow-2xl">
+              <div className="grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/10">
+                 <div className="p-8 space-y-4">
+                    <label className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#6E7495]">Departure (Origin)</label>
+                    <Select value={origin} onValueChange={setOrigin}>
+                       <SelectTrigger className="bg-[#0F1428] border-white/5 h-12 rounded-xl">
+                          <SelectValue placeholder="Select Origin" />
+                       </SelectTrigger>
+                       <SelectContent className="bg-[#171D3A] border-white/10 text-white">
+                          {allAvailableCountries.map(code => (
+                            <SelectItem key={code} value={code}>{COUNTRY_LABELS[code] || code}</SelectItem>
+                          ))}
+                       </SelectContent>
+                    </Select>
+                 </div>
+                 <div className="p-8 space-y-4">
+                    <label className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#6E7495]">Arrival (Destination)</label>
+                    <Select value={query.destination} onValueChange={d => setQuery({...query, destination: d})}>
+                       <SelectTrigger className="bg-[#0F1428] border-white/5 h-12 rounded-xl">
+                          <SelectValue placeholder="Select Destination" />
+                       </SelectTrigger>
+                       <SelectContent className="bg-[#171D3A] border-white/10 text-white">
+                          {allAvailableCountries.map(code => (
+                            <SelectItem key={code} value={code}>{COUNTRY_LABELS[code] || code}</SelectItem>
+                          ))}
+                       </SelectContent>
+                    </Select>
+                 </div>
+                 <div className="p-8 space-y-4">
+                    <label className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#6E7495]">Observation Date</label>
+                    <div className="flex items-center gap-2">
+                       <Button variant="ghost" size="icon" onClick={() => changeDate(-1)} className="text-[#6E7495] hover:text-white"><ChevronLeft /></Button>
+                       <input 
+                         type="date" 
+                         value={query.startDate} 
+                         onChange={e => setQuery({...query, startDate: e.target.value, endDate: e.target.value})}
+                         className="flex-1 bg-[#0F1428] border-white/5 rounded-xl h-12 text-center text-sm font-bold uppercase tracking-widest"
+                       />
+                       <Button variant="ghost" size="icon" onClick={() => changeDate(1)} className="text-[#6E7495] hover:text-white"><ChevronRight /></Button>
+                    </div>
+                 </div>
+              </div>
+            </div>
+
+            <div className="space-y-8">
+               <div className="flex flex-wrap items-center justify-between gap-6 border-b border-white/5 pb-6">
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-green-500">Live Engine Analysis</span>
+                  </div>
+                  <div className="flex bg-white/5 p-1 rounded-full">
+                     {Object.entries(LENS_LABELS).map(([k, v]) => (
+                       <button 
+                         key={k} 
+                         onClick={() => setActiveLens(k)}
+                         className={cn(
+                           "px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all",
+                           activeLens === k ? "bg-[#E8A33D] text-[#0F1428]" : "text-[#6E7495] hover:text-white"
+                         )}
+                       >
+                         {v}
+                       </button>
+                     ))}
+                  </div>
+               </div>
+
+               <div className="space-y-6">
+                  {isSearching ? (
+                    <div className="py-24 text-center space-y-4">
+                       <Loader2 className="w-10 h-10 animate-spin text-[#E8A33D] mx-auto" />
+                       <p className="text-[10px] font-mono uppercase tracking-[0.4em] text-[#6E7495]">Synchronising Authoritative Nodes...</p>
+                    </div>
+                  ) : result?.records.length ? (
+                    <div className="grid gap-6">
+                       {result.records.map((record) => (
+                         <OperationalResultCard key={record.id} record={record} />
+                       ))}
+                    </div>
+                  ) : (
+                    <div className="p-20 border-2 border-dashed border-white/10 rounded-[32px] text-center space-y-6 bg-white/[0.01]">
+                       <Info className="w-12 h-12 text-[#6E7495] mx-auto opacity-40" />
+                       <div className="space-y-2">
+                          <h3 className="text-2xl font-headline font-bold text-white/90">Standard Operational Status</h3>
+                          <p className="text-[#9AA1C0] max-w-sm mx-auto font-medium">
+                            {DOMAIN_GUIDANCE[activeLens] || "No significant temporal friction points detected for this date and purpose."}
+                          </p>
+                       </div>
+                    </div>
+                  )}
+               </div>
+            </div>
+
+            <div className="p-12 bg-white/5 rounded-[48px] border border-white/10 text-center space-y-8">
+               <h2 className="text-3xl md:text-4xl font-headline font-bold">Long Weekend / Holiday Opportunities</h2>
+               <p className="text-lg text-[#9AA1C0] font-medium max-w-2xl mx-auto italic">
+                 "Our engine identifies the 'bridges' — the quiet working days that, if taken as leave, turn a mid-week holiday into an extended cultural journey."
+               </p>
+               <Button className="bg-[#4FD1C5] text-[#0F1428] font-bold px-10 h-14 rounded-2xl shadow-xl uppercase tracking-widest text-xs">
+                  Download Full 2027 Forecast
+               </Button>
+            </div>
           </div>
         </div>
       </main>

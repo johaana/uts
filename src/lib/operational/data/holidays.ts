@@ -1,7 +1,7 @@
 /**
  * @fileOverview Authoritative Holidays Data (2026–2028).
  * Fully normalized global registry with primary researched sources.
- * Includes major international corridors and regional growth markets.
+ * Updated for Phase 6: Expanded China (CN) sequences and 2027 Global Promotion.
  */
 import { ObservedStrategy, UserPurpose, HolidayRule, ConfidenceTier, HolidayStatus } from '../types';
 
@@ -101,12 +101,28 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
   ],
   CN: [
     fixed(1, 1, "New Year's Day", "public", "high", SC_CN, "none", "compulsory"),
-    dated({ 2026: "2026-02-17", 2027: "2027-02-06" }, "Chinese New Year (Spring Festival)", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
+    dated({ 2026: "2026-02-17", 2027: "2027-02-06" }, "Spring Festival (Day 1)", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
+    dated({ 2026: "2026-02-18", 2027: "2027-02-07" }, "Spring Festival (Day 2)", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
+    dated({ 2026: "2026-02-19", 2027: "2027-02-08" }, "Spring Festival (Day 3)", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
+    dated({ 2026: "2026-02-20", 2027: "2027-02-09" }, "Spring Festival (Day 4)", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
+    dated({ 2026: "2026-02-21", 2027: "2027-02-10" }, "Spring Festival (Day 5)", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
+    dated({ 2026: "2026-02-22", 2027: "2027-02-11" }, "Spring Festival (Day 6)", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
+    dated({ 2026: "2026-02-23", 2027: "2027-02-12" }, "Spring Festival (Day 7)", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
     dated({ 2026: "2026-04-04", 2027: "2027-04-04" }, "Qingming Festival", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
     fixed(5, 1, "Labor Day", "public", "high", SC_CN, "none", "compulsory"),
+    dated({ 2027: "2027-05-02" }, "Labor Day (Day 2)", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
+    dated({ 2027: "2027-05-03" }, "Labor Day (Day 3)", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
+    dated({ 2027: "2027-05-04" }, "Labor Day (Day 4)", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
+    dated({ 2027: "2027-05-05" }, "Labor Day (Day 5)", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
     dated({ 2026: "2026-06-19", 2027: "2027-06-09" }, "Dragon Boat Festival", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
     dated({ 2026: "2026-09-25", 2027: "2027-10-06" }, "Mid-Autumn Festival", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
     fixed(10, 1, "National Day", "public", "high", SC_CN, "none", "compulsory"),
+    dated({ 2027: "2027-10-02" }, "Golden Week (Day 2)", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
+    dated({ 2027: "2027-10-03" }, "Golden Week (Day 3)", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
+    dated({ 2027: "2027-10-04" }, "Golden Week (Day 4)", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
+    dated({ 2027: "2027-10-05" }, "Golden Week (Day 5)", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
+    dated({ 2027: "2027-10-07" }, "Golden Week (Day 7)", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
+    dated({ 2027: "2027-10-08" }, "Golden Week (Day 8)", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
   ],
   HK: [
     fixed(1, 1, "New Year's Day", "public", "high", IMMD_HK),

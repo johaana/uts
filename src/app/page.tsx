@@ -135,7 +135,6 @@ export default function HomePage() {
     
     const start = parseISO(startDate);
     const end = parseISO(endDate);
-    const signalDates = new Set(uniqueDates);
     
     let oppCount = 0;
     const oppRanges: string[] = [];
@@ -160,8 +159,6 @@ export default function HomePage() {
         currentSeq.push(dStr);
       } else {
         // Potential BRIDGE Logic
-        // If current day is a working day, check if it's sandwiched between non-working days
-        // Or if it's a Monday/Friday adjacent to a weekend+holiday
         const prevDay = format(addDays(d, -1), 'yyyy-MM-dd');
         const nextDay = format(addDays(d, 1), 'yyyy-MM-dd');
         
@@ -169,7 +166,6 @@ export default function HomePage() {
                          (isHoliday(prevDay) && isWeekend(addDays(d, 1)));
 
         if (isBridge) {
-          // If it's a bridge, we treat it as a "Potential Opportunity" part
           currentSeq.push(dStr);
           continue; 
         }
@@ -300,7 +296,7 @@ export default function HomePage() {
                                          </span>
                                       </div>
                                    </div>
-                                   {showNextAdvice ? <ChevronUp className="w-4 h-4 text-[#6E7495] shrink-0" /> : <ChevronDown className="w-4 h-4 text-[#6E7495] shrink-0" />}
+                                   {showNextAdvice ? <ChevronUp className="w-4 h-4 text-[#6E7495] shrink-0" /> : <ChevronDown className="h-4 w-4 text-[#6E7495] shrink-0" />}
                                  </button>
                                  
                                  {showNextAdvice && (
@@ -415,7 +411,7 @@ export default function HomePage() {
                       className="flex flex-col items-center p-4 bg-white/5 rounded-2xl relative group hover:bg-[#E8A33D]/10 transition-colors cursor-pointer border border-transparent hover:border-[#E8A33D]/20"
                     >
                       <b className="font-serif text-[32px] text-[#F0C888]">{checkerData.opportunityCount}</b>
-                      <span className="text-[10px] text-[#6E7495] block font-bold uppercase tracking-widest mt-1">Strategic Opportunities</span>
+                      <span className="text-[10px] text-[#6E7495] block font-bold uppercase tracking-widest mt-1">Long Weekend / Holiday Opportunities</span>
                     </button>
                     <div className="flex flex-col items-center p-4 bg-white/5 rounded-2xl">
                       <b className="font-serif text-[32px] text-[#4FD1C5]">{checkerData.count}</b>
@@ -424,6 +420,12 @@ export default function HomePage() {
                       </span>
                     </div>
                   </div>
+                </div>
+
+                <div className="py-4 border-b border-white/10">
+                   <p className="text-xs text-[#9AA1C0] italic leading-relaxed text-center">
+                      The engine identifies opportunities by connecting mid-week holidays to weekends via strategic "bridges".
+                   </p>
                 </div>
 
                 <div ref={listRef} className="checker-list max-h-[380px] overflow-y-auto custom-scrollbar pr-1 text-left">
