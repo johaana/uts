@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -43,6 +44,12 @@ const PURPOSE_ADVICE = {
   business: "Assess 'Settlement Latency' — identify when holidays in two different countries will delay cross-border payments."
 };
 
+const SUMMARY_LABELS = {
+  travel: "Long Weekend / Holiday Opportunities",
+  study: "School / Admin Access Gaps",
+  business: "Bank / Office Execution Risks"
+};
+
 export default function DateIntelligencePage() {
   const [canonicalRules, setCanonicalRules] = useState<CanonicalRule[]>([]);
   const [query, setQuery] = useState<OperationalQuery>({
@@ -75,6 +82,25 @@ export default function DateIntelligencePage() {
     const codes = canonicalRules.map(r => r.jurisdiction?.country_code).filter(Boolean);
     return Array.from(new Set(codes as string[])).sort();
   }, [canonicalRules]);
+
+  const checkerData = useMemo(() => {
+    if (!result?.records) return { national: 0, regional: 0 };
+    
+    // Mathematical Fix: Ensure breakdown sums to result count
+    const dateMap = new Map<string, 'national' | 'regional'>();
+    result.records.forEach(r => {
+       const existing = dateMap.get(r.date);
+       if (!existing || (existing === 'regional' && r.jurisdiction.scope === 'national')) {
+          dateMap.set(r.date, r.jurisdiction.scope === 'national' ? 'national' : 'regional');
+       }
+    });
+
+    const values = Array.from(dateMap.values());
+    return {
+      national: values.filter(v => v === 'national').length,
+      regional: values.filter(v => v === 'regional').length
+    };
+  }, [result]);
 
   const handleSearch = async (overrideQuery?: any) => {
     const q = overrideQuery || query;
@@ -110,7 +136,7 @@ export default function DateIntelligencePage() {
     if (query.startDate && canonicalRules.length > 0) {
       handleSearch();
     }
-  }, [query.startDate, origin, canonicalRules]);
+  }, [query.startDate, origin, canonicalRules, query.purpose]);
 
   const changeDate = (days: number) => {
     if (!query.startDate) return;
@@ -228,7 +254,25 @@ export default function DateIntelligencePage() {
             </div>
 
             <div className="p-12 bg-white/5 rounded-[48px] border border-white/10 text-center space-y-8">
-               <h2 className="text-3xl md:text-4xl font-headline font-bold">Long Weekend / Holiday Opportunities</h2>
+               <div className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-[#4FD1C5]">JOURNEY IMPACT SUMMARY</div>
+               <div className="max-w-md mx-auto grid grid-cols-2 gap-6">
+                   <div className="flex flex-col items-center p-6 bg-[#0F1428] rounded-2xl border border-white/5">
+                      <b className="font-headline text-[32px] text-[#F0C888]">{result?.records.length || 0}</b>
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495] mt-1">
+                        {SUMMARY_LABELS[query.purpose]}
+                      </span>
+                   </div>
+                   <div className="flex flex-col items-center p-6 bg-[#0F1428] rounded-2xl border border-white/5">
+                      <b className="font-headline text-[32px] text-[#4FD1C5]">{checkerData.national + checkerData.regional}</b>
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495] mt-1">
+                        Days Affected
+                      </span>
+                      <div className="mt-2 flex gap-3 text-[9px] font-bold uppercase text-[#6E7495]">
+                         <span>{checkerData.national} Nat.</span>
+                         <span>{checkerData.regional} Reg.</span>
+                      </div>
+                   </div>
+               </div>
                <p className="text-lg text-[#9AA1C0] font-medium max-w-2xl mx-auto italic">
                  "{PURPOSE_ADVICE[query.purpose] || PURPOSE_ADVICE.travel}"
                </p>

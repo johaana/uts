@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
@@ -19,6 +20,12 @@ const PURPOSE_ADVICE = {
   traveler: "Discover the best days to take as leave to turn mid-week holidays into long breaks.",
   study: "Identify 'Admin Windows' — the best dates to visit universities or banks while avoiding institutional pauses.",
   corporate: "Assess 'Settlement Latency' — identify when holidays in two different countries will delay cross-border payments."
+};
+
+const SUMMARY_LABELS = {
+  traveler: "Long Weekend / Holiday Opportunities",
+  study: "School / Admin Access Gaps",
+  corporate: "Bank / Office Execution Risks"
 };
 
 export default function HomePage() {
@@ -188,8 +195,18 @@ export default function HomePage() {
       oppRanges.push(currentSeq[0]);
     }
 
-    const nationalCount = dedupedMatches.filter(r => r.jurisdiction.scope === 'national').length;
-    const regionalCount = dedupedMatches.filter(r => r.jurisdiction.scope === 'regional' || r.jurisdiction.scope === 'local').length;
+    // Mathematical Fix: Breakdown of unique dates, prioritizing National
+    const dateMap = new Map<string, 'national' | 'regional'>();
+    dedupedMatches.forEach(r => {
+       const existing = dateMap.get(r.date);
+       if (!existing || (existing === 'regional' && r.jurisdiction.scope === 'national')) {
+          dateMap.set(r.date, r.jurisdiction.scope === 'national' ? 'national' : 'regional');
+       }
+    });
+
+    const breakdown = Array.from(dateMap.values());
+    const nationalCount = breakdown.filter(v => v === 'national').length;
+    const regionalCount = breakdown.filter(v => v === 'regional').length;
 
     return { 
       records: dedupedMatches, 
@@ -423,7 +440,7 @@ export default function HomePage() {
                     >
                       <b className="font-serif text-[32px] text-[#F0C888]">{checkerData.opportunityCount}</b>
                       <span className="text-[10px] text-[#6E7495] block font-bold uppercase tracking-widest mt-1">
-                        {mode === 'traveler' ? "Holiday / Travel Opportunities" : mode === 'study' ? "School / Admin Access Gaps" : "Bank / Office Execution Risks"}
+                        {SUMMARY_LABELS[mode]}
                       </span>
                     </button>
                     <div className="flex flex-col items-center p-4 bg-white/5 rounded-2xl">

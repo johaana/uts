@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Authoritative Holidays Data (2026–2028).
  * Fully normalized global registry with primary researched sources.
@@ -7,7 +8,7 @@ import { ObservedStrategy, UserPurpose, HolidayRule, ConfidenceTier, HolidayStat
 
 const ALL_PURPOSES: UserPurpose[] = ["travel", "business", "study", "workforce", "logistics"];
 
-function fixed(month: number, day: number, name: string, type: any, confidence?: ConfidenceTier, evidence?: any, strategy?: ObservedStrategy, hStatus?: HolidayStatus, aliases?: string[], region?: string): HolidayRule {
+function fixed(month: number, day: number, name: string, type: any, confidence?: ConfidenceTier, evidence?: any, strategy?: ObservedStrategy, hStatus?: HolidayStatus, aliases?: string[], region?: string, advice?: any): HolidayRule {
   return { 
     kind: "fixed", month, day, name, aliases: aliases || [], type: type || "public", 
     purpose_relevance: ALL_PURPOSES, status: "confirmed", 
@@ -16,11 +17,12 @@ function fixed(month: number, day: number, name: string, type: any, confidence?:
     evidence: (typeof confidence === 'object' ? confidence : evidence) || undefined, 
     observed_strategy: strategy || "none",
     region: region || undefined,
-    version_info: { version: "v4.2.8", verified_at: "2026-10-28" }
+    advice: advice || undefined,
+    version_info: { version: "v4.2.9", verified_at: "2026-10-28" }
   };
 }
 
-function nthWeekday(month: number, dow: number, n: number, name: string, type: any, confidence?: ConfidenceTier, evidence?: any, strategy?: ObservedStrategy, hStatus?: HolidayStatus, aliases?: string[], region?: string): HolidayRule {
+function nthWeekday(month: number, dow: number, n: number, name: string, type: any, confidence?: ConfidenceTier, evidence?: any, strategy?: ObservedStrategy, hStatus?: HolidayStatus, aliases?: string[], region?: string, advice?: any): HolidayRule {
   return { 
     kind: "nth", month, dow, n, name, aliases: aliases || [], type: type || "public", 
     purpose_relevance: ALL_PURPOSES, status: "confirmed", 
@@ -29,11 +31,12 @@ function nthWeekday(month: number, dow: number, n: number, name: string, type: a
     evidence: (typeof confidence === 'object' ? confidence : evidence) || undefined, 
     observed_strategy: strategy || "none",
     region: region || undefined,
-    version_info: { version: "v4.2.8", verified_at: "2026-10-28" }
+    advice: advice || undefined,
+    version_info: { version: "v4.2.9", verified_at: "2026-10-28" }
   };
 }
 
-function dated(dates: Record<number, string>, name: string, type: any, status?: any, confidence?: ConfidenceTier, evidence?: any, strategy?: ObservedStrategy, hStatus?: HolidayStatus, aliases?: string[], region?: string): HolidayRule {
+function dated(dates: Record<number, string>, name: string, type: any, status?: any, confidence?: ConfidenceTier, evidence?: any, strategy?: ObservedStrategy, hStatus?: HolidayStatus, aliases?: string[], region?: string, advice?: any): HolidayRule {
   return { 
     kind: "dated", dates, name, aliases: aliases || [], type: type || "public", 
     status: (typeof status === 'string' && ['confirmed', 'estimated', 'awaiting_verification', 'provisional'].includes(status) ? status : "confirmed") as any, 
@@ -43,7 +46,8 @@ function dated(dates: Record<number, string>, name: string, type: any, status?: 
     evidence: (typeof confidence === 'object' ? confidence : evidence) || undefined, 
     observed_strategy: strategy || "none",
     region: region || undefined,
-    version_info: { version: "v4.2.8", verified_at: "2026-10-28" }
+    advice: advice || undefined,
+    version_info: { version: "v4.2.9", verified_at: "2026-10-28" }
   };
 }
 
@@ -55,8 +59,6 @@ const FWO_AU = { source_name: "Australia Fair Work Ombudsman", source_url: "http
 const CAO_JP = { source_name: "Cabinet Office, Govt of Japan", source_url: "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html", evidence_reviewed: true };
 const IRCC_CA = { source_name: "Government of Canada", source_url: "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html", evidence_reviewed: true };
 const GOV_UK = { source_name: "UK Government Bank Holidays", source_url: "https://www.gov.uk/bank-holidays", evidence_reviewed: true };
-const IMMD_HK = { source_name: "HK Immigration Department - Public Holidays", source_url: "https://www.gov.hk/en/about/abouthk/holiday/", evidence_reviewed: true };
-const MINT_GH = { source_name: "Ministry of the Interior (MINT), Ghana", source_url: "https://www.mint.gov.gh/statutory-public-holidays/", evidence_reviewed: true };
 const SC_CN = { source_name: "State Council of the People's Republic of China", source_url: "https://english.www.gov.cn/policies/latestreleases/202411/12/content_WS6732cdb0c6d0ad19356262b9.html", evidence_reviewed: true };
 
 export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
@@ -109,9 +111,30 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
       },
       canonical_event_id: "IN_DIWALI_LAKSHMI_PUJA" 
     },
-    { ...dated({ 2026: "2026-11-09", 2027: "2027-10-30" }, "Govardhan Puja", "holiday", "confirmed", "high", DOPT_IN, "none", "restricted"), canonical_event_id: "IN_DIWALI_GOVARDHAN" },
-    { ...dated({ 2026: "2026-11-11", 2027: "2027-11-01" }, "Bhai Dooj", "holiday", "confirmed", "high", DOPT_IN, "none", "restricted"), canonical_event_id: "IN_DIWALI_BHAI_DOOJ" },
-    { ...dated({ 2026: "2026-10-20", 2027: "2027-10-09" }, "Dussehra", "holiday", "confirmed", "high", DOPT_IN, "none", "compulsory"), canonical_event_id: "IN_DUSSEHRA" },
+    { ...dated({ 2026: "2026-11-09", 2027: "2027-10-30" }, "Govardhan Puja", "holiday", "confirmed", "high", DOPT_IN, "none", "restricted"), 
+      advice: {
+        traveler: "Observed in homes; business activity continues but may be slower.",
+        study: "Academic institutions normally resume limited operations.",
+        corporate: "Restricted holiday. Regional state offices may remain closed in the North."
+      },
+      canonical_event_id: "IN_DIWALI_GOVARDHAN" 
+    },
+    { ...dated({ 2026: "2026-11-11", 2027: "2027-11-01" }, "Bhai Dooj", "holiday", "confirmed", "high", DOPT_IN, "none", "restricted"), 
+      advice: {
+        traveler: "Local celebratory travel peaks in the afternoon as families visit siblings.",
+        study: "Normal operations at most major universities.",
+        corporate: "Optional leave day; expect reduced attendance in several Northern states."
+      },
+      canonical_event_id: "IN_DIWALI_BHAI_DOOJ" 
+    },
+    { ...dated({ 2026: "2026-10-20", 2027: "2027-10-09" }, "Dussehra", "holiday", "confirmed", "high", DOPT_IN, "none", "compulsory"), 
+      advice: {
+        traveler: "Large public gatherings for Ravan Dahan in the evening. Major traffic diversions near Maidan areas.",
+        study: "Holiday observed across all major institutions.",
+        corporate: "Public holiday; commercial shutdown in the North and East."
+      },
+      canonical_event_id: "IN_DUSSEHRA" 
+    },
     { ...dated({ 2026: "2026-03-04", 2027: "2027-03-22" }, "Holi", "holiday", "confirmed", "high", DOPT_IN, "none", "compulsory"), 
       advice: {
         traveler: "Public color play until 2 PM. Most public transport and businesses suspended during morning hours.",
@@ -191,39 +214,6 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
     dated({ 2027: "2027-10-07" }, "Golden Week (Day 7)", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
     dated({ 2027: "2027-10-08" }, "Golden Week (Day 8)", "public", "confirmed", "high", SC_CN, "none", "compulsory"),
   ],
-  HK: [
-    fixed(1, 1, "New Year's Day", "public", "high", IMMD_HK),
-    dated({ 2026: "2026-02-17", 2027: "2027-02-06" }, "Lunar New Year's Day", "public", "confirmed", "high", IMMD_HK),
-    fixed(7, 1, "HKSAR Establishment Day", "public", "high", IMMD_HK),
-    fixed(10, 1, "National Day", "public", "high", IMMD_HK),
-  ],
-  KR: [
-    fixed(3, 1, "Independence Movement Day", "public", "high"),
-    fixed(5, 5, "Children's Day", "public", "high"),
-    fixed(8, 15, "Liberation Day", "public", "high"),
-    fixed(10, 3, "National Foundation Day", "public", "high"),
-    fixed(10, 9, "Hangeul Day", "public", "high"),
-  ],
-  MX: [
-    fixed(1, 1, "New Year's Day", "public", "high"),
-    nthWeekday(2, 1, 1, "Constitution Day", "public", "high"),
-    fixed(9, 16, "Independence Day", "public", "high"),
-    fixed(12, 25, "Christmas Day", "public", "high"),
-  ],
-  BR: [
-    fixed(1, 1, "New Year's Day", "public", "high"),
-    fixed(4, 21, "Tiradentes", "public", "high"),
-    fixed(5, 1, "Labour Day", "public", "high"),
-    fixed(9, 7, "Independence Day", "public", "high"),
-    fixed(11, 15, "Republic Day", "public", "high"),
-    fixed(12, 25, "Christmas Day", "public", "high"),
-  ],
-  AR: [
-    fixed(1, 1, "New Year's Day", "public", "high"),
-    fixed(5, 25, "May Revolution", "public", "high"),
-    fixed(7, 9, "Independence Day", "public", "high"),
-    fixed(12, 25, "Christmas Day", "public", "high"),
-  ],
   SG: [
     fixed(1, 1, "New Year's Day", "public", "high", MOM_SG, "none", "compulsory"),
     dated({ 2026: "2026-02-17", 2027: "2027-02-07" }, "Chinese New Year", "public", "confirmed", "high", MOM_SG, "if_sunday_then_monday", "compulsory"),
@@ -278,36 +268,6 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
     fixed(11, 11, "Remembrance Day", "public", "high", IRCC_CA, "none", "compulsory"),
     fixed(12, 25, "Christmas Day", "public", "high", IRCC_CA, "none", "compulsory"),
     fixed(12, 26, "Boxing Day", "public", "high", IRCC_CA, "none", "compulsory"),
-  ],
-  DE: [
-    fixed(1, 1, "New Year's Day", "public", "medium"),
-    fixed(10, 3, "German Unity Day", "public", "high", { source_name: "BMI Germany", source_url: "https://www.bmi.bund.de/EN/topics/constitution/state-symbols/national-holidays/national-holidays-node.html" }),
-    fixed(12, 25, "Christmas Day", "public", "medium"),
-  ],
-  FR: [
-    fixed(1, 1, "Jour de l'An", "public", "medium"),
-    fixed(5, 1, "Labour Day", "public", "medium"),
-    fixed(7, 14, "Bastille Day", "public", "high", { source_name: "Service-Public", source_url: "https://www.service-public.fr/particuliers/vosdroits/F2405" }),
-    fixed(12, 25, "Noël", "public", "medium"),
-  ],
-  AE: [
-    fixed(1, 1, "New Year's Day", "public", "high", { source_name: "MoHRE UAE" }),
-    dated({ 2026: "2026-03-20", 2027: "2027-03-09" }, "Eid al-Fitr", "religious", "estimated", "medium"),
-    dated({ 2026: "2026-05-27", 2027: "2027-05-16" }, "Eid al-Adha", "religious", "estimated", "medium"),
-    fixed(12, 2, "National Day (Eid Al Etihad)", "public", "high", { source_name: "UAE Cabinet Resolution" }),
-    fixed(12, 3, "National Day Holiday", "public", "high", { source_name: "UAE Cabinet Resolution" }),
-  ],
-  ZA: [
-    fixed(3, 21, "Human Rights Day", "public", "high", { source_name: "SA Gov" }),
-    fixed(4, 27, "Freedom Day", "public", "high", { source_name: "SA Gov" }),
-    fixed(6, 16, "Youth Day", "public", "high", { source_name: "SA Gov" }),
-    fixed(9, 24, "Heritage Day", "public", "high", { source_name: "SA Gov" }),
-    fixed(12, 16, "Day of Reconciliation", "public", "high", { source_name: "SA Gov" }),
-  ],
-  GH: [
-    fixed(1, 1, "New Year's Day", "public", "high", MINT_GH, "none", "compulsory"),
-    fixed(1, 7, "Constitution Day", "public", "high", MINT_GH, "none", "compulsory"),
-    fixed(3, 6, "Independence Day", "public", "high", MINT_GH, "none", "compulsory"),
-    nthWeekday(12, 5, 1, "Farmer's Day", "public", "high", MINT_GH, "none", "compulsory"),
   ]
 };
+
