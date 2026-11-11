@@ -1,6 +1,6 @@
 /**
  * @fileOverview Institutional Identity Registry.
- * Restored from authoritative source chunks 7-8 and expanded with Top 10 Universities.
+ * Fixed: Removed duplicate university entries and unified exchange identifiers.
  */
 import { Institution } from '../types';
 
@@ -78,6 +78,5 @@ export const INSTITUTIONAL_IDENTITIES: Record<string, Institution> = {
   MUMBAI_PORT: { id: "MUMBAI_PORT", name: "Mumbai Port Authority", country: "IN", type: "PORT_AUTHORITY" },
   PORT_ROTTERDAM: { id: "PORT_ROTTERDAM", name: "Port of Rotterdam", country: "NL", type: "PORT_AUTHORITY" },
   PORT_SHANGHAI: { id: "PORT_SHANGHAI", name: "Port of Shanghai", country: "CN", type: "PORT_AUTHORITY" },
-  PORT_SINGAPORE: { id: "PORT_SINGAPORE", name: "Port of Singapore", country: "SG", type: "PORT_AUTHORITY" },
-  RST: { id: "RST", name: "Rotterdam Shortsea Terminals", country: "NL", type: "TERMINAL_OPERATOR" }
+  PORT_SINGAPORE: { id: "PORT_SINGAPORE", name: "Port of Singapore", country: "SG", type: "PORT_AUTHORITY" }
 };
