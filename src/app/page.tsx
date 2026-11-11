@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
@@ -225,6 +224,13 @@ export default function HomePage() {
         setExpandedRecord(checkerData.records.find(r => r.date === checkerData.opportunityRanges[0])?.id || null);
       }
     }
+  };
+
+  // Approved Dynamic Red Badge Logic
+  const getStatutoryLabel = () => {
+    if (mode === 'study') return 'SCHOOLS CLOSED';
+    if (mode === 'corporate') return 'BANKS CLOSED';
+    return 'PUBLIC HOLIDAY';
   };
 
   return (
@@ -485,7 +491,12 @@ export default function HomePage() {
                                       r.confidence === 'unverified' ? "bg-blue-500/10 text-blue-400 border-blue-500/20" :
                                       r.holiday_status === 'restricted' ? "bg-yellow-500/10 text-yellow-400 border-yellow-500/20" :
                                       "bg-white/5 text-[#6E7495] border-white/10"
-                                    )}>{r.confidence === 'unverified' ? 'AWAITING VERIFICATION' : r.holiday_status === 'compulsory' ? 'STATUTORY CLOSURE' : r.holiday_status === 'restricted' ? 'OPTIONAL LEAVE' : 'CULTURAL OBSERVANCE'}</span>
+                                    )}>
+                                      {r.confidence === 'unverified' ? 'AWAITING VERIFICATION' : 
+                                       r.holiday_status === 'compulsory' ? getStatutoryLabel() : 
+                                       r.holiday_status === 'restricted' ? 'OPTIONAL LEAVE' : 
+                                       'CULTURAL OBSERVANCE'}
+                                    </span>
                                  </div>
                               </div>
                            </div>

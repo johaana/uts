@@ -2,16 +2,17 @@
 
 import React from 'react';
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { DateIntelligenceRecord } from '@/lib/operational/types';
+import { DateIntelligenceRecord, UserPurpose } from '@/lib/operational/types';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { ShieldCheck, ArrowRight, Zap, Info, BookOpen } from 'lucide-react';
 
 interface OperationalResultCardProps {
   record: DateIntelligenceRecord;
+  purpose?: UserPurpose;
 }
 
-export function OperationalResultCard({ record }: OperationalResultCardProps) {
+export function OperationalResultCard({ record, purpose = "travel" }: OperationalResultCardProps) {
   const metaParts = [];
   if (record.jurisdiction?.scope) metaParts.push(record.jurisdiction.scope.toUpperCase());
   if (record.temporal_kind === 'standing') metaParts.push("STANDING");
@@ -20,9 +21,14 @@ export function OperationalResultCard({ record }: OperationalResultCardProps) {
   const hasClickableUrl = record.evidence?.source_url && record.evidence.source_url.trim().length > 0;
   
   // Purpose-aware advice extraction (Layer B)
-  // This expects engine.ts to have populated the appropriate purpose into a specific advice field
-  // but we can also resolve it here from context if needed.
-  const proTip = record.consequences.advice?.traveler || record.consequences.advice?.corporate || record.consequences.advice?.study;
+  const proTip = record.consequences.advice?.[purpose === 'business' ? 'corporate' : purpose === 'study' ? 'study' : 'traveler'] || record.consequences.implication;
+
+  // Approved Dynamic Red Badge Logic
+  const getStatutoryLabel = () => {
+    if (purpose === 'study') return 'SCHOOLS CLOSED';
+    if (purpose === 'business') return 'BANKS CLOSED';
+    return 'PUBLIC HOLIDAY';
+  };
 
   return (
     <Card className="mb-4 border-l-4 border-l-[#E8A33D] overflow-hidden shadow-sm hover:shadow-md transition-shadow text-left bg-[#171D3A]">
@@ -82,9 +88,25 @@ export function OperationalResultCard({ record }: OperationalResultCardProps) {
             <Info className="w-3 h-3" /> Operational Fact
           </div>
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-             <p className="text-[13px] font-medium leading-relaxed text-[#9AA1C0]">
-               {record.consequences.implication}
-             </p>
+             <div className="flex-1 space-y-3">
+                <p className="text-[13px] font-medium leading-relaxed text-[#9AA1C0]">
+                  {record.consequences.implication}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                   <span className={cn(
+                      "text-[8px] font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-widest border",
+                      record.holiday_status === 'compulsory' ? "bg-red-500/10 text-red-400 border-red-500/20" : 
+                      record.confidence === 'unverified' ? "bg-blue-500/10 text-blue-400 border-blue-500/20" :
+                      record.holiday_status === 'restricted' ? "bg-yellow-500/10 text-yellow-400 border-yellow-500/20" :
+                      "bg-white/5 text-[#6E7495] border-white/10"
+                    )}>
+                      {record.confidence === 'unverified' ? 'AWAITING VERIFICATION' : 
+                       record.holiday_status === 'compulsory' ? getStatutoryLabel() : 
+                       record.holiday_status === 'restricted' ? 'OPTIONAL LEAVE' : 
+                       'CULTURAL OBSERVANCE'}
+                   </span>
+                </div>
+             </div>
              {record.link && (
                <Link href={record.link} className="shrink-0">
                   <button className="inline-flex items-center justify-center whitespace-nowrap text-sm ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-white/5 text-white border border-white/10 font-bold text-[9px] uppercase tracking-widest h-9 px-4 rounded-xl hover:bg-white hover:text-black transition-all">

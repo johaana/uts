@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -15,7 +14,7 @@ import {
   Info
 } from "lucide-react";
 import { getOperationalImpact } from '@/lib/operational/adapter';
-import { OperationalQuery, OperationalResult, CanonicalRule } from '@/lib/operational/types';
+import { OperationalQuery, OperationalResult, CanonicalRule, UserPurpose } from '@/lib/operational/types';
 import { cn } from '@/lib/utils';
 import { OperationalResultCard } from '@/components/operational/OperationalResultCard';
 import { COUNTRY_LABELS } from '@/lib/calendar-intelligence';
@@ -236,7 +235,11 @@ export default function DateIntelligencePage() {
                   ) : result?.records.length ? (
                     <div className="grid gap-6">
                        {result.records.map((record) => (
-                         <OperationalResultCard key={record.id} record={record} />
+                         <OperationalResultCard 
+                           key={record.id} 
+                           record={record} 
+                           purpose={query.purpose}
+                         />
                        ))}
                     </div>
                   ) : (
