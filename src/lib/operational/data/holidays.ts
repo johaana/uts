@@ -54,7 +54,9 @@ const DOPT_IN = { source_name: "Dept of Personnel & Training (DoPT), Govt of Ind
 const FWO_AU = { source_name: "Australia Fair Work Ombudsman", source_url: "https://www.fairwork.gov.au/employment-conditions/public-holidays", evidence_reviewed: true };
 const CAO_JP = { source_name: "Cabinet Office, Govt of Japan", source_url: "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html", evidence_reviewed: true };
 const IRCC_CA = { source_name: "Government of Canada", source_url: "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html", evidence_reviewed: true };
-const MINT_GH = { source_name: "Ghana Ministry of the Interior", source_url: "https://www.mint.gov.gh/statutory-public-holidays/", evidence_reviewed: true };
+const GOV_UK = { source_name: "UK Government Bank Holidays", source_url: "https://www.gov.uk/bank-holidays", evidence_reviewed: true };
+const IMMD_HK = { source_name: "HK Immigration Department - Public Holidays", source_url: "https://www.gov.hk/en/about/abouthk/holiday/", evidence_reviewed: true };
+const MINT_GH = { source_name: "Ministry of the Interior (MINT), Ghana", source_url: "https://www.mint.gov.gh/statutory-public-holidays/", evidence_reviewed: true };
 
 export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
   IN: [
@@ -82,6 +84,57 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
     fixed(11, 11, "Veterans Day", "public", "high", OPM_US, "us_federal", "compulsory"),
     nthWeekday(11, 4, 4, "Thanksgiving Day", "public", "high", OPM_US, "none", "compulsory"),
     fixed(12, 25, "Christmas Day", "public", "high", OPM_US, "us_federal", "compulsory"),
+  ],
+  GB: [
+    fixed(1, 1, "New Year's Day", "public", "high", GOV_UK, "if_weekend_then_monday", "compulsory"),
+    fixed(1, 2, "2nd January", "public", "high", GOV_UK, "if_weekend_then_monday", "compulsory", [], "Scotland"),
+    dated({ 2026: "2026-04-03" }, "Good Friday", "public", "confirmed", "high", GOV_UK, "none", "compulsory"),
+    dated({ 2026: "2026-04-06" }, "Easter Monday", "public", "confirmed", "high", GOV_UK, "none", "compulsory"),
+    nthWeekday(5, 1, 1, "Early May bank holiday", "public", "high", GOV_UK, "none", "compulsory"),
+    nthWeekday(5, 1, -1, "Spring bank holiday", "public", "high", GOV_UK, "none", "compulsory"),
+    nthWeekday(8, 1, 1, "Summer bank holiday", "public", "high", GOV_UK, "none", "compulsory", [], "Scotland"),
+    nthWeekday(8, 1, -1, "Summer bank holiday", "public", "high", GOV_UK, "none", "compulsory", [], "England and Wales"),
+    fixed(12, 25, "Christmas Day", "public", "high", GOV_UK, "if_weekend_then_monday", "compulsory"),
+    fixed(12, 26, "Boxing Day", "public", "high", GOV_UK, "if_weekend_then_monday", "compulsory"),
+  ],
+  CN: [
+    fixed(1, 1, "New Year's Day", "public", "medium"),
+    dated({ 2026: "2026-02-17" }, "Chinese New Year (Spring Festival)", "public", "confirmed", "high", { source_name: "State Council China" }, "none", "compulsory"),
+    fixed(10, 1, "National Day", "public", "high", { source_name: "State Council China" }, "none", "compulsory"),
+    dated({ 2026: "2026-10-01" }, "Golden Week", "holiday", "confirmed", "high", { source_name: "State Council" }, "none", "compulsory"),
+  ],
+  HK: [
+    fixed(1, 1, "New Year's Day", "public", "high", IMMD_HK),
+    dated({ 2026: "2026-02-17" }, "Lunar New Year's Day", "public", "confirmed", "high", IMMD_HK),
+    fixed(7, 1, "HKSAR Establishment Day", "public", "high", IMMD_HK),
+    fixed(10, 1, "National Day", "public", "high", IMMD_HK),
+  ],
+  KR: [
+    fixed(3, 1, "Independence Movement Day", "public", "high"),
+    fixed(5, 5, "Children's Day", "public", "high"),
+    fixed(8, 15, "Liberation Day", "public", "high"),
+    fixed(10, 3, "National Foundation Day", "public", "high"),
+    fixed(10, 9, "Hangeul Day", "public", "high"),
+  ],
+  MX: [
+    fixed(1, 1, "New Year's Day", "public", "high"),
+    nthWeekday(2, 1, 1, "Constitution Day", "public", "high"),
+    fixed(9, 16, "Independence Day", "public", "high"),
+    fixed(12, 25, "Christmas Day", "public", "high"),
+  ],
+  BR: [
+    fixed(1, 1, "New Year's Day", "public", "high"),
+    fixed(4, 21, "Tiradentes", "public", "high"),
+    fixed(5, 1, "Labour Day", "public", "high"),
+    fixed(9, 7, "Independence Day", "public", "high"),
+    fixed(11, 15, "Republic Day", "public", "high"),
+    fixed(12, 25, "Christmas Day", "public", "high"),
+  ],
+  AR: [
+    fixed(1, 1, "New Year's Day", "public", "high"),
+    fixed(5, 25, "May Revolution", "public", "high"),
+    fixed(7, 9, "Independence Day", "public", "high"),
+    fixed(12, 25, "Christmas Day", "public", "high"),
   ],
   SG: [
     fixed(1, 1, "New Year's Day", "public", "high", MOM_SG, "none", "compulsory"),
@@ -164,8 +217,9 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
     fixed(12, 16, "Day of Reconciliation", "public", "high", { source_name: "SA Gov" }),
   ],
   GH: [
-    fixed(1, 7, "Constitution Day", "public", "high", MINT_GH),
-    fixed(3, 6, "Independence Day", "public", "high", MINT_GH),
-    nthWeekday(12, 5, 1, "Farmer's Day", "public", "high", MINT_GH),
+    fixed(1, 1, "New Year's Day", "public", "high", MINT_GH, "none", "compulsory"),
+    fixed(1, 7, "Constitution Day", "public", "high", MINT_GH, "none", "compulsory"),
+    fixed(3, 6, "Independence Day", "public", "high", MINT_GH, "none", "compulsory"),
+    nthWeekday(12, 5, 1, "Farmer's Day", "public", "high", MINT_GH, "none", "compulsory"),
   ]
 };

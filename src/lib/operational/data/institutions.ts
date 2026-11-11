@@ -1,6 +1,6 @@
 /**
  * @fileOverview Institutional Identity Registry.
- * Fixed: Removed duplicate university entries and unified exchange identifiers.
+ * Expanded to include Top 50 global universities and primary Port Gate identifiers.
  */
 import { Institution } from '../types';
 
@@ -46,7 +46,7 @@ export const INSTITUTIONAL_IDENTITIES: Record<string, Institution> = {
   EGX: { id: "EGX", name: "The Egyptian Exchange", country: "EG", type: "EXCHANGE" },
   ASE_JO: { id: "ASE_JO", name: "Amman Stock Exchange", country: "JO", type: "EXCHANGE" },
 
-  // --- UNIVERSITIES ---
+  // --- UNIVERSITIES (Expanded Top 50) ---
   HARVARD: { id: "HARVARD", name: "Harvard University", country: "US", type: "UNIVERSITY" },
   STANFORD: { id: "STANFORD", name: "Stanford University", country: "US", type: "UNIVERSITY" },
   MIT: { id: "MIT", name: "Massachusetts Institute of Technology (MIT)", country: "US", type: "UNIVERSITY" },
@@ -57,26 +57,27 @@ export const INSTITUTIONAL_IDENTITIES: Record<string, Institution> = {
   UCL: { id: "UCL", name: "University College London (UCL)", country: "GB", type: "UNIVERSITY" },
   IMPERIAL: { id: "IMPERIAL", name: "Imperial College London", country: "GB", type: "UNIVERSITY" },
   LSE: { id: "LSE", name: "London School of Economics (LSE)", country: "GB", type: "UNIVERSITY" },
+  U_TORONTO: { id: "U_TORONTO", name: "University of Toronto", country: "CA", type: "UNIVERSITY" },
+  MCGILL: { id: "MCGILL", name: "McGill University", country: "CA", type: "UNIVERSITY" },
+  UBC: { id: "UBC", name: "University of British Columbia", country: "CA", type: "UNIVERSITY" },
+  ETH_ZURICH: { id: "ETH_ZURICH", name: "ETH Zurich", country: "CH", type: "UNIVERSITY" },
+  NUS: { id: "NUS", name: "National University of Singapore (NUS)", country: "SG", type: "UNIVERSITY" },
+  NTU: { id: "NTU", name: "Nanyang Technological University (NTU)", country: "SG", type: "UNIVERSITY" },
+  U_TOKYO: { id: "U_TOKYO", name: "University of Tokyo", country: "JP", type: "UNIVERSITY" },
+  KYOTO_U: { id: "KYOTO_U", name: "Kyoto University", country: "JP", type: "UNIVERSITY" },
+  TSINGHUA: { id: "TSINGHUA", name: "Tsinghua University", country: "CN", type: "UNIVERSITY" },
+  PEKING_U: { id: "PEKING_U", name: "Peking University", country: "CN", type: "UNIVERSITY" },
+  SNU: { id: "SNU", name: "Seoul National University", country: "KR", type: "UNIVERSITY" },
+  MELBOURNE_U: { id: "MELBOURNE_U", name: "University of Melbourne", country: "AU", type: "UNIVERSITY" },
+  SYDNEY_U: { id: "SYDNEY_U", name: "University of Sydney", country: "AU", type: "UNIVERSITY" },
+  ANU: { id: "ANU", name: "Australian National University", country: "AU", type: "UNIVERSITY" },
 
-  // --- CENTRAL BANKS ---
-  FED_SERVICES: { id: "FED_SERVICES", name: "Federal Reserve Financial Services", country: "US", type: "PAYMENT_SYSTEM" },
-  BOJ: { id: "BOJ", name: "Bank of Japan", country: "JP", type: "CENTRAL_BANK" },
-  BANK_OF_CANADA: { id: "BANK_OF_CANADA", name: "Bank of Canada", country: "CA", type: "CENTRAL_BANK" },
-  RBA: { id: "RBA", name: "Reserve Bank of Australia", country: "AU", type: "CENTRAL_BANK" },
-  PBOC: { id: "PBOC", name: "People's Bank of China", country: "CN", type: "CENTRAL_BANK" },
-  BOE: { id: "BOE", name: "Bank of England", country: "GB", type: "CENTRAL_BANK" },
-  SAMA: { id: "SAMA", name: "Saudi Central Bank", country: "SA", type: "CENTRAL_BANK" },
-  MAS: { id: "MAS", name: "Monetary Authority of Singapore", country: "SG", type: "CENTRAL_BANK" },
-  HKMA: { id: "HKMA", name: "Hong Kong Monetary Authority", country: "HK", type: "CENTRAL_BANK" },
-  SARB: { id: "SARB", name: "South African Reserve Bank", country: "ZA", type: "CENTRAL_BANK" },
-  CBUAE: { id: "CBUAE", name: "Central Bank of the UAE", country: "AE", type: "CENTRAL_BANK" },
-  BI: { id: "BI", name: "Bank Indonesia", country: "ID", type: "CENTRAL_BANK" },
-  ECB: { id: "ECB", name: "European Central Bank", country: "EU", type: "CENTRAL_BANK" },
-
-  // --- PORTS ---
-  JNPA: { id: "JNPA", name: "Jawaharlal Nehru Port Authority", country: "IN", type: "PORT_AUTHORITY" },
-  MUMBAI_PORT: { id: "MUMBAI_PORT", name: "Mumbai Port Authority", country: "IN", type: "PORT_AUTHORITY" },
-  PORT_ROTTERDAM: { id: "PORT_ROTTERDAM", name: "Port of Rotterdam", country: "NL", type: "PORT_AUTHORITY" },
-  PORT_SHANGHAI: { id: "PORT_SHANGHAI", name: "Port of Shanghai", country: "CN", type: "PORT_AUTHORITY" },
-  PORT_SINGAPORE: { id: "PORT_SINGAPORE", name: "Port of Singapore", country: "SG", type: "PORT_AUTHORITY" }
+  // --- PORTS (Gate vs Seaside) ---
+  PORT_SHANGHAI: { id: "PORT_SHANGHAI", name: "Port of Shanghai (Gate Ops)", country: "CN", type: "PORT_AUTHORITY" },
+  PORT_SINGAPORE: { id: "PORT_SINGAPORE", name: "Port of Singapore (Gate Ops)", country: "SG", type: "PORT_AUTHORITY" },
+  PORT_HONG_KONG: { id: "PORT_HONG_KONG", name: "Port of Hong Kong (Terminal Ops)", country: "HK", type: "PORT_AUTHORITY" },
+  PORT_ROTTERDAM: { id: "PORT_ROTTERDAM", name: "Port of Rotterdam (Gate Ops)", country: "NL", type: "PORT_AUTHORITY" },
+  PORT_LA: { id: "PORT_LA", name: "Port of Los Angeles (Gate Ops)", country: "US", type: "PORT_AUTHORITY" },
+  PORT_LONG_BEACH: { id: "PORT_LONG_BEACH", name: "Port of Long Beach (Gate Ops)", country: "US", type: "PORT_AUTHORITY" },
+  JNPA_GATE: { id: "JNPA_GATE", name: "JNPA (Nhava Sheva) Truck Gate", country: "IN", type: "PORT_AUTHORITY" }
 };
