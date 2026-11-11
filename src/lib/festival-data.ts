@@ -27,6 +27,48 @@ export interface FestivalEvent {
  */
 export const EDITORIAL_REGISTRY: EditorialContent[] = [
     {
+        id: "ED_GLOBAL_NEW_YEAR",
+        canonical_event_id: "GLOBAL_NEW_YEAR",
+        slug: "new-years-day",
+        title: "New Year's Day",
+        aliases: ["January 1st"],
+        country_code: null, // Global
+        content_scope: "global",
+        cultural_story: "A universal celebration of fresh starts and new beginnings according to the Gregorian calendar.",
+        practical_tips: "Expect reduced public transport frequencies. Most retail and corporate services are offline for the day.",
+        last_reviewed_at: "2026-10-28",
+        language: "en",
+        editorial_status: "published"
+    },
+    {
+        id: "ED_GLOBAL_CHRISTMAS",
+        canonical_event_id: "GLOBAL_CHRISTMAS",
+        slug: "christmas",
+        title: "Christmas Day",
+        aliases: ["Xmas", "Nativity"],
+        country_code: null, // Global
+        content_scope: "global",
+        cultural_story: "A global celebration commemorating the birth of Jesus Christ, marked by family gatherings, gifting, and messages of peace.",
+        practical_tips: "Total commercial shutdown in most Western jurisdictions. In India and Singapore, expect major traffic near church districts and shopping hubs.",
+        last_reviewed_at: "2026-10-28",
+        language: "en",
+        editorial_status: "published"
+    },
+    {
+        id: "ED_US_THANKSGIVING",
+        canonical_event_id: "US_THANKSGIVING",
+        slug: "thanksgiving",
+        title: "Thanksgiving Day",
+        aliases: ["Thanksgiving"],
+        country_code: "US",
+        content_scope: "national",
+        cultural_story: "A primary American holiday centered on gratitude, family, and the historic harvest feast. Represents the largest domestic travel window in the U.S.",
+        practical_tips: "Extreme travel density on the preceding Wednesday and following Sunday. Nearly all non-essential retail is closed on Thursday.",
+        last_reviewed_at: "2026-10-28",
+        language: "en",
+        editorial_status: "published"
+    },
+    {
         id: "ED_IN_DIWALI_DHANTERAS",
         canonical_event_id: "IN_DIWALI_DHANTERAS",
         slug: "diwali",
@@ -35,6 +77,7 @@ export const EDITORIAL_REGISTRY: EditorialContent[] = [
         country_code: "IN",
         content_scope: "national",
         cultural_story: "Dhanteras marks the beginning of Diwali. It is a day dedicated to celebrating prosperity and purchasing gold or new utensils to welcome good fortune.",
+        practical_tips: "Extreme congestion in gold and jewellery markets. Expect significant traffic delays in urban centres after 4 PM.",
         last_reviewed_at: "2026-10-28",
         language: "en",
         editorial_status: "published"
@@ -48,6 +91,35 @@ export const EDITORIAL_REGISTRY: EditorialContent[] = [
         country_code: "IN",
         content_scope: "national",
         cultural_story: "The main day of Diwali. Families illuminate their homes with diyas and perform Lakshmi Puja to seek blessings for wealth and wisdom.",
+        practical_tips: "Maximum national impact. Almost all shops and restaurants close early for evening prayers. Massive fireworks activity across all urban areas.",
+        last_reviewed_at: "2026-10-28",
+        language: "en",
+        editorial_status: "published"
+    },
+    {
+        id: "ED_IN_REPUBLIC_DAY",
+        canonical_event_id: "IN_REPUBLIC_DAY",
+        slug: "republic-day",
+        title: "Republic Day",
+        aliases: ["26th January"],
+        country_code: "IN",
+        content_scope: "national",
+        cultural_story: "Honors the date on which the Constitution of India came into effect in 1950, turning the nation into a newly formed republic.",
+        practical_tips: "Extremely tight security in major cities. Central Delhi is completely cordoned off for the parade; expect massive metro and road diversions.",
+        last_reviewed_at: "2026-10-28",
+        language: "en",
+        editorial_status: "published"
+    },
+    {
+        id: "ED_IN_INDEPENDENCE_DAY",
+        canonical_event_id: "IN_INDEPENDENCE_DAY",
+        slug: "independence-day",
+        title: "Independence Day",
+        aliases: ["15th August"],
+        country_code: "IN",
+        content_scope: "national",
+        cultural_story: "Commemorates the historic day in 1947 when India achieved freedom from British rule, celebrating the nation's sovereignty.",
+        practical_tips: "Widespread kite-flying in Northern India. Expect localized crowds in public parks and patriotic ceremonies in all neighbourhoods.",
         last_reviewed_at: "2026-10-28",
         language: "en",
         editorial_status: "published"
@@ -61,32 +133,7 @@ export const EDITORIAL_REGISTRY: EditorialContent[] = [
         country_code: "IN",
         content_scope: "national",
         cultural_story: "A spectacular 10-day celebration marking the birth of Lord Ganesha, the remover of obstacles. High density celebrations in Maharashtra.",
-        last_reviewed_at: "2026-10-28",
-        language: "en",
-        editorial_status: "published"
-    },
-    {
-        id: "ED_IN_ONAM",
-        canonical_event_id: "IN_ONAM",
-        slug: "onam",
-        title: "Onam",
-        aliases: ["Thiruvonam"],
-        country_code: "IN",
-        content_scope: "regional",
-        cultural_story: "Kerala's premier harvest festival, celebrating the homecoming of King Mahabali with Pookalams and the grand Onasadya feast.",
-        last_reviewed_at: "2026-10-28",
-        language: "en",
-        editorial_status: "published"
-    },
-    {
-        id: "ED_IN_PONGAL",
-        canonical_event_id: "IN_PONGAL",
-        slug: "pongal",
-        title: "Pongal",
-        aliases: ["Thai Pongal"],
-        country_code: "IN",
-        content_scope: "regional",
-        cultural_story: "Tamil Nadu's harvest festival dedicated to the Sun God. Marked by the traditional boiling over of rice in earthen pots.",
+        practical_tips: "Major processions (visarjan) on days 1.5, 3, 5, 7, and 10. Avoid coastal roads in Mumbai during evening hours due to massive crowds.",
         last_reviewed_at: "2026-10-28",
         language: "en",
         editorial_status: "published"
@@ -100,6 +147,7 @@ export const EDITORIAL_REGISTRY: EditorialContent[] = [
         country_code: "IN",
         content_scope: "national",
         cultural_story: "The exuberant spring festival of colors, celebrating the victory of Prahlada and the arrival of love and playfulness.",
+        practical_tips: "Social norms are suspended until 2 PM. Public transport is nearly non-existent in the morning. Stay indoors if you wish to avoid color play.",
         last_reviewed_at: "2026-10-28",
         language: "en",
         editorial_status: "published"

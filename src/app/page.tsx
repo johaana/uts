@@ -12,7 +12,7 @@ import { evaluateQuery } from '@/lib/operational/engine';
 import { DateIntelligenceRecord, CanonicalRule } from '@/lib/operational/types';
 import { verifiedCountryCount, dedupeByEvent } from '@/lib/operational/visibility';
 import { format, addDays, differenceInDays, isAfter, isSameDay, parseISO, startOfToday, isWeekend, getDay } from 'date-fns';
-import { ChevronDown, ChevronUp, ArrowRight, Info, MousePointerClick } from 'lucide-react';
+import { ChevronDown, ChevronUp, ArrowRight, Info, MousePointerClick, BookOpen, Zap } from 'lucide-react';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 
@@ -492,8 +492,22 @@ export default function HomePage() {
                            {expandedRecord === r.id ? <ChevronUp className="w-4 h-4 text-[#6E7495] shrink-0" /> : <ChevronDown className="h-4 w-4 text-[#6E7495] shrink-0" />}
                         </button>
                         {expandedRecord === r.id && (
-                          <div className="pb-8 space-y-5 animate-in fade-in slide-in-from-top-2 duration-300 px-5 md:px-20">
-                             <div className="p-4 bg-white/5 border-l-2 border-[#F0C888] rounded-r-lg">
+                          <div className="pb-8 space-y-6 animate-in fade-in slide-in-from-top-2 duration-300 px-5 md:px-20">
+                             {r.description && (
+                                <div className="space-y-2">
+                                  <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.25em] text-[#4FD1C5]">
+                                    <BookOpen className="w-3 h-3" /> Cultural Narrative
+                                  </div>
+                                  <p className="text-[13.5px] text-[#F4F1E8]/90 font-medium leading-relaxed">
+                                      {r.description}
+                                  </p>
+                                </div>
+                             )}
+
+                             <div className="p-4 bg-white/5 border-l-2 border-[#F0C888] rounded-r-lg space-y-3">
+                                <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.25em] text-[#E8A33D]">
+                                  <Zap className="w-3 h-3" /> Journey Advice
+                                </div>
                                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                                    <div className="flex-1">
                                       <p className="text-[13px] font-medium leading-relaxed italic text-[#F4F1E8]/90">
@@ -501,7 +515,7 @@ export default function HomePage() {
                                       </p>
                                    </div>
                                    {r.link && (
-                                     <Link href={r.link} className="shrink-0 pt-2">
+                                     <Link href={r.link} className="shrink-0 pt-1">
                                         <button className="flex items-center gap-2 text-[10px] font-bold text-[#E8A33D] uppercase tracking-widest hover:translate-x-1 transition-transform">
                                            Explore Guide <ArrowRight className="w-3 h-3" />
                                         </button>

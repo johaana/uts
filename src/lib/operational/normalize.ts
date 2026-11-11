@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview Normalization Layer.
  * Hardened deterministic identity and non-mutating transformations.
@@ -14,7 +13,7 @@ import { EDITORIAL_REGISTRY } from '../festival-data';
  * punctuation and forcing lowercase.
  */
 function simplifyName(name: string): string {
-  return name.toLowerCase()
+  return String(name || "").toLowerCase()
     .replace(/( day| festival|'s| pujan| puja)/g, '')
     .replace(/[^a-z0-9]/g, '')
     .trim();
@@ -70,7 +69,7 @@ export function mapTemporalKind(rule: HolidayRule): TemporalKind {
  * Generates a stable, reproducible ID based on record properties.
  */
 function generateRuleId(cc: string, rule: any, datasetName: string): string {
-  const name = rule.name || rule.topic || "UNNAMED";
+  const name = String(rule.name || rule.topic || "UNNAMED");
   const cleanName = name.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, '');
   const regionPart = rule.region ? `_${rule.region.replace(/\s+/g, '_')}` : '';
   
@@ -108,9 +107,15 @@ export function getCanonicalRules(): CanonicalRule[] {
       // Layer C: Operational Fact baseline
       let operationalFact = rule.consequences?.implication;
       if (!operationalFact) {
-        if (hStatus === 'compulsory') operationalFact = "Statutory public holiday; check official institution calendars for confirmed closures.";
-        else if (hStatus === 'restricted') operationalFact = "Optional/restricted holiday; private sector and market operations typically continue.";
-        else operationalFact = "Refer to official local guidance for closure status.";
+        if (meta?.short_summary) {
+          operationalFact = meta.short_summary;
+        } else if (hStatus === 'compulsory') {
+          operationalFact = "Statutory public holiday; check official institution calendars for confirmed closures.";
+        } else if (hStatus === 'restricted') {
+          operationalFact = "Optional/restricted holiday; private sector and market operations typically continue.";
+        } else {
+          operationalFact = "Refer to official local guidance for closure status.";
+        }
       }
 
       rules.push({
@@ -199,7 +204,7 @@ export function getCanonicalRules(): CanonicalRule[] {
         editorial_data: meta || undefined,
         consequences: {
           implication: baseText,
-          advice: obj.consequences?.advice || { traveler: baseText, study: baseText, corporate: baseText },
+          advice: obj.consequences?.advice || { traveler: meta?.practical_tips || baseText, study: baseText, corporate: baseText },
           affected_operations: obj.consequences?.affected_operations || ['admin'],
           severity: obj.consequences?.severity || 'low'
         }
