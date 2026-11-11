@@ -97,18 +97,19 @@ export function getCanonicalRules(): CanonicalRule[] {
       
       const meta = resolveMetadata(rule.name, cc, canonical_event_id);
       
-      // Layer C: Operational Fact baseline
-      // PRIORITY: 1. Raw Rule Implication, 2. Library Story, 3. Generic Fallback
+      // Layer C: Operational Fact baseline (Severity Spectrum)
       let operationalFact = rule.consequences?.implication;
       if (!operationalFact) {
-        if (meta?.cultural_story) {
-          operationalFact = meta.cultural_story;
-        } else if (hStatus === 'compulsory') {
-          operationalFact = "Statutory public holiday; check official institution calendars for confirmed closures.";
+        if (hStatus === 'compulsory') {
+          if (rule.region) {
+             operationalFact = "Significant regional impact. Logistics and last-mile delivery likely delayed. Banks closed.";
+          } else {
+             operationalFact = "Total commercial and financial shutdown. National transport networks at peak capacity. 48-hour buffer required.";
+          }
         } else if (hStatus === 'restricted') {
-          operationalFact = "Optional/restricted holiday; private sector and market operations typically continue.";
+          operationalFact = "Restricted holiday; bank operations and government offices may be limited. Most private sector businesses continue.";
         } else {
-          operationalFact = "Refer to official local guidance for closure status.";
+          operationalFact = "Commercial operations continue. No statutory closures. High urban activity in evening hours.";
         }
       }
 
@@ -136,8 +137,8 @@ export function getCanonicalRules(): CanonicalRule[] {
         evidence,
         rule_definition: rule,
         is_template_placeholder: (rule as any).is_template_placeholder === true,
-        provenance: rule.version_info || { version: "v4.2.8", verified_at: "2026-10-28" },
-        editorial_data: meta || undefined, // For API structured response
+        provenance: rule.version_info || { version: "v4.2.9", verified_at: "2026-10-28" },
+        editorial_data: meta || undefined, 
         consequences: { 
           implication: operationalFact, // Layer C: Operational Fact
           advice: {
@@ -194,7 +195,7 @@ export function getCanonicalRules(): CanonicalRule[] {
         confidence,
         evidence,
         holiday_status: obj.holiday_status || 'observance',
-        provenance: obj.version_info || { version: "v4.2.8", verified_at: "2026-10-28" },
+        provenance: obj.version_info || { version: "v4.2.9", verified_at: "2026-10-28" },
         editorial_data: meta || undefined,
         consequences: {
           implication: baseText,

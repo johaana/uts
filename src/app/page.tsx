@@ -16,7 +16,7 @@ import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 
 const PURPOSE_ADVICE = {
-  traveler: "Discover the best days to take as leave to turn mid-week holidays into long breaks.",
+  traveler: "Identify high-value travel windows where mid-week holidays create 4-day 'bridges'.",
   study: "Identify 'Admin Windows' — the best dates to visit universities or banks while avoiding institutional pauses.",
   corporate: "Assess 'Settlement Latency' — identify when holidays in two different countries will delay cross-border payments."
 };
@@ -131,7 +131,7 @@ export default function HomePage() {
   }, [isMounted, todayKey, allRecords, vCount]);
 
   const checkerData = useMemo(() => {
-    if (!startDate || !endDate || canonicalRules.length === 0) return { records: [], count: 0, opportunityCount: 0, opportunityRanges: [], nationalCount: 0, regionalCount: 0 };
+    if (!startDate || !endDate || canonicalRules.length === 0) return { records: [], count: 0, opportunityCount: 0, opportunityRanges: [], nationalCount: 0, regionalCount: 0, uniqueRegions: [], recommendation: '' };
     
     const targetCountries = [compA, compB];
     const purposeMap: Record<string, any> = { traveler: 'travel', study: 'study', corporate: 'business' };
@@ -151,8 +151,8 @@ export default function HomePage() {
     let oppCount = 0;
     const oppRanges: string[] = [];
     let currentSeq: string[] = [];
+    let recommendation = '';
 
-    // Map to check if a day is a "Holiday" (not just weekend)
     const isHoliday = (dStr: string) => {
       const dayMatches = dedupedMatches.filter(m => m.date === dStr);
       if (mode === 'corporate') {
@@ -170,15 +170,16 @@ export default function HomePage() {
       if (isNonWorking) {
         currentSeq.push(dStr);
       } else {
-        // Potential BRIDGE Logic
         const prevDay = format(addDays(d, -1), 'yyyy-MM-dd');
         const nextDay = format(addDays(d, 1), 'yyyy-MM-dd');
-        
         const isBridge = (isWeekend(addDays(d, -1)) && isHoliday(nextDay)) || 
                          (isHoliday(prevDay) && isWeekend(addDays(d, 1)));
 
         if (isBridge) {
           currentSeq.push(dStr);
+          if (!recommendation && mode === 'traveler') {
+            recommendation = `Recommendation: Take ${format(d, 'EEEE, d MMM')} as leave for a ${currentSeq.length + 1}-day trip window.`;
+          }
           continue; 
         }
 
@@ -194,26 +195,27 @@ export default function HomePage() {
       oppRanges.push(currentSeq[0]);
     }
 
-    // Mathematical Fix: Breakdown of unique dates, prioritizing National
     const dateMap = new Map<string, 'national' | 'regional'>();
+    const regions = new Set<string>();
     dedupedMatches.forEach(r => {
        const existing = dateMap.get(r.date);
        if (!existing || (existing === 'regional' && r.jurisdiction.scope === 'national')) {
           dateMap.set(r.date, r.jurisdiction.scope === 'national' ? 'national' : 'regional');
        }
+       if (r.jurisdiction.region) regions.add(r.jurisdiction.region);
     });
 
     const breakdown = Array.from(dateMap.values());
-    const nationalCount = breakdown.filter(v => v === 'national').length;
-    const regionalCount = breakdown.filter(v => v === 'regional').length;
 
     return { 
       records: dedupedMatches, 
       count: uniqueDates.length, 
       opportunityCount: oppCount,
       opportunityRanges: oppRanges,
-      nationalCount,
-      regionalCount
+      nationalCount: breakdown.filter(v => v === 'national').length,
+      regionalCount: breakdown.filter(v => v === 'regional').length,
+      uniqueRegions: Array.from(regions).sort(),
+      recommendation
     };
   }, [compA, compB, startDate, endDate, canonicalRules, mode, todayKey]);
 
@@ -226,11 +228,11 @@ export default function HomePage() {
     }
   };
 
-  // Approved Dynamic Red Badge Logic
-  const getStatutoryLabel = () => {
-    if (mode === 'study') return 'SCHOOLS CLOSED';
-    if (mode === 'corporate') return 'BANKS CLOSED';
-    return 'PUBLIC HOLIDAY';
+  const getStatutoryLabel = (record: DateIntelligenceRecord) => {
+    const isObserved = record.is_observed;
+    if (mode === 'study') return isObserved ? 'IN-LIEU CLOSURE' : 'SCHOOLS CLOSED';
+    if (mode === 'corporate') return isObserved ? 'SUBSTITUTE CLOSURE' : 'BANKS CLOSED';
+    return isObserved ? 'SUBSTITUTE HOLIDAY' : 'PUBLIC HOLIDAY';
   };
 
   return (
@@ -462,10 +464,20 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                <div className="py-4 border-b border-white/10">
+                <div className="py-4 border-b border-white/10 space-y-3">
                    <p className="text-xs text-[#9AA1C0] italic leading-relaxed text-center">
                       {PURPOSE_ADVICE[mode]}
                    </p>
+                   {mode === 'traveler' && checkerData.recommendation && (
+                     <div className="p-3 bg-green-500/5 border border-green-500/20 rounded-xl text-center">
+                        <p className="text-[11.5px] font-bold text-green-400">{checkerData.recommendation}</p>
+                     </div>
+                   )}
+                   {checkerData.uniqueRegions.length > 0 && (
+                     <div className="text-center">
+                        <p className="text-[9px] font-mono font-bold uppercase tracking-widest text-[#6E7495]">States Impacted: {checkerData.uniqueRegions.join(', ')}</p>
+                     </div>
+                   )}
                 </div>
 
                 <div ref={listRef} className="checker-list max-h-[380px] overflow-y-auto custom-scrollbar pr-1 text-left">
@@ -493,7 +505,7 @@ export default function HomePage() {
                                       "bg-white/5 text-[#6E7495] border-white/10"
                                     )}>
                                       {r.confidence === 'unverified' ? 'AWAITING VERIFICATION' : 
-                                       r.holiday_status === 'compulsory' ? getStatutoryLabel() : 
+                                       r.holiday_status === 'compulsory' ? getStatutoryLabel(r) : 
                                        r.holiday_status === 'restricted' ? 'OPTIONAL LEAVE' : 
                                        'CULTURAL OBSERVANCE'}
                                     </span>

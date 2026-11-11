@@ -38,7 +38,7 @@ const DOMAIN_GUIDANCE: Record<string, string> = {
 };
 
 const PURPOSE_ADVICE = {
-  travel: "Discover the best days to take as leave to turn mid-week holidays into long breaks.",
+  travel: "Identify high-value travel windows where mid-week holidays create 4-day 'bridges'.",
   study: "Identify 'Admin Windows' — the best dates to visit universities or banks while avoiding institutional pauses.",
   business: "Assess 'Settlement Latency' — identify when holidays in two different countries will delay cross-border payments."
 };
@@ -83,21 +83,23 @@ export default function DateIntelligencePage() {
   }, [canonicalRules]);
 
   const checkerData = useMemo(() => {
-    if (!result?.records) return { national: 0, regional: 0 };
+    if (!result?.records) return { national: 0, regional: 0, uniqueRegions: [] };
     
-    // Mathematical Fix: Ensure breakdown sums to result count
     const dateMap = new Map<string, 'national' | 'regional'>();
+    const regions = new Set<string>();
     result.records.forEach(r => {
        const existing = dateMap.get(r.date);
        if (!existing || (existing === 'regional' && r.jurisdiction.scope === 'national')) {
           dateMap.set(r.date, r.jurisdiction.scope === 'national' ? 'national' : 'regional');
        }
+       if (r.jurisdiction.region) regions.add(r.jurisdiction.region);
     });
 
     const values = Array.from(dateMap.values());
     return {
       national: values.filter(v => v === 'national').length,
-      regional: values.filter(v => v === 'regional').length
+      regional: values.filter(v => v === 'regional').length,
+      uniqueRegions: Array.from(regions).sort()
     };
   }, [result]);
 
@@ -276,9 +278,14 @@ export default function DateIntelligencePage() {
                       </div>
                    </div>
                </div>
-               <p className="text-lg text-[#9AA1C0] font-medium max-w-2xl mx-auto italic">
-                 "{PURPOSE_ADVICE[query.purpose] || PURPOSE_ADVICE.travel}"
-               </p>
+               <div className="space-y-3">
+                  <p className="text-lg text-[#9AA1C0] font-medium max-w-2xl mx-auto italic">
+                    "{PURPOSE_ADVICE[query.purpose] || PURPOSE_ADVICE.travel}"
+                  </p>
+                  {checkerData.uniqueRegions.length > 0 && (
+                    <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#6E7495]">States Impacted: {checkerData.uniqueRegions.join(', ')}</p>
+                  )}
+               </div>
                <Button className="bg-[#4FD1C5] text-[#0F1428] font-bold px-10 h-14 rounded-2xl shadow-xl uppercase tracking-widest text-xs">
                   Download Full 2027 Forecast
                </Button>

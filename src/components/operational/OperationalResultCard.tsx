@@ -23,11 +23,12 @@ export function OperationalResultCard({ record, purpose = "travel" }: Operationa
   // Purpose-aware advice extraction (Layer B)
   const proTip = record.consequences.advice?.[purpose === 'business' ? 'corporate' : purpose === 'study' ? 'study' : 'traveler'] || record.consequences.implication;
 
-  // Approved Dynamic Red Badge Logic
+  // Approved Dynamic Red Badge Logic (Observed aware)
   const getStatutoryLabel = () => {
-    if (purpose === 'study') return 'SCHOOLS CLOSED';
-    if (purpose === 'business') return 'BANKS CLOSED';
-    return 'PUBLIC HOLIDAY';
+    const isObserved = record.is_observed;
+    if (purpose === 'study') return isObserved ? 'IN-LIEU CLOSURE' : 'SCHOOLS CLOSED';
+    if (purpose === 'business') return isObserved ? 'SUBSTITUTE CLOSURE' : 'BANKS CLOSED';
+    return isObserved ? 'SUBSTITUTE HOLIDAY' : 'PUBLIC HOLIDAY';
   };
 
   return (
@@ -61,7 +62,7 @@ export function OperationalResultCard({ record, purpose = "travel" }: Operationa
         {/* Layer A: Cultural Narrative */}
         {record.description && (
           <div className="space-y-2">
-            <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.25em] text-[#4FD1C5]">
+            <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-[#4FD1C5]">
               <BookOpen className="w-3 h-3" /> Cultural Narrative
             </div>
             <p className="text-[13.5px] text-[#F4F1E8]/90 font-medium leading-relaxed">
@@ -73,7 +74,7 @@ export function OperationalResultCard({ record, purpose = "travel" }: Operationa
         {/* Layer B: Pro Tip (Practical Intelligence) */}
         {proTip && (
           <div className="p-4 bg-[#E8A33D]/5 border-l-2 border-[#E8A33D] rounded-r-lg space-y-1.5">
-            <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.25em] text-[#E8A33D]">
+            <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-[#E8A33D]">
               <Zap className="w-3 h-3" /> Good to know
             </div>
             <p className="text-[13px] font-medium leading-relaxed italic text-[#F4F1E8]/90">
@@ -84,7 +85,7 @@ export function OperationalResultCard({ record, purpose = "travel" }: Operationa
 
         {/* Layer C: Operational Fact */}
         <div className="space-y-2">
-          <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.25em] text-[#6E7495]">
+          <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-[#6E7495]">
             <Info className="w-3 h-3" /> Operational Fact
           </div>
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">

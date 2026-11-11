@@ -62,8 +62,9 @@ function DirectoryPageContent() {
             const aliasMatch = festival.aliases && festival.aliases.some((a: string) => a.toLowerCase().includes(term));
             const countryMatch = (COUNTRY_LABELS[festival.jurisdiction.country_code] || "").toLowerCase().includes(term);
             const stateMatch = (festival.jurisdiction.region || "").toLowerCase().includes(term);
+            const countryCodeMatch = festival.jurisdiction.country_code.toLowerCase() === term;
             
-            const matchesSearch = nameMatch || aliasMatch || countryMatch || stateMatch;
+            const matchesSearch = nameMatch || aliasMatch || countryMatch || stateMatch || countryCodeMatch;
             
             const matchesRegionFilter = selectedRegion === 'all' || 
                                 (festival.jurisdiction.region && festival.jurisdiction.region.toLowerCase().includes(selectedRegion.toLowerCase())) || 
