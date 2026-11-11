@@ -18,9 +18,9 @@ export const DATA_REGISTRY = {
   BANKING_INTELLIGENCE_DATA: [
     { 
       id: "BANK_US_FED", 
-      name: "Federal Reserve",
+      name: "Federal Reserve (Fed)",
       country: "US", 
-      topic: "Federal Reserve", 
+      topic: "Payment System Availability", 
       purpose_relevance: ["business"],
       confidence: "high",
       evidence: { 
@@ -34,7 +34,7 @@ export const DATA_REGISTRY = {
       id: "BANK_EU_ECB", 
       name: "ECB / TARGET",
       country: "EU", 
-      topic: "ECB / TARGET", 
+      topic: "Euro Settlement", 
       purpose_relevance: ["business"],
       confidence: "high",
       evidence: { 
@@ -43,14 +43,42 @@ export const DATA_REGISTRY = {
         evidence_reviewed: true
       },
       summary: "TARGET2 settlement systems follow the ECB holiday calendar, impacting Euro zone payments across all participating central banks." 
+    },
+    { 
+      id: "BANK_IN_RBI", 
+      name: "Reserve Bank of India (RBI)",
+      country: "IN", 
+      topic: "Banking & Settlement", 
+      purpose_relevance: ["business"],
+      confidence: "high",
+      evidence: { 
+        source_name: "RBI Holiday Matrix", 
+        source_url: "https://www.rbi.org.in/Scripts/HolidayMatrixDisplay.aspx",
+        evidence_reviewed: true
+      },
+      summary: "State-specific RBI holiday lists govern physical branch availability and local payment system cycles (RTGS/NEFT)." 
+    },
+    { 
+      id: "BANK_SG_MAS", 
+      name: "Monetary Authority of Singapore (MAS)",
+      country: "SG", 
+      topic: "MEPS+ Settlement", 
+      purpose_relevance: ["business"],
+      confidence: "high",
+      evidence: { 
+        source_name: "MAS Statistics & Calendars", 
+        source_url: "https://www.mas.gov.sg/statistics/monetary-and-financial-statistics/payment-systems",
+        evidence_reviewed: true
+      },
+      summary: "MAS electronic payment systems follow the primary Singapore public holiday schedule for national settlement." 
     }
   ],
   CORPORATE_MARKET_DEPTH_ADDITIONS: [
     { 
       id: "MARKET_JP_JPX", 
-      name: "JPX",
+      name: "Japan Exchange Group (JPX)",
       country: "JP", 
-      topic: "JPX", 
+      topic: "TSE / OSE Trading", 
       purpose_relevance: ["business"],
       confidence: "high",
       evidence: { 
@@ -59,6 +87,48 @@ export const DATA_REGISTRY = {
         evidence_reviewed: true
       },
       summary: "Trading sessions for TSE and OSE follow the official JPX operational calendar. Separate from general Japanese bank holidays." 
+    },
+    { 
+      id: "MARKET_SG_SGX", 
+      name: "Singapore Exchange (SGX)",
+      country: "SG", 
+      topic: "Securities Trading", 
+      purpose_relevance: ["business"],
+      confidence: "high",
+      evidence: { 
+        source_name: "SGX Trading Calendar", 
+        source_url: "https://www.sgx.com/trading-hours-and-calendars",
+        evidence_reviewed: true
+      },
+      summary: "SGX trading and clearing sessions follow specific exchange-declared rules; check for modified sessions on holiday eves." 
+    },
+    { 
+      id: "MARKET_HK_HKEX", 
+      name: "Hong Kong Exchange (HKEX)",
+      country: "HK", 
+      topic: "Trading & Clearing", 
+      purpose_relevance: ["business"],
+      confidence: "high",
+      evidence: { 
+        source_name: "HKEX Holiday Schedule", 
+        source_url: "https://www.hkex.com.hk/Services/Trading/Derivatives/Overview/Trading-Calendar-and-Holiday-Schedule",
+        evidence_reviewed: true
+      },
+      summary: "HKEX follows the Hong Kong public holiday calendar with specific rules for half-day trading on Lunar New Year and Christmas eves." 
+    },
+    { 
+      id: "MARKET_GB_LSE", 
+      name: "London Stock Exchange (LSE)",
+      country: "GB", 
+      topic: "Equity Trading", 
+      purpose_relevance: ["business"],
+      confidence: "high",
+      evidence: { 
+        source_name: "LSE Group Calendars", 
+        source_url: "https://www.lseg.com/en/london-stock-exchange/trading-hours-and-holidays",
+        evidence_reviewed: true
+      },
+      summary: "LSE trading sessions generally align with UK Bank Holidays. Modified session hours often apply on Dec 24 and Dec 31." 
     }
   ],
   CUSTOMS_INTELLIGENCE_DATA: [

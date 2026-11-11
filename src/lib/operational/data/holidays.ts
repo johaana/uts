@@ -1,8 +1,9 @@
 /**
  * @fileOverview Authoritative Holidays Data (2026–2028).
  * Fully normalized global registry with primary researched sources.
+ * Includes major international corridors and regional growth markets.
  */
-import { ObservedStrategy, UserPurpose, HolidayRule, ConfidenceTier, HolidayStatus, DateState } from '../types';
+import { ObservedStrategy, UserPurpose, HolidayRule, ConfidenceTier, HolidayStatus } from '../types';
 
 const ALL_PURPOSES: UserPurpose[] = ["travel", "business", "study", "workforce", "logistics"];
 
@@ -51,6 +52,9 @@ const MOM_SG = { source_name: "Ministry of Manpower Singapore", source_url: "htt
 const OPM_US = { source_name: "U.S. Office of Personnel Management", source_url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/", evidence_reviewed: true };
 const DOPT_IN = { source_name: "Dept of Personnel & Training (DoPT), Govt of India", source_url: "https://fnpo.org/files/Holiday_2026.pdf", evidence_reviewed: true };
 const FWO_AU = { source_name: "Australia Fair Work Ombudsman", source_url: "https://www.fairwork.gov.au/employment-conditions/public-holidays", evidence_reviewed: true };
+const CAO_JP = { source_name: "Cabinet Office, Govt of Japan", source_url: "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html", evidence_reviewed: true };
+const IRCC_CA = { source_name: "Government of Canada", source_url: "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html", evidence_reviewed: true };
+const MINT_GH = { source_name: "Ghana Ministry of the Interior", source_url: "https://www.mint.gov.gh/statutory-public-holidays/", evidence_reviewed: true };
 
 export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
   IN: [
@@ -81,8 +85,14 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
   ],
   SG: [
     fixed(1, 1, "New Year's Day", "public", "high", MOM_SG, "none", "compulsory"),
+    dated({ 2026: "2026-02-17" }, "Chinese New Year", "public", "confirmed", "high", MOM_SG, "if_sunday_then_monday", "compulsory"),
+    dated({ 2026: "2026-02-18" }, "Chinese New Year (Second Day)", "public", "confirmed", "high", MOM_SG, "none", "compulsory"),
+    dated({ 2026: "2026-04-03" }, "Good Friday", "public", "confirmed", "high", MOM_SG, "none", "compulsory"),
     fixed(5, 1, "Labour Day", "public", "high", MOM_SG, "none", "compulsory"),
+    dated({ 2026: "2026-05-27" }, "Hari Raya Haji", "public", "confirmed", "high", MOM_SG, "none", "compulsory"),
+    dated({ 2026: "2026-06-17" }, "Hari Raya Puasa", "public", "confirmed", "high", MOM_SG, "none", "compulsory"),
     fixed(8, 9, "National Day", "public", "high", MOM_SG, "if_sunday_then_monday", "compulsory"),
+    dated({ 2026: "2026-11-08" }, "Deepavali", "public", "confirmed", "high", MOM_SG, "if_sunday_then_monday", "compulsory"),
     fixed(12, 25, "Christmas Day", "public", "high", MOM_SG, "none", "compulsory"),
   ],
   AU: [
@@ -97,5 +107,65 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
     nthWeekday(10, 1, 1, "Labour Day", "public", "high", FWO_AU, "none", "compulsory", [], "New South Wales"),
     fixed(12, 25, "Christmas Day", "public", "high", FWO_AU, "if_weekend_then_monday", "compulsory"),
     fixed(12, 26, "Boxing Day", "public", "high", FWO_AU, "if_weekend_then_monday", "compulsory"),
+  ],
+  JP: [
+    fixed(1, 1, "New Year's Day", "public", "high", CAO_JP, "none", "compulsory"),
+    nthWeekday(1, 1, 2, "Coming of Age Day", "public", "high", CAO_JP, "none", "compulsory"),
+    fixed(2, 11, "National Foundation Day", "public", "high", CAO_JP, "none", "compulsory"),
+    fixed(2, 23, "Emperor's Birthday", "public", "high", CAO_JP, "none", "compulsory"),
+    dated({ 2026: "2026-03-20" }, "Vernal Equinox Day", "public", "confirmed", "high", CAO_JP, "none", "compulsory"),
+    fixed(4, 29, "Showa Day", "public", "high", CAO_JP, "none", "compulsory"),
+    fixed(5, 3, "Constitution Memorial Day", "public", "high", CAO_JP, "none", "compulsory"),
+    fixed(5, 4, "Greenery Day", "public", "high", CAO_JP, "none", "compulsory"),
+    fixed(5, 5, "Children's Day", "public", "high", CAO_JP, "none", "compulsory"),
+    dated({ 2026: "2026-07-20" }, "Marine Day", "public", "confirmed", "high", CAO_JP, "none", "compulsory"),
+    fixed(8, 11, "Mountain Day", "public", "high", CAO_JP, "none", "compulsory"),
+    nthWeekday(9, 1, 3, "Respect for the Aged Day", "public", "high", CAO_JP, "none", "compulsory"),
+    dated({ 2026: "2026-09-23" }, "Autumnal Equinox Day", "public", "confirmed", "high", CAO_JP, "none", "compulsory"),
+    nthWeekday(10, 1, 2, "Sports Day", "public", "high", CAO_JP, "none", "compulsory"),
+    fixed(11, 3, "Culture Day", "public", "high", CAO_JP, "none", "compulsory"),
+    fixed(11, 23, "Labor Thanksgiving Day", "public", "high", CAO_JP, "none", "compulsory"),
+  ],
+  CA: [
+    fixed(1, 1, "New Year's Day", "public", "high", IRCC_CA, "none", "compulsory"),
+    dated({ 2026: "2026-04-03" }, "Good Friday", "public", "confirmed", "high", IRCC_CA, "none", "compulsory"),
+    nthWeekday(5, 1, 3, "Victoria Day", "public", "high", IRCC_CA, "none", "compulsory"),
+    fixed(7, 1, "Canada Day", "public", "high", IRCC_CA, "none", "compulsory"),
+    nthWeekday(9, 1, 1, "Labour Day", "public", "high", IRCC_CA, "none", "compulsory"),
+    fixed(9, 30, "National Day for Truth and Reconciliation", "public", "high", IRCC_CA, "none", "compulsory"),
+    nthWeekday(10, 1, 2, "Thanksgiving Day", "public", "high", IRCC_CA, "none", "compulsory"),
+    fixed(11, 11, "Remembrance Day", "public", "high", IRCC_CA, "none", "compulsory"),
+    fixed(12, 25, "Christmas Day", "public", "high", IRCC_CA, "none", "compulsory"),
+    fixed(12, 26, "Boxing Day", "public", "high", IRCC_CA, "none", "compulsory"),
+  ],
+  DE: [
+    fixed(1, 1, "New Year's Day", "public", "medium"),
+    fixed(10, 3, "German Unity Day", "public", "high", { source_name: "BMI Germany", source_url: "https://www.bmi.bund.de/EN/topics/constitution/state-symbols/national-holidays/national-holidays-node.html" }),
+    fixed(12, 25, "Christmas Day", "public", "medium"),
+  ],
+  FR: [
+    fixed(1, 1, "Jour de l'An", "public", "medium"),
+    fixed(5, 1, "Labour Day", "public", "medium"),
+    fixed(7, 14, "Bastille Day", "public", "high", { source_name: "Service-Public", source_url: "https://www.service-public.fr/particuliers/vosdroits/F2405" }),
+    fixed(12, 25, "Noël", "public", "medium"),
+  ],
+  AE: [
+    fixed(1, 1, "New Year's Day", "public", "high", { source_name: "MoHRE UAE" }),
+    dated({ 2026: "2026-03-20" }, "Eid al-Fitr", "religious", "estimated", "medium"),
+    dated({ 2026: "2026-05-27" }, "Eid al-Adha", "religious", "estimated", "medium"),
+    fixed(12, 2, "National Day (Eid Al Etihad)", "public", "high", { source_name: "UAE Cabinet Resolution" }),
+    fixed(12, 3, "National Day Holiday", "public", "high", { source_name: "UAE Cabinet Resolution" }),
+  ],
+  ZA: [
+    fixed(3, 21, "Human Rights Day", "public", "high", { source_name: "SA Gov" }),
+    fixed(4, 27, "Freedom Day", "public", "high", { source_name: "SA Gov" }),
+    fixed(6, 16, "Youth Day", "public", "high", { source_name: "SA Gov" }),
+    fixed(9, 24, "Heritage Day", "public", "high", { source_name: "SA Gov" }),
+    fixed(12, 16, "Day of Reconciliation", "public", "high", { source_name: "SA Gov" }),
+  ],
+  GH: [
+    fixed(1, 7, "Constitution Day", "public", "high", MINT_GH),
+    fixed(3, 6, "Independence Day", "public", "high", MINT_GH),
+    nthWeekday(12, 5, 1, "Farmer's Day", "public", "high", MINT_GH),
   ]
 };
