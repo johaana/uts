@@ -15,7 +15,7 @@ export const STUDY_INSTITUTIONAL_TIMING: Partial<DateIntelligenceRecord>[] = [
     institution: { id: "HARVARD", name: "Harvard University", country: "US", type: "UNIVERSITY" }, 
     purpose_relevance: ["study"], 
     temporal_kind: "recurring",
-    rule_definition: { kind: "dated", name: "Fall classes begin", type: "institutional", status: "confirmed", purpose_relevance: ["study"], dates: { 2026: "2026-09-02" } },
+    rule_definition: { kind: "dated", name: "Fall classes begin", type: "institutional", status: "confirmed", purpose_relevance: ["study"], dates: { 2026: "2026-09-02", 2027: "2027-09-01" } },
     state: "confirmed", confidence: "high", 
     evidence: { source_name: "Harvard Kennedy School Registrar", source_url: "https://www.hks.harvard.edu/educational-programs/academic-calendars-policies/five-year-academic-calendar", last_checked: "2026-10-28", evidence_reviewed: true }, 
     consequences: { implication: "Primary academic session begins. Expect heavy administrative load.", affected_operations: ["admin"], severity: "medium" } 
@@ -43,7 +43,7 @@ export const STUDY_INSTITUTIONAL_TIMING: Partial<DateIntelligenceRecord>[] = [
     institution: { id: "STANFORD", name: "Stanford University", country: "US", type: "UNIVERSITY" }, 
     purpose_relevance: ["study"], 
     temporal_kind: "recurring",
-    rule_definition: { kind: "dated", name: "Autumn Quarter begins", type: "institutional", status: "confirmed", purpose_relevance: ["study"], dates: { 2026: "2026-09-21" } },
+    rule_definition: { kind: "dated", name: "Autumn Quarter begins", type: "institutional", status: "confirmed", purpose_relevance: ["study"], dates: { 2026: "2026-09-21", 2027: "2027-09-20" } },
     state: "confirmed", confidence: "high", 
     evidence: { source_name: "Stanford Registrar", source_url: "https://registrar.stanford.edu/academic-calendar", last_checked: "2026-10-28", evidence_reviewed: true }, 
     consequences: { implication: "Instructional period starts.", affected_operations: ["admin"], severity: "medium" } 
@@ -58,7 +58,7 @@ export const STUDY_INSTITUTIONAL_TIMING: Partial<DateIntelligenceRecord>[] = [
     institution: { id: "MIT", name: "MIT", country: "US", type: "UNIVERSITY" }, 
     purpose_relevance: ["study"], 
     temporal_kind: "recurring",
-    rule_definition: { kind: "dated", name: "Fall Registration", type: "institutional", status: "confirmed", purpose_relevance: ["study"], dates: { 2026: "2026-09-08" } },
+    rule_definition: { kind: "dated", name: "Fall Registration", type: "institutional", status: "confirmed", purpose_relevance: ["study"], dates: { 2026: "2026-09-08", 2027: "2027-09-07" } },
     state: "confirmed", confidence: "high", 
     evidence: { source_name: "MIT Registrar Key Dates", source_url: "https://registrar.mit.edu/calendar/current-key-dates", last_checked: "2026-10-28", evidence_reviewed: true }, 
     consequences: { implication: "Critical administrative milestone for international students.", affected_operations: ["admin"], severity: "high" } 
@@ -71,7 +71,7 @@ export const STUDY_INSTITUTIONAL_TIMING: Partial<DateIntelligenceRecord>[] = [
     institution: { id: "MIT", name: "MIT", country: "US", type: "UNIVERSITY" }, 
     purpose_relevance: ["study"], 
     temporal_kind: "recurring",
-    rule_definition: { kind: "dated", name: "Classes begin", type: "institutional", status: "confirmed", purpose_relevance: ["study"], dates: { 2026: "2026-09-09" } },
+    rule_definition: { kind: "dated", name: "Classes begin", type: "institutional", status: "confirmed", purpose_relevance: ["study"], dates: { 2026: "2026-09-09", 2027: "2027-09-08" } },
     state: "confirmed", confidence: "high", 
     evidence: { source_name: "MIT Registrar", source_url: "https://registrar.mit.edu/calendar/current-key-dates", last_checked: "2026-10-28", evidence_reviewed: true }, 
     consequences: { implication: "Full academic session active.", affected_operations: ["admin"], severity: "medium" } 
@@ -99,7 +99,7 @@ export const STUDY_INSTITUTIONAL_TIMING: Partial<DateIntelligenceRecord>[] = [
     institution: { id: "YALE", name: "Yale University", country: "US", type: "UNIVERSITY" }, 
     purpose_relevance: ["study"], 
     temporal_kind: "recurring",
-    rule_definition: { kind: "dated", name: "Fall classes begin", type: "institutional", status: "confirmed", purpose_relevance: ["study"], dates: { 2026: "2026-09-02" } },
+    rule_definition: { kind: "dated", name: "Fall classes begin", type: "institutional", status: "confirmed", purpose_relevance: ["study"], dates: { 2026: "2026-09-02", 2027: "2027-09-01" } },
     state: "confirmed", confidence: "high", 
     evidence: { source_name: "Yale College Academic Calendar", source_url: "https://college.yale.edu/academics/academic-calendar", last_checked: "2026-10-28", evidence_reviewed: true }, 
     consequences: { implication: "Academic session starts.", affected_operations: ["admin"], severity: "medium" } 
@@ -129,7 +129,7 @@ export const STUDY_INSTITUTIONAL_TIMING: Partial<DateIntelligenceRecord>[] = [
     institution: { id: "OXFORD", name: "University of Oxford", country: "GB", type: "UNIVERSITY" }, 
     purpose_relevance: ["study"], 
     temporal_kind: "recurring",
-    rule_definition: { kind: "dated", name: "Michaelmas Term", type: "institutional", status: "confirmed", purpose_relevance: ["study"], dates: { 2026: "2026-10-11" } },
+    rule_definition: { kind: "dated", name: "Michaelmas Term", type: "institutional", status: "confirmed", purpose_relevance: ["study"], dates: { 2026: "2026-10-11", 2027: "2027-10-10" } },
     state: "confirmed", confidence: "high", 
     evidence: { source_name: "Oxford University Term Dates", source_url: "https://www.ox.ac.uk/about/the-university/facts-and-figures/dates-of-term", last_checked: "2026-10-28", evidence_reviewed: true }, 
     consequences: { implication: "8-week Full Term begins. High density campus activity.", affected_operations: ["arrival"], severity: "medium" } 
@@ -157,7 +157,7 @@ export const STUDY_INSTITUTIONAL_TIMING: Partial<DateIntelligenceRecord>[] = [
     institution: { id: "CAMBRIDGE", name: "University of Cambridge", country: "GB", type: "UNIVERSITY" }, 
     purpose_relevance: ["study"], 
     temporal_kind: "recurring",
-    rule_definition: { kind: "dated", name: "Michaelmas Term", type: "institutional", status: "confirmed", purpose_relevance: ["study"], dates: { 2026: "2026-10-06" } },
+    rule_definition: { kind: "dated", name: "Michaelmas Term", type: "institutional", status: "confirmed", purpose_relevance: ["study"], dates: { 2026: "2026-10-06", 2027: "2027-10-05" } },
     state: "confirmed", confidence: "high", 
     evidence: { source_name: "Cambridge Term Dates", source_url: "https://www.cam.ac.uk/about-the-university/term-dates-and-calendars", last_checked: "2026-10-28", evidence_reviewed: true }, 
     consequences: { implication: "Academic year begins.", affected_operations: ["admin"], severity: "medium" } 
@@ -172,7 +172,7 @@ export const STUDY_INSTITUTIONAL_TIMING: Partial<DateIntelligenceRecord>[] = [
     institution: { id: "UCL", name: "University College London", country: "GB", type: "UNIVERSITY" }, 
     purpose_relevance: ["study"], 
     temporal_kind: "recurring",
-    rule_definition: { kind: "dated", name: "First Term", type: "institutional", status: "confirmed", purpose_relevance: ["study"], dates: { 2026: "2026-09-28" } },
+    rule_definition: { kind: "dated", name: "First Term", type: "institutional", status: "confirmed", purpose_relevance: ["study"], dates: { 2026: "2026-09-28", 2027: "2027-09-27" } },
     state: "confirmed", confidence: "high", 
     evidence: { source_name: "UCL Term Dates and Closures", source_url: "https://www.ucl.ac.uk/study/current-students/life-ucl/term-dates-and-closures", last_checked: "2026-10-28", evidence_reviewed: true }, 
     consequences: { implication: "Primary arrival and enrolment window.", affected_operations: ["arrival", "admin"], severity: "medium" } 
@@ -187,7 +187,7 @@ export const STUDY_INSTITUTIONAL_TIMING: Partial<DateIntelligenceRecord>[] = [
     institution: { id: "IMPERIAL", name: "Imperial College London", country: "GB", type: "UNIVERSITY" }, 
     purpose_relevance: ["study"], 
     temporal_kind: "recurring",
-    rule_definition: { kind: "dated", name: "Autumn Term", type: "institutional", status: "confirmed", purpose_relevance: ["study"], dates: { 2026: "2026-09-26" } },
+    rule_definition: { kind: "dated", name: "Autumn Term", type: "institutional", status: "confirmed", purpose_relevance: ["study"], dates: { 2026: "2026-09-26", 2027: "2027-09-25" } },
     state: "confirmed", confidence: "high", 
     evidence: { source_name: "Imperial Registry Term Dates", source_url: "https://www.imperial.ac.uk/admin-services/registry/term-dates/", last_checked: "2026-10-28", evidence_reviewed: true }, 
     consequences: { implication: "Academic session starts.", affected_operations: ["admin"], severity: "medium" } 
@@ -202,7 +202,7 @@ export const STUDY_INSTITUTIONAL_TIMING: Partial<DateIntelligenceRecord>[] = [
     institution: { id: "LSE", name: "London School of Economics", country: "GB", type: "UNIVERSITY" }, 
     purpose_relevance: ["study"], 
     temporal_kind: "recurring",
-    rule_definition: { kind: "dated", name: "Autumn Term", type: "institutional", status: "confirmed", purpose_relevance: ["study"], dates: { 2026: "2026-09-28" } },
+    rule_definition: { kind: "dated", name: "Autumn Term", type: "institutional", status: "confirmed", purpose_relevance: ["study"], dates: { 2026: "2026-09-28", 2027: "2027-09-27" } },
     state: "confirmed", confidence: "high", 
     evidence: { source_name: "LSE Term Dates", source_url: "https://info.lse.ac.uk/current-students/term-dates", last_checked: "2026-10-28", evidence_reviewed: true }, 
     consequences: { implication: "Instructional period commences.", affected_operations: ["admin"], severity: "medium" } 

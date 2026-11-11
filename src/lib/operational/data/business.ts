@@ -1,10 +1,100 @@
 /**
  * @fileOverview Authoritative Business Policy Records.
  * Restored Eurozone/Nordic rules from legacy chunks.
+ * Updated with 2027 Market Session and Fiscal Logic.
  */
 import { DateIntelligenceRecord } from '../types';
 
 export const BUSINESS_POLICIES: Partial<DateIntelligenceRecord>[] = [
+  {
+    id: "BIZ_GLOBAL_FY_START_IN",
+    name: "New Fiscal Year (India)",
+    category: "policy",
+    jurisdiction: { country_code: "IN", country_name: "India", scope: "national" },
+    purpose_relevance: ["business"],
+    temporal_kind: "recurring",
+    rule_definition: {
+      kind: "fixed",
+      month: 4,
+      day: 1,
+      name: "Fiscal Year Start",
+      type: "policy",
+      status: "confirmed",
+      purpose_relevance: ["business"]
+    },
+    state: "confirmed",
+    confidence: "high",
+    evidence: { source_name: "Income Tax Dept, Govt of India", last_checked: "2026-10-28" },
+    consequences: { 
+      implication: "Beginning of the Indian financial year. High accounting and audit load.", 
+      advice: {
+        traveler: "Normal travel conditions.",
+        study: "Bank branches may prioritize corporate book-closing activities.",
+        corporate: "New Indian fiscal year begins. Expect heavy administrative activity across banking and finance sectors; potential for settlement backlog."
+      },
+      affected_operations: ["banking", "admin"], 
+      severity: "medium" 
+    }
+  },
+  {
+    id: "BIZ_GLOBAL_FY_START_UK",
+    name: "New Fiscal Year (UK)",
+    category: "policy",
+    jurisdiction: { country_code: "GB", country_name: "United Kingdom", scope: "national" },
+    purpose_relevance: ["business"],
+    temporal_kind: "recurring",
+    rule_definition: {
+      kind: "fixed",
+      month: 4,
+      day: 6,
+      name: "Fiscal Year Start",
+      type: "policy",
+      status: "confirmed",
+      purpose_relevance: ["business"]
+    },
+    state: "confirmed",
+    confidence: "high",
+    evidence: { source_name: "HMRC UK", last_checked: "2026-10-28" },
+    consequences: { 
+      implication: "Beginning of the UK tax year.", 
+      advice: {
+        traveler: "Normal travel conditions.",
+        study: "No impact.",
+        corporate: "UK tax year begins. Significant for payroll and tax-sensitive cross-border planning."
+      },
+      affected_operations: ["admin"], 
+      severity: "low" 
+    }
+  },
+  {
+    id: "BIZ_HK_MARKET_HALF_27",
+    name: "Lunar New Year Eve (Half Day)",
+    category: "market",
+    jurisdiction: { country_code: "HK", country_name: "Hong Kong", scope: "national" },
+    purpose_relevance: ["business"],
+    temporal_kind: "recurring",
+    rule_definition: {
+      kind: "dated",
+      name: "LNY Eve (Half Day)",
+      type: "market",
+      status: "confirmed",
+      purpose_relevance: ["business"],
+      dates: { 2027: "2027-02-05" }
+    },
+    state: "confirmed",
+    confidence: "high",
+    evidence: { source_name: "HKEX Trading Calendar", source_url: "https://www.hkex.com.hk/", last_checked: "2026-10-28", evidence_reviewed: true },
+    consequences: { 
+      implication: "HKEX Afternoon trading session suspended.", 
+      advice: {
+        traveler: "High urban density in Hong Kong; allow extra transfer time.",
+        study: "University offices may close early for festive reunions.",
+        corporate: "Hong Kong markets on half-day schedule. Settlement instructions must be finalized before 12:00 PM local time."
+      },
+      affected_operations: ["trading", "banking"], 
+      severity: "high" 
+    }
+  },
   {
     id: "BIZ_FR_CALENDAR",
     name: "Business-day calendar",

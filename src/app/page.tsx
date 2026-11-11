@@ -15,6 +15,12 @@ import { ChevronDown, ChevronUp, ArrowRight, Info, MousePointerClick } from 'luc
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 
+const PURPOSE_ADVICE = {
+  traveler: "Discover the best days to take as leave to turn mid-week holidays into long breaks.",
+  study: "Identify 'Admin Windows' — the best dates to visit universities or banks while avoiding institutional pauses.",
+  corporate: "Assess 'Settlement Latency' — identify when holidays in two different countries will delay cross-border payments."
+};
+
 export default function HomePage() {
   const [isMounted, setIsMounted] = useState(false);
   const [allRecords, setAllRecords] = useState<DateIntelligenceRecord[]>([]);
@@ -356,7 +362,7 @@ export default function HomePage() {
 
             <div className="checker text-left order-1 !p-5 md:!p-7 shadow-2xl bg-[#171D3A]">
               <div className="checker-top">
-                <h3 className="font-serif">Operational Analysis</h3>
+                <h3 className="font-serif">Journey Intelligence</h3>
               </div>
 
               <div className="mode-toggle !mb-3 bg-[#0F1428]">
@@ -424,7 +430,7 @@ export default function HomePage() {
 
                 <div className="py-4 border-b border-white/10">
                    <p className="text-xs text-[#9AA1C0] italic leading-relaxed text-center">
-                      Discover the best days to take as leave to turn mid-week holidays into long breaks.
+                      {PURPOSE_ADVICE[mode]}
                    </p>
                 </div>
 
@@ -463,7 +469,7 @@ export default function HomePage() {
                                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                                    <div className="flex-1">
                                       <p className="text-[13px] font-medium leading-relaxed italic text-[#F4F1E8]/90">
-                                        "{r.consequences.implication}"
+                                        "{r.consequences.advice?.[mode === 'traveler' ? 'traveler' : mode === 'study' ? 'study' : 'corporate'] || r.consequences.implication}"
                                       </p>
                                    </div>
                                    {r.link && (

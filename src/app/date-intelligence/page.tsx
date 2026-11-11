@@ -37,6 +37,12 @@ const DOMAIN_GUIDANCE: Record<string, string> = {
   travel: "Standard travel conditions apply. Check local transport for holiday schedules."
 };
 
+const PURPOSE_ADVICE = {
+  travel: "Discover the best days to take as leave to turn mid-week holidays into long breaks.",
+  study: "Identify 'Admin Windows' — the best dates to visit universities or banks while avoiding institutional pauses.",
+  business: "Assess 'Settlement Latency' — identify when holidays in two different countries will delay cross-border payments."
+};
+
 export default function DateIntelligencePage() {
   const [canonicalRules, setCanonicalRules] = useState<CanonicalRule[]>([]);
   const [query, setQuery] = useState<OperationalQuery>({
@@ -224,7 +230,7 @@ export default function DateIntelligencePage() {
             <div className="p-12 bg-white/5 rounded-[48px] border border-white/10 text-center space-y-8">
                <h2 className="text-3xl md:text-4xl font-headline font-bold">Long Weekend / Holiday Opportunities</h2>
                <p className="text-lg text-[#9AA1C0] font-medium max-w-2xl mx-auto italic">
-                 "Discover the best days to take as leave to turn mid-week holidays into long breaks."
+                 "{PURPOSE_ADVICE[query.purpose] || PURPOSE_ADVICE.travel}"
                </p>
                <Button className="bg-[#4FD1C5] text-[#0F1428] font-bold px-10 h-14 rounded-2xl shadow-xl uppercase tracking-widest text-xs">
                   Download Full 2027 Forecast
