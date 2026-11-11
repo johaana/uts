@@ -105,7 +105,7 @@ export default function ManagementPortalPage() {
   
   const [salesFormData, setSalesFormData] = useState({
     name: "", email: "", mobileNo: "", passport: "", dob: "", age: "25",
-    categoryId: "CT_01", startDate: format(addDays(startOfToday(), 7), "yyyy-MM-dd"),
+    categoryId: "CT_01", startDate: "",
     duration: "15", address: "", city: "", state: "", pincode: "", country: "India",
     nomineeName: "", nomineeRelation: "Spouse", gender: "Male"
   });
@@ -153,6 +153,13 @@ export default function ManagementPortalPage() {
       }
     }
   }, [auth, toast]);
+
+  useEffect(() => {
+    setSalesFormData(prev => ({
+      ...prev,
+      startDate: format(addDays(startOfToday(), 7), "yyyy-MM-dd")
+    }));
+  }, []);
 
   const resolvePermissions = async () => {
     if (!user || !db) return;

@@ -27,8 +27,10 @@ export function DateIntelWidget({
 }: DateIntelWidgetProps) {
   const [impact, setImpact] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
+    setIsMounted(true);
     const today = format(startOfToday(), "yyyy-MM-dd");
     getOperationalImpact({
       destination: countryCode,
@@ -69,7 +71,7 @@ export function DateIntelWidget({
             {COUNTRY_LABELS[countryCode]} Today
           </h3>
           <p className={cn("text-[10px] font-medium", mutedColor)}>
-            {format(startOfToday(), "EEEE, d MMMM")}
+            {isMounted ? format(startOfToday(), "EEEE, d MMMM") : "..."}
           </p>
         </div>
 
