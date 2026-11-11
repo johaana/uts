@@ -23,7 +23,6 @@ export interface FestivalEvent {
 /**
  * THE SHARED EDITORIAL REGISTRY
  * Authoritative source for Cultural Stories and Practical Pro-Tips.
- * Extracted from src/app/festivals/*.tsx
  */
 export const EDITORIAL_REGISTRY: EditorialContent[] = [
     {
@@ -105,7 +104,7 @@ export const EDITORIAL_REGISTRY: EditorialContent[] = [
         country_code: "IN",
         content_scope: "national",
         cultural_story: "Honors the date on which the Constitution of India came into effect in 1950, turning the nation into a newly formed republic.",
-        practical_tips: "Extremely tight security in major cities. Central Delhi is completely cordoned off for the parade; expect massive metro and road diversions.",
+        practical_tips: "Extremely tight security in major cities. Central Delhi is completely cordoned off for the parade; expect massive road diversions.",
         last_reviewed_at: "2026-10-28",
         language: "en",
         editorial_status: "published"
@@ -148,6 +147,20 @@ export const EDITORIAL_REGISTRY: EditorialContent[] = [
         content_scope: "national",
         cultural_story: "The exuberant spring festival of colors, celebrating the victory of Prahlada and the arrival of love and playfulness.",
         practical_tips: "Social norms are suspended until 2 PM. Public transport is nearly non-existent in the morning. Stay indoors if you wish to avoid color play.",
+        last_reviewed_at: "2026-10-28",
+        language: "en",
+        editorial_status: "published"
+    },
+    {
+        id: "ED_US_LABOR_DAY",
+        canonical_event_id: "US_LABOR_DAY",
+        slug: "labor-day",
+        title: "Labor Day",
+        aliases: ["Labour Day"],
+        country_code: "US",
+        content_scope: "national",
+        cultural_story: "Honors the contributions and achievements of American workers, traditionally marking the end of the summer season.",
+        practical_tips: "Federal holiday. High traffic density on highways; most retail stores hold significant sales events.",
         last_reviewed_at: "2026-10-28",
         language: "en",
         editorial_status: "published"

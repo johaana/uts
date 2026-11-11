@@ -21,7 +21,6 @@ import {
 
 /**
  * Returns a UTC-deterministic Date object representing today.
- * Returns the current date in production.
  */
 export function resolveNow(): Date {
   return new Date();
@@ -98,7 +97,6 @@ export function evaluateQuery(rules: CanonicalRule[], query: OperationalQuery, n
     // 3. Handle standing policies
     else if (rule.temporal_kind === "standing") {
       if (matchStanding(rule, queryStart, queryEnd)) {
-        // Standing policies are rendered at the start of the query window or their valid_from date
         results.push(materialize(rule, rule.valid_from || queryStart, query.purpose));
       }
     }
@@ -124,15 +122,6 @@ function materialize(
   isObserved: boolean = false,
   nominalDate?: string
 ): DateIntelligenceRecord {
-  const mapping: Record<string, string> = {
-    travel: 'traveler',
-    business: 'corporate',
-    workforce: 'corporate',
-    study: 'study'
-  };
-
-  const adviceKey = mapping[purpose] || purpose;
-  
   const materializedName = isObserved 
     ? `${rule.name}${rule.jurisdiction.country_code === 'SG' ? ' (In Lieu)' : ' (Observed)'}`
     : rule.name;
@@ -143,21 +132,14 @@ function materialize(
   // Finalize consequences with mandatory advice fields
   const finalizedConsequences = { ...rule.consequences };
   
-  // Explicitly construct the advice object to ensure all required strings are present
+  // Explicitly ensure the advice object contains required strings for all modes
   const sourceAdvice = rule.consequences.advice;
 
-  if (sourceAdvice && sourceAdvice.traveler && sourceAdvice.study && sourceAdvice.corporate) {
+  if (!sourceAdvice || !sourceAdvice.traveler || !sourceAdvice.study || !sourceAdvice.corporate) {
     finalizedConsequences.advice = {
-      traveler: sourceAdvice.traveler,
-      study: sourceAdvice.study,
-      corporate: sourceAdvice.corporate
-    };
-  } else {
-    // If incomplete, default to the base implication for all purposes
-    finalizedConsequences.advice = {
-      traveler: rule.consequences.implication,
-      study: rule.consequences.implication,
-      corporate: rule.consequences.implication
+      traveler: sourceAdvice?.traveler || rule.consequences.implication,
+      study: sourceAdvice?.study || rule.consequences.implication,
+      corporate: sourceAdvice?.corporate || rule.consequences.implication
     };
   }
 

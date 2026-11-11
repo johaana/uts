@@ -24,6 +24,9 @@ function simplifyName(name: string): string {
  * Implements strict Jurisdiction Guard at every tier.
  */
 export function resolveMetadata(ruleName: string, countryCode: string, eventId: string | null): EditorialContent | null {
+  // Safe casting to prevent .replace errors
+  const safeRuleName = String(ruleName || "");
+  
   // Jurisdiction Guard: library entries must either be global (null) or match the countryCode exactly.
   const isCompatible = (e: EditorialContent) => e.country_code === null || e.country_code === countryCode;
 
@@ -31,16 +34,14 @@ export function resolveMetadata(ruleName: string, countryCode: string, eventId: 
   if (eventId) {
     const byId = EDITORIAL_REGISTRY.filter(e => e.canonical_event_id === eventId && isCompatible(e));
     if (byId.length === 1) return byId[0];
-    if (byId.length > 1) return null; // Flag Ambiguity
   }
 
   // Tier 2: Explicit Alias Match with Jurisdiction Guard
-  const byAlias = EDITORIAL_REGISTRY.filter(e => e.aliases.includes(ruleName) && isCompatible(e));
+  const byAlias = EDITORIAL_REGISTRY.filter(e => e.aliases.includes(safeRuleName) && isCompatible(e));
   if (byAlias.length === 1) return byAlias[0];
-  if (byAlias.length > 1) return null; // Flag Ambiguity
 
   // Tier 3: Normalized Name Match with Jurisdiction Guard
-  const normalizedRule = simplifyName(ruleName);
+  const normalizedRule = simplifyName(safeRuleName);
   const candidates = EDITORIAL_REGISTRY.filter(e => simplifyName(e.title) === normalizedRule && isCompatible(e));
 
   // Tier 4: Fail Safe / Ambiguity Check
@@ -81,14 +82,6 @@ function generateRuleId(cc: string, rule: any, datasetName: string): string {
   return `RULE_${cc}${regionPart}_${datasetName}_${cleanName}_${fingerprint}`.toUpperCase();
 }
 
-/** Validates that a rule contains required identity fields. */
-export function validateRequiredFields(rule: any): string[] {
-  const missing: string[] = [];
-  if (!rule.name && !rule.topic) missing.push('name');
-  if (!rule.jurisdiction && !rule.country && !rule.country_code) missing.push('jurisdiction');
-  return missing;
-}
-
 export function getCanonicalRules(): CanonicalRule[] {
   const rules: CanonicalRule[] = [];
 
@@ -105,10 +98,11 @@ export function getCanonicalRules(): CanonicalRule[] {
       const meta = resolveMetadata(rule.name, cc, canonical_event_id);
       
       // Layer C: Operational Fact baseline
+      // PRIORITY: 1. Raw Rule Implication, 2. Library Story, 3. Generic Fallback
       let operationalFact = rule.consequences?.implication;
       if (!operationalFact) {
-        if (meta?.short_summary) {
-          operationalFact = meta.short_summary;
+        if (meta?.cultural_story) {
+          operationalFact = meta.cultural_story;
         } else if (hStatus === 'compulsory') {
           operationalFact = "Statutory public holiday; check official institution calendars for confirmed closures.";
         } else if (hStatus === 'restricted') {
