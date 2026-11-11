@@ -103,7 +103,7 @@ export function OperationalResultCard({ record, purpose = "travel" }: Operationa
                     )}>
                       {record.confidence === 'unverified' ? 'AWAITING VERIFICATION' : 
                        record.holiday_status === 'compulsory' ? getStatutoryLabel() : 
-                       record.holiday_status === 'restricted' ? 'OPTIONAL LEAVE' : 
+                       record.holiday_status === 'restricted' ? 'REGIONAL HOLIDAY' : 
                        'CULTURAL OBSERVANCE'}
                    </span>
                 </div>

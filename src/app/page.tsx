@@ -16,9 +16,9 @@ import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 
 const PURPOSE_ADVICE = {
-  traveler: "Identify high-value travel windows where mid-week holidays create 4-day 'bridges'.",
-  study: "Identify 'Admin Windows' — the best dates to visit universities or banks while avoiding institutional pauses.",
-  corporate: "Assess 'Settlement Latency' — identify when holidays in two different countries will delay cross-border payments."
+  traveler: "Discover how to leverage festival-based long weekends to maximize your vacation time.",
+  study: "Identify administrative windows to ensure access to university admissions and support services.",
+  corporate: "Assess cross-border settlement risks and local office availability."
 };
 
 const SUMMARY_LABELS = {
@@ -178,7 +178,7 @@ export default function HomePage() {
         if (isBridge) {
           currentSeq.push(dStr);
           if (!recommendation && mode === 'traveler') {
-            recommendation = `Recommendation: Take ${format(d, 'EEEE, d MMM')} as leave for a ${currentSeq.length + 1}-day trip window.`;
+            recommendation = `Recommendation: Take ${format(d, 'EEEE, d MMM')} as leave to secure a ${currentSeq.length + 1}-day window.`;
           }
           continue; 
         }
@@ -465,7 +465,7 @@ export default function HomePage() {
                 </div>
 
                 <div className="py-4 border-b border-white/10 space-y-3">
-                   <p className="text-xs text-[#9AA1C0] italic leading-relaxed text-center">
+                   <p className="text-[11px] text-[#6E7495] font-medium leading-relaxed text-center">
                       {PURPOSE_ADVICE[mode]}
                    </p>
                    {mode === 'traveler' && checkerData.recommendation && (
@@ -506,7 +506,7 @@ export default function HomePage() {
                                     )}>
                                       {r.confidence === 'unverified' ? 'AWAITING VERIFICATION' : 
                                        r.holiday_status === 'compulsory' ? getStatutoryLabel(r) : 
-                                       r.holiday_status === 'restricted' ? 'OPTIONAL LEAVE' : 
+                                       r.holiday_status === 'restricted' ? 'REGIONAL HOLIDAY' : 
                                        'CULTURAL OBSERVANCE'}
                                     </span>
                                  </div>
