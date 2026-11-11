@@ -10,7 +10,7 @@ import {
 import { evaluateQuery } from '@/lib/operational/engine';
 import { DateIntelligenceRecord, CanonicalRule } from '@/lib/operational/types';
 import { verifiedCountryCount, dedupeByEvent } from '@/lib/operational/visibility';
-import { format, addDays, differenceInDays, isAfter, isSameDay, parseISO, startOfToday } from 'date-fns';
+import { format, addDays, differenceInDays, isAfter, isSameDay, parseISO, startOfToday, isWeekend, getDay } from 'date-fns';
 import { ChevronDown, ChevronUp, ArrowRight, Info, MousePointerClick } from 'lucide-react';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
@@ -141,23 +141,39 @@ export default function HomePage() {
     const oppRanges: string[] = [];
     let currentSeq: string[] = [];
 
+    // Map to check if a day is a "Holiday" (not just weekend)
+    const isHoliday = (dStr: string) => {
+      const dayMatches = dedupedMatches.filter(m => m.date === dStr);
+      if (mode === 'corporate') {
+        return dayMatches.some(m => m.holiday_status === 'compulsory');
+      }
+      return dayMatches.length > 0;
+    };
+
     for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
       const dStr = format(d, 'yyyy-MM-dd');
-      const isWeekend = d.getDay() === 0 || d.getDay() === 6; 
-      let isNonWorking = isWeekend;
-
-      if (signalDates.has(dStr)) {
-        const matchesOnDate = dedupedMatches.filter(m => m.date === dStr);
-        if (mode === 'corporate') {
-          isNonWorking = isWeekend || matchesOnDate.some(m => m.holiday_status === 'compulsory');
-        } else {
-          isNonWorking = isWeekend || true; 
-        }
-      }
+      const isWknd = isWeekend(d);
+      const isHol = isHoliday(dStr);
+      const isNonWorking = isWknd || isHol;
 
       if (isNonWorking) {
         currentSeq.push(dStr);
       } else {
+        // Potential BRIDGE Logic
+        // If current day is a working day, check if it's sandwiched between non-working days
+        // Or if it's a Monday/Friday adjacent to a weekend+holiday
+        const prevDay = format(addDays(d, -1), 'yyyy-MM-dd');
+        const nextDay = format(addDays(d, 1), 'yyyy-MM-dd');
+        
+        const isBridge = (isWeekend(addDays(d, -1)) && isHoliday(nextDay)) || 
+                         (isHoliday(prevDay) && isWeekend(addDays(d, 1)));
+
+        if (isBridge) {
+          // If it's a bridge, we treat it as a "Potential Opportunity" part
+          currentSeq.push(dStr);
+          continue; 
+        }
+
         if (currentSeq.length >= 3) {
           oppCount++;
           oppRanges.push(currentSeq[0]);
@@ -399,7 +415,7 @@ export default function HomePage() {
                       className="flex flex-col items-center p-4 bg-white/5 rounded-2xl relative group hover:bg-[#E8A33D]/10 transition-colors cursor-pointer border border-transparent hover:border-[#E8A33D]/20"
                     >
                       <b className="font-serif text-[32px] text-[#F0C888]">{checkerData.opportunityCount}</b>
-                      <span className="text-[10px] text-[#6E7495] block font-bold uppercase tracking-widest mt-1">Long Weekend Opportunities</span>
+                      <span className="text-[10px] text-[#6E7495] block font-bold uppercase tracking-widest mt-1">Strategic Opportunities</span>
                     </button>
                     <div className="flex flex-col items-center p-4 bg-white/5 rounded-2xl">
                       <b className="font-serif text-[32px] text-[#4FD1C5]">{checkerData.count}</b>
