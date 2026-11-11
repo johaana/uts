@@ -68,6 +68,20 @@ export const EDITORIAL_REGISTRY: EditorialContent[] = [
         editorial_status: "published"
     },
     {
+        id: "ED_US_JUNETEENTH",
+        canonical_event_id: "US_JUNETEENTH",
+        slug: "juneteenth",
+        title: "Juneteenth",
+        aliases: ["Freedom Day", "Jubilee Day", "Juneteenth National Independence Day"],
+        country_code: "US",
+        content_scope: "national",
+        cultural_story: "Commemorates the effective end of slavery in the United States, marking the day in 1865 when news of emancipation reached Galveston, Texas.",
+        practical_tips: "Federal holiday. While banks and government offices are closed, most private retail remains open. Communities often host parades and festivals centered on heritage and freedom.",
+        last_reviewed_at: "2026-10-28",
+        language: "en",
+        editorial_status: "published"
+    },
+    {
         id: "ED_IN_DIWALI_DHANTERAS",
         canonical_event_id: "IN_DIWALI_DHANTERAS",
         slug: "diwali",

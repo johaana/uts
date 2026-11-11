@@ -82,7 +82,7 @@ export const HOLIDAY_RULES: Record<string, HolidayRule[]> = {
     nthWeekday(1, 1, 3, "Birthday of Martin Luther King, Jr.", "public", "high", OPM_US, "none", "compulsory"),
     nthWeekday(2, 1, 3, "Washington's Birthday", "public", "high", OPM_US, "none", "compulsory"),
     nthWeekday(5, 1, -1, "Memorial Day", "public", "high", OPM_US, "none", "compulsory"),
-    fixed(6, 19, "Juneteenth National Independence Day", "public", "high", OPM_US, "us_federal", "compulsory"),
+    fixed(6, 19, "Juneteenth National Independence Day", "public", "high", OPM_US, "us_federal", "compulsory", [], undefined, undefined, "US_JUNETEENTH"),
     fixed(7, 4, "Independence Day", "public", "high", OPM_US, "us_federal", "compulsory"),
     nthWeekday(9, 1, 1, "Labor Day", "public", "high", OPM_US, "none", "compulsory", [], undefined, undefined, "US_LABOR_DAY"),
     nthWeekday(10, 1, 2, "Columbus Day", "public", "high", OPM_US, "none", "compulsory"),

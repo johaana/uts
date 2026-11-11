@@ -130,16 +130,18 @@ function materialize(
   const materializedId = isObserved ? `${baseId}_OBS` : baseId;
 
   // Finalize consequences with mandatory advice fields
-  const finalizedConsequences = { ...rule.consequences };
+  // HARDENED: Use JSON stringify/parse for a deep clone to avoid modifying the base rule 
+  // and accumulating prefixes like [Substitute Holiday] across multiple lookups.
+  const finalizedConsequences = JSON.parse(JSON.stringify(rule.consequences));
   
   // Explicitly ensure the advice object contains required strings for all modes
-  const sourceAdvice = rule.consequences.advice;
+  const sourceAdvice = finalizedConsequences.advice;
 
   if (!sourceAdvice || !sourceAdvice.traveler || !sourceAdvice.study || !sourceAdvice.corporate) {
     finalizedConsequences.advice = {
-      traveler: sourceAdvice?.traveler || rule.consequences.implication,
-      study: sourceAdvice?.study || rule.consequences.implication,
-      corporate: sourceAdvice?.corporate || rule.consequences.implication
+      traveler: sourceAdvice?.traveler || finalizedConsequences.implication,
+      study: sourceAdvice?.study || finalizedConsequences.implication,
+      corporate: sourceAdvice?.corporate || finalizedConsequences.implication
     };
   }
 

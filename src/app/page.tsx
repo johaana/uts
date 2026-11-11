@@ -534,6 +534,20 @@ export default function HomePage() {
                                    )}
                                 </div>
                              </div>
+
+                             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 text-[9px] text-[#6E7495] border-t pt-4 border-white/5">
+                                <div className="space-y-1">
+                                    <p className="font-bold uppercase tracking-widest text-[#6E7495]/60">Source Evidence</p>
+                                    <div className="flex items-center gap-1.5">
+                                        <span className="font-medium text-[#9AA1C0]">{r.evidence.source_name ?? 'No source recorded'}</span>
+                                        {r.evidence.source_url && (
+                                            <a href={r.evidence.source_url} target="_blank" rel="noopener noreferrer" className="text-[#4FD1C5] hover:underline">
+                                                View Original
+                                            </a>
+                                        )}
+                                    </div>
+                                </div>
+                             </div>
                           </div>
                         )}
                      </div>
