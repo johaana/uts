@@ -424,7 +424,7 @@ export default function HomePage() {
 
                 <div className="py-4 border-b border-white/10">
                    <p className="text-xs text-[#9AA1C0] italic leading-relaxed text-center">
-                      The engine identifies opportunities by connecting mid-week holidays to weekends via strategic "bridges".
+                      Discover the best days to take as leave to turn mid-week holidays into long breaks.
                    </p>
                 </div>
 

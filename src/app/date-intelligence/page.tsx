@@ -212,7 +212,7 @@ export default function DateIntelligencePage() {
                        <Info className="w-12 h-12 text-[#6E7495] mx-auto opacity-40" />
                        <div className="space-y-2">
                           <h3 className="text-2xl font-headline font-bold text-white/90">Standard Operational Status</h3>
-                          <p className="text-[#9AA1C0] max-w-sm mx-auto font-medium">
+                          <p className="text-[#9AA1C0] max-sm mx-auto font-medium">
                             {DOMAIN_GUIDANCE[activeLens] || "No significant temporal friction points detected for this date and purpose."}
                           </p>
                        </div>
@@ -224,7 +224,7 @@ export default function DateIntelligencePage() {
             <div className="p-12 bg-white/5 rounded-[48px] border border-white/10 text-center space-y-8">
                <h2 className="text-3xl md:text-4xl font-headline font-bold">Long Weekend / Holiday Opportunities</h2>
                <p className="text-lg text-[#9AA1C0] font-medium max-w-2xl mx-auto italic">
-                 "Our engine identifies the 'bridges' — the quiet working days that, if taken as leave, turn a mid-week holiday into an extended cultural journey."
+                 "Discover the best days to take as leave to turn mid-week holidays into long breaks."
                </p>
                <Button className="bg-[#4FD1C5] text-[#0F1428] font-bold px-10 h-14 rounded-2xl shadow-xl uppercase tracking-widest text-xs">
                   Download Full 2027 Forecast
