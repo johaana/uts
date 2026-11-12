@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
@@ -11,7 +12,7 @@ import { evaluateQuery } from '@/lib/operational/engine';
 import { DateIntelligenceRecord, CanonicalRule } from '@/lib/operational/types';
 import { verifiedCountryCount, dedupeByEvent } from '@/lib/operational/visibility';
 import { format, addDays, differenceInDays, isAfter, isSameDay, parseISO, startOfToday, isWeekend } from 'date-fns';
-import { ChevronDown, ChevronUp, ArrowRight, Info, BookOpen, Zap, ShieldCheck, Database, RefreshCw } from 'lucide-react';
+import { ChevronDown, ChevronUp, ArrowRight, Info, BookOpen, Zap, ShieldCheck, Database, RefreshCw, Plane, GraduationCap, Building2 } from 'lucide-react';
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -239,12 +240,6 @@ export default function HomePage() {
     return 'PUBLIC HOLIDAY';
   };
 
-  const resolvePermissions = async () => {
-    // Logic for refreshing data if needed
-  };
-
-  const isSyncing = false;
-
   return (
     <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans text-left">
       <Header />
@@ -265,8 +260,8 @@ export default function HomePage() {
                       {isMounted && todayKey ? format(new Date(todayKey + 'T00:00:00'), 'EEEE, d MMMM yyyy') : 'Loading...'}
                     </strong>
                   </div>
-                  <button onClick={resolvePermissions} disabled={isSyncing} className="ml-2 p-1 hover:bg-white/5 rounded-full transition-all">
-                    <RefreshCw className={cn("w-3 h-3 text-[#6E7495]", isSyncing && "animate-spin")} />
+                  <button className="ml-2 p-1 hover:bg-white/5 rounded-full transition-all">
+                    <RefreshCw className={cn("w-3 h-3 text-[#6E7495]")} />
                   </button>
                 </div>
 
@@ -623,6 +618,55 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* SECTION 2: SOLUTION SCOPES */}
+        <section className="py-24 border-t border-white/5 bg-[#0F1428]">
+           <div className="wrap space-y-16">
+              <div className="max-w-3xl text-left space-y-4">
+                 <div className="flex items-center gap-2 text-[#4FD1C5]">
+                    <Zap className="w-4 h-4 fill-current" />
+                    <span className="text-[11px] font-mono font-bold uppercase tracking-[0.4em]">Solution Scopes</span>
+                 </div>
+                 <h2 className="text-3xl md:text-6xl font-headline font-bold text-white tracking-tighter leading-tight">One date. <br/> Three consequences.</h2>
+                 <p className="text-xl text-[#9AA1C0] font-medium leading-relaxed">Utsavs provides the multi-layered intelligence needed to navigate complex global calendars across different operational needs.</p>
+              </div>
+
+              <div className="grid md:grid-cols-3 gap-8">
+                 {[
+                   { 
+                     icon: Plane, 
+                     t: "Leisure Travel", 
+                     s: "When to go",
+                     d: "Understand the cultural intensity of your destination. Flag festivals that drive high-density migration or unexpected closures." 
+                   },
+                   { 
+                     icon: GraduationCap, 
+                     t: "Education Partners", 
+                     s: "When to arrive",
+                     d: "Put institutional calendars and arrival timing around your dates. Align visa interviews and orientation with verified host-country intelligence." 
+                   },
+                   { 
+                     icon: Building2, 
+                     t: "Global HR & Fintech", 
+                     s: "When to operate",
+                     d: "Manage global workforce calendars with precision. Identify local regional holidays that affect payroll, meetings, and office availability." 
+                   }
+                 ].map((p) => (
+                   <Card key={p.t} className="bg-[#171D3A] border-white/5 p-10 rounded-[32px] text-left space-y-6 hover:border-[#4FD1C5]/30 transition-colors group">
+                      <div className="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center text-[#4FD1C5] group-hover:scale-110 transition-transform">
+                         <p.icon className="w-6 h-6" />
+                      </div>
+                      <div className="space-y-2">
+                        <span className="text-[10px] font-bold text-[#E8A33D] uppercase tracking-widest">{p.s}</span>
+                        <h3 className="text-2xl font-headline font-bold text-white">{p.t}</h3>
+                        <p className="text-[#9AA1C0] leading-relaxed font-medium text-sm">{p.d}</p>
+                      </div>
+                   </Card>
+                 ))}
+              </div>
+           </div>
+        </section>
+
+        {/* SECTION 3: VERIFICATION GUARD */}
         <section className="py-24 bg-[#171D3A]/40 border-y border-white/5">
            <div className="wrap space-y-16">
               <div className="max-w-3xl text-left space-y-4">
