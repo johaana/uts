@@ -11,7 +11,7 @@ import { evaluateQuery } from '@/lib/operational/engine';
 import { DateIntelligenceRecord, CanonicalRule } from '@/lib/operational/types';
 import { verifiedCountryCount, dedupeByEvent } from '@/lib/operational/visibility';
 import { format, addDays, differenceInDays, isAfter, isSameDay, parseISO, startOfToday, isWeekend } from 'date-fns';
-import { ChevronDown, ChevronUp, ArrowRight, Info, BookOpen, Zap, ShieldCheck, Database } from 'lucide-react';
+import { ChevronDown, ChevronUp, ArrowRight, Info, BookOpen, Zap, ShieldCheck, Database, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -239,6 +239,12 @@ export default function HomePage() {
     return 'PUBLIC HOLIDAY';
   };
 
+  const resolvePermissions = async () => {
+    // Logic for refreshing data if needed
+  };
+
+  const isSyncing = false;
+
   return (
     <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans text-left">
       <Header />
@@ -247,7 +253,7 @@ export default function HomePage() {
           <div className="wrap hero-grid !gap-4 md:!gap-12 relative z-10">
             <div className="hero-copy text-left">
               <h1 className="headline md:max-w-none max-w-[320px] !mb-4">
-                Know before you fly.
+                Know before you fly. <br /> Know before you schedule.
               </h1>
               <p className="sub !mb-4 text-[#9AA1C0]">A holiday for one traveler is a closed office for another. Know which one you are. Same date. Different plans. Different consequences.</p>
 
@@ -259,6 +265,9 @@ export default function HomePage() {
                       {isMounted && todayKey ? format(new Date(todayKey + 'T00:00:00'), 'EEEE, d MMMM yyyy') : 'Loading...'}
                     </strong>
                   </div>
+                  <button onClick={resolvePermissions} disabled={isSyncing} className="ml-2 p-1 hover:bg-white/5 rounded-full transition-all">
+                    <RefreshCw className={cn("w-3 h-3 text-[#6E7495]", isSyncing && "animate-spin")} />
+                  </button>
                 </div>
 
                 <div className="text-left bg-white/[0.01]">
