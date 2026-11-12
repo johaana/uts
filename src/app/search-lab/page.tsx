@@ -13,12 +13,13 @@ import {
   ArrowRight, 
   BookOpen, 
   Info,
-  Calendar,
   Zap,
   Globe,
   RotateCcw,
   ChevronRight,
-  MapPin
+  MapPin,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
@@ -46,6 +47,7 @@ export default function SearchLabPage() {
   const [activeView, setActiveView] = useState<'data' | 'story'>('story');
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
+  const [expandedRecord, setExpandedRecord] = useState<string | null>(null);
 
   // Strategy 2: Cycling Placeholders
   useEffect(() => {
@@ -141,14 +143,13 @@ export default function SearchLabPage() {
                 <div className="space-y-12">
                    {!searchQuery ? (
                      <div className="space-y-10 animate-in fade-in duration-700">
-                        {/* STRATEGY: UPCOMING RADAR CAROUSEL */}
+                        {/* STRATEGY 2: UPCOMING RADAR CAROUSEL */}
                         <div className="flex items-center justify-between">
                            <div className="text-left space-y-1">
                               <span className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-[#4FD1C5]">Strategy 2</span>
                               <h3 className="text-xl font-bold text-white uppercase tracking-tighter">Upcoming Radar</h3>
                            </div>
                            <div className="flex gap-2">
-                              {/* Strategy 3: Toggle */}
                               <div className="flex bg-[#0F1428] p-1 rounded-full border border-white/5">
                                  <button 
                                    onClick={() => setActiveView('data')}
@@ -175,15 +176,15 @@ export default function SearchLabPage() {
                             {allEvents.slice(0, 6).map((festival, i) => (
                               <CarouselItem key={i} className="pl-4 md:basis-1/2 lg:basis-1/3">
                                 <Card className="bg-[#0F1428] border-white/10 overflow-hidden text-left rounded-[32px] hover:border-[#E8A33D]/40 transition-all cursor-pointer group flex flex-col h-full">
-                                   <div className="relative h-44 w-full bg-secondary/30">
+                                   <div className="relative h-48 w-full bg-secondary/30">
                                       <Image 
-                                        src={festival.image || `https://picsum.photos/seed/${i}/600/400`}
+                                        src={festival.image || `https://picsum.photos/seed/${festival.name.replace(/\s+/g, '-')}/600/400`}
                                         fill
                                         className="object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-700"
                                         alt={festival.name}
                                         data-ai-hint="festival image"
                                       />
-                                      <div className="absolute inset-0 bg-gradient-to-t from-[#0F1428] via-transparent to-transparent" />
+                                      <div className="absolute inset-0 bg-gradient-to-t from-[#0F1428] via-[#0F1428]/20 to-transparent" />
                                    </div>
                                    <CardContent className="p-8 space-y-4 flex-1 flex flex-col">
                                       <div className="space-y-1">
@@ -213,7 +214,7 @@ export default function SearchLabPage() {
                               <div className="flex flex-col lg:flex-row items-stretch">
                                  <div className="lg:w-[45%] relative min-h-[400px]">
                                     <Image 
-                                      src={results[0].image || "https://picsum.photos/seed/lab1/1200/800"} 
+                                      src={results[0].image || `https://picsum.photos/seed/${results[0].name.replace(/\s+/g, '-')}/1200/800`} 
                                       fill 
                                       className="object-cover transition-transform duration-1000 group-hover:scale-105" 
                                       alt={results[0].name}
@@ -255,11 +256,12 @@ export default function SearchLabPage() {
                                   <div key={idx} className="bg-[#0F1428] border border-white/5 p-6 rounded-2xl flex flex-col md:flex-row md:items-center justify-between group hover:border-[#4FD1C5]/30 transition-all cursor-pointer gap-6">
                                      <div className="flex items-center gap-6">
                                         <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center text-[#6E7495] group-hover:text-[#4FD1C5] transition-colors overflow-hidden relative">
-                                           {r.image ? (
-                                              <Image src={r.image} fill className="object-cover opacity-60 group-hover:opacity-100 transition-opacity" alt={r.name} />
-                                           ) : (
-                                              <Globe className="w-5 h-5" />
-                                           )}
+                                           <Image 
+                                              src={r.image || `https://picsum.photos/seed/${r.name.replace(/\s+/g, '-')}/200/200`} 
+                                              fill 
+                                              className="object-cover opacity-60 group-hover:opacity-100 transition-opacity" 
+                                              alt={r.name} 
+                                           />
                                         </div>
                                         <div className="text-left space-y-1">
                                            <h5 className="font-bold text-white text-lg group-hover:text-[#4FD1C5] transition-colors">{r.name}</h5>
@@ -287,7 +289,7 @@ export default function SearchLabPage() {
                         )}
                      </div>
                    ) : (
-                     <div className="py-24 text-center border-2 border-dashed border-white/5 rounded-[40px] bg-white/[0.01]">
+                     <div className="py-24 text-center border-2 border-dashed border-white/10 rounded-[40px] bg-white/[0.01]">
                         <Info className="w-12 h-12 text-[#6E7495] mx-auto mb-4 opacity-40" />
                         <p className="text-[#6E7495] font-display italic text-lg">No cultural matches found for "{searchQuery}"</p>
                         <Button variant="ghost" onClick={() => setSearchQuery("")} className="mt-4 text-[#E8A33D] font-bold uppercase text-[10px] tracking-widest">
