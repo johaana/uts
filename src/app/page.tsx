@@ -52,7 +52,6 @@ export default function HomePage() {
     const end = addDays(now, 60); 
     setEndDate(format(end, 'yyyy-MM-dd'));
 
-    // Secure Public Data Acquisition
     fetch('/api/v1/intelligence/public')
       .then(res => res.json())
       .then(data => {
@@ -248,8 +247,7 @@ export default function HomePage() {
           <div className="wrap hero-grid !gap-4 md:!gap-12 relative z-10">
             <div className="hero-copy text-left">
               <h1 className="headline md:max-w-none max-w-[320px] !mb-4">
-                Know before you fly. <br className="md:hidden" />
-                Verified intelligence for {vCount}+ jurisdictions.
+                Know before you fly.
               </h1>
               <p className="sub !mb-4 text-[#9AA1C0]">A holiday for one traveler is a closed office for another. Know which one you are. Same date. Different plans. Different consequences.</p>
 
@@ -304,6 +302,19 @@ export default function HomePage() {
                                      </Link>
                                   </div>
                                 )}
+                                {item.evidence?.source_name && (
+                                  <div className="pt-3 border-t border-white/5 space-y-1 pl-3">
+                                     <p className="text-[7px] font-bold uppercase tracking-widest text-[#6E7495]">Authoritative Source</p>
+                                     <div className="flex items-center justify-between gap-4">
+                                        <span className="text-[8px] font-medium text-[#9AA1C0] truncate">{item.evidence.source_name}</span>
+                                        {item.evidence.source_url && (
+                                           <a href={item.evidence.source_url} target="_blank" rel="noopener noreferrer" className="text-[#4FD1C5] shrink-0 hover:underline">
+                                              <ArrowRight className="w-2.5 h-2.5" />
+                                           </a>
+                                        )}
+                                     </div>
+                                  </div>
+                                )}
                              </div>
                            )}
                         </div>
@@ -352,6 +363,19 @@ export default function HomePage() {
                                                  Explore Guide <ArrowRight className="w-3 h-3" />
                                               </button>
                                            </Link>
+                                        </div>
+                                      )}
+                                      {nextEvent.evidence?.source_name && (
+                                        <div className="pt-3 border-t border-white/5 space-y-1 pl-3">
+                                           <p className="text-[7px] font-bold uppercase tracking-widest text-[#6E7495]">Authoritative Source</p>
+                                           <div className="flex items-center justify-between gap-4">
+                                              <span className="text-[8px] font-medium text-[#9AA1C0] truncate">{nextEvent.evidence.source_name}</span>
+                                              {nextEvent.evidence.source_url && (
+                                                 <a href={nextEvent.evidence.source_url} target="_blank" rel="noopener noreferrer" className="text-[#4FD1C5] shrink-0 hover:underline">
+                                                    <ArrowRight className="w-2.5 h-2.5" />
+                                                 </a>
+                                              )}
+                                           </div>
                                         </div>
                                       )}
                                    </div>
@@ -520,7 +544,6 @@ export default function HomePage() {
                         </button>
                         {expandedRecord === r.id && (
                           <div className="pb-8 space-y-6 animate-in fade-in slide-in-from-top-2 duration-300 px-5 md:px-20">
-                             {/* HONEST UNCERTAINTY BADGE */}
                              <div className="flex justify-start">
                                 {r.date.startsWith('2027') || r.confidence === 'unverified' ? (
                                    <div className="flex items-center gap-1.5 px-2 py-0.5 rounded border border-blue-500/20 bg-blue-500/5 text-[8px] font-bold uppercase tracking-wider text-blue-400">
@@ -591,7 +614,6 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* TRUST PILLARS SECTION */}
         <section className="py-24 bg-[#171D3A]/40 border-y border-white/5">
            <div className="wrap space-y-16">
               <div className="max-w-3xl text-left space-y-4">

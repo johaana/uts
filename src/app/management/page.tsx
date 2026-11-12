@@ -725,70 +725,48 @@ export default function ManagementPortalPage() {
                 </div>
               )}
 
-              {activeTab === 'agencies' && portalRole === 'admin' && (
+              {activeTab === 'institutional' && (
                 <div className="space-y-10 animate-in fade-in slide-in-from-right-4">
-                   <div className="space-y-2">
-                      <h2 className="text-3xl font-serif font-bold">Network Management</h2>
-                   </div>
-                   
-                   {applications && applications.length > 0 && (
-                     <div className="space-y-6">
-                        <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-gold">Approvals ({applications.length})</h3>
-                        <div className="grid gap-4">
-                           {applications.map((app: any) => (
-                             <Card key={app.id} className="bg-[#171D3A] border-gold/20 p-6 flex flex-col md:flex-row justify-between items-center gap-6">
-                                <div className="space-y-1">
-                                   <p className="text-xl font-bold text-white">{app.name}</p>
-                                   <p className="text-sm text-[#9AA1C0]">{app.email}</p>
-                                </div>
-                                <div className="flex items-center gap-3">
-                                   <div className="bg-[#0F1428] rounded-xl px-3 h-12 flex items-center border border-white/10">
-                                      <span className="text-[10px] font-bold text-[#6E7495] mr-2">RATE:</span>
-                                      <input type="number" defaultValue="0.10" step="0.01" className="w-12 bg-transparent font-bold text-white outline-none" id={`rate-${app.id}`} />
-                                   </div>
-                                   <Button onClick={() => {
-                                      const rate = (document.getElementById(`rate-${app.id}`) as HTMLInputElement).value;
-                                      runAdmin(`Approve ${app.name}`, token => approveAgency(token, app.id, Number(rate)));
-                                   }} className="bg-gold text-black font-bold h-12 px-6 rounded-xl uppercase text-[10px]">Approve</Button>
-                                </div>
-                             </Card>
-                           ))}
-                        </div>
-                     </div>
-                   )}
-
-                   <div className="space-y-6">
-                      <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#6E7495]">Active Partners</h3>
-                      <div className="grid gap-4">
-                         {allAgencies && allAgencies.map((agency: any) => (
-                           <Card key={agency.id} className="bg-[#171D3A] border-white/5 p-8 space-y-6">
-                              <div className="flex justify-between items-start">
-                                 <div className="space-y-1">
-                                    <h4 className="text-2xl font-bold text-white">{agency.name}</h4>
-                                    <p className="text-sm text-[#9AA1C0]">{agency.contactEmail} · Tier: {(agency.commissionRate * 100).toFixed(0)}%</p>
-                                 </div>
-                                 <Button variant="ghost" onClick={() => setEditingDomainsId(editingDomainsId === agency.id ? null : agency.id)} className="h-10 text-[9px] uppercase font-bold tracking-widest text-[#6E7495]">Domains</Button>
-                              </div>
-                              {editingDomainsId === agency.id && (
-                                <div className="space-y-4 pt-6 border-t border-white/5 animate-in slide-in-from-top-4">
-                                   <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold">Allowed Domains (CORS)</p>
-                                   <div className="flex flex-wrap gap-2">
-                                      {agency.allowedDomains?.map((d: string) => (
-                                        <Badge key={d} variant="secondary" className="bg-[#0F1428] text-white px-3 py-1 flex items-center gap-2 group border-white/10">
-                                           {d}
-                                           <button onClick={() => handleRemoveDomain(agency, d)} className="text-[#6E7495] hover:text-red-400"><X className="w-3 h-3" /></button>
-                                        </Badge>
-                                      )) || <p className="text-xs text-[#6E7495] italic">No domains configured.</p>}
-                                   </div>
-                                   <div className="flex gap-3">
-                                      <Input value={newDomain} onChange={e => setNewDomain(e.target.value)} placeholder="e.g. agency.com" className="bg-[#0F1428] border-white/10 h-10 rounded-lg text-sm" />
-                                      <Button onClick={() => handleAddDomain(agency)} disabled={isUpdatingDomains} className="bg-white text-black font-bold h-10 px-6 rounded-lg uppercase text-[10px]">Add</Button>
-                                   </div>
-                                </div>
-                              )}
-                           </Card>
-                         ))}
+                   <div className="flex justify-between items-center">
+                      <div className="space-y-2">
+                         <h2 className="text-3xl font-serif font-bold">Institutional Desk</h2>
+                         <p className="text-[#9AA1C0]">Manage bulk group protection and institutional manifests.</p>
                       </div>
+                      <Button onClick={() => setIsInquiryModalOpen(true)} className="bg-[#4FD1C5] text-[#0F1428] font-bold h-12 px-8 rounded-xl uppercase text-[10px]">
+                         <Plus className="w-4 h-4 mr-2" /> New Inquiry
+                      </Button>
+                   </div>
+
+                   <div className="grid gap-4">
+                      {inquiries && inquiries.length > 0 ? inquiries.map((inq: any) => (
+                        <Card key={inq.id} className="bg-[#171D3A] border-white/5 p-8 flex flex-col md:flex-row justify-between items-center gap-8 group">
+                           <div className="flex-1 space-y-4 text-left">
+                              <div className="flex items-center gap-3">
+                                 <Badge variant="outline" className="text-[9px] uppercase border-[#4FD1C5]/20 text-[#4FD1C5] tracking-widest">{inq.type.replace('_', ' ')}</Badge>
+                                 <span className="text-[10px] font-mono text-[#6E7495] font-bold uppercase">{inq.manifestFormat} Manifest</span>
+                              </div>
+                              <h3 className="text-2xl font-bold text-white">{inq.title}</h3>
+                              <div className="flex items-center gap-6 text-[11px] text-[#9AA1C0] font-bold uppercase tracking-widest">
+                                 <span className="flex items-center gap-2"><Users className="w-3.5 h-3.5" /> {inq.rowCount} Travellers</span>
+                                 <span className="flex items-center gap-2"><Clock className="w-3.5 h-3.5" /> Received {format(inq.createdAt.toDate(), 'dd MMM')}</span>
+                              </div>
+                           </div>
+                           <div className="shrink-0 flex items-center gap-4">
+                              <div className="text-right space-y-1">
+                                 <p className="text-[9px] font-bold text-[#6E7495] uppercase">Status</p>
+                                 <Badge variant="secondary" className="bg-[#0F1428] text-white px-3 py-1 uppercase text-[10px]">{inq.status}</Badge>
+                              </div>
+                              {portalRole === 'admin' && inq.status === 'pending' && (
+                                <Button onClick={() => updateInquiryStatus(user!.getIdToken(), inq.id, 'reviewing')} className="bg-[#4FD1C5] text-[#0F1428] font-bold text-[10px] h-10 px-6 rounded-lg">Update Status</Button>
+                              )}
+                           </div>
+                        </Card>
+                      )) : (
+                        <div className="py-24 text-center border-2 border-dashed border-white/5 rounded-[40px] bg-white/[0.01] opacity-40">
+                           <Building2 className="w-12 h-12 mx-auto mb-4" />
+                           <p className="text-sm font-medium">No active institutional inquiries.</p>
+                        </div>
+                      )}
                    </div>
                 </div>
               )}

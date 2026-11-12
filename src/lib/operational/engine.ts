@@ -1,6 +1,7 @@
 /**
  * @fileOverview Phase 4 Temporal Engine.
  * Implements Purpose-Aware Advice and Canonical Recurrence Expansion.
+ * Hardened with Deep Cloning to prevent prefix accumulation.
  */
 
 import { 
@@ -59,7 +60,6 @@ export function evaluateQuery(rules: CanonicalRule[], query: OperationalQuery, n
     if (!rule.purpose_relevance.includes(query.purpose)) return;
     if (rule.jurisdiction.country_code !== query.destination) return;
 
-    // 1. Expand recurring rules (formula-based)
     if (rule.temporal_kind === "recurring" && rule.rule_definition) {
       const startYear = getYear(parseISO(queryStart));
       const endYear = getYear(parseISO(queryEnd));
@@ -73,7 +73,6 @@ export function evaluateQuery(rules: CanonicalRule[], query: OperationalQuery, n
         });
       }
     } 
-    // 2. Expand explicit dated rules (map-based)
     else if (rule.temporal_kind === "dated" && rule.rule_definition) {
       const startYear = getYear(parseISO(queryStart));
       const endYear = getYear(parseISO(queryEnd));
@@ -94,13 +93,11 @@ export function evaluateQuery(rules: CanonicalRule[], query: OperationalQuery, n
         }
       }
     }
-    // 3. Handle standing policies
     else if (rule.temporal_kind === "standing") {
       if (matchStanding(rule, queryStart, queryEnd)) {
         results.push(materialize(rule, rule.valid_from || queryStart, query.purpose));
       }
     }
-    // 4. Handle direct event instances
     else if (rule.temporal_kind === "event" && rule.date) {
       if (rule.date >= queryStart && rule.date <= queryEnd) {
         results.push(materialize(rule, rule.date, query.purpose));
@@ -130,10 +127,8 @@ function materialize(
   const materializedId = isObserved ? `${baseId}_OBS` : baseId;
 
   // HARDENED: Perform a deep clone of the consequences to avoid prefix accumulation
-  // across multiple lookups of the same underlying rule.
   const finalizedConsequences = JSON.parse(JSON.stringify(rule.consequences));
   
-  // Ensure the advice object exists
   if (!finalizedConsequences.advice) {
     finalizedConsequences.advice = {
       traveler: finalizedConsequences.implication,
@@ -167,9 +162,6 @@ function matchStanding(rule: CanonicalRule, start: string, end: string): boolean
   return validFrom <= end && validTo >= start;
 }
 
-/**
- * Expands a rule definition into nominal and observed dates for a year.
- */
 export function expandRecurrence(rule: HolidayRule, year: number): Array<{ date: string, kind: 'nominal' | 'observed', nominal?: string }> {
   const results: Array<{ date: string, kind: 'nominal' | 'observed', nominal?: string }> = [];
   let nominal: string | null = null;
@@ -210,7 +202,7 @@ export function expandRecurrence(rule: HolidayRule, year: number): Array<{ date:
 
 function applyObservedStrategy(date: string, strategy: ObservedStrategy): string | null {
   const d = parseISO(date + 'T00:00:00');
-  const day = getDay(d); // 0=Sun, 6=Sat
+  const day = getDay(d);
 
   if (strategy === "if_sunday_then_monday") {
     if (day === 0) return format(addDays(d, 1), 'yyyy-MM-dd');
@@ -220,8 +212,8 @@ function applyObservedStrategy(date: string, strategy: ObservedStrategy): string
     if (day === 6) return format(addDays(d, 2), 'yyyy-MM-dd');
   }
   else if (strategy === "us_federal") {
-    if (day === 0) return format(addDays(d, 1), 'yyyy-MM-dd'); // Sun -> Mon
-    if (day === 6) return format(addDays(d, -1), 'yyyy-MM-dd'); // Sat -> Fri
+    if (day === 0) return format(addDays(d, 1), 'yyyy-MM-dd');
+    if (day === 6) return format(addDays(d, -1), 'yyyy-MM-dd');
   }
   
   return null;

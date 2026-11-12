@@ -20,10 +20,8 @@ export function OperationalResultCard({ record, purpose = "travel" }: Operationa
 
   const hasClickableUrl = record.evidence?.source_url && record.evidence.source_url.trim().length > 0;
   
-  // Purpose-aware advice extraction
   const proTip = record.consequences.advice?.[purpose === 'business' ? 'corporate' : purpose === 'study' ? 'study' : 'traveler'] || record.consequences.implication;
 
-  // HONEST UNCERTAINTY: Differentiate between 2026 (Verified) and 2027 (Awaiting Gazette)
   const is2027 = record.date && record.date.startsWith('2027');
   const isUnverified = record.confidence === 'unverified';
   
@@ -31,7 +29,6 @@ export function OperationalResultCard({ record, purpose = "travel" }: Operationa
     ? { label: "AWAITING 2027 GAZETTE", color: "text-blue-400 border-blue-500/20 bg-blue-500/5" }
     : { label: "VERIFIED", color: "text-green-400 border-green-500/20 bg-green-500/5" };
 
-  // Approved Dynamic Red Badge Logic (Observed aware)
   const getStatutoryLabel = () => {
     const isObserved = record.is_observed;
     if (isObserved) {
@@ -70,7 +67,6 @@ export function OperationalResultCard({ record, purpose = "travel" }: Operationa
         </div>
       </CardHeader>
       <CardContent className="p-6 pt-2 space-y-6">
-        {/* Layer A: Cultural Narrative */}
         {record.description && (
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-[#4FD1C5]">
@@ -82,7 +78,6 @@ export function OperationalResultCard({ record, purpose = "travel" }: Operationa
           </div>
         )}
 
-        {/* Layer B: Pro Tip (Practical Intelligence) */}
         {proTip && (
           <div className="p-4 bg-[#E8A33D]/5 border-l-2 border-[#E8A33D] rounded-r-lg space-y-1.5">
             <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-[#E8A33D]">
@@ -94,7 +89,6 @@ export function OperationalResultCard({ record, purpose = "travel" }: Operationa
           </div>
         )}
 
-        {/* Layer C: Operational Fact */}
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-[#6E7495]">
             <Info className="w-3 h-3" /> Operational Fact
