@@ -72,15 +72,6 @@ import { format, startOfToday, addDays, isAfter } from "date-fns";
 
 type Tab = 'radar' | 'portfolio' | 'performance' | 'sales' | 'service' | 'widgets' | 'agencies' | 'institutional';
 
-/**
- * @fileOverview Utsavs Management & Admin Portal
- * 
- * Logic:
- * 1. Passwordless sign-in via Email Link.
- * 2. Role-based visibility (Admin vs Agency).
- * 3. Idempotency-aware sales desk for manual issuance.
- * 4. PII-compliant Institutional Desk enquiry portal.
- */
 export default function ManagementPortalPage() {
   const { toast } = useToast();
   const { user, loading: authLoading } = useUser();
@@ -99,13 +90,9 @@ export default function ManagementPortalPage() {
   const [isSendingLink, setIsSendingLink] = useState(false);
   const [linkSent, setIsLinkSent] = useState(false);
 
-  // Widget Security
   const [revealedSecret, setRevealedSecret] = useState<string | null>(null);
-
-  // Radar States
   const [radarEvents, setRadarEvents] = useState<any[]>([]);
 
-  // Sales & Idempotency
   const [isIssuing, setIsIssuing] = useState(false);
   const [isFetchingQuotes, setIsFetchingQuotes] = useState(false);
   const [availablePlans, setAvailablePlans] = useState<NormalizedPlan[]>([]);
@@ -119,16 +106,12 @@ export default function ManagementPortalPage() {
     nomineeName: "", nomineeRelation: "Spouse", gender: "Male"
   });
 
-  const [expandedPolicyId, setExpandedPolicyId] = useState<string | null>(null);
-
-  // Service Desk
   const [isSubmittingService, setIsSubmittingService] = useState(false);
   const [servicePolicyId, setServicePolicyId] = useState("");
   const [serviceType, setServiceType] = useState<'refund' | 'claim' | 'amendment'>('refund');
   const [serviceMessage, setServiceMessage] = useState("");
   const [isResolving, setIsResolving] = useState<string | null>(null);
 
-  // Institutional Desk (Enquiry-only)
   const [isInquiryModalOpen, setIsInquiryModalOpen] = useState(false);
   const [inquiryTitle, setInquiryTitle] = useState("");
   const [inquiryType, setInquiryType] = useState<'student_cohort' | 'corporate_mice' | 'sports_tour' | 'major_event'>('student_cohort');
@@ -136,13 +119,11 @@ export default function ManagementPortalPage() {
   const [inquiryRowCount, setInquiryRowCount] = useState(1);
   const [isSubmittingInquiry, setIsSubmittingInquiry] = useState(false);
 
-  // Network & Admin
   const [approveRates, setApproveRates] = useState<Record<string, string>>({});
   const [editingDomainsId, setEditingDomainsId] = useState<string | null>(null);
   const [newDomain, setNewDomain] = useState("");
   const [isUpdatingDomains, setIsUpdatingDomains] = useState(false);
 
-  // Admin User Creation
   const [newUserEmail, setNewUserEmail] = useState("");
   const [newUserRole, setNewUserRole] = useState<'agency_owner' | 'agency_staff' | 'admin'>('agency_staff');
   const [newUserAgencyId, setNewUserAgencyId] = useState("");
@@ -166,7 +147,6 @@ export default function ManagementPortalPage() {
   }, [auth, toast]);
 
   useEffect(() => {
-    // Correctly initialize date input after hydration to avoid SSR mismatch
     setSalesFormData(prev => ({
       ...prev,
       startDate: format(addDays(startOfToday(), 7), "yyyy-MM-dd")
@@ -192,11 +172,8 @@ export default function ManagementPortalPage() {
         }
       }
       
-      // Secured Internal Fetch
       const res = await fetch('/api/v1/intelligence/all', {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
+        headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await res.json();
       
@@ -204,7 +181,6 @@ export default function ManagementPortalPage() {
         setVCount(verifiedCountryCount(data.rules));
         setAllRules(data.rules);
         
-        // Filter events for the "Radar" view (next 30 days)
         const today = startOfToday();
         const limitDate = addDays(today, 30);
         setRadarEvents(data.records.filter((r: any) => {
@@ -230,7 +206,6 @@ export default function ManagementPortalPage() {
     if (!user) return;
     const res = await fn(await user.getIdToken());
     
-    // Check if a secret was issued for one-time display
     if (res.success && res.widgetSecret) {
       setRevealedSecret(res.widgetSecret);
     }
@@ -276,7 +251,6 @@ export default function ManagementPortalPage() {
       });
       
       if (res.success && res.data) {
-        // Ensure every plan has the correct fields for the UI
         const normalized = res.data.map((p: any) => ({
           ...p,
           minAge: p.minAge ?? 0,
@@ -311,7 +285,6 @@ export default function ManagementPortalPage() {
       const res: any = await issuePolicyAuthenticated(payload, token, idempotencyKeyRef.current);
       
       if (res.success) {
-        // SUCCESS: rotate key for next potential sale
         idempotencyKeyRef.current = crypto.randomUUID().replace(/-/g, '');
         toast({ 
           title: "Policy Issued", 
@@ -319,7 +292,6 @@ export default function ManagementPortalPage() {
         });
         setActiveTab('portfolio');
       } else {
-        // FAIL: only rotate if it's a definite client error, otherwise keep for retry if it's a network issue
         if (res.error !== 'INTERNAL_ERROR') {
           idempotencyKeyRef.current = crypto.randomUUID().replace(/-/g, '');
         }
@@ -415,7 +387,7 @@ export default function ManagementPortalPage() {
     });
 
     if (res.success) {
-      toast({ title: "Inquiry Created", description: "Metadata processed. An internal desk agent will coordinate the secure transfer of your manifest." });
+      toast({ title: "Inquiry Created", description: "Metadata processed." });
       setInquiryTitle("");
       setInquiryRowCount(1);
       setIsInquiryModalOpen(false);
@@ -512,7 +484,6 @@ export default function ManagementPortalPage() {
     <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans flex flex-col relative">
       <Header />
 
-      {/* ONE-TIME SECRET MODAL */}
       {revealedSecret && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-6 bg-black/90 backdrop-blur-md animate-in fade-in duration-300">
            <Card className="w-full max-w-lg bg-[#1E2650] border-gold border-2 shadow-2xl rounded-[32px] overflow-hidden text-left relative">
@@ -546,7 +517,6 @@ export default function ManagementPortalPage() {
         </div>
       )}
 
-      {/* INSTITUTIONAL INQUIRY MODAL */}
       {isInquiryModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-black/80 backdrop-blur-sm animate-in fade-in duration-700">
            <Card className="w-full max-w-lg bg-[#171D3A] border-white/10 shadow-3xl rounded-[32px] overflow-hidden text-left relative">
@@ -557,7 +527,7 @@ export default function ManagementPortalPage() {
                        <Building2 className="w-7 h-7" />
                     </div>
                     <h3 className="text-3xl font-serif font-bold text-white">Institutional Inquiry</h3>
-                    <p className="text-sm text-[#9AA1C0] leading-relaxed">Submit bulk group metadata for internal review. Do not upload PII yet.</p>
+                    <p className="text-sm text-[#9AA1C0] leading-relaxed">Submit bulk group metadata for internal review.</p>
                  </div>
 
                  <div className="space-y-6">
@@ -627,7 +597,7 @@ export default function ManagementPortalPage() {
                  { id: 'sales', label: 'Manual Sales Desk', icon: DollarSign },
                  { id: 'service', label: 'Service Desk', icon: LifeBuoy },
                  { id: 'agencies', label: 'Distribution Network', icon: Globe, hidden: portalRole !== 'admin' },
-                 { id: 'widgets', label: 'Widget Config', icon: Palette, hidden: portalRole === 'agency_staff' },
+                 { id: 'widgets', label: 'Widget Governance', icon: Key, hidden: portalRole !== 'admin' },
                ].filter(i => !i.hidden).map((item) => (
                  <button key={item.id} onClick={() => setActiveTab(item.id as any)} className={cn("w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left", activeTab === item.id ? "bg-white/10 text-white font-bold" : "text-[#9AA1C0] hover:text-white")}>
                    <item.icon className={cn("w-4 h-4", activeTab === item.id ? "text-[#E8A33D]" : "text-[#6E7495]")} />
@@ -656,180 +626,51 @@ export default function ManagementPortalPage() {
                       )) : (
                         <div className="col-span-2 py-20 text-center opacity-40">
                            <Clock className="w-10 h-10 mx-auto mb-4" />
-                           <p className="text-sm">No high-impact signals detected in the immediate window.</p>
+                           <p className="text-sm">No high-impact signals detected.</p>
                         </div>
                       )}
                    </div>
                 </div>
               )}
 
-              {activeTab === 'institutional' && (
-                <div className="space-y-10 animate-in fade-in slide-in-from-right-4 duration-500">
-                   <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
-                      <div className="space-y-2">
-                        <h2 className="text-3xl font-serif font-bold">Institutional Desk</h2>
-                        <p className="text-[#9AA1C0]">Manage bulk manifests for student cohorts and major travel groups.</p>
-                      </div>
-                      <Button onClick={() => setIsInquiryModalOpen(true)} className="bg-[#4FD1C5] text-[#0F1428] font-bold rounded-xl h-12 px-8 uppercase text-[10px] tracking-widest">
-                         <Plus className="w-4 h-4 mr-2" /> New Inquiry
-                      </Button>
+              {activeTab === 'widgets' && portalRole === 'admin' && (
+                <div className="space-y-10 animate-in fade-in slide-in-from-right-4">
+                   <div className="space-y-2">
+                      <h2 className="text-3xl font-serif font-bold">Widget Governance</h2>
+                      <p className="text-[#9AA1C0]">Issue and manage partner credentials and domain authorization.</p>
                    </div>
 
                    <div className="space-y-4">
-                      {inquiries && inquiries.length > 0 ? inquiries.map((inq: any) => (
-                        <Card key={inq.id} className="bg-[#171D3A] border-white/10 p-6 hover:bg-white/[0.02] transition-all">
-                           <div className="flex flex-col md:flex-row justify-between gap-6">
-                              <div className="space-y-4">
-                                 <div className="flex items-center gap-3">
-                                    <Badge variant="outline" className={cn(
-                                       "text-[9px] uppercase tracking-widest",
-                                       inq.status === 'pending' ? "text-yellow-500 border-yellow-500/20" : "text-green-500 border-green-500/20"
-                                    )}>{inq.status}</Badge>
-                                    <span className="text-[10px] font-mono text-[#6E7495] font-bold">ID: {inq.id}</span>
-                                 </div>
-                                 <h3 className="text-xl font-bold text-white">{inq.title}</h3>
-                                 <div className="flex flex-wrap gap-6 text-[10px] font-bold uppercase text-[#6E7495] tracking-widest">
-                                    <span className="flex items-center gap-2"><Users className="w-3 h-3" /> {inq.rowCount} Travellers</span>
-                                    <span className="flex items-center gap-2"><FileSpreadsheet className="w-3 h-3" /> {inq.manifestFormat.toUpperCase()} Manifest</span>
-                                    <span className="flex items-center gap-2"><Clock className="w-3 h-3" /> Submitted {new Date(inq.createdAt?.seconds * 1000).toLocaleDateString()}</span>
-                                 </div>
-                              </div>
-                              {portalRole === 'admin' && inq.status === 'pending' && (
-                                <div className="flex items-center gap-2">
-                                   <Button size="sm" onClick={() => runAdmin(`Inquiry ${inq.id}`, token => updateInquiryStatus(token, inq.id, 'reviewing'))} variant="outline" className="text-[9px] border-white/10 h-8 rounded-lg uppercase tracking-widest">Mark Reviewing</Button>
-                                </div>
-                              )}
-                           </div>
-                        </Card>
-                      )) : (
-                        <div className="p-20 border-2 border-dashed border-white/5 rounded-[40px] text-center space-y-4 opacity-40">
-                           <FileUp className="w-10 h-10 mx-auto" />
-                           <p className="text-sm">Submit your first institutional manifest metadata to begin the assessment.</p>
-                        </div>
-                      )}
-                   </div>
-                </div>
-              )}
-
-              {activeTab === 'agencies' && portalRole === 'admin' && (
-                <div className="space-y-10 animate-in fade-in slide-in-from-right-4">
-                   <div className="space-y-2">
-                      <h2 className="text-3xl font-serif font-bold">Partner Network</h2>
-                      <p className="text-[#9AA1C0]">Manage distributions, applications, and commission tiers.</p>
-                   </div>
-                   
-                   {applications && applications.length > 0 && (
-                     <div className="space-y-6">
-                        <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-gold">Awaiting Approval ({applications.length})</h3>
-                        <div className="grid gap-4">
-                           {applications.map((app: any) => (
-                             <Card key={app.id} className="bg-[#171D3A] border-gold/20 p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-                                <div className="space-y-1">
-                                   <p className="text-xl font-bold text-white">{app.name}</p>
-                                   <p className="text-sm text-[#9AA1C0]">{app.email} · {app.website || 'No website provided'}</p>
-                                </div>
-                                <div className="flex items-center gap-3">
-                                   <div className="flex items-center gap-2 bg-[#0F1428] rounded-xl px-3 h-12 border border-white/10">
-                                      <span className="text-[10px] font-bold text-[#6E7495] uppercase">Rate:</span>
-                                      <input 
-                                        type="number" 
-                                        placeholder="0.10" 
-                                        step="0.01" 
-                                        className="w-16 bg-transparent text-sm font-bold text-white focus:outline-none"
-                                        value={approveRates[app.id] || "0.10"}
-                                        onChange={e => setApproveRates({...approveRates, [app.id]: e.target.value})}
-                                      />
-                                   </div>
-                                   <Button onClick={() => runAdmin(`Approval: ${app.name}`, token => approveAgency(token, app.id, Number(approveRates[app.id] || 0.10)))} className="bg-gold text-black font-bold h-12 px-6 rounded-xl uppercase text-[10px] tracking-widest">Approve Partner</Button>
-                                </div>
-                             </Card>
-                           ))}
-                        </div>
-                     </div>
-                   )}
-
-                   <div className="space-y-6">
-                      <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#6E7495]">Active Agencies</h3>
-                      <div className="grid gap-4">
-                         {allAgencies && allAgencies.map((agency: any) => (
-                           <Card key={agency.id} className="bg-[#171D3A] border-white/5 p-8 space-y-8">
-                              <div className="flex flex-col md:flex-row justify-between gap-6 items-start">
-                                 <div className="space-y-1">
-                                    <div className="flex items-center gap-3">
-                                       <h4 className="text-2xl font-bold text-white">{agency.name}</h4>
-                                       <Badge className={cn("text-[9px] uppercase tracking-widest", agency.status === 'active' ? "bg-green-500/10 text-green-500" : "bg-red-500/10 text-red-500")}>{agency.status}</Badge>
-                                    </div>
-                                    <p className="text-sm text-[#9AA1C0]">{agency.contactEmail} · Tier: {(agency.commissionRate * 100).toFixed(0)}% Rev-Share</p>
-                                 </div>
-                                 <div className="flex items-center gap-3">
-                                    <Button variant="ghost" onClick={() => setEditingDomainsId(editingDomainsId === agency.id ? null : agency.id)} className="h-10 text-[9px] uppercase font-bold tracking-widest text-[#6E7495]"><Globe className="w-3.5 h-3.5 mr-2" /> Domains</Button>
-                                    <Button variant="ghost" onClick={() => runAdmin(`Suspension: ${agency.name}`, token => suspendAgency(token, agency.id))} className="h-10 text-[9px] uppercase font-bold tracking-widest text-red-400"><Ban className="w-3.5 h-3.5 mr-2" /> Suspend</Button>
-                                 </div>
-                              </div>
-
-                              {editingDomainsId === agency.id && (
-                                <div className="space-y-6 pt-6 border-t border-white/5 animate-in slide-in-from-top-4">
-                                   <div className="space-y-2">
-                                      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#E8A33D]">Allowed Hostnames (CORS)</p>
-                                      <div className="flex flex-wrap gap-2">
-                                         {agency.allowedDomains?.map((d: string) => (
-                                           <Badge key={d} variant="secondary" className="bg-[#0F1428] text-white px-3 py-1 flex items-center gap-2 group border-white/10">
-                                              {d}
-                                              <button onClick={() => handleRemoveDomain(agency, d)} className="text-[#6E7495] hover:text-red-400 transition-colors"><X className="w-3 h-3" /></button>
-                                           </Badge>
-                                         )) || <p className="text-xs text-[#6E7495] italic">No domains configured. Widget will not load externally.</p>}
-                                      </div>
-                                   </div>
-                                   <div className="flex gap-3">
-                                      <Input value={newDomain} onChange={e => setNewDomain(e.target.value)} placeholder="e.g. travel-site.com" className="bg-[#0F1428] border-white/10 h-10 rounded-lg text-sm" />
-                                      <Button onClick={() => handleAddDomain(agency)} disabled={isUpdatingDomains} className="bg-white text-black font-bold h-10 px-6 rounded-lg uppercase text-[10px]">
-                                         {isUpdatingDomains ? <Loader2 className="animate-spin" /> : "Add Host"}
-                                      </Button>
-                                   </div>
-                                </div>
-                              )}
-                           </Card>
-                         ))}
-                      </div>
-                   </div>
-                </div>
-              )}
-
-              {activeTab === 'performance' && (
-                <div className="space-y-10 animate-in fade-in slide-in-from-right-4 duration-500">
-                   <div className="space-y-2">
-                      <h2 className="text-3xl font-serif font-bold">Financial Performance</h2>
-                      <p className="text-[#9AA1C0]">Real-time volume and revenue metrics from the Asego ledger.</p>
-                   </div>
-                   <div className="grid md:grid-cols-3 gap-6">
-                      {[
-                        { label: "GTV Volume", value: `₹${financialSummary.total.toLocaleString()}`, icon: DollarSign, trend: "+12%" },
-                        { label: "Policies Issued", value: financialSummary.volume, icon: FileText, trend: "+5%" },
-                        { label: "Claims Rate", value: `${((financialSummary.claims / (financialSummary.volume || 1)) * 100).toFixed(1)}%`, icon: AlertCircle, trend: "0%" }
-                      ].map((stat, i) => (
-                        <Card key={i} className="bg-[#171D3A] border-white/10 p-8 space-y-4">
-                           <div className="flex justify-between items-center">
-                              <stat.icon className="w-6 h-6 text-[#E8A33D]" />
-                              <Badge className="bg-green-500/10 text-green-500 border-none text-[10px]">{stat.trend}</Badge>
-                           </div>
+                      {widgets && widgets.map((w: any) => (
+                        <Card key={w.id} className="bg-[#171D3A] border-white/10 p-6 flex flex-col md:flex-row justify-between items-center gap-6">
                            <div className="space-y-1">
-                              <p className="text-4xl font-serif font-bold text-white">{stat.value}</p>
-                              <p className="text-[10px] font-bold uppercase tracking-widest text-[#6E7495]">{stat.label}</p>
+                              <div className="flex items-center gap-3">
+                                 <span className="text-[10px] font-mono text-gold font-bold">ID: {w.keyPrefix}</span>
+                                 <Badge variant="outline" className={cn("text-[9px] uppercase", w.status === 'active' ? "text-green-400" : "text-red-400")}>{w.status}</Badge>
+                              </div>
+                              <p className="text-sm text-[#9AA1C0] font-medium">Agency: {allAgencies?.find((a: any) => a.id === w.agencyId)?.name || w.agencyId}</p>
+                           </div>
+                           <div className="flex items-center gap-2">
+                              <Button variant="outline" size="sm" onClick={() => runAdmin('Rotate Secret', token => rotateAgencyWidget(token, w.id))} className="text-[9px] uppercase h-8 rounded-lg">Rotate</Button>
+                              <Button variant="ghost" size="sm" onClick={() => runAdmin('Revoke Key', token => revokeAgencyWidget(token, w.id))} className="text-[9px] uppercase text-red-400 h-8 rounded-lg">Revoke</Button>
                            </div>
                         </Card>
                       ))}
+                      <Button onClick={() => {
+                        const aId = prompt("Enter Agency ID:");
+                        if (aId) runAdmin('Create Widget', token => createAgencyWidget(token, aId));
+                      }} className="bg-gold text-black font-bold h-12 px-8 rounded-xl uppercase text-[10px] tracking-widest">
+                         <Plus className="w-4 h-4 mr-2" /> New Widget Key
+                      </Button>
                    </div>
                 </div>
               )}
 
-              {/* SERVICE DESK VIEW */}
               {activeTab === 'service' && (
                 <div className="space-y-10 animate-in fade-in slide-in-from-right-4">
-                   <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
-                      <div className="space-y-2">
-                        <h2 className="text-3xl font-serif font-bold">Service Desk</h2>
-                        <p className="text-[#9AA1C0]">Manage refunds, claims, and policy amendments.</p>
-                      </div>
+                   <div className="space-y-2">
+                      <h2 className="text-3xl font-serif font-bold">Service Desk</h2>
+                      <p className="text-[#9AA1C0]">Manage refunds, claims, and policy amendments.</p>
                    </div>
                    
                    {!portalRole?.includes('admin') && (
@@ -838,7 +679,7 @@ export default function ManagementPortalPage() {
                            <div className="grid md:grid-cols-2 gap-8">
                               <div className="space-y-2">
                                  <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Policy Number</Label>
-                                 <Input value={servicePolicyId} onChange={e => setServicePolicyId(e.target.value)} required placeholder="e.g. POL-123456" className="bg-[#0F1428] border-white/10 h-12 rounded-xl" />
+                                 <Input value={servicePolicyId} onChange={e => setServicePolicyId(e.currentTarget.value)} required placeholder="e.g. POL-123456" className="bg-[#0F1428] border-white/10 h-12 rounded-xl" />
                               </div>
                               <div className="space-y-2">
                                  <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Request Type</Label>
@@ -850,10 +691,10 @@ export default function ManagementPortalPage() {
                               </div>
                            </div>
                            <div className="space-y-2">
-                              <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Message / Details</Label>
-                              <textarea value={serviceMessage} onChange={e => setServiceMessage(e.target.value)} required rows={4} className="w-full bg-[#0F1428] border border-white/10 rounded-xl p-4 text-sm text-white focus:outline-none" placeholder="Provide context for the support team..." />
+                              <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Details</Label>
+                              <textarea value={serviceMessage} onChange={e => setServiceMessage(e.target.value)} required rows={3} className="w-full bg-[#0F1428] border-white/10 rounded-xl p-4 text-sm text-white focus:outline-none" />
                            </div>
-                           <Button type="submit" disabled={isSubmittingService} className="bg-gold text-black font-bold h-12 px-10 rounded-xl uppercase text-[10px] tracking-widest shadow-xl">
+                           <Button type="submit" disabled={isSubmittingService} className="bg-gold text-black font-bold h-12 px-10 rounded-xl uppercase text-[10px]">
                               {isSubmittingService ? <Loader2 className="animate-spin" /> : "Submit Support Request"}
                            </Button>
                         </form>
@@ -862,35 +703,92 @@ export default function ManagementPortalPage() {
 
                    <div className="space-y-4">
                       {supportRequests && supportRequests.length > 0 ? supportRequests.map((req: any) => (
-                        <Card key={req.id} className="bg-[#171D3A] border-white/5 p-6 hover:bg-white/[0.02] transition-all">
-                           <div className="flex flex-col md:flex-row justify-between gap-6">
-                              <div className="space-y-4">
-                                 <div className="flex items-center gap-3">
-                                    <Badge variant="outline" className={cn(
-                                       "text-[9px] uppercase tracking-widest",
-                                       req.status === 'open' ? "text-yellow-500 border-yellow-500/20" : 
-                                       req.status === 'resolved' ? "text-green-500 border-green-500/20" : "text-blue-500 border-blue-500/20"
-                                    )}>{req.status}</Badge>
-                                    <span className="text-[10px] font-mono text-[#6E7495] font-bold">ID: {req.id}</span>
-                                    <span className="text-[10px] font-mono text-gold font-bold">Policy: {req.policyNumber}</span>
-                                 </div>
-                                 <h3 className="text-xl font-bold text-white">{req.subject}</h3>
-                                 <p className="text-sm text-[#9AA1C0] leading-relaxed max-w-2xl">"{req.message}"</p>
+                        <Card key={req.id} className="bg-[#171D3A] border-white/5 p-6 flex flex-col md:flex-row justify-between gap-6">
+                           <div className="space-y-3">
+                              <div className="flex items-center gap-3">
+                                 <Badge variant="outline" className={cn("text-[9px] uppercase", req.status === 'open' ? "text-yellow-500" : "text-green-500")}>{req.status}</Badge>
+                                 <span className="text-[10px] font-mono text-gold font-bold">Policy: {req.policyNumber}</span>
                               </div>
-                              {portalRole === 'admin' && req.status === 'open' && (
-                                <div className="flex items-center gap-2">
-                                   <Button size="sm" onClick={() => handleResolveRequest(req.id, 'resolved')} variant="outline" className="text-[9px] border-white/10 h-8 rounded-lg uppercase tracking-widest">Resolve</Button>
-                                   <Button size="sm" onClick={() => handleResolveRequest(req.id, 'rejected')} variant="ghost" className="text-[9px] h-8 rounded-lg uppercase tracking-widest text-red-400">Reject</Button>
-                                </div>
-                              )}
+                              <h3 className="text-xl font-bold text-white">{req.type.toUpperCase()} Request</h3>
+                              <p className="text-sm text-[#9AA1C0] leading-relaxed max-w-2xl">"{req.message}"</p>
                            </div>
+                           {portalRole === 'admin' && req.status === 'open' && (
+                             <div className="flex items-center gap-2">
+                                <Button size="sm" onClick={() => handleResolveRequest(req.id, 'resolved')} variant="outline" className="text-[9px] uppercase h-8">Resolve</Button>
+                             </div>
+                           )}
                         </Card>
                       )) : (
-                        <div className="py-20 text-center opacity-40">
-                           <LifeBuoy className="w-10 h-10 mx-auto mb-4" />
-                           <p className="text-sm">No support requests in the history.</p>
-                        </div>
+                        <div className="py-20 text-center opacity-40"><LifeBuoy className="w-10 h-10 mx-auto mb-4" /><p className="text-sm">No support history.</p></div>
                       )}
+                   </div>
+                </div>
+              )}
+
+              {activeTab === 'agencies' && portalRole === 'admin' && (
+                <div className="space-y-10 animate-in fade-in slide-in-from-right-4">
+                   <div className="space-y-2">
+                      <h2 className="text-3xl font-serif font-bold">Network Management</h2>
+                   </div>
+                   
+                   {applications && applications.length > 0 && (
+                     <div className="space-y-6">
+                        <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-gold">Approvals ({applications.length})</h3>
+                        <div className="grid gap-4">
+                           {applications.map((app: any) => (
+                             <Card key={app.id} className="bg-[#171D3A] border-gold/20 p-6 flex flex-col md:flex-row justify-between items-center gap-6">
+                                <div className="space-y-1">
+                                   <p className="text-xl font-bold text-white">{app.name}</p>
+                                   <p className="text-sm text-[#9AA1C0]">{app.email}</p>
+                                </div>
+                                <div className="flex items-center gap-3">
+                                   <div className="bg-[#0F1428] rounded-xl px-3 h-12 flex items-center border border-white/10">
+                                      <span className="text-[10px] font-bold text-[#6E7495] mr-2">RATE:</span>
+                                      <input type="number" defaultValue="0.10" step="0.01" className="w-12 bg-transparent font-bold text-white outline-none" id={`rate-${app.id}`} />
+                                   </div>
+                                   <Button onClick={() => {
+                                      const rate = (document.getElementById(`rate-${app.id}`) as HTMLInputElement).value;
+                                      runAdmin(`Approve ${app.name}`, token => approveAgency(token, app.id, Number(rate)));
+                                   }} className="bg-gold text-black font-bold h-12 px-6 rounded-xl uppercase text-[10px]">Approve</Button>
+                                </div>
+                             </Card>
+                           ))}
+                        </div>
+                     </div>
+                   )}
+
+                   <div className="space-y-6">
+                      <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#6E7495]">Active Partners</h3>
+                      <div className="grid gap-4">
+                         {allAgencies && allAgencies.map((agency: any) => (
+                           <Card key={agency.id} className="bg-[#171D3A] border-white/5 p-8 space-y-6">
+                              <div className="flex justify-between items-start">
+                                 <div className="space-y-1">
+                                    <h4 className="text-2xl font-bold text-white">{agency.name}</h4>
+                                    <p className="text-sm text-[#9AA1C0]">{agency.contactEmail} · Tier: {(agency.commissionRate * 100).toFixed(0)}%</p>
+                                 </div>
+                                 <Button variant="ghost" onClick={() => setEditingDomainsId(editingDomainsId === agency.id ? null : agency.id)} className="h-10 text-[9px] uppercase font-bold tracking-widest text-[#6E7495]">Domains</Button>
+                              </div>
+                              {editingDomainsId === agency.id && (
+                                <div className="space-y-4 pt-6 border-t border-white/5 animate-in slide-in-from-top-4">
+                                   <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold">Allowed Domains (CORS)</p>
+                                   <div className="flex flex-wrap gap-2">
+                                      {agency.allowedDomains?.map((d: string) => (
+                                        <Badge key={d} variant="secondary" className="bg-[#0F1428] text-white px-3 py-1 flex items-center gap-2 group border-white/10">
+                                           {d}
+                                           <button onClick={() => handleRemoveDomain(agency, d)} className="text-[#6E7495] hover:text-red-400"><X className="w-3 h-3" /></button>
+                                        </Badge>
+                                      )) || <p className="text-xs text-[#6E7495] italic">No domains configured.</p>}
+                                   </div>
+                                   <div className="flex gap-3">
+                                      <Input value={newDomain} onChange={e => setNewDomain(e.target.value)} placeholder="e.g. agency.com" className="bg-[#0F1428] border-white/10 h-10 rounded-lg text-sm" />
+                                      <Button onClick={() => handleAddDomain(agency)} disabled={isUpdatingDomains} className="bg-white text-black font-bold h-10 px-6 rounded-lg uppercase text-[10px]">Add</Button>
+                                   </div>
+                                </div>
+                              )}
+                           </Card>
+                         ))}
+                      </div>
                    </div>
                 </div>
               )}

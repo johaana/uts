@@ -17,7 +17,7 @@ interface DateIntelWidgetProps {
 
 /**
  * @fileOverview Embeddable Date Intelligence Widget
- * Enriched with full cultural narratives, journey advice, and source transparency.
+ * Enriched with full cultural narratives, journey advice, and verification status.
  */
 export function DateIntelWidget({ 
   countryCode = "IN", 
@@ -60,7 +60,7 @@ export function DateIntelWidget({
         </div>
         <div className="flex items-center gap-1.5 text-green-500/80">
           <ShieldCheck className="w-2.5 h-2.5" />
-          <span className="text-[8px] font-bold uppercase tracking-widest">Verified Engine</span>
+          <span className="text-[8px] font-bold uppercase tracking-widest">Live Engine</span>
         </div>
       </div>
       
@@ -81,22 +81,34 @@ export function DateIntelWidget({
           </div>
         ) : impact?.records.length > 0 ? (
           <div className="space-y-5">
-             {impact.records.slice(0, 1).map((r: any) => (
-               <div key={r.id} className="space-y-5">
-                  <div className="p-3 bg-white/5 rounded-xl border border-white/5 space-y-2">
-                     <div className="flex items-center justify-between gap-4">
-                        <span className="block text-[12px] font-bold text-white/90">{r.name}</span>
-                        <span className="text-[7px] font-bold px-1.5 py-0.5 rounded-sm bg-red-500/10 text-red-400 border border-red-500/20 uppercase tracking-widest shrink-0">Public Holiday</span>
-                     </div>
-                     <p className="text-[9px] leading-relaxed text-[#9AA1C0] italic">"{r.consequences.implication}"</p>
+             {impact.records.slice(0, 1).map((r: any) => {
+               const is2027 = r.date.startsWith('2027');
+               const verificationBadge = (is2027 || r.confidence === 'unverified')
+                 ? { label: "AWAITING 2027 GAZETTE", color: "text-blue-400 border-blue-500/20 bg-blue-500/5" }
+                 : { label: "VERIFIED", color: "text-green-400 border-green-500/20 bg-green-500/5" };
+
+               return (
+                <div key={r.id} className="space-y-5">
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-4">
+                       <span className={cn("block text-[14px] font-bold", textColor)}>{r.name}</span>
+                       <div className={cn("px-1.5 py-0.5 rounded border text-[7px] font-bold uppercase tracking-widest", verificationBadge.color)}>
+                         {verificationBadge.label}
+                       </div>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                       <span className="text-[8px] font-bold px-1.5 py-0.5 rounded-sm bg-red-500/10 text-red-400 border border-red-500/20 uppercase tracking-widest">
+                         {r.holiday_status === 'compulsory' ? 'Public Holiday' : 'Regional Holiday'}
+                       </span>
+                    </div>
                   </div>
                   
                   {r.description && (
                     <div className="space-y-1.5">
                        <div className="flex items-center gap-1.5 text-[8px] font-bold uppercase text-[#4FD1C5]">
-                          <BookOpen className="w-2.5 h-2.5" /> Cultural Context
+                          <BookOpen className="w-2.5 h-2.5" /> Cultural Narrative
                        </div>
-                       <p className={cn("text-[10px] leading-relaxed font-medium line-clamp-4", mutedColor)}>
+                       <p className={cn("text-[11px] leading-relaxed font-medium line-clamp-4", mutedColor)}>
                           {r.description}
                        </p>
                     </div>
@@ -106,7 +118,7 @@ export function DateIntelWidget({
                     <div className="flex items-center gap-1.5 text-[8px] font-bold uppercase text-[#E8A33D]">
                        <Zap className="w-2.5 h-2.5" /> Journey Advice
                     </div>
-                    <p className={cn("text-[10px] leading-relaxed font-medium italic", textColor)}>
+                    <p className={cn("text-[11px] leading-relaxed font-medium italic", textColor)}>
                        "{r.consequences.advice?.traveler || r.consequences.implication}"
                     </p>
                   </div>
@@ -124,8 +136,9 @@ export function DateIntelWidget({
                        </div>
                     </div>
                   )}
-               </div>
-             ))}
+                </div>
+               );
+             })}
           </div>
         ) : (
           <div className="py-8 text-center space-y-2 border border-dashed border-white/5 rounded-xl bg-white/[0.02]">

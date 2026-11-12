@@ -54,7 +54,7 @@ export function Footer() {
           <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 text-center md:text-left">
              <span>&copy; {currentYear} UTSAVS</span>
              <span>GLOBAL DATA HUB</span>
-             <span className="flex items-center gap-2"><div className="w-1.5 h-1.5 rounded-full bg-green-500" /> CURATED DATA LAST REVIEWED {reviewDate}</span>
+             <span className="flex items-center gap-2"><div className="w-1.5 h-1.5 rounded-full bg-green-500" /> LIVE · DATA LAST REVIEWED {reviewDate}</span>
           </div>
         </div>
 
