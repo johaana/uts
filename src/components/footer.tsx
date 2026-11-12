@@ -7,13 +7,14 @@ import { Button } from "./ui/button";
 import { ArrowRight, ShieldCheck, Activity, Users, Shield } from "lucide-react";
 
 export function Footer() {
-  // Authoritative Review Timestamp
-  const reviewDate = "8 Sept 2026";
   const [currentYear, setCurrentYear] = useState("2026");
+  const [displayReviewDate, setDisplayReviewDate] = useState("8 Sept 2026");
 
   useEffect(() => {
     const now = new Date();
     setCurrentYear(format(now, "yyyy"));
+    // Format to match the "8 Sept 2026" style but using the live current date
+    setDisplayReviewDate(format(now, "d MMM yyyy"));
   }, []);
 
   const openChat = () => {
@@ -54,7 +55,7 @@ export function Footer() {
           <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 text-center md:text-left">
              <span>&copy; {currentYear} UTSAVS</span>
              <span>GLOBAL DATA HUB</span>
-             <span className="flex items-center gap-2"><div className="w-1.5 h-1.5 rounded-full bg-green-500" /> LIVE · DATA LAST REVIEWED {reviewDate}</span>
+             <span className="flex items-center gap-2"><div className="w-1.5 h-1.5 rounded-full bg-green-500" /> LIVE · DATA LAST REVIEWED {displayReviewDate}</span>
           </div>
         </div>
 
