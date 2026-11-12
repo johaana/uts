@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { ShieldCheck, Info, BookOpen, ExternalLink } from "lucide-react";
+import { ShieldCheck, Info, BookOpen, ExternalLink, Zap } from "lucide-react";
 import { getOperationalImpact } from "@/lib/operational/adapter";
 import { COUNTRY_LABELS } from "@/lib/calendar-intelligence";
 import { format, startOfToday } from "date-fns";
@@ -17,7 +17,7 @@ interface DateIntelWidgetProps {
 
 /**
  * @fileOverview Embeddable Date Intelligence Widget
- * Now enriched with full cultural narratives and source links.
+ * Enriched with full cultural narratives, journey advice, and source transparency.
  */
 export function DateIntelWidget({ 
   countryCode = "IN", 
@@ -48,7 +48,7 @@ export function DateIntelWidget({
 
   const bgColor = theme === "dark" ? "bg-[#171D3A]" : "bg-white";
   const textColor = theme === "dark" ? "text-white" : "text-[#17151A]";
-  const mutedColor = theme === "dark" ? "text-[#9AA1C0]" : "text-[#6D6870]";
+  const mutedColor = theme === "dark" ? "text-[#9AA1C0]" : "text-[#6E7495]";
   const borderColor = theme === "dark" ? "border-white/10" : "border-[#DED9D0]";
 
   return (
@@ -80,32 +80,44 @@ export function DateIntelWidget({
              <div className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
           </div>
         ) : impact?.records.length > 0 ? (
-          <div className="space-y-4">
+          <div className="space-y-5">
              {impact.records.slice(0, 1).map((r: any) => (
-               <div key={r.id} className="space-y-4">
+               <div key={r.id} className="space-y-5">
                   <div className="p-3 bg-white/5 rounded-xl border border-white/5 space-y-2">
-                     <span className="block text-[12px] font-bold text-white/90">{r.name}</span>
+                     <div className="flex items-center justify-between gap-4">
+                        <span className="block text-[12px] font-bold text-white/90">{r.name}</span>
+                        <span className="text-[7px] font-bold px-1.5 py-0.5 rounded-sm bg-red-500/10 text-red-400 border border-red-500/20 uppercase tracking-widest shrink-0">Public Holiday</span>
+                     </div>
                      <p className="text-[9px] leading-relaxed text-[#9AA1C0] italic">"{r.consequences.implication}"</p>
                   </div>
                   
                   {r.description && (
                     <div className="space-y-1.5">
                        <div className="flex items-center gap-1.5 text-[8px] font-bold uppercase text-[#4FD1C5]">
-                          <BookOpen className="w-2.5 h-2.5" /> Context
+                          <BookOpen className="w-2.5 h-2.5" /> Cultural Context
                        </div>
-                       <p className={cn("text-[10px] leading-relaxed font-medium line-clamp-3", mutedColor)}>
+                       <p className={cn("text-[10px] leading-relaxed font-medium line-clamp-4", mutedColor)}>
                           {r.description}
                        </p>
                     </div>
                   )}
 
+                  <div className="p-3 bg-[#E8A33D]/5 border-l-2 border-[#E8A33D] rounded-r-lg space-y-1">
+                    <div className="flex items-center gap-1.5 text-[8px] font-bold uppercase text-[#E8A33D]">
+                       <Zap className="w-2.5 h-2.5" /> Journey Advice
+                    </div>
+                    <p className={cn("text-[10px] leading-relaxed font-medium italic", textColor)}>
+                       "{r.consequences.advice?.traveler || r.consequences.implication}"
+                    </p>
+                  </div>
+
                   {r.evidence?.source_name && (
                     <div className="pt-3 border-t border-white/5 space-y-1">
-                       <p className="text-[7px] font-bold uppercase tracking-widest text-[#6E7495]">Source Evidence</p>
+                       <p className="text-[7px] font-bold uppercase tracking-widest text-[#6E7495]">Authoritative Source</p>
                        <div className="flex items-center justify-between gap-4">
                           <span className="text-[8px] font-medium text-[#9AA1C0] truncate">{r.evidence.source_name}</span>
                           {r.evidence.source_url && (
-                             <a href={r.evidence.source_url} target="_blank" rel="noopener noreferrer" className="text-[#4FD1C5] shrink-0">
+                             <a href={r.evidence.source_url} target="_blank" rel="noopener noreferrer" className="text-[#4FD1C5] shrink-0 hover:underline">
                                 <ExternalLink className="w-2.5 h-2.5" />
                              </a>
                           )}
