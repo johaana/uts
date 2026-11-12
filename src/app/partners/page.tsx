@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -16,7 +17,9 @@ import {
   Loader2,
   CheckCircle,
   Palette,
-  ShieldCheck
+  ShieldCheck,
+  Code,
+  ArrowRight
 } from "lucide-react";
 import { DateIntelWidget } from "@/components/widgets/DateIntelWidget";
 import { InsuranceExpressWidget } from "@/components/widgets/InsuranceExpressWidget";
@@ -25,6 +28,7 @@ import Image from 'next/image';
 import placeholderImages from '@/app/lib/placeholder-images.json';
 import { submitPartnerApplication } from "@/app/management/actions";
 import { useToast } from "@/hooks/use-toast";
+import Link from "next/link";
 
 export default function PartnersPage() {
   const { toast } = useToast();
@@ -232,6 +236,22 @@ export default function PartnersPage() {
                        <ShieldCheck className="w-5 h-5 text-[#4FD1C5] mt-1" />
                        <p className="text-sm text-[#F4F1E8] font-medium leading-relaxed"><span className="font-bold">Managed Privacy:</span> High-value bulk manifests (Students, Sports) are handled via our Internal Desk to protect customer privacy.</p>
                     </div>
+                 </div>
+
+                 {/* TECHNICAL BRIDGE */}
+                 <div className="pt-10 border-t border-white/5 space-y-6">
+                    <div className="flex items-center gap-3 text-[#E8A33D]">
+                       <Code className="w-5 h-5" />
+                       <h3 className="text-xl font-bold font-headline">Technical Integration</h3>
+                    </div>
+                    <p className="text-[#9AA1C0] font-medium leading-relaxed max-w-lg">
+                       Building your own UI or scheduling system? Our high-precision data is available via a structured JSON API for technical partners.
+                    </p>
+                    <Link href="/api">
+                       <button className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] text-[#E8A33D] hover:translate-x-2 transition-transform">
+                          Explore API Documentation <ArrowRight className="w-4 h-4" />
+                       </button>
+                    </Link>
                  </div>
               </div>
 

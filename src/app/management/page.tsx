@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
@@ -609,6 +610,29 @@ export default function ManagementPortalPage() {
             <div className="space-y-8 text-left">
               {activeTab === 'radar' && (
                 <div className="space-y-10 animate-in fade-in slide-in-from-right-4 duration-500">
+                   {/* PARTNER QUICK START */}
+                   {!portalRole?.includes('admin') && (
+                     <Card className="bg-[#1E2650] border-gold/20 border p-8 space-y-6">
+                        <div className="flex items-center gap-3 text-gold">
+                           <Zap className="w-5 h-5 fill-current" />
+                           <h3 className="text-xl font-bold font-headline">Partner Readiness Guide</h3>
+                        </div>
+                        <div className="grid md:grid-cols-3 gap-6">
+                           {[
+                             { step: "01", t: "Authorize Domains", d: "Ensure your website URLs are listed in the 'Agencies' settings to prevent CORS blocks." },
+                             { step: "02", t: "Issue API Keys", d: "Generate your Public ID and Secret in the 'Widgets' tab for authentication." },
+                             { step: "03", t: "Deploy Snippet", d: "Copy the embed code from our documentation to go live instantly." }
+                           ].map(item => (
+                             <div key={item.step} className="space-y-2 border-l border-white/10 pl-4">
+                                <span className="text-[10px] font-mono font-bold text-[#6E7495]">{item.step}</span>
+                                <h4 className="font-bold text-sm text-white">{item.t}</h4>
+                                <p className="text-xs text-[#9AA1C0] leading-relaxed">{item.d}</p>
+                             </div>
+                           ))}
+                        </div>
+                     </Card>
+                   )}
+
                    <div className="space-y-2">
                       <h2 className="text-3xl font-serif font-bold">Operational Radar</h2>
                       <p className="text-[#9AA1C0]">Verified planning signals for {vCount} jurisdictions in the next 30 days.</p>

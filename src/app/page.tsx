@@ -12,9 +12,11 @@ import { evaluateQuery } from '@/lib/operational/engine';
 import { DateIntelligenceRecord, CanonicalRule } from '@/lib/operational/types';
 import { verifiedCountryCount, dedupeByEvent } from '@/lib/operational/visibility';
 import { format, addDays, differenceInDays, isAfter, isSameDay, parseISO, startOfToday, isWeekend } from 'date-fns';
-import { ChevronDown, ChevronUp, ArrowRight, Info, BookOpen, Zap, ShieldCheck, Database, RefreshCw, Plane, GraduationCap, Building2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, ArrowRight, Info, BookOpen, Zap, ShieldCheck, Database, RefreshCw, Plane, GraduationCap, Building2, Search as SearchIcon } from 'lucide-react';
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
+import { Input } from "@/components/ui/input";
+import { useRouter } from "next/navigation";
 
 const PURPOSE_ADVICE = {
   traveler: "Discover how to leverage festival-based long weekends to maximize your vacation time.",
@@ -29,6 +31,7 @@ const SUMMARY_LABELS = {
 };
 
 export default function HomePage() {
+  const router = useRouter();
   const [isMounted, setIsMounted] = useState(false);
   const [allRecords, setAllRecords] = useState<DateIntelligenceRecord[]>([]);
   const [canonicalRules, setCanonicalRules] = useState<CanonicalRule[]>([]);
@@ -41,6 +44,7 @@ export default function HomePage() {
   const [expandedRecord, setExpandedRecord] = useState<string | null>(null);
   const [expandedGlobal, setExpandedGlobal] = useState<string | null>(null);
   const [showNextAdvice, setShowNextAdvice] = useState(false);
+  const [homeSearchQuery, setHomeSearchQuery] = useState("");
   
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -63,6 +67,13 @@ export default function HomePage() {
       })
       .catch(console.error);
   }, []);
+
+  const handleHomeSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (homeSearchQuery.trim()) {
+      router.push(`/festivals/directory?q=${encodeURIComponent(homeSearchQuery)}`);
+    }
+  };
 
   const vCount = useMemo(() => verifiedCountryCount(canonicalRules), [canonicalRules]);
 
@@ -662,6 +673,34 @@ export default function HomePage() {
                       </div>
                    </Card>
                  ))}
+              </div>
+           </div>
+        </section>
+
+        {/* SEARCH DISCOVERY SECTION */}
+        <section className="py-24 bg-[#171D3A]/20 border-t border-white/5">
+           <div className="wrap">
+              <div className="max-w-4xl mx-auto space-y-12 text-center">
+                 <div className="space-y-4">
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-[0.4em] text-[#E8A33D]">GLOBAL DISCOVERY</span>
+                    <h2 className="text-4xl md:text-7xl font-headline font-bold text-white tracking-tighter">Access the Index.</h2>
+                    <p className="text-lg text-[#9AA1C0] font-medium max-w-2xl mx-auto">
+                       Search our database of verified holiday intelligence across 92 jurisdictions.
+                    </p>
+                 </div>
+                 
+                 <form onSubmit={handleHomeSearch} className="relative max-w-xl mx-auto group">
+                    <SearchIcon className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-[#6E7495] group-focus-within:text-[#E8A33D] transition-colors" />
+                    <Input 
+                        value={homeSearchQuery}
+                        onChange={(e) => setHomeSearchQuery(e.target.value)}
+                        placeholder="Search event, country or state (e.g. Maharashtra)..." 
+                        className="h-16 pl-14 pr-20 bg-[#0F1428] border-white/10 rounded-2xl shadow-2xl focus:ring-0 focus:border-[#E8A33D] text-lg text-white"
+                    />
+                    <button type="submit" className="absolute right-3 top-1/2 -translate-y-1/2 bg-[#E8A33D] text-[#0F1428] px-5 py-2 rounded-xl hover:bg-white transition-all font-bold text-xs uppercase tracking-widest active:scale-95">
+                        Search
+                    </button>
+                 </form>
               </div>
            </div>
         </section>
