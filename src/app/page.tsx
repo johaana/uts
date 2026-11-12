@@ -153,7 +153,6 @@ export default function HomePage() {
     let oppCount = 0;
     const oppRanges: string[] = [];
     let currentSeq: string[] = [];
-    let recommendation = '';
 
     const isHoliday = (dStr: string) => {
       const dayMatches = dedupedMatches.filter(m => m.date === dStr);
@@ -179,9 +178,6 @@ export default function HomePage() {
 
         if (isBridge) {
           currentSeq.push(dStr);
-          if (!recommendation && mode === 'traveler') {
-            recommendation = `Recommendation: Take ${format(d, 'EEEE, d MMM')} as leave to secure a ${currentSeq.length + 1}-day window.`;
-          }
           continue; 
         }
 
@@ -208,10 +204,32 @@ export default function HomePage() {
     });
 
     const breakdown = Array.from(dateMap.values());
+    const totalAffected = uniqueDates.length;
+
+    let recommendation = '';
+    if (mode === 'traveler') {
+      if (oppCount > 0) {
+        recommendation = `Found ${oppCount} opportunities to maximize your vacation time. Scroll below to see specific leave-bridge recommendations for each.`;
+      } else {
+        recommendation = `No significant long-weekend opportunities detected in this window.`;
+      }
+    } else if (mode === 'study') {
+      if (totalAffected > 0) {
+        recommendation = `Identified ${totalAffected} periods of restricted access. Plan your admissions and banking visits around these institutional gaps.`;
+      } else {
+        recommendation = `Standard administrative access expected throughout this window.`;
+      }
+    } else if (mode === 'corporate') {
+      if (totalAffected > 0) {
+        recommendation = `${totalAffected} dates flagged for settlement latency. Ensure cross-border approvals are scheduled with local working-day buffers.`;
+      } else {
+        recommendation = `Standard settlement cycles expected. No major national bank closures detected.`;
+      }
+    }
 
     return { 
       records: dedupedMatches, 
-      count: uniqueDates.length, 
+      count: totalAffected, 
       opportunityCount: oppCount,
       opportunityRanges: oppRanges,
       nationalCount: breakdown.filter(v => v === 'national').length,
@@ -500,15 +518,9 @@ export default function HomePage() {
                 </div>
 
                 <div className="py-4 border-b border-white/10 space-y-3">
-                   {checkerData.recommendation ? (
-                     <div className="p-3 bg-green-500/5 border border-green-500/20 rounded-xl text-center">
-                        <p className="text-[11.5px] font-bold text-green-400">{checkerData.recommendation}</p>
-                     </div>
-                   ) : (
-                    <p className="text-[11px] text-[#6E7495] font-medium leading-relaxed text-center">
-                      {PURPOSE_ADVICE[mode]}
+                    <p className="text-[11.5px] text-[#F4F1E8]/90 font-bold leading-relaxed text-center">
+                      {checkerData.recommendation}
                     </p>
-                   )}
                    {checkerData.uniqueRegions.length > 0 && (
                      <div className="text-center">
                         <p className="text-[9px] font-mono font-bold uppercase tracking-widest text-[#6E7495]">States Impacted: {checkerData.uniqueRegions.join(', ')}</p>
