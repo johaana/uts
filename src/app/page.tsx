@@ -208,23 +208,11 @@ export default function HomePage() {
 
     let recommendation = '';
     if (mode === 'traveler') {
-      if (oppCount > 0) {
-        recommendation = `Found ${oppCount} opportunities to maximize your vacation time. Scroll below to see specific leave-bridge recommendations for each.`;
-      } else {
-        recommendation = `No significant long-weekend opportunities detected in this window.`;
-      }
+      recommendation = `Found ${oppCount} opportunities to maximize your vacation time. Scroll below to see specific leave-bridge recommendations for each.`;
     } else if (mode === 'study') {
-      if (totalAffected > 0) {
-        recommendation = `Identified ${totalAffected} periods of restricted access. Plan your admissions and banking visits around these institutional gaps.`;
-      } else {
-        recommendation = `Standard administrative access expected throughout this window.`;
-      }
+      recommendation = `Identified ${totalAffected} periods of restricted access. Plan your admissions and banking visits around these institutional gaps.`;
     } else if (mode === 'corporate') {
-      if (totalAffected > 0) {
-        recommendation = `${totalAffected} dates flagged for settlement latency. Ensure cross-border approvals are scheduled with local working-day buffers.`;
-      } else {
-        recommendation = `Standard settlement cycles expected. No major national bank closures detected.`;
-      }
+      recommendation = `${totalAffected} dates flagged for settlement latency. Ensure cross-border approvals are scheduled with local working-day buffers.`;
     }
 
     return { 
@@ -518,8 +506,8 @@ export default function HomePage() {
                 </div>
 
                 <div className="py-4 border-b border-white/10 space-y-3">
-                    <p className="text-[11.5px] text-[#F4F1E8]/90 font-bold leading-relaxed text-center">
-                      {checkerData.recommendation}
+                    <p className="text-[16px] font-serif italic text-[#F4F1E8]/90 leading-relaxed text-center">
+                      "{checkerData.recommendation}"
                     </p>
                    {checkerData.uniqueRegions.length > 0 && (
                      <div className="text-center">
