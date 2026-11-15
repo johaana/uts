@@ -1,4 +1,3 @@
-
 {
   "defaultOG": {
     "url": "https://i.postimg.cc/bwJWCywk/Accessories-for-Airport-Travel.jpg",
@@ -185,6 +184,12 @@
     "width": 1200,
     "height": 800,
     "hint": "la tomatina"
+  },
+  "newYearsDay": {
+    "url": "https://i.postimg.cc/nzHVdBx9/new-year-s-day.png",
+    "width": 1200,
+    "height": 800,
+    "hint": "fireworks"
   },
   "regionNorth": {
     "url": "https://picsum.photos/seed/region-north/1200/800",

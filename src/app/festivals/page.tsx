@@ -11,8 +11,8 @@ import { cn } from '@/lib/utils';
 const hubCategories = [
     {
         title: "World Festivals",
-        label: "GLOBAL PLANNING",
-        desc: "Monitor major cultural impacts and spectacular traditions across verified jurisdictions. Search the full global library.",
+        label: "GLOBAL DISCOVERY",
+        desc: "Monitor major cultural impacts and spectacular traditions across verified jurisdictions. Visual library and structured search.",
         icon: Globe,
         link: "/international-festivals",
         color: "text-[#4FD1C5]",

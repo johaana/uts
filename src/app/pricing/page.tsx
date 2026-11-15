@@ -5,16 +5,13 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Check, MessageSquare, Zap, Globe, ShieldCheck } from "lucide-react";
+import { Check, MessageSquare, Zap, Globe, ShieldCheck, ArrowRight } from "lucide-react";
 import Link from 'next/link';
 import { VERIFIED_COUNTRY_COUNT } from '@/lib/coverage';
 import { cn } from "@/lib/utils";
 
 /**
  * @fileOverview Pricing Strategy - Tiered Model
- * 1. Standard: Discovery & Free Widgets (Magnet/Leads)
- * 2. Professional: Structured Data & High Volume (SaaS/Data)
- * 3. Enterprise: Custom Jurisdictions & Managed White-label (Infrastructure)
  */
 export default function PricingPage() {
   const openChat = () => {
@@ -88,7 +85,10 @@ export default function PricingPage() {
 
           <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
             {plans.map((plan) => (
-              <Card key={plan.name} className={`relative flex flex-col justify-between border-white/5 bg-[#171D3A] overflow-hidden rounded-[40px] shadow-2xl transition-all hover:border-white/10 ${plan.primary ? 'ring-2 ring-[#E8A33D] border-transparent' : ''}`}>
+              <Card key={plan.name} className={cn(
+                "relative flex flex-col justify-between border-white/5 bg-[#171D3A] overflow-hidden rounded-[40px] shadow-2xl transition-all hover:border-white/10",
+                plan.primary ? 'ring-2 ring-[#E8A33D] border-transparent' : ''
+              )}>
                 {plan.primary && (
                   <div className="absolute top-0 right-0 bg-[#E8A33D] text-[#0F1428] px-6 py-2 text-[9px] font-bold uppercase tracking-widest rounded-bl-3xl">
                     Partner Choice
@@ -137,7 +137,7 @@ export default function PricingPage() {
                    { icon: ShieldCheck, t: "Source Honesty", d: "Verification badges build user trust and reduce operational risk." },
                    { icon: Zap, t: "Lead Generation", d: "Free widgets act as a conversion engine for ancillary revenue." }
                 ].map((item, idx) => (
-                   <div key={idx} className="space-y-4">
+                   <div key={idx} className="space-y-4 text-center">
                       <item.icon className="w-8 h-8 text-[#4FD1C5] mx-auto" />
                       <h4 className="font-bold text-white uppercase tracking-tight">{item.t}</h4>
                       <p className="text-xs text-[#9AA1C0] leading-relaxed font-medium">{item.d}</p>
