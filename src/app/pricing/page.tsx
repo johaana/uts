@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Check, MessageSquare, Zap, Globe, ShieldCheck } from "lucide-react";
 import Link from 'next/link';
 import { VERIFIED_COUNTRY_COUNT } from '@/lib/coverage';
+import { cn } from "@/lib/utils";
 
 /**
  * @fileOverview Pricing Strategy - Tiered Model
