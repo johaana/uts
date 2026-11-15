@@ -1,36 +1,24 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowRight, BookOpen, Globe, Utensils, Flag, Search as SearchIcon, Zap } from "lucide-react";
+import { ArrowRight, BookOpen, Globe, Utensils, Zap } from "lucide-react";
 import Link from "next/link";
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { cn } from '@/lib/utils';
-import { Input } from "@/components/ui/input";
-import { useRouter } from "next/navigation";
-import { VERIFIED_COUNTRY_COUNT } from '@/lib/coverage';
 
 const hubCategories = [
     {
-        title: "The Global Index",
-        label: "DETERMINISTIC DATA",
-        desc: "The single source of truth for verified holiday intelligence. Search 450+ records by event, country, or regional jurisdiction.",
-        icon: Flag,
-        link: "/festivals/directory",
-        color: "text-[#E8A33D]",
-        bg: "bg-[#E8A33D]/10",
-        border: "hover:border-[#E8A33D]/30"
-    },
-    {
         title: "World Festivals",
         label: "GLOBAL PLANNING",
-        desc: `Monitor major cultural impacts and spectacular traditions across ${VERIFIED_COUNTRY_COUNT} verified countries.`,
+        desc: "Monitor major cultural impacts and spectacular traditions across verified jurisdictions. Search the full global library.",
         icon: Globe,
         link: "/international-festivals",
         color: "text-[#4FD1C5]",
         bg: "bg-[#4FD1C5]/10",
-        border: "hover:border-[#4FD1C5]/30"
+        border: "hover:border-[#4FD1C5]/30",
+        featured: true
     },
     {
         title: "The Journal",
@@ -55,16 +43,6 @@ const hubCategories = [
 ];
 
 export default function FestivalsHubPage() {
-    const [searchTerm, setSearchTerm] = useState("");
-    const router = useRouter();
-
-    const handleSearch = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (searchTerm.trim()) {
-            router.push(`/festivals/directory?q=${encodeURIComponent(searchTerm)}`);
-        }
-    };
-
     return (
         <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans selection:bg-[#E8A33D] selection:text-[#0F1428]">
             <Header />
@@ -73,7 +51,7 @@ export default function FestivalsHubPage() {
                 <div className="container mx-auto px-6">
                     
                     {/* HERO */}
-                    <div className="max-w-4xl mx-auto mb-24 text-center space-y-12">
+                    <div className="max-w-4xl mx-auto mb-24 text-center space-y-8">
                         <div className="space-y-4 text-center">
                             <div className="flex flex-col items-center gap-3">
                                 <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#E8A33D]/10 border border-[#E8A33D]/20 rounded-full">
@@ -89,32 +67,18 @@ export default function FestivalsHubPage() {
                                 <span className="text-white"> Narrative depth for every operational signal.</span>
                             </p>
                         </div>
-
-                        <form onSubmit={handleSearch} className="relative max-w-xl mx-auto group">
-                            <SearchIcon className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-[#6E7495] group-focus-within:text-[#E8A33D] transition-colors" />
-                            <Input 
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                                placeholder="Search the global index..." 
-                                className="h-16 pl-14 pr-20 bg-[#171D3A] border-white/10 rounded-2xl shadow-2xl focus:ring-0 focus:border-[#E8A33D] text-lg text-white"
-                            />
-                            <button type="submit" className="absolute right-3 top-1/2 -translate-y-1/2 bg-[#E8A33D] text-[#0F1428] px-5 py-2 rounded-xl hover:bg-white transition-all font-bold text-xs uppercase tracking-widest active:scale-95">
-                                Search
-                            </button>
-                        </form>
                     </div>
 
                     {/* CATEGORY GRID */}
                     <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
                         {hubCategories.map((cat) => (
-                            <Link href={cat.link} key={cat.title} className="group">
+                            <Link href={cat.link} key={cat.title} className={cn("group", cat.featured && "md:col-span-2")}>
                                 <Card className={cn(
                                     "h-full bg-[#171D3A] border-white/5 transition-all duration-500 overflow-hidden rounded-[32px] shadow-xl",
                                     cat.border
                                 )}>
                                     <CardContent className="p-10 md:p-12 flex flex-col h-full items-start text-left relative">
-                                        {/* Decorative Glow */}
-                                        <div className={cn("absolute -top-12 -right-12 w-32 h-32 blur-[80px] opacity-20", cat.bg)} />
+                                        <div className={cn("absolute -top-12 -right-12 w-48 h-48 blur-[100px] opacity-20", cat.bg)} />
                                         
                                         <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center mb-10 transition-transform group-hover:scale-110 duration-500", cat.bg)}>
                                             <cat.icon className={cn("w-7 h-7", cat.color)} />
@@ -122,10 +86,10 @@ export default function FestivalsHubPage() {
                                         
                                         <div className="space-y-4 flex-1">
                                             <span className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-[#6E7495]">{cat.label}</span>
-                                            <h2 className="font-headline text-3xl md:text-5xl font-bold tracking-tight text-white leading-tight">
+                                            <h2 className={cn("font-headline font-bold tracking-tight text-white leading-tight", cat.featured ? "text-4xl md:text-6xl" : "text-3xl md:text-5xl")}>
                                                 {cat.title}
                                             </h2>
-                                            <p className="text-base text-[#9AA1C0] leading-relaxed font-medium max-sm">
+                                            <p className={cn("text-[#9AA1C0] leading-relaxed font-medium", cat.featured ? "text-lg max-w-2xl" : "text-base max-w-sm")}>
                                                 {cat.desc}
                                             </p>
                                         </div>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import React, { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { Button } from "./ui/button";
-import { ArrowRight, ShieldCheck, Activity, Users, Shield, BookOpen, Utensils, Search } from "lucide-react";
+import { ArrowRight, ShieldCheck, Activity, Users, BookOpen, Utensils, Globe } from "lucide-react";
 
 export function Footer() {
   const [currentYear, setCurrentYear] = useState("2026");
@@ -38,11 +38,11 @@ export function Footer() {
            </div>
            <div className="flex flex-col md:items-end gap-8 text-left">
               <Button onClick={openChat} className="bg-[#E8A33D] text-[#0F1428] font-bold h-12 px-8 rounded-full shadow-lg group active:scale-95 transition-all">
-                Partner With Us <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                Partner With Us <ArrowRight className="ml-2 w-4 h-4" />
               </Button>
               <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-x-8 gap-y-4 text-[11px] font-bold text-muted uppercase tracking-widest justify-start md:justify-end">
                 <Link href="/date-intelligence" className="hover:text-white transition-colors flex items-center gap-1.5"><Activity className="w-3 h-3" /> Explorer</Link>
-                <Link href="/festivals/directory" className="hover:text-white transition-colors flex items-center gap-1.5"><Search className="w-3 h-3" /> The Index</Link>
+                <Link href="/international-festivals" className="hover:text-white transition-colors flex items-center gap-1.5"><Globe className="w-3 h-3" /> Festivals</Link>
                 <Link href="/festivals" className="hover:text-white transition-colors flex items-center gap-1.5"><BookOpen className="w-3 h-3" /> Stories</Link>
                 <Link href="/recipes" className="hover:text-white transition-colors flex items-center gap-1.5"><Utensils className="w-3 h-3" /> Recipes</Link>
                 <Link href="/partners" className="hover:text-white transition-colors flex items-center gap-1.5"><Users className="w-3 h-3" /> Partners</Link>
