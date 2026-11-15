@@ -1,8 +1,10 @@
+
 /**
  * @fileOverview Shared Editorial Registry (Phase B).
  * Reusable, jurisdiction-aware cultural narratives extracted from editorial pages.
  */
 import { EditorialContent } from './operational/types';
+import placeholderImages from '@/app/lib/placeholder-images.json';
 
 export interface FestivalEvent {
     name: string;
@@ -12,7 +14,7 @@ export interface FestivalEvent {
     type: string;
     link?: string;
     image?: string;
-    description?: string; // Maps to cultural_story for compat
+    description?: string; 
     hint?: string;
     aliases?: string[];
     longWeekend?: boolean;
@@ -31,7 +33,7 @@ export const EDITORIAL_REGISTRY: EditorialContent[] = [
         slug: "new-years-day",
         title: "New Year's Day",
         aliases: ["January 1st"],
-        country_code: null, // Global
+        country_code: null, 
         content_scope: "global",
         cultural_story: "A universal celebration of fresh starts and new beginnings according to the Gregorian calendar.",
         practical_tips: "Expect reduced public transport frequencies. Most retail and corporate services are offline for the day.",
@@ -45,7 +47,7 @@ export const EDITORIAL_REGISTRY: EditorialContent[] = [
         slug: "christmas",
         title: "Christmas Day",
         aliases: ["Xmas", "Nativity"],
-        country_code: null, // Global
+        country_code: null, 
         content_scope: "global",
         cultural_story: "A global celebration commemorating the birth of Jesus Christ, marked by family gatherings, gifting, and messages of peace.",
         practical_tips: "Total commercial shutdown in most Western jurisdictions. In India and Singapore, expect major traffic near church districts and shopping hubs.",
@@ -63,34 +65,6 @@ export const EDITORIAL_REGISTRY: EditorialContent[] = [
         content_scope: "national",
         cultural_story: "A primary American holiday centered on gratitude, family, and the historic harvest feast. Represents the largest domestic travel window in the U.S.",
         practical_tips: "Extreme travel density on the preceding Wednesday and following Sunday. Nearly all non-essential retail is closed on Thursday.",
-        last_reviewed_at: "2026-10-28",
-        language: "en",
-        editorial_status: "published"
-    },
-    {
-        id: "ED_US_JUNETEENTH",
-        canonical_event_id: "US_JUNETEENTH",
-        slug: "juneteenth",
-        title: "Juneteenth",
-        aliases: ["Freedom Day", "Jubilee Day", "Juneteenth National Independence Day"],
-        country_code: "US",
-        content_scope: "national",
-        cultural_story: "Commemorates the effective end of slavery in the United States, marking the day in 1865 when news of emancipation reached Galveston, Texas.",
-        practical_tips: "Federal holiday. While banks and government offices are closed, most private retail remains open. Communities often host parades and festivals centered on heritage and freedom.",
-        last_reviewed_at: "2026-10-28",
-        language: "en",
-        editorial_status: "published"
-    },
-    {
-        id: "ED_IN_DIWALI_DHANTERAS",
-        canonical_event_id: "IN_DIWALI_DHANTERAS",
-        slug: "diwali",
-        title: "Dhanteras",
-        aliases: ["Dhantrayodashi"],
-        country_code: "IN",
-        content_scope: "national",
-        cultural_story: "Dhanteras marks the beginning of Diwali. It is a day dedicated to celebrating prosperity and purchasing gold or new utensils to welcome good fortune.",
-        practical_tips: "Extreme congestion in gold and jewellery markets. Expect significant traffic delays in urban centres after 4 PM.",
         last_reviewed_at: "2026-10-28",
         language: "en",
         editorial_status: "published"
@@ -164,22 +138,25 @@ export const EDITORIAL_REGISTRY: EditorialContent[] = [
         last_reviewed_at: "2026-10-28",
         language: "en",
         editorial_status: "published"
-    },
-    {
-        id: "ED_US_LABOR_DAY",
-        canonical_event_id: "US_LABOR_DAY",
-        slug: "labor-day",
-        title: "Labor Day",
-        aliases: ["Labour Day"],
-        country_code: "US",
-        content_scope: "national",
-        cultural_story: "Honors the contributions and achievements of American workers, traditionally marking the end of the summer season.",
-        practical_tips: "Federal holiday. High traffic density on highways; most retail stores hold significant sales events.",
-        last_reviewed_at: "2026-10-28",
-        language: "en",
-        editorial_status: "published"
     }
 ];
+
+function getLibraryImage(slug: string) {
+    const registry: Record<string, any> = placeholderImages;
+    // Map slugs to registry keys
+    const mapping: Record<string, string> = {
+        'new-years-day': 'newYearsDay',
+        'christmas': 'christmas',
+        'thanksgiving': 'thanksgiving',
+        'diwali': 'diwali',
+        'republic-day': 'republicDay',
+        'independence-day': 'independenceDay',
+        'ganesh-chaturthi': 'ganeshChaturthi',
+        'holi': 'holi'
+    };
+    const key = mapping[slug] || 'worldToday';
+    return registry[key]?.url || registry.worldToday.url;
+}
 
 export const allEvents: FestivalEvent[] = EDITORIAL_REGISTRY.map(ed => ({
     name: ed.title,
@@ -188,7 +165,7 @@ export const allEvents: FestivalEvent[] = EDITORIAL_REGISTRY.map(ed => ({
     country: ed.country_code || undefined,
     type: "Cultural",
     link: `/festivals/${ed.slug}`,
-    image: `https://picsum.photos/seed/${ed.id}/600/400`,
+    image: getLibraryImage(ed.slug),
     description: ed.cultural_story,
     aliases: ed.aliases,
     slug: ed.slug,

@@ -1,3 +1,4 @@
+
 import type { Metadata } from 'next';
 import { JanmashtamiPageContent } from "./JanmashtamiPageContent";
 import { Card } from '@/components/ui/card';
@@ -44,6 +45,8 @@ const relatedContent: RelatedItem[] = [
 ];
 
 export default function JanmashtamiPage() {
+    const heroImage = placeholderImages.janmashtami;
+
     return (
         <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans">
             <Header />
@@ -53,13 +56,16 @@ export default function JanmashtamiPage() {
                     <Card className="bg-[#171D3A] border-white/5 rounded-[40px] overflow-hidden shadow-3xl text-left border-none animate-in fade-in duration-700">
                         <div className="flex flex-col lg:flex-row items-stretch">
                             <div className="lg:w-[45%] relative min-h-[400px]">
-                                <Image 
-                                    src={placeholderImages.janmashtami?.url || 'https://picsum.photos/seed/janmashtami/1200/800'} 
-                                    fill 
-                                    className="object-cover" 
-                                    alt="Janmashtami"
-                                    data-ai-hint="dahi handi"
-                                />
+                                {heroImage && (
+                                    <Image 
+                                        src={heroImage.url} 
+                                        width={heroImage.width}
+                                        height={heroImage.height}
+                                        className="object-cover h-full w-full" 
+                                        alt="Janmashtami"
+                                        data-ai-hint={heroImage.hint}
+                                    />
+                                )}
                                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#171D3A]/20" />
                             </div>
                             <div className="lg:w-[55%] p-10 md:p-16 flex flex-col justify-center space-y-10">

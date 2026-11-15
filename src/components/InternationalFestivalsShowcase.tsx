@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useMemo } from 'react';
@@ -17,19 +18,25 @@ import Autoplay from "embla-carousel-autoplay"
 import { useMediaQuery } from '@/hooks/use-media-query';
 
 function getFestivalImage(festival: any) {
-    const slug = festival?.slug?.split('-')[0] || '';
+    const slug = festival?.slug || '';
     const registry: Record<string, any> = placeholderImages;
-    if (registry[slug]) return registry[slug];
     
     const mapping: Record<string, string> = {
-        'harbin': 'iceFestival',
-        'chinese': 'chineseNewYear',
+        'harbin-ice-festival': 'mudFestival',
+        'chinese-new-year': 'veniceMasks',
         'carnival': 'carnival',
-        'st': 'stPatricks',
-        'la': 'laTomatina',
+        'st-patricks-day': 'stPatricks',
+        'la-tomatina': 'laTomatina',
         'oktoberfest': 'oktoberfest',
-        'new': 'newYearsDay'
+        'new-years-day': 'newYearsDay',
+        'diwali': 'diwali',
+        'holi': 'holi',
+        'onam': 'onam',
+        'janmashtami': 'janmashtami',
+        'ganesh-chaturthi': 'ganeshChaturthi',
+        'navratri': 'navratri'
     };
+    
     const key = mapping[slug] || 'worldToday';
     return registry[key] || registry.worldToday;
 }
@@ -66,8 +73,9 @@ function DesktopShowcase() {
                                         <Image 
                                             src={img.url} 
                                             alt={festival.name} 
-                                            fill 
-                                            className="object-cover"
+                                            width={img.width || 600}
+                                            height={img.height || 400}
+                                            className="object-cover h-full w-full"
                                             data-ai-hint={img.hint}
                                         />
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
@@ -112,8 +120,9 @@ function MobileShowcase() {
                             <Image
                                 src={img.url}
                                 alt={festival.name}
-                                fill
-                                className='object-cover transition-transform duration-500 ease-in-out group-hover:scale-105'
+                                width={img.width || 600}
+                                height={img.height || 400}
+                                className='object-cover h-full w-full transition-transform duration-500 ease-in-out group-hover:scale-105'
                                 data-ai-hint={img.hint}
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
