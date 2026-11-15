@@ -1,16 +1,44 @@
 import { MetadataRoute } from 'next';
+import { blogPosts } from '@/lib/blog-data';
+import { EDITORIAL_REGISTRY } from '@/lib/festival-data';
 
+/**
+ * @fileOverview Authoritative Sitemap Generator
+ * Includes all static landing pages, blog posts, and festival guides.
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
-    const siteUrl = "https://utsavs.com";
+    const siteUrl = "https://www.utsavs.com";
 
+    // 1. Core Landing Pages
     const staticRoutes: MetadataRoute.Sitemap = [
-        { url: siteUrl, lastModified: new Date().toISOString(), changeFrequency: 'daily', priority: 1.0 },
-        { url: `${siteUrl}/built-for`, lastModified: new Date().toISOString(), changeFrequency: 'weekly', priority: 0.8 },
-        { url: `${siteUrl}/api`, lastModified: new Date().toISOString(), changeFrequency: 'weekly', priority: 0.8 },
-        { url: `${siteUrl}/date-intelligence`, lastModified: new Date().toISOString(), changeFrequency: 'daily', priority: 0.9 },
-        { url: `${siteUrl}/international-insurance`, lastModified: new Date().toISOString(), changeFrequency: 'weekly', priority: 0.8 },
-        { url: `${siteUrl}/festivals`, lastModified: new Date().toISOString(), changeFrequency: 'daily', priority: 0.7 },
+        { url: siteUrl, lastModified: new Date(), changeFrequency: 'daily', priority: 1.0 },
+        { url: `${siteUrl}/built-for`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
+        { url: `${siteUrl}/api`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
+        { url: `${siteUrl}/date-intelligence`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.9 },
+        { url: `${siteUrl}/international-insurance`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
+        { url: `${siteUrl}/festivals`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.7 },
+        { url: `${siteUrl}/international-festivals`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.9 },
+        { url: `${siteUrl}/recipes`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.7 },
+        { url: `${siteUrl}/blog`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.7 },
+        { url: `${siteUrl}/about`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
+        { url: `${siteUrl}/pricing`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.6 },
     ];
 
-    return [...staticRoutes];
+    // 2. Festival Guide Routes
+    const festivalRoutes: MetadataRoute.Sitemap = EDITORIAL_REGISTRY.map(f => ({
+        url: `${siteUrl}/festivals/${f.slug}`,
+        lastModified: new Date(f.last_reviewed_at),
+        changeFrequency: 'weekly',
+        priority: 0.8
+    }));
+
+    // 3. Blog Post Routes
+    const blogRoutes: MetadataRoute.Sitemap = blogPosts.map(p => ({
+        url: `${siteUrl}/blog/${p.slug}`,
+        lastModified: new Date(p.date),
+        changeFrequency: 'monthly',
+        priority: 0.7
+    }));
+
+    return [...staticRoutes, ...festivalRoutes, ...blogRoutes];
 }

@@ -2,26 +2,37 @@ import { NextResponse } from 'next/server';
 import { getSource } from '@/lib/operational/source';
 
 /**
- * @fileOverview Public Intelligence Data Provider
- * Returns serveable records and canonical rules for public use.
+ * @fileOverview Public Data Provider Route
+ * Provides read-only access to verified canonical rules and materialized records.
+ * Filters out internal placeholders and templates for the public UI.
  */
 export async function GET() {
   try {
     const engine = getSource();
+    
+    // 1. Get all materialized records (instances)
     const records = await engine.getRecords();
-    const rules = await engine.getCanonicalRules();
+    
+    // 2. Get all canonical rules (patterns) - exclude templates for public view
+    const rules = await engine.getCanonicalRules({ includeTemplates: false });
 
-    return NextResponse.json({ 
+    const response = NextResponse.json({ 
       status: "success",
       records,
       rules
     }, {
       headers: {
-        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400'
+        // Public data can be cached at the edge for performance
+        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600'
       }
     });
+
+    return response;
   } catch (error) {
-    console.error('PUBLIC_DATA_PROVIDER_FAILURE:', error);
-    return NextResponse.json({ status: "error", message: "INTERNAL_ERROR" }, { status: 500 });
+    console.error('PUBLIC_DATA_PROVIDER_ERROR:', error);
+    return NextResponse.json({ 
+      status: "error", 
+      message: "Internal data service error" 
+    }, { status: 500 });
   }
 }

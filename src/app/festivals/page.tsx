@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowRight, BookOpen, Globe, Utensils, Zap } from "lucide-react";
+import { ArrowRight, BookOpen, Globe, Utensils, Zap, MapPin } from "lucide-react";
 import Link from "next/link";
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
@@ -21,9 +21,19 @@ const hubCategories = [
         featured: true
     },
     {
+        title: "Indian Festivals",
+        label: "NATIONAL RADAR",
+        desc: "Deep-dive into the rich sequence of celebrations across India's states. From Diwali to regional tribal fairs.",
+        icon: MapPin,
+        link: "/international-festivals?q=India",
+        color: "text-[#E8A33D]",
+        bg: "bg-[#E8A33D]/10",
+        border: "hover:border-[#E8A33D]/30"
+    },
+    {
         title: "The Journal",
         label: "CULTURAL STORIES",
-        desc: "Deep dives into the 'Why' behind the 'When'. Historical narratives and editorial deep dives.",
+        desc: "Deep-dives into the 'Why' behind the 'When'. Historical narratives and editorial deep-dives into tradition.",
         icon: BookOpen,
         link: "/blog",
         color: "text-purple-400",
@@ -33,7 +43,7 @@ const hubCategories = [
     {
         title: "The Kitchen",
         label: "SACRED RECIPES",
-        desc: "High-precision instructions for traditional offerings and authentic festive feasts.",
+        desc: "High-precision instructions for traditional offerings and authentic festive feasts from around the globe.",
         icon: Utensils,
         link: "/recipes",
         color: "text-green-400",
