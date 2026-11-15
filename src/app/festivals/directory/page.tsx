@@ -1,6 +1,6 @@
 /**
- * @fileOverview National Index (Directory)
- * Updated for Phase 6: Jurisdiction-Aware Search and Server Boundary.
+ * @fileOverview Global Index (Directory)
+ * Updated for Phase 6: Jurisdiction-Aware Search and Universal Discovery.
  */
 'use client';
 
@@ -9,7 +9,7 @@ import { useSearchParams } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowRight, Search, RotateCcw, Zap, Loader2 } from "lucide-react";
+import { ArrowRight, Search, RotateCcw, Zap, Loader2, Globe } from "lucide-react";
 import Link from "next/link";
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
@@ -30,7 +30,6 @@ function DirectoryPageContent() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        // Fetch from the public data provider
         fetch('/api/v1/intelligence/public')
           .then(res => res.json())
           .then(data => {
@@ -57,7 +56,6 @@ function DirectoryPageContent() {
         let list = records.filter(festival => {
             const term = searchTerm.toLowerCase();
             
-            // Jurisdiction-Aware Search: Event, Aliases, Country, State, Region
             const nameMatch = festival.name.toLowerCase().includes(term);
             const aliasMatch = festival.aliases && festival.aliases.some((a: string) => a.toLowerCase().includes(term));
             const countryMatch = (COUNTRY_LABELS[festival.jurisdiction.country_code] || "").toLowerCase().includes(term);
@@ -88,14 +86,14 @@ function DirectoryPageContent() {
             <div className="container mx-auto px-6 py-12 md:py-24">
                 <div className="max-w-4xl mx-auto mb-20 text-left space-y-6">
                     <div className="flex flex-col items-start gap-3">
-                        <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#E8A33D]/10 border border-[#E8A33D]/20 rounded-full">
-                            <Zap className="w-3 h-3 text-[#E8A33D] fill-current" />
-                            <span className="text-[10px] font-bold uppercase tracking-widest text-[#E8A33D]">Unified Index</span>
+                        <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#4FD1C5]/10 border border-[#4FD1C5]/20 rounded-full">
+                            <Globe className="w-3 h-3 text-[#4FD1C5]" />
+                            <span className="text-[10px] font-bold uppercase tracking-widest text-[#4FD1C5]">Global Intelligence Index</span>
                         </div>
-                        <h1 className="font-headline text-4xl md:text-8xl font-bold tracking-tighter leading-[0.95] text-white">Global Index.</h1>
+                        <h1 className="font-headline text-4xl md:text-8xl font-bold tracking-tighter leading-[0.95] text-white">The Index.</h1>
                         <p className="text-xl text-[#9AA1C0] font-medium leading-relaxed max-w-2xl">
-                            The single source of truth for verified holiday intelligence. 
-                            <span className="text-white"> Search by event, country, or state.</span>
+                            Consolidated, source-aware holiday intelligence across all verified jurisdictions.
+                            <span className="text-white"> Use the search below to filter by event or region.</span>
                         </p>
                     </div>
                 </div>

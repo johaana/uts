@@ -13,9 +13,9 @@ import { VERIFIED_COUNTRY_COUNT } from '@/lib/coverage';
 
 const hubCategories = [
     {
-        title: "Indian Festivals",
-        label: "THE NATIONAL INDEX",
-        desc: "Comprehensive guides to the 28 states and 8 union territories of the subcontinent.",
+        title: "The Global Index",
+        label: "DETERMINISTIC DATA",
+        desc: "The single source of truth for verified holiday intelligence. Search 450+ records by event, country, or regional jurisdiction.",
         icon: Flag,
         link: "/festivals/directory",
         color: "text-[#E8A33D]",
@@ -74,19 +74,19 @@ export default function FestivalsHubPage() {
                     
                     {/* HERO */}
                     <div className="max-w-4xl mx-auto mb-24 text-center space-y-12">
-                        <div className="space-y-4">
+                        <div className="space-y-4 text-center">
                             <div className="flex flex-col items-center gap-3">
                                 <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#E8A33D]/10 border border-[#E8A33D]/20 rounded-full">
                                     <Zap className="w-3 h-3 text-[#E8A33D] fill-current" />
                                     <span className="text-[10px] font-bold uppercase tracking-widest text-[#E8A33D]">The Utsavs Library</span>
                                 </div>
                                 <h1 className="font-headline text-5xl md:text-8xl font-bold tracking-tighter leading-[0.95] text-center">
-                                    Discover <br /> Traditions.
+                                    Cultural <br /> Intelligence.
                                 </h1>
                             </div>
-                            <p className="text-xl text-[#9AA1C0] font-medium leading-relaxed max-w-2xl mx-auto text-center">
+                            <p className="text-xl text-[#9AA1C0] font-medium leading-relaxed max-w-2xl mx-auto">
                                 The definitive repository for global cultural events, sacred rituals, and authentic recipes. 
-                                <span className="text-white"> Traceable intelligence for every occasion.</span>
+                                <span className="text-white"> Narrative depth for every operational signal.</span>
                             </p>
                         </div>
 

@@ -10,8 +10,8 @@ import { MobileNav } from "./MobileNav";
 
 export const NAV_LINKS = [
   { href: "/built-for", label: "Built For" },
-  { href: "/international-insurance", label: "International Insurance" },
-  { href: "/partners", label: "Partner with us" },
+  { href: "/international-insurance", label: "Insurance" },
+  { href: "/partners", label: "Partner" },
   { href: "/festivals", label: "Stories" },
 ];
 
@@ -24,7 +24,7 @@ export function Header() {
       <nav className="wrap h-[72px] flex items-center justify-between">
         <Link href="/" className="logo text-white">
           Utsavs
-          <span className="text-muted">from occasion to impact</span>
+          <span className="text-muted tracking-normal">from occasion to impact</span>
         </Link>
         
         <div className="hidden md:flex gap-9 text-[11px] font-bold uppercase tracking-[0.2em] font-ui">

@@ -4,16 +4,15 @@ import Link from "next/link";
 import React, { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { Button } from "./ui/button";
-import { ArrowRight, ShieldCheck, Activity, Users, Shield } from "lucide-react";
+import { ArrowRight, ShieldCheck, Activity, Users, Shield, BookOpen, Utensils, Search } from "lucide-react";
 
 export function Footer() {
   const [currentYear, setCurrentYear] = useState("2026");
-  const [displayReviewDate, setDisplayReviewDate] = useState("8 Sept 2026");
+  const [displayReviewDate, setDisplayReviewDate] = useState("28 Oct 2026");
 
   useEffect(() => {
     const now = new Date();
     setCurrentYear(format(now, "yyyy"));
-    // Format to match the "8 Sept 2026" style but using the live current date
     setDisplayReviewDate(format(now, "d MMM yyyy"));
   }, []);
 
@@ -32,21 +31,22 @@ export function Footer() {
                 <span className="font-headline text-3xl font-bold tracking-tight text-white">Utsavs</span>
                 <span className="text-[10px] font-mono font-bold text-gold uppercase tracking-[0.3em] mt-1">GLOBAL HOLIDAY INTELLIGENCE</span>
               </div>
-              <p className="text-muted leading-relaxed max-sm font-medium">
+              <p className="text-muted leading-relaxed max-w-md font-medium">
                 The world's structured, verified holiday and observance intelligence engine. 
                 Built for technical systems and professional planning.
               </p>
            </div>
            <div className="flex flex-col md:items-end gap-8 text-left">
               <Button onClick={openChat} className="bg-[#E8A33D] text-[#0F1428] font-bold h-12 px-8 rounded-full shadow-lg group active:scale-95 transition-all">
-                Partner With Us <ArrowRight className="ml-2 w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                Partner With Us <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Button>
-              <div className="flex flex-wrap gap-8 text-sm font-bold text-muted uppercase tracking-widest justify-start md:justify-end">
-                <Link href="/date-intelligence" className="hover:text-white transition-colors flex items-center gap-1.5"><Activity className="w-3.5 h-3.5" /> Explorer</Link>
-                <Link href="/international-insurance" className="hover:text-white transition-colors flex items-center gap-1.5"><Shield className="w-3.5 h-3.5" /> International Insurance</Link>
-                <Link href="/partners" className="hover:text-white transition-colors flex items-center gap-1.5"><Users className="w-3.5 h-3.5" /> Partners</Link>
-                <Link href="/api" className="hover:text-white transition-colors">API Docs</Link>
-                <Link href="/management" className="hover:text-white transition-colors flex items-center gap-1.5 text-[#4FD1C5]"><ShieldCheck className="w-3.5 h-3.5" /> Portal</Link>
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-x-8 gap-y-4 text-[11px] font-bold text-muted uppercase tracking-widest justify-start md:justify-end">
+                <Link href="/date-intelligence" className="hover:text-white transition-colors flex items-center gap-1.5"><Activity className="w-3 h-3" /> Explorer</Link>
+                <Link href="/festivals/directory" className="hover:text-white transition-colors flex items-center gap-1.5"><Search className="w-3 h-3" /> The Index</Link>
+                <Link href="/festivals" className="hover:text-white transition-colors flex items-center gap-1.5"><BookOpen className="w-3 h-3" /> Stories</Link>
+                <Link href="/recipes" className="hover:text-white transition-colors flex items-center gap-1.5"><Utensils className="w-3 h-3" /> Recipes</Link>
+                <Link href="/partners" className="hover:text-white transition-colors flex items-center gap-1.5"><Users className="w-3 h-3" /> Partners</Link>
+                <Link href="/management" className="hover:text-white transition-colors flex items-center gap-1.5 text-[#4FD1C5]"><ShieldCheck className="w-3 h-3" /> Portal</Link>
               </div>
            </div>
         </div>
@@ -55,11 +55,11 @@ export function Footer() {
           <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 text-center md:text-left">
              <span>&copy; {currentYear} UTSAVS</span>
              <span>GLOBAL DATA HUB</span>
-             <span className="flex items-center gap-2"><div className="w-1.5 h-1.5 rounded-full bg-green-500" /> LIVE · DATA LAST REVIEWED {displayReviewDate}</span>
+             <span className="flex items-center gap-2 font-mono"><div className="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_5px_rgba(34,197,94,0.6)]" /> LIVE · DATA LAST REVIEWED {displayReviewDate}</span>
           </div>
         </div>
 
-        <div className="text-[10px] text-muted-dim/60 leading-relaxed uppercase tracking-wider max-w-5xl mx-auto text-center border-t border-white/5 pt-8 space-y-4">
+        <div className="text-[10px] text-muted-dim/60 leading-relaxed uppercase tracking-widest max-w-5xl mx-auto text-center border-t border-white/5 pt-8 space-y-4 font-medium">
           <p>
             Source-backed intelligence. Records carry a verification status and, where available, an authoritative source reference. 
             Every record is reviewed against our deterministic logic baseline.
