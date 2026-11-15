@@ -16,11 +16,11 @@ export const metadata: Metadata = {
   title: "Janmashtami: Celebrating the Lord of Hope | Utsavs",
   description: "Explore the cultural and spiritual significance of Janmashtami. Learn about the birth of Lord Krishna and the boisterous Dahi Handi tradition.",
   openGraph: {
-    images: [{ url: placeholderImages.janmashtami.url, width: 1200, height: 800, alt: 'Janmashtami' }],
+    images: [{ url: placeholderImages.janmashtami?.url || '', width: 1200, height: 800, alt: 'Janmashtami' }],
   },
   twitter: {
     card: 'summary_large_image',
-    images: [placeholderImages.janmashtami.url],
+    images: [placeholderImages.janmashtami?.url || ''],
   }
 };
 
@@ -54,7 +54,7 @@ export default function JanmashtamiPage() {
                         <div className="flex flex-col lg:flex-row items-stretch">
                             <div className="lg:w-[45%] relative min-h-[400px]">
                                 <Image 
-                                    src={placeholderImages.janmashtami.url} 
+                                    src={placeholderImages.janmashtami?.url || 'https://picsum.photos/seed/janmashtami/1200/800'} 
                                     fill 
                                     className="object-cover" 
                                     alt="Janmashtami"

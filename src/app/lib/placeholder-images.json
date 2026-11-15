@@ -1,4 +1,3 @@
-
 {
   "defaultOG": {
     "url": "https://i.postimg.cc/bwJWCywk/Accessories-for-Airport-Travel.jpg",
@@ -66,6 +65,12 @@
     "height": 800,
     "hint": "onam feast"
   },
+  "janmashtami": {
+    "url": "https://i.postimg.cc/02VhD2Jk/janmashtami.jpg",
+    "width": 1200,
+    "height": 800,
+    "hint": "dahi handi"
+  },
   "carnival": {
     "url": "https://i.postimg.cc/0r1MZd3v/Carnival.jpg",
     "width": 1200,
@@ -79,9 +84,99 @@
     "hint": "beer festival"
   },
   "rangoli": {
-      "url": "https://i.postimg.cc/fRYfMpwb/Rangoli.jpg",
-      "width": 1200,
-      "height": 800,
-      "hint": "rangoli design"
+    "url": "https://i.postimg.cc/fRYfMpwb/Rangoli.jpg",
+    "width": 1200,
+    "height": 800,
+    "hint": "rangoli design"
+  },
+  "makarSankranti": {
+    "url": "https://i.postimg.cc/gJrdvSxD/makar-sankranti.jpg",
+    "width": 1200,
+    "height": 800,
+    "hint": "kites festival"
+  },
+  "veniceMasks": {
+    "url": "https://i.postimg.cc/QCVN56qC/Venice-Carnival-Italy.jpg",
+    "width": 1200,
+    "height": 800,
+    "hint": "venice masks"
+  },
+  "cherryBlossoms": {
+    "url": "https://i.postimg.cc/htb3BK98/cherry-blossom-festival.jpg",
+    "width": 1200,
+    "height": 800,
+    "hint": "cherry blossoms"
+  },
+  "buddha": {
+    "url": "https://i.postimg.cc/L438TyHZ/buddha-purnima.webp",
+    "width": 1200,
+    "height": 800,
+    "hint": "buddha statue"
+  },
+  "rathYatra": {
+    "url": "https://i.postimg.cc/kXC7f44W/rath-yatra.jpg",
+    "width": 1200,
+    "height": 800,
+    "hint": "chariot festival"
+  },
+  "mudFestival": {
+    "url": "https://i.postimg.cc/N0MM9Q6G/boryeong.avif",
+    "width": 1200,
+    "height": 800,
+    "hint": "mud festival"
+  },
+  "navratri": {
+    "url": "https://i.postimg.cc/Zn3Rzsz8/navratri1.jpg",
+    "width": 1200,
+    "height": 800,
+    "hint": "garba dance"
+  },
+  "lanterns": {
+    "url": "https://i.postimg.cc/XJs7rMdt/Yi-Peng-Lantern-Festival-Thailand.webp",
+    "width": 1200,
+    "height": 800,
+    "hint": "sky lanterns"
+  },
+  "sikhWarriors": {
+    "url": "https://i.postimg.cc/XvpjNQWp/hola-mohalla3.jpg",
+    "width": 1200,
+    "height": 800,
+    "hint": "sikh warriors"
+  },
+  "regionNorth": {
+    "url": "https://picsum.photos/seed/region-north/1200/800",
+    "width": 1200,
+    "height": 800,
+    "hint": "north india"
+  },
+  "regionNortheast": {
+    "url": "https://picsum.photos/seed/region-ne/1200/800",
+    "width": 1200,
+    "height": 800,
+    "hint": "northeast india"
+  },
+  "regionEast": {
+    "url": "https://picsum.photos/seed/region-east/1200/800",
+    "width": 1200,
+    "height": 800,
+    "hint": "east india"
+  },
+  "regionWest": {
+    "url": "https://picsum.photos/seed/region-west/1200/800",
+    "width": 1200,
+    "height": 800,
+    "hint": "west india"
+  },
+  "regionCentral": {
+    "url": "https://picsum.photos/seed/region-central/1200/800",
+    "width": 1200,
+    "height": 800,
+    "hint": "central india"
+  },
+  "regionSouth": {
+    "url": "https://picsum.photos/seed/region-south/1200/800",
+    "width": 1200,
+    "height": 800,
+    "hint": "south india"
   }
 }
