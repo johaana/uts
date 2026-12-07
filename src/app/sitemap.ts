@@ -25,7 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         { url: `${siteUrl}/pricing`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.6 },
     ];
 
-    // 2. Festival Guide Routes (Expanded to include all guides in the registry)
+    // 2. Festival Guide Routes
     const festivalRoutes: MetadataRoute.Sitemap = EDITORIAL_REGISTRY.map(f => ({
         url: `${siteUrl}/festivals/${f.slug}`,
         lastModified: new Date(f.last_reviewed_at),
@@ -41,7 +41,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: 0.7
     }));
 
-    // 4. Recipe Routes (Commonly used slugs extracted for SEO coverage)
+    // 4. Recipe Routes
     const recipeSlugs = [
         "modak", "puran-poli", "ladoo", "kaju-katli", "sheer-khurma", 
         "biryani", "haleem", "christmas-cake", "rum-cake", "kerala-roast-chicken",
