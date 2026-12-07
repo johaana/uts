@@ -1,5 +1,5 @@
 /**
- * @fileOverview Shared Editorial Registry (Phase B).
+ * @fileOverview Shared Editorial Registry.
  * Reusable, jurisdiction-aware cultural narratives extracted from editorial pages.
  */
 import { EditorialContent } from './operational/types';
@@ -79,62 +79,6 @@ export const EDITORIAL_REGISTRY: EditorialContent[] = [
         content_scope: "national",
         cultural_story: "The main day of Diwali. Families illuminate their homes with diyas and perform Lakshmi Puja to seek blessings for wealth and wisdom.",
         practical_tips: "Maximum national impact. Almost all shops and restaurants close early for evening prayers. Massive fireworks activity across all urban areas.",
-        last_reviewed_at: "2026-10-28",
-        language: "en",
-        editorial_status: "published"
-    },
-    {
-        id: "ED_IN_REPUBLIC_DAY",
-        canonical_event_id: "IN_REPUBLIC_DAY",
-        slug: "republic-day",
-        title: "Republic Day",
-        aliases: ["26th January"],
-        country_code: "IN",
-        content_scope: "national",
-        cultural_story: "Honors the date on which the Constitution of India came into effect in 1950, turning the nation into a newly formed republic.",
-        practical_tips: "Extremely tight security in major cities. Central Delhi is completely cordoned off for the parade; expect massive road diversions.",
-        last_reviewed_at: "2026-10-28",
-        language: "en",
-        editorial_status: "published"
-    },
-    {
-        id: "ED_IN_INDEPENDENCE_DAY",
-        canonical_event_id: "IN_INDEPENDENCE_DAY",
-        slug: "independence-day",
-        title: "Independence Day",
-        aliases: ["15th August"],
-        country_code: "IN",
-        content_scope: "national",
-        cultural_story: "Commemorates the historic day in 1947 when India achieved freedom from British rule, celebrating the nation's sovereignty.",
-        practical_tips: "Widespread kite-flying in Northern India. Expect localized crowds in public parks and patriotic ceremonies in all neighbourhoods.",
-        last_reviewed_at: "2026-10-28",
-        language: "en",
-        editorial_status: "published"
-    },
-    {
-        id: "ED_IN_GANESH_CHATURTHI",
-        canonical_event_id: "IN_GANESH_CHATURTHI",
-        slug: "ganesh-chaturthi",
-        title: "Ganesh Chaturthi",
-        aliases: ["Vinayaka Chavithi"],
-        country_code: "IN",
-        content_scope: "national",
-        cultural_story: "A spectacular 10-day celebration marking the birth of Lord Ganesha, the remover of obstacles. High density celebrations in Maharashtra.",
-        practical_tips: "Major processions (visarjan) on days 1.5, 3, 5, 7, and 10. Avoid coastal roads in Mumbai during evening hours due to massive crowds.",
-        last_reviewed_at: "2026-10-28",
-        language: "en",
-        editorial_status: "published"
-    },
-    {
-        id: "ED_IN_HOLI",
-        canonical_event_id: "IN_HOLI",
-        slug: "holi",
-        title: "Holi",
-        aliases: ["Festival of Colors"],
-        country_code: "IN",
-        content_scope: "national",
-        cultural_story: "The exuberant spring festival of colors, celebrating the victory of Prahlada and the arrival of love and playfulness.",
-        practical_tips: "Social norms are suspended until 2 PM. Public transport is nearly non-existent in the morning. Stay indoors if you wish to avoid color play.",
         last_reviewed_at: "2026-10-28",
         language: "en",
         editorial_status: "published"

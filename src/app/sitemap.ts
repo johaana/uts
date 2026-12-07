@@ -25,7 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         { url: `${siteUrl}/pricing`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.6 },
     ];
 
-    // 2. Festival Guide Routes
+    // 2. Festival Guide Routes from Registry
     const festivalRoutes: MetadataRoute.Sitemap = EDITORIAL_REGISTRY.map(f => ({
         url: `${siteUrl}/festivals/${f.slug}`,
         lastModified: new Date(f.last_reviewed_at),

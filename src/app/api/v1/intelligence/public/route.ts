@@ -2,30 +2,34 @@ import { NextResponse } from 'next/server';
 import { getSource } from '@/lib/operational/source';
 
 /**
- * @fileOverview Public Data Provider Route
- * Provides read-only access to verified records and rules.
- * This is the "heartbeat" required to populate the Homepage Checker and Search.
+ * @fileOverview Public Intelligence Data Provider
+ * Provides read-only access to verified records for the Homepage and World Festivals search.
+ * Filters out internal templates and placeholders.
  */
 export async function GET() {
   try {
     const engine = getSource();
     
-    // getRecords and getCanonicalRules already apply the isPubliclyVisible filter
-    const records = await engine.getRecords();
-    const rules = await engine.getCanonicalRules();
+    // getRecords() and getCanonicalRules() already apply visibility filtering in AuthoritativeEngine
+    const [records, rules] = await Promise.all([
+      engine.getRecords(),
+      engine.getCanonicalRules({ includeTemplates: false })
+    ]);
 
-    const response = NextResponse.json({ 
+    return NextResponse.json({ 
       status: "success",
       records,
       rules
+    }, {
+      headers: {
+        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600'
+      }
     });
-
-    // Public cache for performance
-    response.headers.set('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=1800');
-
-    return response;
-  } catch (error: any) {
+  } catch (error) {
     console.error('PUBLIC_DATA_PROVIDER_ERROR:', error);
-    return NextResponse.json({ status: "error", message: "Internal server error" }, { status: 500 });
+    return NextResponse.json({ 
+      status: "error", 
+      message: "Data service temporarily unavailable" 
+    }, { status: 500 });
   }
 }
