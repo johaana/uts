@@ -2,9 +2,9 @@ import { NextResponse } from 'next/server';
 import { getSource } from '@/lib/operational/source';
 
 /**
- * @fileOverview Public Data Heartbeat
- * Provides unauthenticated access to verified records for UI dropdowns and search.
- * This file resolves the 404 errors currently causing blank menus on the live site.
+ * @fileOverview Public Intelligence Data Provider
+ * Provides unauthenticated access to verified records for the UI.
+ * Strictly read-only and filtered by visibility logic in the engine.
  */
 export async function GET() {
   try {
@@ -18,15 +18,14 @@ export async function GET() {
       rules 
     }, {
       headers: {
-        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
-        'Access-Control-Allow-Origin': '*'
+        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400'
       }
     });
-  } catch (error) {
-    console.error('PUBLIC_API_FAILURE:', error);
+  } catch (error: any) {
+    console.error('PUBLIC_DATA_PROVIDER_ERROR:', error);
     return NextResponse.json({ 
       status: "error", 
-      message: "Data Engine Failure" 
+      message: "Internal server error" 
     }, { status: 500 });
   }
 }
