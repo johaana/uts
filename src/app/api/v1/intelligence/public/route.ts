@@ -2,19 +2,20 @@ import { NextResponse } from 'next/server';
 import { getSource } from '@/lib/operational/source';
 
 /**
- * @fileOverview Public Intelligence Data Provider
- * Provides read-only access to verified records for the Homepage and World Festivals search.
- * Filters out internal templates and placeholders.
+ * @fileOverview Public Data Provider Route
+ * Provides read-only access to verified intelligence records and rules.
+ * This is the "heartbeat" that populates the public-facing dropdowns and search bars.
  */
 export async function GET() {
   try {
     const engine = getSource();
     
-    // getRecords() and getCanonicalRules() already apply visibility filtering in AuthoritativeEngine
-    const [records, rules] = await Promise.all([
-      engine.getRecords(),
-      engine.getCanonicalRules({ includeTemplates: false })
-    ]);
+    // Fetch materialized records (instances for 2026/2027)
+    const records = await engine.getRecords();
+    
+    // Fetch canonical rules (the logic definitions)
+    // isPubliclyVisible filter is applied internally by the engine
+    const rules = await engine.getCanonicalRules({ includeTemplates: true });
 
     return NextResponse.json({ 
       status: "success",
@@ -22,14 +23,17 @@ export async function GET() {
       rules
     }, {
       headers: {
-        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600'
+        // High performance cache for public data
+        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, OPTIONS',
       }
     });
   } catch (error) {
     console.error('PUBLIC_DATA_PROVIDER_ERROR:', error);
     return NextResponse.json({ 
       status: "error", 
-      message: "Data service temporarily unavailable" 
+      message: "Internal data service error" 
     }, { status: 500 });
   }
 }
