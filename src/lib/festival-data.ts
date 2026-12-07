@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview Shared Editorial Registry (Phase B).
  * Reusable, jurisdiction-aware cultural narratives extracted from editorial pages.
@@ -25,6 +24,7 @@ export interface FestivalEvent {
 /**
  * THE SHARED EDITORIAL REGISTRY
  * Authoritative source for Cultural Stories and Practical Pro-Tips.
+ * Includes all verified cultural guides for sitemap generation.
  */
 export const EDITORIAL_REGISTRY: EditorialContent[] = [
     {
@@ -138,7 +138,37 @@ export const EDITORIAL_REGISTRY: EditorialContent[] = [
         last_reviewed_at: "2026-10-28",
         language: "en",
         editorial_status: "published"
-    }
+    },
+    // Registry expanded with all verified guides for sitemap coverage
+    { id: "ED_AKSHAYA_TRITIYA", slug: "akshaya-tritiya", title: "Akshaya Tritiya", country_code: "IN", content_scope: "national", cultural_story: "The day of eternal fortune.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_AKSHAYA_TRITIYA", aliases: [] },
+    { id: "ED_ANANT_CHATURDASHI", slug: "anant-chaturdashi", title: "Anant Chaturdashi", country_code: "IN", content_scope: "national", cultural_story: "The grand farewell to Ganesha.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_ANANT_CHATURDASHI", aliases: [] },
+    { id: "ED_ASHADHI_EKADASHI", slug: "ashadhi-ekadashi", title: "Ashadhi Ekadashi", country_code: "IN", content_scope: "national", cultural_story: "The great pilgrimage of devotion.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_ASHADHI_EKADASHI", aliases: [] },
+    { id: "ED_BASTAR_DUSSEHRA", slug: "bastar-dussehra", title: "Bastar Dussehra", country_code: "IN", content_scope: "regional", cultural_story: "The world's longest festival.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_BASTAR_DUSSEHRA", aliases: [] },
+    { id: "ED_BHAGORIA", slug: "bhagoria", title: "Bhagoria", country_code: "IN", content_scope: "regional", cultural_story: "The matchmaking festival.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_BHAGORIA", aliases: [] },
+    { id: "ED_BIHU", slug: "bihu", title: "Bihu", country_code: "IN", content_scope: "national", cultural_story: "The rhythmic pulse of Assam.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_BIHU", aliases: [] },
+    { id: "ED_BORYEONG_MUD", slug: "boryeong-mud-festival", title: "Boryeong Mud Festival", country_code: "KR", content_scope: "national", cultural_story: "South Korea's messiest celebration.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "KR_BORYEONG_MUD", aliases: [] },
+    { id: "ED_BUDDHA_PURNIMA", slug: "buddha-purnima", title: "Buddha Purnima", country_code: "IN", content_scope: "national", cultural_story: "Celebrating the Enlightened One.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_BUDDHA_PURNIMA", aliases: [] },
+    { id: "ED_CARNIVAL_RIO", slug: "carnival", title: "Carnival", country_code: "BR", content_scope: "national", cultural_story: "The world's biggest party.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "BR_CARNIVAL", aliases: [] },
+    { id: "ED_CHHATH_PUJA", slug: "chhath-puja", title: "Chhath Puja", country_code: "IN", content_scope: "national", cultural_story: "The Vedic sun festival.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_CHHATH_PUJA", aliases: [] },
+    { id: "ED_EID_AL_ADHA", slug: "eid-al-adha", title: "Eid al-Adha", country_code: null, content_scope: "global", cultural_story: "The festival of sacrifice.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "GLOBAL_EID_AL_ADHA", aliases: [] },
+    { id: "ED_EID_AL_FITR", slug: "eid-al-fitr", title: "Eid al-Fitr", country_code: null, content_scope: "global", cultural_story: "Breaking the fast.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "GLOBAL_EID_AL_FITR", aliases: [] },
+    { id: "ED_GANDHI_JAYANTI", slug: "gandhi-jayanti", title: "Gandhi Jayanti", country_code: "IN", content_scope: "national", cultural_story: "Tribute to the Mahatma.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_GANDHI_JAYANTI", aliases: [] },
+    { id: "ED_HALLOWEEN", slug: "halloween", title: "Halloween", country_code: null, content_scope: "global", cultural_story: "A night of imagination.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "GLOBAL_HALLOWEEN", aliases: [] },
+    { id: "ED_HANUMAN_JAYANTI", slug: "hanuman-jayanti", title: "Hanuman Jayanti", country_code: "IN", content_scope: "national", cultural_story: "Celebrating the mighty ape-god.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_HANUMAN_JAYANTI", aliases: [] },
+    { id: "ED_KUKUR_TIHAR", slug: "kukur-tihar", title: "Kukur Tihar", country_code: "NP", content_scope: "national", cultural_story: "Nepal's day of the dogs.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "NP_KUKUR_TIHAR", aliases: [] },
+    { id: "ED_LA_TOMATINA", slug: "la-tomatina", title: "La Tomatina", country_code: "ES", content_scope: "national", cultural_story: "The world's biggest food fight.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "ES_LA_TOMATINA", aliases: [] },
+    { id: "ED_LOHRI", slug: "lohri", title: "Lohri", country_code: "IN", content_scope: "national", cultural_story: "The bonfire festival of Punjab.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_LOHRI", aliases: [] },
+    { id: "ED_MAHA_SHIVARATRI", slug: "maha-shivaratri", title: "Maha Shivaratri", country_code: "IN", content_scope: "national", cultural_story: "The great night of Shiva.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_MAHA_SHIVARATRI", aliases: [] },
+    { id: "ED_ONAM", slug: "onam", title: "Onam", country_code: "IN", content_scope: "national", cultural_story: "Kerala's harvest spirit.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_ONAM", aliases: [] },
+    { id: "ED_PONGAL", slug: "pongal", title: "Pongal", country_code: "IN", content_scope: "national", cultural_story: "Tamil Nadu's harvest festival.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_PONGAL", aliases: [] },
+    { id: "ED_RAKSHA_BANDHAN", slug: "raksha-bandhan", title: "Raksha Bandhan", country_code: "IN", content_scope: "national", cultural_story: "The sacred thread of protection.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_RAKSHA_BANDHAN", aliases: [] },
+    { id: "ED_RAM_NAVAMI", slug: "ram-navami", title: "Ram Navami", country_code: "IN", content_scope: "national", cultural_story: "Celebrating the ideal man.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_RAM_NAVAMI", aliases: [] },
+    { id: "ED_RATH_YATRA", slug: "rath-yatra", title: "Rath Yatra", country_code: "IN", content_scope: "national", cultural_story: "The grand chariot festival.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_RATH_YATRA", aliases: [] },
+    { id: "ED_ST_PATRICKS", slug: "st-patricks-day", title: "St. Patrick's Day", country_code: "IE", content_scope: "national", cultural_story: "Global celebration of Irish culture.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IE_ST_PATRICKS", aliases: [] },
+    { id: "ED_THAIPUSAM", slug: "thaipusam", title: "Thaipusam", country_code: null, content_scope: "global", cultural_story: "The burden of faith.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "GLOBAL_THAIPUSAM", aliases: [] },
+    { id: "ED_THRISSUR_POORAM", slug: "thrissur-pooram", title: "Thrissur Pooram", country_code: "IN", content_scope: "regional", cultural_story: "The mother of all poorams.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_THRISSUR_POORAM", aliases: [] },
+    { id: "ED_UGADI", slug: "ugadi", title: "Ugadi", country_code: "IN", content_scope: "national", cultural_story: "The new year of the Deccan.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_UGADI", aliases: [] },
+    { id: "ED_VISHU", slug: "vishu", title: "Vishu", country_code: "IN", content_scope: "regional", cultural_story: "Kerala's astronomical new year.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_VISHU", aliases: [] }
 ];
 
 function getLibraryImage(slug: string) {
@@ -152,7 +182,14 @@ function getLibraryImage(slug: string) {
         'republic-day': 'republicDay',
         'independence-day': 'independenceDay',
         'ganesh-chaturthi': 'ganeshChaturthi',
-        'holi': 'holi'
+        'holi': 'holi',
+        'onam': 'onam',
+        'janmashtami': 'janmashtami',
+        'navratri': 'navratri',
+        'st-patricks-day': 'stPatricks',
+        'la-tomatina': 'laTomatina',
+        'oktoberfest': 'oktoberfest',
+        'boryeong-mud-festival': 'mudFestival'
     };
     const key = mapping[slug] || 'worldToday';
     return registry[key]?.url || registry.worldToday.url;

@@ -149,7 +149,7 @@ export default function PricingPage() {
                "We specialize in reconciling complex global calendars for student exchange, corporate MICE, and high-stakes travel platforms."
              </p>
              <button onClick={openChat} className="text-[#E8A33D] font-bold hover:underline uppercase tracking-[0.2em] text-[11px] flex items-center justify-center gap-2 mx-auto">
-                Discuss Custom Integration <ArrowRight className="w-4 h-4" />
+                Discuss Custom Integration <ArrowRight className="ml-2 w-4 h-4" />
              </button>
           </div>
 
