@@ -2,35 +2,39 @@ import { NextResponse } from 'next/server';
 import { getSource } from '@/lib/operational/source';
 
 /**
- * @fileOverview Public Data Provider (UNAUTHENTICATED)
- * Provides read-only access to verified canonical rules and materialized records.
- * Used for populating dropdowns and the public Explorer.
+ * @fileOverview Public Data Heartbeat
+ * Provides unauthenticated access to verified records for UI dropdowns.
+ * This file restores the connection between the verified database and the frontend.
  */
 export async function GET() {
   try {
     const engine = getSource();
     
-    // Fetch materialized records for the current horizon
-    const records = await engine.getRecords();
-    
-    // Fetch only the publicly visible canonical rules
-    const rules = await engine.getCanonicalRules();
+    // Fetch both materialized records and canonical rules
+    // getRecords() filters for publicly visible events
+    // getCanonicalRules() provides the baseline for country dropdowns
+    const [records, rules] = await Promise.all([
+      engine.getRecords(),
+      engine.getCanonicalRules()
+    ]);
 
     const response = NextResponse.json({ 
-      status: "success",
-      records,
-      rules
+      status: "success", 
+      records, 
+      rules 
+    }, {
+      status: 200
     });
 
-    // Cache publicly for 1 hour to ensure performance on high-traffic landing pages
-    response.headers.set('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=1800');
+    // Set cache headers to optimize performance and reduce server load
+    response.headers.set('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
     
     return response;
-  } catch (error: any) {
-    console.error('PUBLIC_DATA_PROVIDER_ERROR:', error);
-    return NextResponse.json({ 
-      status: "error", 
-      message: "Data service temporarily unavailable" 
-    }, { status: 500 });
+  } catch (error) {
+    console.error('PUBLIC_DATA_PROVIDER_FAILURE:', error);
+    return NextResponse.json(
+      { status: "error", message: "Internal Data Engine Error" }, 
+      { status: 500 }
+    );
   }
 }
