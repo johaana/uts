@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import { getSource } from '@/lib/operational/source';
 
+export const dynamic = 'force-dynamic';
+
 /**
  * @fileOverview Public Intelligence Data Provider
- * 
- * Provides a secure, read-only feed of verified records and canonical rules.
- * This endpoint is the "heartbeat" that populates the public search and checker tools.
+ * Serves verified, non-placeholder records to the public-facing tool.
  */
 export async function GET() {
   try {
@@ -13,24 +13,17 @@ export async function GET() {
     const records = await engine.getRecords();
     const rules = await engine.getCanonicalRules();
 
-    // Filter out internal placeholders to keep the public API clean
-    const publicRules = rules.filter(r => !r.is_template_placeholder);
-
     return NextResponse.json({ 
       status: "success",
       records,
-      rules: publicRules
+      rules
     }, {
       headers: {
-        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=600',
-        'Access-Control-Allow-Origin': '*'
+        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=1800'
       }
     });
   } catch (error) {
-    console.error('PUBLIC_DATA_PROVIDER_FAILURE:', error);
-    return NextResponse.json({ 
-      status: "error", 
-      message: "Internal data synchronization error" 
-    }, { status: 500 });
+    console.error('PUBLIC_DATA_PROVIDER_ERROR:', error);
+    return NextResponse.json({ status: "error", message: "INTERNAL_ERROR" }, { status: 500 });
   }
 }

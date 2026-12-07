@@ -139,7 +139,6 @@ export const EDITORIAL_REGISTRY: EditorialContent[] = [
         language: "en",
         editorial_status: "published"
     },
-    // Registry expanded with all verified guides for sitemap coverage
     { id: "ED_AKSHAYA_TRITIYA", slug: "akshaya-tritiya", title: "Akshaya Tritiya", country_code: "IN", content_scope: "national", cultural_story: "The day of eternal fortune.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_AKSHAYA_TRITIYA", aliases: [] },
     { id: "ED_ANANT_CHATURDASHI", slug: "anant-chaturdashi", title: "Anant Chaturdashi", country_code: "IN", content_scope: "national", cultural_story: "The grand farewell to Ganesha.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_ANANT_CHATURDASHI", aliases: [] },
     { id: "ED_ASHADHI_EKADASHI", slug: "ashadhi-ekadashi", title: "Ashadhi Ekadashi", country_code: "IN", content_scope: "national", cultural_story: "The great pilgrimage of devotion.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_ASHADHI_EKADASHI", aliases: [] },
