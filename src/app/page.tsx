@@ -664,40 +664,7 @@ export default function HomePage() {
            </div>
         </section>
 
-        {/* SECTION 3: WORLD PULSE TICKER */}
-        <section className="py-12 bg-[#171D3A] border-y border-white/10 overflow-hidden">
-          <div className="wrap flex items-center gap-12">
-            <div className="flex gap-9 shrink-0 pr-9 border-r border-white/10">
-              <div className="text-left"><b className="font-headline text-2xl text-white">12</b><span className="text-[10px] text-[#6E7495] uppercase tracking-wider block font-bold">Countries</span></div>
-              <div className="text-left"><b className="font-headline text-2xl text-white">4</b><span className="text-[10px] text-[#6E7495] uppercase tracking-wider block font-bold">Holidays</span></div>
-            </div>
-            <div className="relative flex-1 overflow-hidden whitespace-nowrap">
-              <div className="inline-flex gap-6 marquee-track">
-                {[
-                  { f: '🇮🇳', c: 'India', e: 'Janmashtami Signal' },
-                  { f: '🇯🇵', c: 'Japan', e: '2027 confirmed' },
-                  { f: '🇺🇸', c: 'USA', e: 'Labor Day Window' },
-                  { f: '🇸🇬', c: 'SGP', e: 'MOM verified' },
-                  { f: '🇬🇧', c: 'UK', e: 'Bank Holiday rule' },
-                  { f: '🇦🇺', c: 'AUS', e: 'FWO verified' }
-                ].concat([
-                  { f: '🇮🇳', c: 'India', e: 'Janmashtami Signal' },
-                  { f: '🇯🇵', c: 'Japan', e: '2027 confirmed' },
-                  { f: '🇺🇸', c: 'USA', e: 'Labor Day Window' },
-                  { f: '🇸🇬', c: 'SGP', e: 'MOM verified' },
-                  { f: '🇬🇧', c: 'UK', e: 'Bank Holiday rule' },
-                  { f: '🇦🇺', c: 'AUS', e: 'FWO verified' }
-                ]).map((item, i) => (
-                  <span key={i} className="text-[13px] text-[#9AA1C0] border border-white/5 bg-white/[0.02] px-4 py-2 rounded-full flex items-center gap-2 font-medium">
-                    <span>{item.f}</span> <b className="text-[#F4F1E8] font-bold">{item.c}</b> — {item.e}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 4: TRUST PILLARS */}
+        {/* SECTION 3: TRUST PILLARS */}
         <section className="py-24 bg-[#171D3A]/40">
            <div className="wrap space-y-16">
               <div className="max-w-3xl text-left space-y-4">
@@ -727,7 +694,7 @@ export default function HomePage() {
            </div>
         </section>
 
-        {/* SECTION 5: API EVIDENCE */}
+        {/* SECTION 4: API EVIDENCE */}
         <section className="py-24 bg-[#0F1428] border-t border-white/5">
           <div className="wrap grid lg:grid-cols-[1fr_1.2fr] gap-16 items-center">
             <div className="space-y-8 text-left">
