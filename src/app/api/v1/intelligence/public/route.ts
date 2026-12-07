@@ -2,9 +2,8 @@ import { NextResponse } from 'next/server';
 import { getSource } from '@/lib/operational/source';
 
 /**
- * @fileOverview Public Intelligence Data Provider
- * Provides unauthenticated access to verified records for the UI.
- * Strictly read-only and filtered by visibility logic in the engine.
+ * @fileOverview Public Data Heartbeat
+ * Provides unauthenticated access to verified records for UI dropdowns and counters.
  */
 export async function GET() {
   try {
@@ -21,11 +20,8 @@ export async function GET() {
         'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400'
       }
     });
-  } catch (error: any) {
-    console.error('PUBLIC_DATA_PROVIDER_ERROR:', error);
-    return NextResponse.json({ 
-      status: "error", 
-      message: "Internal server error" 
-    }, { status: 500 });
+  } catch (error) {
+    console.error('PUBLIC_DATA_HEARTBEAT_ERROR:', error);
+    return NextResponse.json({ status: "error", message: "Internal Data Error" }, { status: 500 });
   }
 }
