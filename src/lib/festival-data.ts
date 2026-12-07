@@ -111,7 +111,12 @@ export const EDITORIAL_REGISTRY: EditorialContent[] = [
     { id: "ED_THAIPUSAM", slug: "thaipusam", title: "Thaipusam", country_code: null, content_scope: "global", cultural_story: "The burden of faith.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "GLOBAL_THAIPUSAM", aliases: [] },
     { id: "ED_THRISSUR_POORAM", slug: "thrissur-pooram", title: "Thrissur Pooram", country_code: "IN", content_scope: "regional", cultural_story: "The mother of all poorams.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_THRISSUR_POORAM", aliases: [] },
     { id: "ED_UGADI", slug: "ugadi", title: "Ugadi", country_code: "IN", content_scope: "national", cultural_story: "The new year of the Deccan.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_UGADI", aliases: [] },
-    { id: "ED_VISHU", slug: "vishu", title: "Vishu", country_code: "IN", content_scope: "regional", cultural_story: "Kerala's astronomical new year.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_VISHU", aliases: [] }
+    { id: "ED_VISHU", slug: "vishu", title: "Vishu", country_code: "IN", content_scope: "regional", cultural_story: "Kerala's astronomical new year.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IN_VISHU", aliases: [] },
+    { id: "ED_HOGMANAY", slug: "hogmanay", title: "Hogmanay", country_code: "GB", content_scope: "regional", cultural_story: "Scotland's legendary New Year's celebration.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "GB_HOGMANAY", aliases: [] },
+    { id: "ED_SONGKRAN", slug: "songkran", title: "Songkran", country_code: "TH", content_scope: "national", cultural_story: "The Thai New Year water festival.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "TH_SONGKRAN", aliases: [] },
+    { id: "ED_YI_PENG", slug: "yi-peng-lantern-festival", title: "Yi Peng", country_code: "TH", content_scope: "regional", cultural_story: "Thailand's breathtaking sky lantern festival.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "TH_YI_PENG", aliases: [] },
+    { id: "ED_VENICE_CARNIVAL", slug: "venice-carnival", title: "Venice Carnival", country_code: "IT", content_scope: "regional", cultural_story: "A world of masks and mystery.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "IT_VENICE_CARNIVAL", aliases: [] },
+    { id: "ED_INTI_RAYMI", slug: "inti-raymi", title: "Inti Raymi", country_code: "PE", content_scope: "regional", cultural_story: "The Incan festival of the sun.", last_reviewed_at: "2026-10-28", language: "en", editorial_status: "published", canonical_event_id: "PE_INTI_RAYMI", aliases: [] }
 ];
 
 function getLibraryImage(slug: string) {
@@ -132,7 +137,13 @@ function getLibraryImage(slug: string) {
         'st-patricks-day': 'stPatricks',
         'la-tomatina': 'laTomatina',
         'oktoberfest': 'oktoberfest',
-        'boryeong-mud-festival': 'mudFestival'
+        'boryeong-mud-festival': 'mudFestival',
+        'chinese-new-year': 'veniceMasks',
+        'carnival': 'carnival',
+        'halloween': 'halloween',
+        'hogmanay': 'sikhWarriors',
+        'songkran': 'worldToday',
+        'yi-peng-lantern-festival': 'lanterns'
     };
     const key = mapping[slug] || 'worldToday';
     return registry[key]?.url || registry.worldToday.url;
