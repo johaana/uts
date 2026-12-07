@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 import { getSource } from '@/lib/operational/source';
 
 /**
- * @fileOverview Public Data Heartbeat
- * Provides unauthenticated access to verified records for UI dropdowns and counters.
+ * @fileOverview Public Intelligence Heartbeat
+ * Provides unauthenticated access to verified operational records for the UI.
  */
 export async function GET() {
   try {
@@ -21,7 +21,10 @@ export async function GET() {
       }
     });
   } catch (error) {
-    console.error('PUBLIC_DATA_HEARTBEAT_ERROR:', error);
-    return NextResponse.json({ status: "error", message: "Internal Data Error" }, { status: 500 });
+    console.error('PUBLIC_DATA_HEARTBEAT_FAILURE:', error);
+    return NextResponse.json({ 
+      status: "error", 
+      message: "Data engine unavailable" 
+    }, { status: 500 });
   }
 }
