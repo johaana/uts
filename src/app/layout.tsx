@@ -10,7 +10,8 @@ import { VERIFIED_COUNTRY_COUNT } from '@/lib/coverage';
 
 const fraunces = Fraunces({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  // Using 'variable' is more robust with Turbopack for variable fonts
+  weight: 'variable',
   variable: '--font-headline',
   display: 'swap',
 });

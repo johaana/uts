@@ -12,10 +12,24 @@ import { evaluateQuery } from '@/lib/operational/engine';
 import { DateIntelligenceRecord, CanonicalRule } from '@/lib/operational/types';
 import { verifiedCountryCount, dedupeByEvent } from '@/lib/operational/visibility';
 import { format, addDays, differenceInDays, isAfter, isSameDay, parseISO, startOfToday, isWeekend } from 'date-fns';
-import { ChevronDown, ChevronUp, ArrowRight, Info, BookOpen, Zap, ShieldCheck, Database, RefreshCw, Plane, GraduationCap, Building2 } from 'lucide-react';
+import { 
+  ChevronDown, 
+  ChevronUp, 
+  ArrowRight, 
+  Info, 
+  BookOpen, 
+  Zap, 
+  ShieldCheck, 
+  Database, 
+  RefreshCw, 
+  Plane, 
+  GraduationCap, 
+  Building2,
+  Terminal,
+  Globe
+} from 'lucide-react';
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
-import { useRouter } from "next/navigation";
 
 const PURPOSE_ADVICE = {
   traveler: "Discover how to leverage festival-based long weekends to maximize your vacation time.",
@@ -30,7 +44,6 @@ const SUMMARY_LABELS = {
 };
 
 export default function HomePage() {
-  const router = useRouter();
   const [isMounted, setIsMounted] = useState(false);
   const [allRecords, setAllRecords] = useState<DateIntelligenceRecord[]>([]);
   const [canonicalRules, setCanonicalRules] = useState<CanonicalRule[]>([]);
@@ -248,6 +261,24 @@ export default function HomePage() {
     return 'PUBLIC HOLIDAY';
   };
 
+  const jsonCode = `{
+  "status": "success",
+  "record": {
+    "id": "RULE_IN_Diwali_2026",
+    "name": "Diwali",
+    "date": "2026-11-08",
+    "holiday_status": "compulsory",
+    "confidence": "high",
+    "jurisdiction": {
+      "country_code": "IN",
+      "scope": "national"
+    },
+    "evidence": {
+      "source": "DoPT OM F.No.12/2/2023-JCA"
+    }
+  }
+}`;
+
   return (
     <div className="bg-[#0F1428] text-[#F4F1E8] min-h-screen font-sans text-left">
       <Header />
@@ -314,19 +345,6 @@ export default function HomePage() {
                                      </Link>
                                   </div>
                                 )}
-                                {item.evidence?.source_name && (
-                                  <div className="pt-3 border-t border-white/5 space-y-1 pl-3">
-                                     <p className="text-[7px] font-bold uppercase tracking-widest text-[#6E7495]">Authoritative Source</p>
-                                     <div className="flex items-center justify-between gap-4">
-                                        <span className="text-[8px] font-medium text-[#9AA1C0] truncate">{item.evidence.source_name}</span>
-                                        {item.evidence.source_url && (
-                                           <a href={item.evidence.source_url} target="_blank" rel="noopener noreferrer" className="text-[#4FD1C5] shrink-0 hover:underline">
-                                              <ArrowRight className="w-2.5 h-2.5" />
-                                           </a>
-                                        )}
-                                     </div>
-                                  </div>
-                                )}
                              </div>
                            )}
                         </div>
@@ -353,10 +371,9 @@ export default function HomePage() {
                                          <span className={cn(
                                            "text-[8px] font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-widest border border-white/10 whitespace-nowrap",
                                            nextEvent.holiday_status === 'compulsory' ? "bg-red-500/10 text-red-400 border-red-500/20" : 
-                                           nextEvent.confidence === 'unverified' ? "bg-blue-500/10 text-blue-400 border-blue-500/20" :
                                            "bg-white/5 text-[#6E7495]"
                                          )}>
-                                            {COUNTRY_LABELS[nextEvent.jurisdiction.country_code]} · {nextEvent.confidence === 'unverified' ? 'AWAITING VERIFICATION' : nextEvent.holiday_status?.toUpperCase() || 'OBSERVANCE'}
+                                            {COUNTRY_LABELS[nextEvent.jurisdiction.country_code]} · {nextEvent.holiday_status?.toUpperCase() || 'OBSERVANCE'}
                                          </span>
                                       </div>
                                    </div>
@@ -377,19 +394,6 @@ export default function HomePage() {
                                            </Link>
                                         </div>
                                       )}
-                                      {nextEvent.evidence?.source_name && (
-                                        <div className="pt-3 border-t border-white/5 space-y-1 pl-3">
-                                           <p className="text-[7px] font-bold uppercase tracking-widest text-[#6E7495]">Authoritative Source</p>
-                                           <div className="flex items-center justify-between gap-4">
-                                              <span className="text-[8px] font-medium text-[#9AA1C0] truncate">{nextEvent.evidence.source_name}</span>
-                                              {nextEvent.evidence.source_url && (
-                                                 <a href={nextEvent.evidence.source_url} target="_blank" rel="noopener noreferrer" className="text-[#4FD1C5] shrink-0 hover:underline">
-                                                    <ArrowRight className="w-2.5 h-2.5" />
-                                                 </a>
-                                              )}
-                                           </div>
-                                        </div>
-                                      )}
                                    </div>
                                  )}
                               </div>
@@ -406,9 +410,6 @@ export default function HomePage() {
                 </div>
 
                 <div className="hero-tracker-feed !py-4 bg-[#1E2650]/40">
-                  <div className="px-5 mb-3 flex items-center gap-2">
-                     <span className="text-[9px] font-mono font-bold text-[#4FD1C5] uppercase tracking-[0.25em]">LOCAL SIGNALS</span>
-                  </div>
                   <div className="marquee">
                     <div className="marquee-track">
                       {localSignalsFeed.concat(localSignalsFeed).map((item, i) => (
@@ -509,11 +510,6 @@ export default function HomePage() {
                     <p className="text-[16px] font-serif italic text-[#F4F1E8]/90 leading-relaxed text-center">
                       "{checkerData.recommendation}"
                     </p>
-                   {checkerData.uniqueRegions.length > 0 && (
-                     <div className="text-center">
-                        <p className="text-[9px] font-mono font-bold uppercase tracking-widest text-[#6E7495]">States Impacted: {checkerData.uniqueRegions.join(', ')}</p>
-                     </div>
-                   )}
                 </div>
 
                 <div ref={listRef} className="checker-list max-h-[380px] overflow-y-auto custom-scrollbar pr-1 text-left">
@@ -628,8 +624,8 @@ export default function HomePage() {
                     <Zap className="w-4 h-4 fill-current" />
                     <span className="text-[11px] font-mono font-bold uppercase tracking-[0.4em]">Solution Scopes</span>
                  </div>
-                 <h2 className="text-3xl md:text-6xl font-headline font-bold text-white tracking-tighter leading-tight">One date. <br/> Three consequences.</h2>
-                 <p className="text-xl text-[#9AA1C0] font-medium leading-relaxed">Utsavs provides the multi-layered intelligence needed to navigate complex global calendars across different operational needs.</p>
+                 <h2 className="text-3xl md:text-6xl font-headline font-bold text-white tracking-tighter leading-tight text-left">One date. <br/> Three consequences.</h2>
+                 <p className="text-xl text-[#9AA1C0] font-medium leading-relaxed text-left">Utsavs provides the multi-layered intelligence needed to navigate complex global calendars across different operational needs.</p>
               </div>
 
               <div className="grid md:grid-cols-3 gap-8">
@@ -668,16 +664,49 @@ export default function HomePage() {
            </div>
         </section>
 
-        {/* SECTION 3: VERIFICATION GUARD */}
-        <section className="py-24 bg-[#171D3A]/40 border-y border-white/5">
+        {/* SECTION 3: WORLD PULSE TICKER */}
+        <section className="py-12 bg-[#171D3A] border-y border-white/10 overflow-hidden">
+          <div className="wrap flex items-center gap-12">
+            <div className="flex gap-9 shrink-0 pr-9 border-r border-white/10">
+              <div className="text-left"><b className="font-headline text-2xl text-white">12</b><span className="text-[10px] text-[#6E7495] uppercase tracking-wider block font-bold">Countries</span></div>
+              <div className="text-left"><b className="font-headline text-2xl text-white">4</b><span className="text-[10px] text-[#6E7495] uppercase tracking-wider block font-bold">Holidays</span></div>
+            </div>
+            <div className="relative flex-1 overflow-hidden whitespace-nowrap">
+              <div className="inline-flex gap-6 marquee-track">
+                {[
+                  { f: '🇮🇳', c: 'India', e: 'Janmashtami Signal' },
+                  { f: '🇯🇵', c: 'Japan', e: '2027 confirmed' },
+                  { f: '🇺🇸', c: 'USA', e: 'Labor Day Window' },
+                  { f: '🇸🇬', c: 'SGP', e: 'MOM verified' },
+                  { f: '🇬🇧', c: 'UK', e: 'Bank Holiday rule' },
+                  { f: '🇦🇺', c: 'AUS', e: 'FWO verified' }
+                ].concat([
+                  { f: '🇮🇳', c: 'India', e: 'Janmashtami Signal' },
+                  { f: '🇯🇵', c: 'Japan', e: '2027 confirmed' },
+                  { f: '🇺🇸', c: 'USA', e: 'Labor Day Window' },
+                  { f: '🇸🇬', c: 'SGP', e: 'MOM verified' },
+                  { f: '🇬🇧', c: 'UK', e: 'Bank Holiday rule' },
+                  { f: '🇦🇺', c: 'AUS', e: 'FWO verified' }
+                ]).map((item, i) => (
+                  <span key={i} className="text-[13px] text-[#9AA1C0] border border-white/5 bg-white/[0.02] px-4 py-2 rounded-full flex items-center gap-2 font-medium">
+                    <span>{item.f}</span> <b className="text-[#F4F1E8] font-bold">{item.c}</b> — {item.e}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 4: TRUST PILLARS */}
+        <section className="py-24 bg-[#171D3A]/40">
            <div className="wrap space-y-16">
               <div className="max-w-3xl text-left space-y-4">
                  <div className="flex items-center gap-2 text-[#E8A33D]">
                     <ShieldCheck className="w-5 h-5" />
                     <span className="text-[11px] font-mono font-bold uppercase tracking-[0.4em]">The Verification Guard</span>
                  </div>
-                 <h2 className="text-3xl md:text-6xl font-headline font-bold text-white tracking-tighter leading-tight">Trust is part of the data.</h2>
-                 <p className="text-xl text-[#9AA1C0] font-medium leading-relaxed">Unlike generic AI predictions, Utsavs uses a deterministic engine cross-checked against primary sources.</p>
+                 <h2 className="text-3xl md:text-6xl font-headline font-bold text-white tracking-tighter leading-tight text-left">Trust is part of the data.</h2>
+                 <p className="text-xl text-[#9AA1C0] font-medium leading-relaxed text-left">Unlike generic AI predictions, Utsavs uses a deterministic engine cross-checked against primary sources.</p>
               </div>
 
               <div className="grid md:grid-cols-3 gap-8">
@@ -697,6 +726,53 @@ export default function HomePage() {
               </div>
            </div>
         </section>
+
+        {/* SECTION 5: API EVIDENCE */}
+        <section className="py-24 bg-[#0F1428] border-t border-white/5">
+          <div className="wrap grid lg:grid-cols-[1fr_1.2fr] gap-16 items-center">
+            <div className="space-y-8 text-left">
+               <div className="flex items-center gap-3 text-[#4FD1C5]">
+                  <Terminal className="w-5 h-5" />
+                  <span className="text-[12px] font-mono font-bold uppercase tracking-[0.4em]">The API Evidence</span>
+               </div>
+               <h2 className="text-3xl md:text-7xl font-headline font-bold text-white leading-[0.95] tracking-tighter text-left">
+                  Temporal data <br/> with integrity.
+               </h2>
+               <p className="text-xl text-[#9AA1C0] font-medium leading-relaxed max-w-xl text-left">
+                  Our engine exposes the raw intelligence metadata—date models, confidence tiers, and primary source links—for technical consumption.
+               </p>
+               <Link href="/api">
+                  <button className="h-14 px-10 border border-white/10 rounded-full font-bold uppercase text-[10px] tracking-widest hover:bg-white/5 transition-all text-white">
+                    Explore API Reference
+                  </button>
+               </Link>
+            </div>
+
+            <div className="relative group w-full">
+              <div className="absolute -inset-1 bg-gradient-to-r from-[#E8A33D] to-[#4FD1C5] rounded-3xl blur opacity-20 group-hover:opacity-30 transition duration-1000"></div>
+              <div className="relative bg-[#0B0F22] p-8 md:p-10 rounded-3xl border border-white/10 shadow-3xl font-mono text-[13px] text-zinc-300 overflow-hidden text-left">
+                <div className="flex items-center justify-between mb-8 border-b border-white/5 pb-4">
+                  <div className="flex gap-2">
+                    <div className="w-2.5 h-2.5 rounded-full bg-red-500/40"></div>
+                    <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/40"></div>
+                    <div className="w-2.5 h-2.5 rounded-full bg-green-500/40"></div>
+                  </div>
+                  <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#6E7495]">response_materialized.json</div>
+                </div>
+                <div className="space-y-6">
+                  <div className="flex items-center gap-3 text-[#4FD1C5] font-bold">
+                    <span className="bg-[#4FD1C5]/10 px-2 py-0.5 rounded text-[10px]">GET</span>
+                    <span className="text-[11px]">/api/v1/intelligence?cc=IN&date=2026-11-08</span>
+                  </div>
+                  <pre className="whitespace-pre-wrap leading-relaxed overflow-x-auto text-left border-l border-white/5 pl-4 py-2 scrollbar-hide">
+                    <code className="text-[#F4F1E8]/90">{jsonCode}</code>
+                  </pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
       </main>
       <Footer />
     </div>
