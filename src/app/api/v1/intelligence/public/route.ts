@@ -2,39 +2,41 @@ import { NextResponse } from 'next/server';
 import { getSource } from '@/lib/operational/source';
 
 /**
- * @fileOverview Public Intelligence API Route
+ * @fileOverview Public Intelligence Data Provider
  * 
- * Provides filtered, public-ready access to the authoritative 
- * intelligence engine. Supports fallback to verified internal 
- * baseline if Firestore is unavailable.
+ * Provides read-only access to verified holiday records and rules.
+ * Automatically falls back to the internal baseline if Firestore is unavailable.
  */
 export async function GET() {
   try {
     const engine = getSource();
     
-    // getRecords() and getCanonicalRules() in the authoritative engine 
-    // already enforce public visibility and handle baseline fallback.
-    const [records, rules] = await Promise.all([
-      engine.getRecords(),
-      engine.getCanonicalRules()
-    ]);
+    // 1. Retrieve materialized instances (for counters and calculation)
+    const records = await engine.getRecords();
+    
+    // 2. Retrieve canonical rules (for dropdowns and library listing)
+    const rules = await engine.getCanonicalRules();
+
+    if (!records || !rules) {
+      throw new Error('DATA_RETRIEVAL_FAILURE');
+    }
 
     const response = NextResponse.json({
       status: "success",
       records,
       rules
-    }, { status: 200 });
+    });
 
-    // Cache policy for public cultural data: 1 hour at edge, 5 mins browser.
-    response.headers.set('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=59, max-age=300');
-
+    // Public cache policy: safe for non-PII cultural data
+    response.headers.set('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=1800');
+    
     return response;
-
-  } catch (error) {
-    console.error('PUBLIC_INTELLIGENCE_API_FAILURE:', error);
-    return NextResponse.json(
-      { status: "error", message: "Internal Data Engine Error" }, 
-      { status: 500 }
-    );
+  } catch (error: any) {
+    console.error('PUBLIC_DATA_API_ERROR:', error?.message);
+    
+    return NextResponse.json({ 
+      status: "error", 
+      message: "The intelligence engine is temporarily unavailable." 
+    }, { status: 500 });
   }
 }
