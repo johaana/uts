@@ -3,7 +3,7 @@ import { getSource } from '@/lib/operational/source';
 
 /**
  * @fileOverview Public Intelligence Heartbeat
- * Provides unauthenticated access to verified operational records for the UI.
+ * Provides unauthenticated access to verified records and rules for public UI components.
  */
 export async function GET() {
   try {
@@ -17,14 +17,15 @@ export async function GET() {
       rules 
     }, {
       headers: {
+        'Content-Type': 'application/json',
         'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400'
       }
     });
   } catch (error) {
-    console.error('PUBLIC_DATA_HEARTBEAT_FAILURE:', error);
+    console.error('PUBLIC_INTELLIGENCE_ROUTE_ERROR:', error);
     return NextResponse.json({ 
       status: "error", 
-      message: "Data engine unavailable" 
+      message: "An internal error occurred while fetching data." 
     }, { status: 500 });
   }
 }

@@ -5,8 +5,8 @@ import type { Auth } from 'firebase-admin/auth';
 
 /**
  * Server-authoritative Firebase Admin initialisation.
- * Production fails LOUDLY if credentials are missing. Only the Next.js build
- * phase (static analysis) may continue without them.
+ * Softened for fail-soft baseline support: returns null if credentials are missing,
+ * allowing the application to fall back to its internal data baseline.
  */
 const isBuildPhase = process.env.NEXT_PHASE === 'phase-production-build';
 const isProd = process.env.NODE_ENV === 'production';
@@ -20,12 +20,14 @@ function initializeAdmin() {
 
   if (!projectId || !clientEmail || !privateKey) {
     if (isProd && !isBuildPhase) {
-      throw new Error(
-        'CRITICAL_CONFIG_ERROR: Firebase Admin credentials missing. ' +
-        'Check FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY.'
+      console.warn(
+        'FIREBASE_ADMIN_NOTICE: Production credentials missing. ' +
+        'Check FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY. ' +
+        'Falling back to local baseline data.'
       );
+    } else {
+      console.warn('FIREBASE_ADMIN_NOTICE: Credentials missing (non-production or build phase).');
     }
-    console.warn('FIREBASE_ADMIN_NOTICE: credentials missing (non-production or build phase). Server actions will fail until configured.');
     return null;
   }
 
@@ -36,7 +38,6 @@ function initializeAdmin() {
     });
   } catch (error: any) {
     console.error('Firebase Admin init failed:', error?.message);
-    if (isProd && !isBuildPhase) throw new Error('CRITICAL_CONFIG_ERROR: Firebase Admin failed to initialise.');
     return null;
   }
 }
