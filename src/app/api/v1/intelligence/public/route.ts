@@ -2,37 +2,39 @@ import { NextResponse } from 'next/server';
 import { getSource } from '@/lib/operational/source';
 
 /**
- * @fileOverview Public Intelligence API v1
- * Provides filtered, verified cultural intelligence data.
- * Supports fail-soft baseline fallback when Firestore is disconnected.
+ * @fileOverview Public Intelligence API Route
+ * 
+ * Provides filtered, public-ready access to the authoritative 
+ * intelligence engine. Supports fallback to verified internal 
+ * baseline if Firestore is unavailable.
  */
 export async function GET() {
   try {
     const engine = getSource();
     
-    // The engine methods getRecords() and getCanonicalRules() 
-    // are already configured in source.ts to:
-    // 1. Fallback to baseline if adminDb is null (fail-soft).
-    // 2. Filter for isPubliclyVisible() records (security).
-    const records = await engine.getRecords();
-    const rules = await engine.getCanonicalRules();
+    // getRecords() and getCanonicalRules() in the authoritative engine 
+    // already enforce public visibility and handle baseline fallback.
+    const [records, rules] = await Promise.all([
+      engine.getRecords(),
+      engine.getCanonicalRules()
+    ]);
 
-    const response = NextResponse.json({ 
-      status: "success", 
-      records, 
-      rules 
-    });
+    const response = NextResponse.json({
+      status: "success",
+      records,
+      rules
+    }, { status: 200 });
 
-    // Public cache policy for non-sensitive cultural data
-    response.headers.set('Content-Type', 'application/json');
-    response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+    // Cache policy for public cultural data: 1 hour at edge, 5 mins browser.
+    response.headers.set('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=59, max-age=300');
 
     return response;
-  } catch (error: any) {
-    console.error('PUBLIC_API_HEARTBEAT_FAILURE:', error?.message);
-    return NextResponse.json({ 
-      status: "error", 
-      message: "The intelligence engine is currently unavailable." 
-    }, { status: 500 });
+
+  } catch (error) {
+    console.error('PUBLIC_INTELLIGENCE_API_FAILURE:', error);
+    return NextResponse.json(
+      { status: "error", message: "Internal Data Engine Error" }, 
+      { status: 500 }
+    );
   }
 }
