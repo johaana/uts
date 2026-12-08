@@ -2,30 +2,39 @@ import { NextResponse } from 'next/server';
 import { getSource } from '@/lib/operational/source';
 
 /**
- * @fileOverview Public Intelligence Heartbeat
- * Provides unauthenticated access to verified records and rules for public UI components.
+ * @fileOverview Public Intelligence API Route
+ * Provides read-only access to verified holiday records and canonical rules.
+ * Supports fail-soft baseline fallback when Firestore is unavailable.
  */
 export async function GET() {
   try {
     const engine = getSource();
-    const records = await engine.getRecords();
-    const rules = await engine.getCanonicalRules();
+    const [records, rules] = await Promise.all([
+      engine.getRecords(),
+      engine.getCanonicalRules() // Default filters for publicly visible records
+    ]);
 
-    return NextResponse.json({ 
-      status: "success", 
-      records, 
-      rules 
+    // Construct the standard response shape expected by the frontend
+    const response = NextResponse.json({
+      status: "success",
+      records,
+      rules
     }, {
+      status: 200,
       headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400'
+        // Safe public caching for verified holiday data
+        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=600',
       }
     });
+
+    return response;
   } catch (error) {
     console.error('PUBLIC_INTELLIGENCE_ROUTE_ERROR:', error);
-    return NextResponse.json({ 
-      status: "error", 
-      message: "An internal error occurred while fetching data." 
+    
+    // Fail-safe error response
+    return NextResponse.json({
+      status: "error",
+      message: "Internal data service error"
     }, { status: 500 });
   }
 }
