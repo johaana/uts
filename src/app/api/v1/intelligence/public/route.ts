@@ -2,24 +2,17 @@ import { NextResponse } from 'next/server';
 import { getSource } from '@/lib/operational/source';
 
 /**
- * @fileOverview Public Intelligence Data Provider
- * 
- * Provides read-only access to verified holiday records and rules.
- * Automatically falls back to the internal baseline if Firestore is unavailable.
+ * @fileOverview Public Intelligence API Route
+ * Provides read-only access to verified records and canonical rules.
+ * Supports baseline fallback when Firestore is unavailable.
  */
 export async function GET() {
   try {
     const engine = getSource();
-    
-    // 1. Retrieve materialized instances (for counters and calculation)
-    const records = await engine.getRecords();
-    
-    // 2. Retrieve canonical rules (for dropdowns and library listing)
-    const rules = await engine.getCanonicalRules();
-
-    if (!records || !rules) {
-      throw new Error('DATA_RETRIEVAL_FAILURE');
-    }
+    const [records, rules] = await Promise.all([
+      engine.getRecords(),
+      engine.getCanonicalRules()
+    ]);
 
     const response = NextResponse.json({
       status: "success",
@@ -27,16 +20,15 @@ export async function GET() {
       rules
     });
 
-    // Public cache policy: safe for non-PII cultural data
-    response.headers.set('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=1800');
+    // Public verified intelligence is safe to cache for high performance
+    response.headers.set('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
     
     return response;
-  } catch (error: any) {
-    console.error('PUBLIC_DATA_API_ERROR:', error?.message);
-    
+  } catch (error) {
+    console.error('PUBLIC_INTELLIGENCE_API_ERROR:', error);
     return NextResponse.json({ 
       status: "error", 
-      message: "The intelligence engine is temporarily unavailable." 
+      message: "Internal intelligence engine error" 
     }, { status: 500 });
   }
 }
