@@ -1,13 +1,14 @@
 import 'server-only';
 /**
  * @fileOverview Authoritative Source Engine (Server-Only).
- * Implements Phase 6 Governance Bridge with Live Firestore Overrides.
+ * Implements Phase 6 Governance and Absolute Sandbox Data Isolation.
  */
 import { adminDb } from '@/lib/server/admin';
 import { CanonicalRule, DateIntelligenceRecord } from './types';
 import { getCanonicalRules } from './normalize';
 import { expandRecurrence } from './engine';
 import { isPubliclyVisible, dedupeByEvent } from './visibility';
+import { SYNTHETIC_TEST_RECORDS } from './test-fixture';
 
 class AuthoritativeEngine {
   private static instance: AuthoritativeEngine;
@@ -24,24 +25,35 @@ class AuthoritativeEngine {
     return AuthoritativeEngine.instance;
   }
 
-  /** Returns engine availability status. */
   public async getStatus() {
-    return { available: true, version: "v4.2.8" };
+    return { available: true, version: "v4.2.9" };
   }
 
-  /** Returns sync diagnostics for reconciliation. */
   public getDiagnostics() {
-    return {
-      firestore_fetched: 0,
-      accepted_overrides: 0,
-      rejected_overrides: []
-    };
+    return { firestore_fetched: 0, accepted_overrides: 0, rejected_overrides: [] };
   }
 
   /**
-   * Resolves the effective rule set by merging Firestore overrides into the baseline.
+   * Returns a purely synthetic dataset for sandbox environments.
+   * NO production data leaks here.
    */
-  private async getEffectiveRules(): Promise<CanonicalRule[]> {
+  private getSandboxBaseline(): DateIntelligenceRecord[] {
+    return SYNTHETIC_TEST_RECORDS.map(r => ({
+      ...r,
+      description: `[SANDBOX TEST DATA] ${r.description || ''}`,
+      consequences: {
+        ...r.consequences,
+        implication: `[TEST ONLY] ${r.consequences.implication}`
+      }
+    }));
+  }
+
+  private async getEffectiveRules(env: 'sandbox' | 'production' = 'production'): Promise<CanonicalRule[]> {
+    // Sandbox uses ONLY synthetic test fixtures
+    if (env === 'sandbox') {
+      return SYNTHETIC_TEST_RECORDS as unknown as CanonicalRule[];
+    }
+
     if (!adminDb) return this.baseline;
 
     try {
@@ -58,7 +70,6 @@ class AuthoritativeEngine {
         const override = doc.data() as Partial<CanonicalRule>;
         if (!override.rule_id) return;
 
-        // Validation: Overrides require High Confidence OR explicit Awaiting Verification state
         if (override.confidence !== 'high' && override.state !== 'awaiting_verification') {
           return; 
         }
@@ -78,11 +89,10 @@ class AuthoritativeEngine {
     }
   }
 
-  /**
-   * Public interface for materialized records.
-   */
-  public async getRecords(): Promise<DateIntelligenceRecord[]> {
-    const rules = await this.getEffectiveRules();
+  public async getRecords(env: 'sandbox' | 'production' = 'production'): Promise<DateIntelligenceRecord[]> {
+    if (env === 'sandbox') return this.getSandboxBaseline();
+
+    const rules = await this.getEffectiveRules('production');
     const instances: DateIntelligenceRecord[] = [];
     const currentYear = 2026; 
     const horizon = [currentYear, currentYear + 1];
@@ -124,8 +134,8 @@ class AuthoritativeEngine {
     return dedupeByEvent(instances).sort((a, b) => a.date.localeCompare(b.date));
   }
 
-  public async getCanonicalRules(options?: { includeTemplates?: boolean }): Promise<CanonicalRule[]> {
-    const rules = await this.getEffectiveRules();
+  public async getCanonicalRules(options?: { includeTemplates?: boolean, env?: 'sandbox' | 'production' }): Promise<CanonicalRule[]> {
+    const rules = await this.getEffectiveRules(options?.env || 'production');
     if (options?.includeTemplates) return rules;
     return rules.filter(r => isPubliclyVisible(r));
   }
@@ -135,7 +145,6 @@ export function getSource() {
   return AuthoritativeEngine.getInstance();
 }
 
-/** Verification logic for sync reconciler. */
 export function isSourced(r: any): boolean {
   return !!r.evidence?.source_name;
 }

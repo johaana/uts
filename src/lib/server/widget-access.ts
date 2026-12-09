@@ -6,15 +6,9 @@ import { validateOrigin } from './domain';
 
 /**
  * @fileOverview Server-side Widget Access Resolver.
- * Performs strict domain and status verification before rendering.
- * 
- * Logic:
- * 1. Validates the Public ID (keyPrefix).
- * 2. Checks agency status and allowed domains.
- * 3. INTERNAL PREVIEWS: Require an explicit, validated server-side session.
+ * Performs strict type, environment, and domain verification.
  */
-export async function resolveWidgetAccess(publicId: string): Promise<{ ok: false } | { ok: true; brandColor: string | null }> {
-  // 1. ID Format Check
+export async function resolveWidgetAccess(publicId: string): Promise<{ ok: false } | { ok: true; brandColor: string | null; environment: 'sandbox' | 'production' }> {
   if (!/^[0-9a-f]{16}$/.test(publicId)) return { ok: false };
   
   const h = await headers();
@@ -23,7 +17,7 @@ export async function resolveWidgetAccess(publicId: string): Promise<{ ok: false
   const referer = h.get('referer');
   const fetchSite = h.get('sec-fetch-site');
 
-  // 2. Database Lookup (Public ID)
+  // 1. Initial Lookup
   const w = await adminDb.collection('agencyWidgets')
     .where('keyPrefix', '==', publicId)
     .where('status', '==', 'active')
@@ -35,17 +29,26 @@ export async function resolveWidgetAccess(publicId: string): Promise<{ ok: false
   const widgetDoc = w.docs[0];
   const widgetData = widgetDoc.data();
   
+  // 2. Type & Environment Logic
+  const type = widgetData.credentialType || 'widget';
+  const env = widgetData.environment || 'production';
+
+  // Only WIDGET types can use the loader
+  if (type !== 'widget') return { ok: false };
+
   const a = await adminDb.collection('agencies').doc(widgetData.agencyId).get();
   const ad = a.data();
   
-  if (!a.exists || !ad || ad.status !== 'active') return { ok: false };
+  if (!a.exists || !ad || ad.status === 'suspended') return { ok: false };
+
+  // Sandbox requires at least pending_review; Production requires active
+  if (env === 'production' && ad.status !== 'active') return { ok: false };
   
   // 3. Strict Origin/Session Verification
   const isInternalRequest = fetchSite === 'same-origin';
   
   if (isInternalRequest) {
-    // INTERNAL PREVIEW: Verify real session token
-    const token = cookieStore.get('__session')?.value || h.get('authorization')?.split('Bearer ')[1];
+    const token = (await cookieStore).get('__session')?.value || h.get('authorization')?.split('Bearer ')[1];
     if (!token) return { ok: false };
 
     try {
@@ -56,15 +59,11 @@ export async function resolveWidgetAccess(publicId: string): Promise<{ ok: false
       const isOwner = user.agencyId === widgetData.agencyId;
       const isActive = user.status === 'active';
 
-      if (!isActive || (!isAdmin && !isOwner)) {
-        console.warn('WIDGET_ACCESS_DENIED: Unauthorized internal session', { uid: decoded.uid, role: user.role });
-        return { ok: false };
-      }
+      if (!isActive || (!isAdmin && !isOwner)) return { ok: false };
     } catch (e) {
       return { ok: false };
     }
   } else {
-    // EXTERNAL EMBED: Verify Domain Allow-list
     const allowed: string[] = Array.isArray(ad.allowedDomains) ? ad.allowedDomains : [];
     const hasOriginMatch = origin && validateOrigin(origin, allowed);
     const hasRefererMatch = referer && validateOrigin(referer, allowed);
@@ -81,5 +80,5 @@ export async function resolveWidgetAccess(publicId: string): Promise<{ ok: false
     loads: { [month]: FieldValue.increment(1) } 
   }, { merge: true });
   
-  return { ok: true, brandColor: ad.brandColor ?? null };
+  return { ok: true, brandColor: ad.brandColor ?? null, environment: env };
 }
