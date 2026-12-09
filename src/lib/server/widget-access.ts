@@ -1,3 +1,4 @@
+
 import 'server-only';
 import { headers, cookies } from 'next/headers';
 import { FieldValue } from 'firebase-admin/firestore';
@@ -6,7 +7,7 @@ import { validateOrigin } from './domain';
 
 /**
  * @fileOverview Server-side Widget Access Resolver.
- * Performs strict type, environment, and domain verification.
+ * Refactored for Module 2E.2.1: Enforces productionApproved and namespaced quotas.
  */
 export async function resolveWidgetAccess(publicId: string): Promise<{ ok: false } | { ok: true; brandColor: string | null; environment: 'sandbox' | 'production' }> {
   if (!/^[0-9a-f]{16}$/.test(publicId)) return { ok: false };
@@ -17,7 +18,6 @@ export async function resolveWidgetAccess(publicId: string): Promise<{ ok: false
   const referer = h.get('referer');
   const fetchSite = h.get('sec-fetch-site');
 
-  // 1. Initial Lookup
   const w = await adminDb.collection('agencyWidgets')
     .where('keyPrefix', '==', publicId)
     .where('status', '==', 'active')
@@ -28,56 +28,42 @@ export async function resolveWidgetAccess(publicId: string): Promise<{ ok: false
   
   const widgetDoc = w.docs[0];
   const widgetData = widgetDoc.data();
-  
-  // 2. Type & Environment Logic
-  const type = widgetData.credentialType || 'widget';
   const env = widgetData.environment || 'production';
+  const type = widgetData.credentialType || 'widget';
 
-  // Only WIDGET types can use the loader
+  // 1. Policy Gates
   if (type !== 'widget') return { ok: false };
+  if (env === 'production' && widgetData.productionApproved !== true) return { ok: false };
 
   const a = await adminDb.collection('agencies').doc(widgetData.agencyId).get();
   const ad = a.data();
   
   if (!a.exists || !ad || ad.status === 'suspended') return { ok: false };
-
-  // Sandbox requires at least pending_review; Production requires active
   if (env === 'production' && ad.status !== 'active') return { ok: false };
   
-  // 3. Strict Origin/Session Verification
+  // 2. Origin/Session Verification
   const isInternalRequest = fetchSite === 'same-origin';
   
   if (isInternalRequest) {
     const token = (await cookieStore).get('__session')?.value || h.get('authorization')?.split('Bearer ')[1];
     if (!token) return { ok: false };
-
     try {
       const decoded = await verifySession(token);
       const user = await getAuthoritativeUser(decoded.uid);
-      
-      const isAdmin = user.role === 'admin';
-      const isOwner = user.agencyId === widgetData.agencyId;
-      const isActive = user.status === 'active';
-
-      if (!isActive || (!isAdmin && !isOwner)) return { ok: false };
+      if (user.status !== 'active' || (user.role !== 'admin' && user.agencyId !== widgetData.agencyId)) return { ok: false };
     } catch (e) {
       return { ok: false };
     }
   } else {
     const allowed: string[] = Array.isArray(ad.allowedDomains) ? ad.allowedDomains : [];
-    const hasOriginMatch = origin && validateOrigin(origin, allowed);
-    const hasRefererMatch = referer && validateOrigin(referer, allowed);
-
-    if (!hasOriginMatch && !hasRefererMatch) {
-      console.warn('WIDGET_ACCESS_DENIED: Domain not in allow-list', { publicId, origin, referer });
-      return { ok: false };
-    }
+    if (!validateOrigin(origin, allowed) && !validateOrigin(referer, allowed)) return { ok: false };
   }
   
-  // 4. Usage Logging
+  // 3. Usage Logging (Namespaced)
   const month = new Date().toISOString().slice(0, 7);
+  const usageKey = `${env}_${month}`;
   await widgetDoc.ref.set({ 
-    loads: { [month]: FieldValue.increment(1) } 
+    loads: { [usageKey]: FieldValue.increment(1) } 
   }, { merge: true });
   
   return { ok: true, brandColor: ad.brandColor ?? null, environment: env };

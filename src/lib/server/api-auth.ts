@@ -1,3 +1,4 @@
+
 import 'server-only';
 import { adminDb } from './admin';
 import { verifyWidgetSecret } from './widget-auth';
@@ -17,7 +18,7 @@ export type ApiAuthResult =
 
 /**
  * Authenticates an API request using partner credentials.
- * USES A TRANSACTION to ensure quota enforcement and environment-aware authorization.
+ * Refactored for Module 2E.2.1: Enforces productionApproved and namespaced quotas.
  */
 export async function authenticatePartnerRequest(
   publicId: string | null,
@@ -32,7 +33,6 @@ export async function authenticatePartnerRequest(
   }
 
   try {
-    // 1. Initial lookup to find the document reference
     const widgetSnap = await adminDb.collection('agencyWidgets')
       .where('keyPrefix', '==', publicId)
       .where('status', '==', 'active')
@@ -46,16 +46,14 @@ export async function authenticatePartnerRequest(
     const widgetDoc = widgetSnap.docs[0];
     const widgetData = widgetDoc.data();
 
-    // 2. Secret Verification (Constant-time)
     const isSecretValid = verifyWidgetSecret(secret, widgetData.keyHash);
     if (!isSecretValid) {
       return { ok: false, status: 401, error: 'Invalid API secret.' };
     }
 
-    // 3. Transactional Validation & Quota Management
-    const currentMonth = new Date().toISOString().slice(0, 7);
+    const monthKey = new Date().toISOString().slice(0, 7);
     
-    const result: ApiAuthResult = await adminDb.runTransaction(async (transaction: Transaction): Promise<ApiAuthResult> => {
+    return await adminDb.runTransaction(async (transaction: Transaction): Promise<ApiAuthResult> => {
       const freshDoc = (await transaction.get(widgetDoc.ref)) as DocumentSnapshot;
       const data = freshDoc.data();
       
@@ -63,51 +61,50 @@ export async function authenticatePartnerRequest(
         return { ok: false, status: 500, error: 'Credential record unavailable.' };
       }
 
-      // --- LOGICAL AUTHORIZATION GATES ---
-      
-      // A. Path Verification
-      // Default legacy records to widget/production only if they fit the old pattern
+      // 1. Core Metadata
       const env = data.environment || 'production';
       const type = data.credentialType || 'widget';
 
+      // 2. Type Gate
       if (type !== 'api') {
         return { ok: false, status: 403, error: 'This credential is not authorized for API access.' };
       }
 
-      // B. Expiry Check
+      // 3. Production Entitlement Gate (Fix 1)
+      if (env === 'production' && data.productionApproved !== true) {
+        return { ok: false, status: 403, error: 'Production access has not been approved for this credential.' };
+      }
+
+      // 4. Expiry Check
       if (data.expiresAt && isAfter(new Date(), data.expiresAt.toDate())) {
         return { ok: false, status: 401, error: 'Credential has expired.' };
       }
 
-      // C. Agency Status Gate
+      // 5. Agency Status Gate
       const agencySnap = (await transaction.get(adminDb.collection('agencies').doc(data.agencyId))) as DocumentSnapshot;
       const agencyData = agencySnap.data();
 
-      if (!agencySnap.exists || !agencyData) {
-        return { ok: false, status: 403, error: 'Agency record not found.' };
+      if (!agencySnap.exists || !agencyData || agencyData.status === 'suspended') {
+        return { ok: false, status: 403, error: 'Agency account is unavailable.' };
       }
 
-      if (agencyData.status === 'suspended') {
-        return { ok: false, status: 403, error: 'Agency account is suspended.' };
-      }
-
-      // D. Environment Gate
       if (env === 'production' && agencyData.status !== 'active') {
         return { ok: false, status: 403, error: 'Production access requires an active agency status.' };
       }
 
-      // E. Quota Enforcement
-      const monthlyUsage = (data.loads && data.loads[currentMonth]) || 0;
+      // 6. Quota Enforcement with Namespacing (Fix 2)
+      const usageKey = `${env}_${monthKey}`;
+      const monthlyUsage = (data.loads && data.loads[usageKey]) || 0;
       const quota = data.monthlyQuota || (env === 'sandbox' ? 500 : 5000);
 
       if (monthlyUsage >= quota) {
         return { ok: false, status: 429, error: 'Monthly request quota exceeded.' };
       }
 
-      // --- COMMIT USAGE ---
+      // 7. Commit Usage
       transaction.set(widgetDoc.ref, {
         loads: {
-          [currentMonth]: monthlyUsage + 1
+          [usageKey]: monthlyUsage + 1
         }
       }, { merge: true });
 
@@ -120,8 +117,6 @@ export async function authenticatePartnerRequest(
         allowedJurisdictions: data.allowedJurisdictions || null
       };
     });
-
-    return result;
   } catch (error: any) {
     console.error('API_AUTH_TRANSACTION_FAILURE:', error?.message);
     return { ok: false, status: 500, error: 'Authentication service error.' };

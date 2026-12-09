@@ -20,8 +20,8 @@ service cloud.firestore {
     }
 
     match /partner_applications/{applicationId} {
-      // PII Protection: Only admins can read or update applications.
-      // Update is restricted to non-audit fields if performed by clients (none allowed currently).
+      // PII Protection: Only admins can read applications.
+      // Fix 3: Client SDK updates cannot modify statusHistory or promotedAgencyId.
       allow read: if isAdmin();
       allow create: if true; 
       allow update: if isAdmin() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['statusHistory', 'promotedAgencyId']);
@@ -29,15 +29,15 @@ service cloud.firestore {
     }
 
     match /agencies/{agencyId} {
-      // Access to Agency records is restricted to admins or assigned members.
-      // All writes are server-side to prevent bypass of promotion logic.
+      // Access restricted to admins or assigned members.
+      // Fix 3: All writes are server-side only.
       allow read: if isAdmin() || (myAgency() != null && myAgency() == agencyId);
       allow write: if false;
     }
 
     match /agencyWidgets/{id} {
-      // Credentials are never readable by non-admins to prevent secret hash exposure.
-      // All writes (issuance, rotation, revocation) are server-side only.
+      // Credentials never readable by non-admins.
+      // Fix 3: All writes (issuance, rotation, revocation, approval) are server-side only.
       allow read: if isAdmin();
       allow write: if false;
     }
@@ -48,11 +48,6 @@ service cloud.firestore {
     }
 
     match /support_requests/{id} {
-      allow read: if isAdmin() || (myAgency() != null && resource.data.agencyId == myAgency());
-      allow write: if false;
-    }
-
-    match /institutional_inquiries/{id} {
       allow read: if isAdmin() || (myAgency() != null && resource.data.agencyId == myAgency());
       allow write: if false;
     }
