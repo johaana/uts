@@ -39,6 +39,50 @@ const isValidRate = (r: unknown): r is number =>
   typeof r === 'number' && Number.isFinite(r) && r >= 0 && r <= 1;
 
 /**
+ * Updates the status of a partner application.
+ * Enforces strict transition logic and records an audit log.
+ */
+export async function updateApplicationStatus(
+  sessionToken: string,
+  applicationId: string,
+  newStatus: 'pending_review' | 'contacted' | 'more_information_required' | 'qualified' | 'rejected',
+  reason: string
+) {
+  try {
+    const adminUid = await requireAdmin(sessionToken);
+    const ref = adminDb.collection('partner_applications').doc(applicationId);
+    const snap = await ref.get();
+
+    if (!snap.exists) throw new Error('NOT_FOUND: Application not found.');
+    const currentData = snap.data()!;
+
+    // 1. Transition Validation
+    // Cannot bypass verification for review unless email is verified
+    if (newStatus === 'pending_review' && !currentData.emailVerified) {
+      throw new Error('VALIDATION_ERROR: Cannot move to review until email is verified.');
+    }
+
+    // 2. Atomic Update with Audit Trail
+    const historyEntry = {
+      status: newStatus,
+      timestamp: Timestamp.now(),
+      actor: adminUid,
+      reason: reason.trim() || 'Status updated by administrator'
+    };
+
+    await ref.update({
+      status: newStatus,
+      updatedAt: FieldValue.serverTimestamp(),
+      statusHistory: FieldValue.arrayUnion(historyEntry)
+    });
+
+    return { success: true };
+  } catch (error: any) {
+    return { success: false, error: safeError(error) };
+  }
+}
+
+/**
  * Creates a new widget key for an agency.
  * Returns the rawSecret for a ONE-TIME reveal.
  */

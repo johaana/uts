@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
@@ -44,7 +43,9 @@ import {
   Building2,
   FileUp,
   AlertCircle,
-  FileSpreadsheet
+  FileSpreadsheet,
+  Mail,
+  Filter
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -63,7 +64,8 @@ import {
   createAgencyWidget,
   createAgencyUser,
   createInstitutionalInquiry,
-  updateInquiryStatus
+  updateInquiryStatus,
+  updateApplicationStatus
 } from "./actions";
 import { issuePolicyAuthenticated, getQuotesAuthenticated } from "@/app/international-insurance/orchestrator";
 import { verifiedCountryCount } from "@/lib/operational/visibility";
@@ -71,7 +73,7 @@ import type { NormalizedPlan } from "@/app/international-insurance/actions";
 import { COUNTRY_LABELS } from "@/lib/calendar-intelligence";
 import { format, startOfToday, addDays, isAfter } from "date-fns";
 
-type Tab = 'radar' | 'portfolio' | 'performance' | 'sales' | 'service' | 'widgets' | 'agencies' | 'institutional';
+type Tab = 'radar' | 'portfolio' | 'performance' | 'sales' | 'service' | 'widgets' | 'agencies' | 'institutional' | 'applications';
 
 export default function ManagementPortalPage() {
   const { toast } = useToast();
@@ -129,6 +131,13 @@ export default function ManagementPortalPage() {
   const [newUserRole, setNewUserRole] = useState<'agency_owner' | 'agency_staff' | 'admin'>('agency_staff');
   const [newUserAgencyId, setNewUserAgencyId] = useState("");
   const [isCreatingUser, setIsCreatingUser] = useState(false);
+
+  // Application Inbox States
+  const [expandedAppId, setExpandedAppId] = useState<string | null>(null);
+  const [appSearchTerm, setAppSearchTerm] = useState("");
+  const [appFilterPathway, setAppFilterPathway] = useState("all");
+  const [appFilterStatus, setAppFilterStatus] = useState("all");
+  const [isUpdatingApp, setIsUpdatingApp] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && isSignInWithEmailLink(auth, window.location.href)) {
@@ -398,6 +407,22 @@ export default function ManagementPortalPage() {
     setIsSubmittingInquiry(false);
   };
 
+  const handleUpdateAppStatus = async (appId: string, status: any) => {
+    const reason = prompt("Optional reason for status update:");
+    setIsUpdatingApp(appId);
+    try {
+      const token = await user!.getIdToken();
+      const res = await updateApplicationStatus(token, appId, status, reason || "");
+      if (res.success) {
+        toast({ title: "Application Updated" });
+      } else {
+        toast({ title: "Transition Denied", description: res.error, variant: "destructive" });
+      }
+    } finally {
+      setIsUpdatingApp(null);
+    }
+  };
+
   const widgetQuery = useMemo(() => {
     if (!db || portalRole !== 'admin') return null;
     return query(collection(db, "agencyWidgets"), orderBy("createdAt", "desc"));
@@ -434,12 +459,23 @@ export default function ManagementPortalPage() {
 
   const { data: inquiries } = useCollection(inquiryQuery);
 
-  const partnerApplicationsQuery = useMemo(() => {
+  const appsQuery = useMemo(() => {
     if (!db || portalRole !== 'admin') return null;
     return query(collection(db, "partner_applications"), orderBy("createdAt", "desc"));
   }, [db, portalRole]);
 
-  const { data: applications } = useCollection(partnerApplicationsQuery);
+  const { data: applications } = useCollection(appsQuery);
+
+  const filteredApps = useMemo(() => {
+    if (!applications) return [];
+    return applications.filter(app => {
+      const term = appSearchTerm.toLowerCase();
+      const matchesSearch = app.companyName.toLowerCase().includes(term) || app.businessEmail.toLowerCase().includes(term);
+      const matchesPathway = appFilterPathway === 'all' || app.type === appFilterPathway;
+      const matchesStatus = appFilterStatus === 'all' || app.status === appFilterStatus;
+      return matchesSearch && matchesPathway && matchesStatus;
+    });
+  }, [applications, appSearchTerm, appFilterPathway, appFilterStatus]);
 
   if (authLoading) return <div className="min-h-screen flex items-center justify-center bg-[#0F1428]"><Loader2 className="animate-spin text-[#E8A33D]" /></div>;
 
@@ -592,6 +628,7 @@ export default function ManagementPortalPage() {
             <aside className="space-y-1">
                {[
                  { id: 'radar', label: 'Operational Radar', icon: Activity },
+                 { id: 'applications', label: 'Partnership Inbox', icon: Mail, hidden: portalRole !== 'admin' },
                  { id: 'institutional', label: 'Institutional Desk', icon: Building2 },
                  { id: 'performance', label: 'Financial Performance', icon: BarChart3 },
                  { id: 'portfolio', label: 'Policy Ledger', icon: FileText },
@@ -610,7 +647,6 @@ export default function ManagementPortalPage() {
             <div className="space-y-8 text-left">
               {activeTab === 'radar' && (
                 <div className="space-y-10 animate-in fade-in slide-in-from-right-4 duration-500">
-                   {/* PARTNER QUICK START */}
                    {!portalRole?.includes('admin') && (
                      <Card className="bg-[#1E2650] border-gold/20 border p-8 space-y-6">
                         <div className="flex items-center gap-3 text-gold">
@@ -651,6 +687,126 @@ export default function ManagementPortalPage() {
                         <div className="col-span-2 py-20 text-center opacity-40">
                            <Clock className="w-10 h-10 mx-auto mb-4" />
                            <p className="text-sm">No high-impact signals detected.</p>
+                        </div>
+                      )}
+                   </div>
+                </div>
+              )}
+
+              {activeTab === 'applications' && portalRole === 'admin' && (
+                <div className="space-y-10 animate-in fade-in slide-in-from-right-4">
+                   <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+                      <div className="space-y-2">
+                        <h2 className="text-3xl font-serif font-bold">Partnership Inbox</h2>
+                        <p className="text-[#9AA1C0]">Review and qualify incoming partner applications.</p>
+                      </div>
+                      <div className="flex flex-wrap gap-4 bg-[#171D3A] p-4 rounded-2xl border border-white/5">
+                         <div className="relative">
+                            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#6E7495]" />
+                            <select value={appFilterPathway} onChange={e => setAppFilterPathway(e.target.value)} className="bg-[#0F1428] border-white/10 text-white pl-9 pr-8 h-10 rounded-xl text-xs font-bold uppercase tracking-widest">
+                               <option value="all">All Pathways</option>
+                               <option value="api">API Developer</option>
+                               <option value="widget">Widget Partner</option>
+                               <option value="institutional">Institutional</option>
+                            </select>
+                         </div>
+                         <div className="relative">
+                            <select value={appFilterStatus} onChange={e => setAppFilterStatus(e.target.value)} className="bg-[#0F1428] border-white/10 text-white px-4 h-10 rounded-xl text-xs font-bold uppercase tracking-widest">
+                               <option value="all">All Statuses</option>
+                               <option value="pending_verification">Verification Pending</option>
+                               <option value="pending_review">Review Pending</option>
+                               <option value="qualified">Qualified</option>
+                               <option value="rejected">Rejected</option>
+                            </select>
+                         </div>
+                      </div>
+                   </div>
+
+                   <div className="space-y-4">
+                      {filteredApps.length > 0 ? filteredApps.map((app) => (
+                        <Card key={app.id} className={cn("bg-[#171D3A] border-white/5 transition-all overflow-hidden", expandedAppId === app.id ? "ring-1 ring-gold/40 border-gold/20" : "hover:border-white/20")}>
+                           <div className="p-6">
+                              <div className="flex flex-col md:flex-row justify-between items-start gap-6">
+                                 <div className="flex-1 space-y-3">
+                                    <div className="flex items-center gap-3">
+                                       <Badge variant="outline" className={cn("text-[9px] uppercase tracking-widest", 
+                                          app.type === 'api' ? "text-[#4FD1C5] border-[#4FD1C5]/20" : 
+                                          app.type === 'institutional' ? "text-purple-400 border-purple-400/20" : 
+                                          "text-gold border-gold/20"
+                                       )}>{app.type.toUpperCase()}</Badge>
+                                       <span className={cn("text-[8px] font-mono font-bold px-2 py-0.5 rounded uppercase tracking-widest", 
+                                          app.status === 'qualified' ? "bg-green-500/10 text-green-500" :
+                                          app.status === 'rejected' ? "bg-red-500/10 text-red-500" :
+                                          "bg-white/5 text-[#9AA1C0]"
+                                       )}>{app.status.replace('_', ' ')}</span>
+                                       {app.duplicateOfId && <Badge variant="destructive" className="text-[8px] uppercase h-5"><AlertTriangle className="w-2.5 h-2.5 mr-1" /> Duplicate</Badge>}
+                                    </div>
+                                    <h3 className="text-2xl font-bold text-white">{app.companyName}</h3>
+                                    <div className="flex flex-wrap items-center gap-6 text-[11px] text-[#9AA1C0] font-bold uppercase tracking-widest">
+                                       <span className="flex items-center gap-2"><Users className="w-3.5 h-3.5" /> {app.contactName}</span>
+                                       <span className="flex items-center gap-2"><Mail className="w-3.5 h-3.5" /> {app.businessEmail}</span>
+                                       <span className="flex items-center gap-2 text-[#4FD1C5]"><div className={cn("w-1.5 h-1.5 rounded-full", app.emailVerified ? "bg-green-500" : "bg-red-500")} /> {app.emailVerified ? "Verified" : "Unverified"}</span>
+                                    </div>
+                                 </div>
+                                 <div className="flex items-center gap-3 pt-2">
+                                    <Button variant="ghost" onClick={() => setExpandedAppId(expandedAppId === app.id ? null : app.id)} className="text-[10px] font-bold uppercase tracking-widest h-10 px-4">
+                                       {expandedAppId === app.id ? "Hide Details" : "Review App"}
+                                    </Button>
+                                    <Button onClick={() => handleUpdateAppStatus(app.id, 'qualified')} disabled={app.status === 'qualified' || !app.emailVerified} className="bg-[#4FD1C5] text-[#0F1428] font-bold text-[10px] h-10 px-6 rounded-xl uppercase tracking-widest">Mark Qualified</Button>
+                                 </div>
+                              </div>
+
+                              {expandedAppId === app.id && (
+                                <div className="mt-8 pt-8 border-t border-white/5 space-y-10 animate-in fade-in slide-in-from-top-4">
+                                   <div className="grid md:grid-cols-2 gap-12">
+                                      <div className="space-y-6">
+                                         <div className="space-y-2">
+                                            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#6E7495]">Intended Use Case</p>
+                                            <p className="text-sm text-white/90 leading-relaxed italic">"{app.useCase || 'No details provided'}"</p>
+                                         </div>
+                                         <div className="grid grid-cols-2 gap-6">
+                                            <div className="space-y-1">
+                                               <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#6E7495]">Est. Volume</p>
+                                               <p className="text-xl font-bold">{app.estimatedVolume ? app.estimatedVolume.toLocaleString() : '—'}</p>
+                                            </div>
+                                            <div className="space-y-1">
+                                               <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#6E7495]">Website</p>
+                                               <a href={app.website} target="_blank" rel="noopener noreferrer" className="text-sm text-[#4FD1C5] hover:underline flex items-center gap-2">{app.website} <ExternalLink className="w-3 h-3" /></a>
+                                            </div>
+                                         </div>
+                                      </div>
+                                      <div className="space-y-6">
+                                         <div className="space-y-2">
+                                            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#6E7495]">Audit History</p>
+                                            <div className="space-y-3">
+                                               {app.statusHistory?.map((h: any, idx: number) => (
+                                                 <div key={idx} className="flex gap-4 items-start">
+                                                    <div className="w-1.5 h-1.5 rounded-full bg-white/10 mt-1.5" />
+                                                    <div>
+                                                       <p className="text-[10px] font-bold text-white/70 uppercase tracking-widest">{h.status.replace('_', ' ')}</p>
+                                                       <p className="text-[9px] text-[#6E7495]">{format(h.timestamp?.toDate() || new Date(), 'dd MMM yyyy, HH:mm')}</p>
+                                                       {h.reason && <p className="text-[10px] text-[#9AA1C0] mt-1 leading-relaxed italic">"{h.reason}"</p>}
+                                                    </div>
+                                                 </div>
+                                               ))}
+                                            </div>
+                                         </div>
+                                      </div>
+                                   </div>
+                                   
+                                   <div className="pt-8 border-t border-white/5 flex flex-wrap gap-4">
+                                      <Button variant="outline" size="sm" onClick={() => handleUpdateAppStatus(app.id, 'contacted')} className="text-[9px] uppercase font-bold h-9">Contacted</Button>
+                                      <Button variant="outline" size="sm" onClick={() => handleUpdateAppStatus(app.id, 'more_information_required')} className="text-[9px] uppercase font-bold h-9">Request Info</Button>
+                                      <Button variant="ghost" size="sm" onClick={() => handleUpdateAppStatus(app.id, 'rejected')} className="text-[9px] uppercase font-bold h-9 text-red-400">Reject App</Button>
+                                   </div>
+                                </div>
+                              )}
+                           </div>
+                        </Card>
+                      )) : (
+                        <div className="py-32 text-center border-2 border-dashed border-white/10 rounded-[40px] opacity-40">
+                           <Mail className="w-12 h-12 mx-auto mb-4" />
+                           <p className="text-sm font-medium">Your application inbox is empty.</p>
                         </div>
                       )}
                    </div>
@@ -802,3 +958,4 @@ export default function ManagementPortalPage() {
     </div>
   );
 }
+
