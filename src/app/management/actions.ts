@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -77,6 +78,83 @@ export async function updateApplicationStatus(
     });
 
     return { success: true };
+  } catch (error: any) {
+    return { success: false, error: safeError(error) };
+  }
+}
+
+/**
+ * Promotes a qualified application to a formal Agency record.
+ * Uses a transaction and deterministic ID for absolute idempotency.
+ */
+export async function promoteToAgency(sessionToken: string, applicationId: string, reason: string) {
+  try {
+    const adminUid = await requireAdmin(sessionToken);
+    
+    const result = await adminDb.runTransaction(async (transaction) => {
+      const appRef = adminDb.collection('partner_applications').doc(applicationId);
+      const appSnap = await transaction.get(appRef);
+
+      if (!appSnap.exists) throw new Error('NOT_FOUND: Application not found.');
+      const appData = appSnap.data()!;
+
+      // 1. Eligibility Check
+      if (appData.status !== 'qualified' || !appData.emailVerified) {
+        throw new Error('VALIDATION_ERROR: Application must be qualified and email-verified before promotion.');
+      }
+      if (appData.status === 'promoted' || appData.promotedAgencyId) {
+        return { success: true, alreadyPromoted: true, agencyId: appData.promotedAgencyId };
+      }
+
+      // 2. Deterministic ID for Uniqueness
+      const agencyId = `AG_${applicationId}`;
+      const agencyRef = adminDb.collection('agencies').doc(agencyId);
+      const agencySnap = await transaction.get(agencyRef);
+
+      if (agencySnap.exists) {
+        // Recovery logic if app wasn't updated but agency exists
+        transaction.update(appRef, {
+          status: 'promoted',
+          promotedAgencyId: agencyId,
+          updatedAt: FieldValue.serverTimestamp()
+        });
+        return { success: true, alreadyPromoted: true, agencyId };
+      }
+
+      // 3. Atomic Creation
+      const agencyData = {
+        id: agencyId,
+        applicationId: applicationId,
+        name: appData.companyName,
+        contactEmail: appData.businessEmail,
+        commissionRate: 0.1, // Default baseline for new partners
+        status: 'pending_review', // FAIL-CLOSED: Requires manual activation
+        allowedDomains: [],
+        brandColor: '#E8A33D',
+        createdAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
+        promotedBy: adminUid
+      };
+
+      const historyEntry = {
+        status: 'promoted',
+        timestamp: Timestamp.now(),
+        actor: adminUid,
+        reason: reason.trim() || 'Application promoted to Agency'
+      };
+
+      transaction.set(agencyRef, agencyData);
+      transaction.update(appRef, {
+        status: 'promoted',
+        promotedAgencyId: agencyId,
+        updatedAt: FieldValue.serverTimestamp(),
+        statusHistory: FieldValue.arrayUnion(historyEntry)
+      });
+
+      return { success: true, agencyId };
+    });
+
+    return result;
   } catch (error: any) {
     return { success: false, error: safeError(error) };
   }

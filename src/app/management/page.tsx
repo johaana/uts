@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
@@ -45,7 +46,8 @@ import {
   AlertCircle,
   FileSpreadsheet,
   Mail,
-  Filter
+  Filter,
+  Check
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -65,7 +67,8 @@ import {
   createAgencyUser,
   createInstitutionalInquiry,
   updateInquiryStatus,
-  updateApplicationStatus
+  updateApplicationStatus,
+  promoteToAgency
 } from "./actions";
 import { issuePolicyAuthenticated, getQuotesAuthenticated } from "@/app/international-insurance/orchestrator";
 import { verifiedCountryCount } from "@/lib/operational/visibility";
@@ -138,6 +141,7 @@ export default function ManagementPortalPage() {
   const [appFilterPathway, setAppFilterPathway] = useState("all");
   const [appFilterStatus, setAppFilterStatus] = useState("all");
   const [isUpdatingApp, setIsUpdatingApp] = useState<string | null>(null);
+  const [isPromotingApp, setIsPromotingApp] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && isSignInWithEmailLink(auth, window.location.href)) {
@@ -420,6 +424,27 @@ export default function ManagementPortalPage() {
       }
     } finally {
       setIsUpdatingApp(null);
+    }
+  };
+
+  const handlePromoteApp = async (app: any) => {
+    const reason = prompt(`Explicit reason for promoting ${app.companyName} to Agency:`);
+    if (!reason || reason.length < 5) return alert("A promotion reason (min 5 chars) is required.");
+    
+    setIsPromotingApp(app.id);
+    try {
+      const token = await user!.getIdToken();
+      const res = await promoteToAgency(token, app.id, reason);
+      if (res.success) {
+        toast({ 
+          title: res.alreadyPromoted ? "Already Promoted" : "Agency Created", 
+          description: `Agency ID: ${res.agencyId}. Status: pending_review.` 
+        });
+      } else {
+        toast({ title: "Promotion Failed", description: res.error, variant: "destructive" });
+      }
+    } finally {
+      setIsPromotingApp(null);
     }
   };
 
@@ -716,6 +741,7 @@ export default function ManagementPortalPage() {
                                <option value="pending_verification">Verification Pending</option>
                                <option value="pending_review">Review Pending</option>
                                <option value="qualified">Qualified</option>
+                               <option value="promoted">Promoted</option>
                                <option value="rejected">Rejected</option>
                             </select>
                          </div>
@@ -736,6 +762,7 @@ export default function ManagementPortalPage() {
                                        )}>{app.type.toUpperCase()}</Badge>
                                        <span className={cn("text-[8px] font-mono font-bold px-2 py-0.5 rounded uppercase tracking-widest", 
                                           app.status === 'qualified' ? "bg-green-500/10 text-green-500" :
+                                          app.status === 'promoted' ? "bg-[#4FD1C5]/10 text-[#4FD1C5]" :
                                           app.status === 'rejected' ? "bg-red-500/10 text-red-500" :
                                           "bg-white/5 text-[#9AA1C0]"
                                        )}>{app.status.replace('_', ' ')}</span>
@@ -752,7 +779,23 @@ export default function ManagementPortalPage() {
                                     <Button variant="ghost" onClick={() => setExpandedAppId(expandedAppId === app.id ? null : app.id)} className="text-[10px] font-bold uppercase tracking-widest h-10 px-4">
                                        {expandedAppId === app.id ? "Hide Details" : "Review App"}
                                     </Button>
-                                    <Button onClick={() => handleUpdateAppStatus(app.id, 'qualified')} disabled={app.status === 'qualified' || !app.emailVerified} className="bg-[#4FD1C5] text-[#0F1428] font-bold text-[10px] h-10 px-6 rounded-xl uppercase tracking-widest">Mark Qualified</Button>
+                                    {app.status === 'qualified' && app.emailVerified ? (
+                                      <Button 
+                                        onClick={() => handlePromoteApp(app)} 
+                                        disabled={isPromotingApp === app.id}
+                                        className="bg-[#4FD1C5] text-[#0F1428] font-bold text-[10px] h-10 px-6 rounded-xl uppercase tracking-widest"
+                                      >
+                                         {isPromotingApp === app.id ? <Loader2 className="animate-spin w-3 h-3 mr-2" /> : <TrendingUp className="w-3 h-3 mr-2" />}
+                                         Promote to Agency
+                                      </Button>
+                                    ) : app.status === 'promoted' ? (
+                                      <div className="flex flex-col items-end">
+                                         <span className="text-[9px] font-bold text-[#4FD1C5] uppercase mb-1">PROMOTED</span>
+                                         <span className="text-[8px] font-mono text-[#6E7495]">{app.promotedAgencyId}</span>
+                                      </div>
+                                    ) : (
+                                      <Button onClick={() => handleUpdateAppStatus(app.id, 'qualified')} disabled={app.status === 'qualified' || !app.emailVerified} className="bg-white/5 text-white border border-white/10 font-bold text-[10px] h-10 px-6 rounded-xl uppercase tracking-widest">Mark Qualified</Button>
+                                    )}
                                  </div>
                               </div>
 
@@ -958,4 +1001,3 @@ export default function ManagementPortalPage() {
     </div>
   );
 }
-

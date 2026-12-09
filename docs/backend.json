@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "Agency": {
@@ -29,11 +30,12 @@
         "useCase": { "type": "string" },
         "estimatedVolume": { "type": "number" },
         "jurisdictions": { "type": "array", "items": { "type": "string" } },
-        "status": { "type": "string", "enum": ["pending_verification", "pending_review", "qualified", "sandbox_approved", "rejected", "suspended"] },
+        "status": { "type": "string", "enum": ["pending_verification", "pending_review", "qualified", "promoted", "rejected", "suspended"] },
         "emailVerified": { "type": "boolean" },
         "verificationTokenHash": { "type": "string", "description": "SHA-256 hash of the one-time verification token." },
         "verificationExpiresAt": { "type": "string", "format": "date-time" },
         "duplicateOfId": { "type": "string", "nullable": true },
+        "promotedAgencyId": { "type": "string", "nullable": true },
         "statusHistory": { 
           "type": "array", 
           "items": {
@@ -41,7 +43,8 @@
             "properties": {
               "status": { "type": "string" },
               "timestamp": { "type": "string", "format": "date-time" },
-              "reason": { "type": "string" }
+              "reason": { "type": "string" },
+              "actor": { "type": "string" }
             }
           }
         },
