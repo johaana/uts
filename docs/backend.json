@@ -11,7 +11,42 @@
         "commissionRate": { "type": "number" },
         "status": { "type": "string", "enum": ["pending_review", "active", "suspended"] },
         "allowedDomains": { "type": "array", "items": { "type": "string" } },
-        "brandColor": { "type": "string" }
+        "brandColor": { "type": "string" },
+        "applicationId": { "type": "string", "description": "Link to the originating PartnerApplication." }
+      }
+    },
+    "PartnerApplication": {
+      "title": "Partner Application",
+      "description": "Intake record for prospective partners.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["api", "widget", "institutional"] },
+        "companyName": { "type": "string" },
+        "contactName": { "type": "string" },
+        "businessEmail": { "type": "string", "format": "email" },
+        "website": { "type": "string" },
+        "useCase": { "type": "string" },
+        "estimatedVolume": { "type": "number" },
+        "jurisdictions": { "type": "array", "items": { "type": "string" } },
+        "status": { "type": "string", "enum": ["pending_verification", "pending_review", "qualified", "sandbox_approved", "rejected", "suspended"] },
+        "emailVerified": { "type": "boolean" },
+        "verificationTokenHash": { "type": "string", "description": "SHA-256 hash of the one-time verification token." },
+        "verificationExpiresAt": { "type": "string", "format": "date-time" },
+        "duplicateOfId": { "type": "string", "nullable": true },
+        "statusHistory": { 
+          "type": "array", 
+          "items": {
+            "type": "object",
+            "properties": {
+              "status": { "type": "string" },
+              "timestamp": { "type": "string", "format": "date-time" },
+              "reason": { "type": "string" }
+            }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       }
     },
     "PolicyRecord": {
@@ -83,6 +118,7 @@
   },
   "firestore": {
     "/users/{uid}": { "schema": { "$ref": "#/backend/entities/PortalUser" }, "description": "Identity vault." },
+    "/partner_applications/{id}": { "schema": { "$ref": "#/backend/entities/PartnerApplication" }, "description": "Onboarding intake." },
     "/agencies/{agencyId}": { "schema": { "$ref": "#/backend/entities/Agency" }, "description": "Partner registry." },
     "/policy_ledger/{txId}": { "schema": { "$ref": "#/backend/entities/PolicyRecord" }, "description": "Financial ledger." },
     "/support_requests/{id}": { "schema": { "$ref": "#/backend/entities/SupportRequest" }, "description": "Claims tracking." },

@@ -11,6 +11,14 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    match /partner_applications/{applicationId} {
+      // PII Protection: Only admins can read or update applications.
+      // Creation is allowed for anonymous intake but validated server-side.
+      allow read: if isAdmin();
+      allow create: if true; 
+      allow update, delete: if isAdmin();
+    }
+
     match /agencies/{agencyId} {
       allow read: if isAdmin() || (myAgency() != null && myAgency() == agencyId);
       allow write: if false;

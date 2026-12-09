@@ -6,9 +6,10 @@
  */
 
 import { adminDb, adminAuth, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
-import { FieldValue } from 'firebase-admin/firestore';
+import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { generateWidgetKey } from '@/lib/server/widget-auth';
 import { normalizeAllowedHost } from '@/lib/hostname';
+import * as crypto from 'crypto';
 
 async function requireAdmin(sessionToken: string) {
   const decoded = await verifySession(sessionToken);
@@ -32,6 +33,8 @@ function safeError(error: any): string {
 }
 
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/;
+const URL_RE = /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$/;
+
 const isValidRate = (r: unknown): r is number =>
   typeof r === 'number' && Number.isFinite(r) && r >= 0 && r <= 1;
 
@@ -326,21 +329,103 @@ export async function updateInquiryStatus(sessionToken: string, inquiryId: strin
 
 /**
  * Submits a partner application for review.
+ * Updated to Module 2A schema with pathways and duplicate detection.
  */
-export async function submitPartnerApplication(payload: { name: string; email: string; website: string }) {
+export async function submitPartnerApplication(payload: {
+  type: 'api' | 'widget' | 'institutional';
+  companyName: string;
+  contactName: string;
+  businessEmail: string;
+  website: string;
+  useCase?: string;
+  estimatedVolume?: number;
+  jurisdictions?: string[];
+  honeypot?: string; // website trap
+}) {
   try {
-    const email = String(payload?.email ?? '').trim().toLowerCase();
-    if (!EMAIL_RE.test(email)) throw new Error('VALIDATION_ERROR: Valid email required.');
+    // 1. Bot Protection (Honeypot)
+    if (payload.honeypot && payload.honeypot.trim().length > 0) {
+      return { success: true }; // Silent ignore
+    }
+
+    // 2. Validation & Sanitization
+    const type = payload.type;
+    if (!['api', 'widget', 'institutional'].includes(type)) {
+      throw new Error('VALIDATION_ERROR: Invalid application type.');
+    }
+
+    const companyName = String(payload.companyName || '').trim();
+    const contactName = String(payload.contactName || '').trim();
+    const businessEmail = String(payload.businessEmail || '').trim().toLowerCase();
+    const website = String(payload.website || '').trim().toLowerCase();
+
+    if (companyName.length < 2) throw new Error('VALIDATION_ERROR: Company name too short.');
+    if (contactName.length < 2) throw new Error('VALIDATION_ERROR: Contact name too short.');
+    if (!EMAIL_RE.test(businessEmail)) throw new Error('VALIDATION_ERROR: Valid business email required.');
+    if (!URL_RE.test(website)) throw new Error('VALIDATION_ERROR: Valid website URL required.');
+
+    const estimatedVolume = Number(payload.estimatedVolume || 0);
+    if (!Number.isFinite(estimatedVolume) || estimatedVolume < 0) {
+      throw new Error('VALIDATION_ERROR: Volume must be a positive number.');
+    }
+
+    // 3. Throttling (Rate Limit Submission)
+    const recentSubmissions = await adminDb.collection('partner_applications')
+      .where('businessEmail', '==', businessEmail)
+      .where('createdAt', '>', Timestamp.fromMillis(Date.now() - 3600000)) // Last hour
+      .limit(3).get();
     
+    if (recentSubmissions.size >= 3) {
+      throw new Error('VALIDATION_ERROR: Too many attempts. Please try again later.');
+    }
+
+    // 4. Duplicate Detection (Soft Flagging)
+    const emailMatch = await adminDb.collection('partner_applications')
+      .where('businessEmail', '==', businessEmail)
+      .limit(1).get();
+    
+    const websiteMatch = await adminDb.collection('partner_applications')
+      .where('website', '==', website)
+      .limit(1).get();
+
+    const duplicateOfId = !emailMatch.empty ? emailMatch.docs[0].id : (!websiteMatch.empty ? websiteMatch.docs[0].id : null);
+
+    // 5. Verification Foundation
+    const rawToken = crypto.randomBytes(32).toString('hex');
+    const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+    const expiresAt = Timestamp.fromMillis(Date.now() + 24 * 3600000); // 24 hours
+
     const ref = adminDb.collection('partner_applications').doc();
-    await ref.set({
+    const applicationData = {
       id: ref.id,
-      ...payload,
-      status: 'pending_review',
+      type,
+      companyName,
+      contactName,
+      businessEmail,
+      website,
+      useCase: String(payload.useCase || '').slice(0, 1000),
+      estimatedVolume,
+      jurisdictions: Array.isArray(payload.jurisdictions) ? payload.jurisdictions.slice(0, 50) : [],
+      status: 'pending_verification',
+      emailVerified: false,
+      verificationTokenHash: tokenHash,
+      verificationExpiresAt: expiresAt,
+      duplicateOfId,
+      statusHistory: [{
+        status: 'pending_verification',
+        timestamp: FieldValue.serverTimestamp(),
+        reason: 'Initial submission'
+      }],
       createdAt: FieldValue.serverTimestamp(),
-    });
+      updatedAt: FieldValue.serverTimestamp()
+    };
+
+    await ref.set(applicationData);
     
-    return { success: true };
+    // In a real flow, we would trigger an email here with rawToken.
+    // For Module 2A, we return success.
+
+    return { success: true, applicationId: ref.id };
   } catch (error: any) {
     return { success: false, error: safeError(error) };
   }

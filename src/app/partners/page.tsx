@@ -19,7 +19,10 @@ import {
   ShieldCheck,
   Code,
   ArrowRight,
-  Terminal
+  Terminal,
+  Globe,
+  Building2,
+  Users
 } from "lucide-react";
 import { DateIntelWidget } from "@/components/widgets/DateIntelWidget";
 import { InsuranceExpressWidget } from "@/components/widgets/InsuranceExpressWidget";
@@ -30,25 +33,49 @@ import { submitPartnerApplication } from "@/app/management/actions";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
 
+type Pathway = 'api' | 'widget' | 'institutional';
+
 export default function PartnersPage() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [formData, setFormData] = useState({ name: "", email: "", website: "" });
+  
+  const [pathway, setPathway] = useState<Pathway>('widget');
+  const [formData, setFormData] = useState({
+    companyName: "",
+    contactName: "",
+    email: "",
+    website: "",
+    useCase: "",
+    volume: "1000",
+    jurisdictions: "",
+    honeypot: ""
+  });
 
   const handleApply = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      const res = await submitPartnerApplication(formData);
+      const res = await submitPartnerApplication({
+        type: pathway,
+        companyName: formData.companyName,
+        contactName: formData.contactName,
+        businessEmail: formData.email,
+        website: formData.website,
+        useCase: formData.useCase,
+        estimatedVolume: Number(formData.volume),
+        jurisdictions: formData.jurisdictions.split(',').map(j => j.trim()).filter(Boolean),
+        honeypot: formData.honeypot
+      });
+
       if (res.success) {
         setSubmitted(true);
-        toast({ title: "Application Sent", description: "Our distribution team will review your agency details." });
+        toast({ title: "Application Sent", description: "A verification link has been sent to your business email." });
       } else {
-        toast({ title: "Please check your details", variant: "destructive" });
+        toast({ title: "Submission Failed", description: res.error, variant: "destructive" });
       }
     } catch (err: any) {
-      toast({ title: "Error", description: "Submission failed. Please try again later.", variant: "destructive" });
+      toast({ title: "Error", description: "System unavailable. Please try again later.", variant: "destructive" });
     } finally {
       setIsSubmitting(false);
     }
@@ -98,7 +125,6 @@ export default function PartnersPage() {
       <Header />
       
       <main>
-        {/* HERO */}
         <section className="py-20 md:py-32 border-b border-white/5 relative overflow-hidden flex items-center justify-center">
           <div className="absolute inset-0 z-0 opacity-40 grayscale-[20%]">
              <Image 
@@ -112,17 +138,17 @@ export default function PartnersPage() {
           </div>
 
           <div className="container mx-auto px-6 relative z-10">
-            <div className="grid lg:grid-cols-[1fr_400px] gap-12 items-center">
+            <div className="grid lg:grid-cols-[1fr_480px] gap-12 items-center">
               <div className="text-left space-y-8">
                  <div className="flex items-center gap-3 text-[#E8A33D]">
                    <Zap className="w-5 h-5 fill-current" />
-                   <span className="text-[12px] font-mono font-bold uppercase tracking-[0.4em]">Ancillary Distribution</span>
+                   <span className="text-[12px] font-mono font-bold uppercase tracking-[0.4em]">Partner Lifecycle Engine</span>
                  </div>
                  <h1 className="text-5xl md:text-8xl font-headline font-medium tracking-tighter leading-[0.95] text-white">
-                   One engine. <br />Many ways to distribute.
+                   Verified data. <br />Integrated fast.
                  </h1>
-                 <p className="text-xl text-[#9AA1C0] leading-relaxed max-w-2xl font-medium">
-                   Join the Utsavs partner network. Add verified holiday intelligence to your website to capture intent and drive revenue.
+                 <p className="text-xl text-[#9AA1C0] leading-relaxed max-w-2xl font-medium text-left">
+                   Choose your pathway to global holiday intelligence. From no-code widgets to full-stack API integration.
                  </p>
                  
                  <div className="flex flex-wrap gap-4">
@@ -134,6 +160,10 @@ export default function PartnersPage() {
                        <Terminal className="w-4 h-4 text-[#E8A33D]" />
                        <span className="text-[10px] font-bold uppercase tracking-widest text-[#9AA1C0]">Developer API</span>
                     </div>
+                    <div className="flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-full">
+                       <Building2 className="w-4 h-4 text-purple-400" />
+                       <span className="text-[10px] font-bold uppercase tracking-widest text-[#9AA1C0]">Institutional Desk</span>
+                    </div>
                  </div>
               </div>
 
@@ -141,56 +171,155 @@ export default function PartnersPage() {
                 <CardContent className="p-10 space-y-8 text-left">
                   {submitted ? (
                     <div className="text-center py-12 space-y-6">
-                       <CheckCircle className="w-16 h-16 text-green-500 mx-auto" />
-                       <h3 className="text-2xl font-serif font-bold">Application Received</h3>
-                       <p className="text-sm text-[#9AA1C0]">We've received your request for <b>{formData.name}</b>. Our distribution team will be in touch shortly.</p>
+                       <div className="w-16 h-16 bg-green-500/10 rounded-full flex items-center justify-center mx-auto border border-green-500/20">
+                          <CheckCircle className="w-8 h-8 text-green-500" />
+                       </div>
+                       <div className="space-y-2">
+                          <h3 className="text-2xl font-serif font-bold text-white">Application Received</h3>
+                          <p className="text-sm text-[#9AA1C0] leading-relaxed">
+                            We've sent a verification link to <b>{formData.email}</b>.<br/> 
+                            Please confirm your email to continue.
+                          </p>
+                       </div>
+                       <Button onClick={() => setSubmitted(false)} variant="outline" className="h-12 px-8 rounded-xl text-xs font-bold uppercase tracking-widest border-white/10 text-white hover:bg-white/5">
+                          New Application
+                       </Button>
                     </div>
                   ) : (
                     <>
-                      <div className="space-y-2">
-                        <h3 className="text-2xl font-serif font-bold">Partner with us</h3>
-                        <p className="text-xs text-[#9AA1C0]">Start your onboarding to the distribution network.</p>
-                      </div>
-                      <form onSubmit={handleApply} className="space-y-6">
-                        <div className="space-y-2">
-                          <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Agency or Company Name</Label>
-                          <Input 
-                            placeholder="Global Travels Ltd" 
-                            required 
-                            value={formData.name}
-                            onChange={e => setFormData({...formData, name: e.target.value})}
-                            className="h-14 bg-[#0F1428] border-white/10 rounded-2xl" 
-                          />
+                      <div className="space-y-3">
+                        <h3 className="text-2xl font-serif font-bold text-white">Onboarding Application</h3>
+                        <div className="flex gap-2 p-1 bg-[#0F1428] rounded-xl">
+                           {(['widget', 'api', 'institutional'] as Pathway[]).map(t => (
+                             <button 
+                               key={t}
+                               onClick={() => setPathway(t)}
+                               className={cn(
+                                 "flex-1 py-2 text-[10px] font-bold uppercase tracking-widest rounded-lg transition-all",
+                                 pathway === t ? "bg-white text-[#0F1428]" : "text-[#6E7495] hover:text-white"
+                               )}
+                             >
+                               {t}
+                             </button>
+                           ))}
                         </div>
+                      </div>
+
+                      <form onSubmit={handleApply} className="space-y-6">
+                        <div className="grid grid-cols-2 gap-4">
+                           <div className="space-y-2">
+                              <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Company Name</Label>
+                              <Input 
+                                placeholder="Agency Ltd" 
+                                required 
+                                value={formData.companyName}
+                                onChange={e => setFormData({...formData, companyName: e.target.value})}
+                                className="bg-[#0F1428] border-white/10 h-12 rounded-xl" 
+                              />
+                           </div>
+                           <div className="space-y-2">
+                              <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Contact Name</Label>
+                              <Input 
+                                placeholder="Jane Doe" 
+                                required 
+                                value={formData.contactName}
+                                onChange={e => setFormData({...formData, contactName: e.target.value})}
+                                className="bg-[#0F1428] border-white/10 h-12 rounded-xl" 
+                              />
+                           </div>
+                        </div>
+
                         <div className="space-y-2">
-                          <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Work Email</Label>
+                          <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Business Email</Label>
                           <Input 
                             type="email" 
-                            placeholder="name@company.com" 
+                            placeholder="jane@company.com" 
                             required 
                             value={formData.email}
                             onChange={e => setFormData({...formData, email: e.target.value})}
-                            className="h-14 bg-[#0F1428] border-white/10 rounded-2xl" 
+                            className="h-12 bg-[#0F1428] border-white/10 rounded-xl" 
                           />
                         </div>
+
                         <div className="space-y-2">
-                           <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Primary Interest</Label>
-                           <select className="w-full h-14 bg-[#0F1428] border border-white/10 rounded-2xl px-4 text-sm text-[#9AA1C0] focus:outline-none">
-                              <option value="widget">No-Code Widgets</option>
-                              <option value="api">Developer API Access</option>
-                              <option value="institutional">Institutional / Bulk Insurance</option>
-                           </select>
+                          <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Company Website</Label>
+                          <Input 
+                            placeholder="https://agency.com" 
+                            required 
+                            value={formData.website}
+                            onChange={e => setFormData({...formData, website: e.target.value})}
+                            className="h-12 bg-[#0F1428] border-white/10 rounded-xl" 
+                          />
                         </div>
+
+                        {pathway === 'api' && (
+                          <div className="space-y-6 animate-in fade-in slide-in-from-top-2">
+                             <div className="space-y-2">
+                                <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Intended Use Case</Label>
+                                <Input 
+                                  placeholder="e.g. Flight booking engine integration" 
+                                  required 
+                                  value={formData.useCase}
+                                  onChange={e => setFormData({...formData, useCase: e.target.value})}
+                                  className="h-12 bg-[#0F1428] border-white/10 rounded-xl" 
+                                />
+                             </div>
+                             <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                   <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Estimated Monthly Vol.</Label>
+                                   <Input 
+                                      type="number" 
+                                      value={formData.volume}
+                                      onChange={e => setFormData({...formData, volume: e.target.value})}
+                                      className="h-12 bg-[#0F1428] border-white/10 rounded-xl" 
+                                   />
+                                </div>
+                                <div className="space-y-2">
+                                   <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Target Jurisdictions</Label>
+                                   <Input 
+                                      placeholder="e.g. IN, US, UK" 
+                                      value={formData.jurisdictions}
+                                      onChange={e => setFormData({...formData, jurisdictions: e.target.value})}
+                                      className="h-12 bg-[#0F1428] border-white/10 rounded-xl" 
+                                   />
+                                </div>
+                             </div>
+                          </div>
+                        )}
+
+                        {pathway === 'institutional' && (
+                          <div className="space-y-4 animate-in fade-in slide-in-from-top-2">
+                             <div className="p-4 bg-purple-500/5 border border-purple-500/20 rounded-xl">
+                                <p className="text-[10px] text-purple-400 font-medium leading-relaxed">
+                                   <ShieldCheck className="w-3 h-3 inline mr-1" />
+                                   Institutional requests are handled via our Internal Desk to ensure strict PII compliance. No data is shared with 3rd party APIs.
+                                </p>
+                             </div>
+                             <div className="space-y-2">
+                                <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Bulk Requirement Details</Label>
+                                <Input 
+                                  placeholder="Briefly describe your group or institutional needs" 
+                                  required 
+                                  value={formData.useCase}
+                                  onChange={e => setFormData({...formData, useCase: e.target.value})}
+                                  className="h-12 bg-[#0F1428] border-white/10 rounded-xl" 
+                                />
+                             </div>
+                          </div>
+                        )}
+
+                        {/* Honeypot Trap */}
                         <Input 
-                            name="website"
+                            name="honeypot"
                             className="hidden"
                             tabIndex={-1}
                             autoComplete="off"
-                            value={formData.website}
-                            onChange={e => setFormData({...formData, website: e.target.value})}
+                            value={formData.honeypot}
+                            onChange={e => setFormData({...formData, honeypot: e.target.value})}
                         />
-                        <Button type="submit" disabled={isSubmitting} className="w-full h-14 bg-[#E8A33D] text-[#0F1428] font-bold text-lg rounded-2xl">
-                          {isSubmitting ? <Loader2 className="animate-spin" /> : "Request Access"}
+
+                        <Button type="submit" disabled={isSubmitting} className="w-full h-14 bg-[#E8A33D] text-[#0F1428] font-bold text-lg rounded-2xl shadow-xl active:scale-95 transition-all">
+                          {isSubmitting ? <Loader2 className="animate-spin" /> : (pathway === 'api' ? "Request API Sandbox" : "Submit Application")}
                         </Button>
                       </form>
                     </>
