@@ -52,6 +52,37 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       }
     },
+    "Invitation": {
+      "title": "Agency Invitation",
+      "description": "Secure membership token.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "SHA-256 hash of the token." },
+        "agencyId": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["agency_owner", "agency_staff"] },
+        "status": { "type": "string", "enum": ["pending", "accepted", "revoked", "expired"] },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "invitedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "acceptedAt": { "type": "string", "format": "date-time", "nullable": true },
+        "acceptedBy": { "type": "string", "nullable": true }
+      }
+    },
+    "PortalUser": {
+      "title": "Portal User",
+      "description": "Identity record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "agency_owner", "agency_staff"] },
+        "agencyId": { "type": "string", "nullable": true },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "claimsSynced": { "type": "boolean" },
+        "lastSyncError": { "type": "string", "nullable": true },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
     "PolicyRecord": {
       "title": "Policy Record",
       "description": "Financial ledger entry.",
@@ -91,17 +122,6 @@
         "fileMetadata": { "type": "object" }
       }
     },
-    "PortalUser": {
-      "title": "Portal User",
-      "description": "Identity record.",
-      "type": "object",
-      "properties": {
-        "uid": { "type": "string" },
-        "role": { "type": "string", "enum": ["admin", "agency_owner", "agency_staff"] },
-        "agencyId": { "type": "string" },
-        "status": { "type": "string", "enum": ["active", "suspended"] }
-      }
-    },
     "AgencyWidget": {
       "title": "Agency Widget",
       "description": "Widget distribution keys.",
@@ -121,6 +141,7 @@
   },
   "firestore": {
     "/users/{uid}": { "schema": { "$ref": "#/backend/entities/PortalUser" }, "description": "Identity vault." },
+    "/invitations/{id}": { "schema": { "$ref": "#/backend/entities/Invitation" }, "description": "Membership tokens." },
     "/partner_applications/{id}": { "schema": { "$ref": "#/backend/entities/PartnerApplication" }, "description": "Onboarding intake." },
     "/agencies/{agencyId}": { "schema": { "$ref": "#/backend/entities/Agency" }, "description": "Partner registry." },
     "/policy_ledger/{txId}": { "schema": { "$ref": "#/backend/entities/PolicyRecord" }, "description": "Financial ledger." },

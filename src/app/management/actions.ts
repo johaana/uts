@@ -40,9 +40,229 @@ const isValidRate = (r: unknown): r is number =>
   typeof r === 'number' && Number.isFinite(r) && r >= 0 && r <= 1;
 
 /**
- * Updates the status of a partner application.
- * Enforces strict transition logic and records an audit log.
+ * Creates a secure membership invitation.
+ * Stores SHA-256 hash as document ID. No raw token is persisted.
  */
+export async function createInvitation(sessionToken: string, payload: {
+  agencyId: string;
+  email: string;
+  role: 'agency_owner' | 'agency_staff';
+}) {
+  try {
+    const adminUid = await requireAdmin(sessionToken);
+    const email = String(payload?.email ?? '').trim().toLowerCase();
+    
+    if (!EMAIL_RE.test(email)) throw new Error('VALIDATION_ERROR: Invalid email.');
+    if (!['agency_owner', 'agency_staff'].includes(payload.role)) throw new Error('VALIDATION_ERROR: Invalid role.');
+
+    const agencySnap = await adminDb.collection('agencies').doc(payload.agencyId).get();
+    if (!agencySnap.exists || agencySnap.data()?.status === 'suspended') {
+      throw new Error('VALIDATION_ERROR: Target agency is unavailable.');
+    }
+
+    const rawToken = crypto.randomBytes(32).toString('hex');
+    const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+    
+    const inviteRef = adminDb.collection('invitations').doc(tokenHash);
+    await inviteRef.set({
+      id: tokenHash,
+      agencyId: payload.agencyId,
+      email,
+      role: payload.role,
+      status: 'pending',
+      expiresAt: Timestamp.fromMillis(Date.now() + 24 * 3600000),
+      invitedBy: adminUid,
+      createdAt: FieldValue.serverTimestamp()
+    });
+
+    return { success: true, rawToken }; // rawToken returned exactly once for immediate admin delivery
+  } catch (error: any) {
+    return { success: false, error: safeError(error) };
+  }
+}
+
+/**
+ * Validates a raw invitation token.
+ * Discloses only minimal public information.
+ */
+export async function validateInvitationToken(rawToken: string) {
+  try {
+    if (!/^[0-9a-f]{64}$/.test(rawToken)) return { isValid: false };
+
+    const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+    const inviteSnap = await adminDb.collection('invitations').doc(tokenHash).get();
+
+    if (!inviteSnap.exists) return { isValid: false };
+    const data = inviteSnap.data()!;
+
+    if (data.status !== 'pending' || data.expiresAt.toDate() < new Date()) {
+      return { isValid: false, status: data.status === 'pending' ? 'expired' : data.status };
+    }
+
+    const agencySnap = await adminDb.collection('agencies').doc(data.agencyId).get();
+    return {
+      isValid: true,
+      email: data.email,
+      role: data.role,
+      agencyName: agencySnap.data()?.name || 'Partner'
+    };
+  } catch {
+    return { isValid: false };
+  }
+}
+
+/**
+ * Atomic membership acceptance.
+ * Rechecks identity and verified-email status on server.
+ */
+export async function acceptInvitation(sessionToken: string, rawToken: string) {
+  try {
+    const decoded = await verifySession(sessionToken);
+    const authUser = await adminAuth.getUser(decoded.uid);
+
+    if (!authUser.emailVerified) throw new Error('UNAUTHORIZED: Email verification required.');
+    
+    const authEmail = String(authUser.email ?? '').toLowerCase();
+    const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+
+    const result = await adminDb.runTransaction(async (transaction) => {
+      const inviteRef = adminDb.collection('invitations').doc(tokenHash);
+      const inviteSnap = await transaction.get(inviteRef);
+
+      if (!inviteSnap.exists) throw new Error('NOT_FOUND');
+      const inviteData = inviteSnap.data()!;
+
+      if (inviteData.status !== 'pending' || inviteData.expiresAt.toDate() < new Date()) {
+        throw new Error('VALIDATION_ERROR: Invitation is no longer valid.');
+      }
+
+      if (inviteData.email !== authEmail) {
+        throw new Error('UNAUTHORIZED: This invitation was issued to a different address.');
+      }
+
+      const userRef = adminDb.collection('users').doc(decoded.uid);
+      const userSnap = await transaction.get(userRef);
+      
+      if (userSnap.exists && userSnap.data()?.agencyId) {
+        throw new Error('VALIDATION_ERROR: Your account is already linked to an agency.');
+      }
+
+      // 1. Commit Firestore Membership
+      transaction.set(userRef, {
+        uid: decoded.uid,
+        email: authEmail,
+        role: inviteData.role,
+        agencyId: inviteData.agencyId,
+        status: 'active',
+        claimsSynced: false,
+        updatedAt: FieldValue.serverTimestamp()
+      }, { merge: true });
+
+      // 2. Mark Invitation Accepted
+      transaction.update(inviteRef, {
+        status: 'accepted',
+        acceptedBy: decoded.uid,
+        acceptedAt: FieldValue.serverTimestamp()
+      });
+
+      return { success: true, uid: decoded.uid, agencyId: inviteData.agencyId, role: inviteData.role };
+    });
+
+    // 3. Post-Transaction Claim Sync
+    await syncUserClaims(result.uid);
+
+    return { success: true };
+  } catch (error: any) {
+    return { success: false, error: safeError(error) };
+  }
+}
+
+/**
+ * Idempotent Custom Claim Synchronization.
+ * Merges membership with existing trusted claims.
+ */
+export async function syncUserClaims(uid: string) {
+  try {
+    const userDoc = await adminDb.collection('users').doc(uid).get();
+    if (!userDoc.exists) throw new Error('NOT_FOUND');
+    const data = userDoc.data()!;
+
+    if (!data.agencyId || !data.role) throw new Error('VALIDATION_ERROR');
+
+    const authUser = await adminAuth.getUser(uid);
+    const existingClaims = authUser.customClaims || {};
+
+    await adminAuth.setCustomUserClaims(uid, {
+      ...existingClaims,
+      agencyId: data.agencyId,
+      role: data.role
+    });
+
+    await adminDb.collection('users').doc(uid).update({
+      claimsSynced: true,
+      lastSyncError: null,
+      updatedAt: FieldValue.serverTimestamp()
+    });
+
+    return { success: true };
+  } catch (error: any) {
+    await adminDb.collection('users').doc(uid).update({
+      claimsSynced: false,
+      lastSyncError: String(error?.message || 'Sync failed'),
+      updatedAt: FieldValue.serverTimestamp()
+    });
+    return { success: false, error: 'SYNC_FAILED' };
+  }
+}
+
+export async function revokeInvitation(sessionToken: string, invitationId: string) {
+  try {
+    await requireAdmin(sessionToken);
+    await adminDb.collection('invitations').doc(invitationId).update({
+      status: 'revoked',
+      updatedAt: FieldValue.serverTimestamp()
+    });
+    return { success: true };
+  } catch (error: any) {
+    return { success: false, error: safeError(error) };
+  }
+}
+
+/**
+ * Refactored to block non-admin direct creation.
+ * Agency users must now use the invitation flow.
+ */
+export async function createAgencyUser(sessionToken: string, payload: { email: string; role: 'admin' }) {
+  try {
+    await requireAdmin(sessionToken);
+    const email = String(payload?.email ?? '').trim().toLowerCase();
+    if (!EMAIL_RE.test(email)) throw new Error('VALIDATION_ERROR: Valid email required.');
+    if (payload.role !== 'admin') throw new Error('UNAUTHORIZED: Use the invitation flow for agency users.');
+    
+    let uid: string;
+    try { 
+      uid = (await adminAuth.getUserByEmail(email)).uid; 
+    } catch { 
+      uid = (await adminAuth.createUser({ email })).uid; 
+    }
+    
+    const authUser = await adminAuth.getUser(uid);
+    await adminAuth.setCustomUserClaims(uid, { ...authUser.customClaims, role: 'admin' });
+    
+    await adminDb.collection('users').doc(uid).set({ 
+      uid, 
+      email, 
+      role: 'admin', 
+      agencyId: null, 
+      status: 'active', 
+      claimsSynced: true,
+      updatedAt: FieldValue.serverTimestamp() 
+    }, { merge: true });
+
+    return { success: true, uid };
+  } catch (error: any) { return { success: false, error: safeError(error) }; }
+}
+
 export async function updateApplicationStatus(
   sessionToken: string,
   applicationId: string,
@@ -57,13 +277,10 @@ export async function updateApplicationStatus(
     if (!snap.exists) throw new Error('NOT_FOUND: Application not found.');
     const currentData = snap.data()!;
 
-    // 1. Transition Validation
-    // Cannot bypass verification for review unless email is verified
     if (newStatus === 'pending_review' && !currentData.emailVerified) {
       throw new Error('VALIDATION_ERROR: Cannot move to review until email is verified.');
     }
 
-    // 2. Atomic Update with Audit Trail
     const historyEntry = {
       status: newStatus,
       timestamp: Timestamp.now(),
@@ -83,10 +300,6 @@ export async function updateApplicationStatus(
   }
 }
 
-/**
- * Promotes a qualified application to a formal Agency record.
- * Uses a transaction and deterministic ID for absolute idempotency.
- */
 export async function promoteToAgency(sessionToken: string, applicationId: string, reason: string) {
   try {
     const adminUid = await requireAdmin(sessionToken);
@@ -98,7 +311,6 @@ export async function promoteToAgency(sessionToken: string, applicationId: strin
       if (!appSnap.exists) throw new Error('NOT_FOUND: Application not found.');
       const appData = appSnap.data()!;
 
-      // 1. Eligibility Check
       if (appData.status !== 'qualified' || !appData.emailVerified) {
         throw new Error('VALIDATION_ERROR: Application must be qualified and email-verified before promotion.');
       }
@@ -106,13 +318,11 @@ export async function promoteToAgency(sessionToken: string, applicationId: strin
         return { success: true, alreadyPromoted: true, agencyId: appData.promotedAgencyId };
       }
 
-      // 2. Deterministic ID for Uniqueness
       const agencyId = `AG_${applicationId}`;
       const agencyRef = adminDb.collection('agencies').doc(agencyId);
       const agencySnap = await transaction.get(agencyRef);
 
       if (agencySnap.exists) {
-        // Recovery logic if app wasn't updated but agency exists
         transaction.update(appRef, {
           status: 'promoted',
           promotedAgencyId: agencyId,
@@ -121,14 +331,13 @@ export async function promoteToAgency(sessionToken: string, applicationId: strin
         return { success: true, alreadyPromoted: true, agencyId };
       }
 
-      // 3. Atomic Creation
       const agencyData = {
         id: agencyId,
         applicationId: applicationId,
         name: appData.companyName,
         contactEmail: appData.businessEmail,
-        commissionRate: 0.1, // Default baseline for new partners
-        status: 'pending_review', // FAIL-CLOSED: Requires manual activation
+        commissionRate: 0.1,
+        status: 'pending_review',
         allowedDomains: [],
         brandColor: '#E8A33D',
         createdAt: FieldValue.serverTimestamp(),
@@ -160,10 +369,6 @@ export async function promoteToAgency(sessionToken: string, applicationId: strin
   }
 }
 
-/**
- * Creates a new widget key for an agency.
- * Returns the rawSecret for a ONE-TIME reveal.
- */
 export async function createAgencyWidget(sessionToken: string, agencyId: string) {
   try {
     const uid = await requireAdmin(sessionToken);
@@ -197,9 +402,6 @@ export async function createAgencyWidget(sessionToken: string, agencyId: string)
   }
 }
 
-/**
- * Rotates a widget key.
- */
 export async function rotateAgencyWidget(sessionToken: string, widgetId: string) {
   try {
     const uid = await requireAdmin(sessionToken);
@@ -291,35 +493,6 @@ export async function suspendAgency(sessionToken: string, agencyId: string) {
   } catch (error: any) {
     return { success: false, error: safeError(error) };
   }
-}
-
-export async function createAgencyUser(sessionToken: string, payload: { email: string; agencyId: string | null; role: 'agency_owner' | 'agency_staff' | 'admin' }) {
-  try {
-    await requireAdmin(sessionToken);
-    const email = String(payload?.email ?? '').trim().toLowerCase();
-    if (!EMAIL_RE.test(email)) throw new Error('VALIDATION_ERROR: Valid email required.');
-    if (!['agency_owner', 'agency_staff', 'admin'].includes(payload?.role)) throw new Error('VALIDATION_ERROR: Invalid role.');
-    
-    let agencyId: string | null = null;
-    if (payload.role !== 'admin') {
-      agencyId = String(payload.agencyId ?? '');
-      const a = await adminDb.collection('agencies').doc(agencyId).get();
-      if (!a.exists || a.data()?.status !== 'active') throw new Error('VALIDATION_ERROR: Agency must exist and be active.');
-    }
-    
-    let uid: string;
-    try { 
-      uid = (await adminAuth.getUserByEmail(email)).uid; 
-    } catch { 
-      uid = (await adminAuth.createUser({ email })).uid; 
-    }
-    
-    await adminAuth.setCustomUserClaims(uid, { role: payload.role, ...(agencyId ? { agencyId } : {}) });
-    await adminDb.collection('users').doc(uid).set(
-      { uid, email, role: payload.role, agencyId, status: 'active', updatedAt: FieldValue.serverTimestamp() }, { merge: true });
-    await adminAuth.revokeRefreshTokens(uid);
-    return { success: true, uid };
-  } catch (error: any) { return { success: false, error: safeError(error) }; }
 }
 
 export async function createSupportRequest(sessionToken: string, payload: {
@@ -465,12 +638,10 @@ export async function submitPartnerApplication(payload: {
   honeypot?: string; // website trap
 }) {
   try {
-    // 1. Bot Protection (Honeypot)
     if (payload.honeypot && payload.honeypot.trim().length > 0) {
-      return { success: true }; // Silent ignore
+      return { success: true }; 
     }
 
-    // 2. Validation & Sanitization
     const type = payload.type;
     if (!['api', 'widget', 'institutional'].includes(type)) {
       throw new Error('VALIDATION_ERROR: Invalid application type.');
@@ -491,17 +662,15 @@ export async function submitPartnerApplication(payload: {
       throw new Error('VALIDATION_ERROR: Volume must be a positive number.');
     }
 
-    // 3. Throttling (Rate Limit Submission)
     const recentSubmissions = await adminDb.collection('partner_applications')
       .where('businessEmail', '==', businessEmail)
-      .where('createdAt', '>', Timestamp.fromMillis(Date.now() - 3600000)) // Last hour
+      .where('createdAt', '>', Timestamp.fromMillis(Date.now() - 3600000)) 
       .limit(3).get();
     
     if (recentSubmissions.size >= 3) {
       throw new Error('VALIDATION_ERROR: Too many attempts. Please try again later.');
     }
 
-    // 4. Duplicate Detection (Soft Flagging)
     const emailMatch = await adminDb.collection('partner_applications')
       .where('businessEmail', '==', businessEmail)
       .limit(1).get();
@@ -512,10 +681,9 @@ export async function submitPartnerApplication(payload: {
 
     const duplicateOfId = !emailMatch.empty ? emailMatch.docs[0].id : (!websiteMatch.empty ? websiteMatch.docs[0].id : null);
 
-    // 5. Verification Foundation
     const rawToken = crypto.randomBytes(32).toString('hex');
     const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
-    const expiresAt = Timestamp.fromMillis(Date.now() + 24 * 3600000); // 24 hours
+    const expiresAt = Timestamp.fromMillis(Date.now() + 24 * 3600000); 
 
     const ref = adminDb.collection('partner_applications').doc();
     const applicationData = {
@@ -544,9 +712,6 @@ export async function submitPartnerApplication(payload: {
 
     await ref.set(applicationData);
     
-    // In a real flow, we would trigger an email here with rawToken.
-    // For Module 2A, we return success.
-
     return { success: true, applicationId: ref.id };
   } catch (error: any) {
     return { success: false, error: safeError(error) };
