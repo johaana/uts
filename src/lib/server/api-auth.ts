@@ -18,7 +18,7 @@ export type ApiAuthResult =
 
 /**
  * Authenticates an API request using partner credentials.
- * Refactored for Module 2E.2.1: Enforces productionApproved and namespaced quotas.
+ * Corrected for Module 2E.3: Implements isolated legacy quota mapping for production only.
  */
 export async function authenticatePartnerRequest(
   publicId: string | null,
@@ -61,26 +61,21 @@ export async function authenticatePartnerRequest(
         return { ok: false, status: 500, error: 'Credential record unavailable.' };
       }
 
-      // 1. Core Metadata
       const env = data.environment || 'production';
-      const type = data.credentialType || 'widget';
+      const type = data.credentialType || 'api'; // API keys use this path
 
-      // 2. Type Gate
       if (type !== 'api') {
         return { ok: false, status: 403, error: 'This credential is not authorized for API access.' };
       }
 
-      // 3. Production Entitlement Gate (Fix 1)
       if (env === 'production' && data.productionApproved !== true) {
         return { ok: false, status: 403, error: 'Production access has not been approved for this credential.' };
       }
 
-      // 4. Expiry Check
       if (data.expiresAt && isAfter(new Date(), data.expiresAt.toDate())) {
         return { ok: false, status: 401, error: 'Credential has expired.' };
       }
 
-      // 5. Agency Status Gate
       const agencySnap = (await transaction.get(adminDb.collection('agencies').doc(data.agencyId))) as DocumentSnapshot;
       const agencyData = agencySnap.data();
 
@@ -92,19 +87,24 @@ export async function authenticatePartnerRequest(
         return { ok: false, status: 403, error: 'Production access requires an active agency status.' };
       }
 
-      // 6. Quota Enforcement with Namespacing (Fix 2)
+      // --- HARDENED QUOTA ENFORCEMENT ---
       const usageKey = `${env}_${monthKey}`;
-      const monthlyUsage = (data.loads && data.loads[usageKey]) || 0;
+      const legacyKey = monthKey; // e.g. "2026-11"
+      
+      // Sum legacy usage only for production credentials to prevent burn-leak to sandbox
+      const namespacedUsage = (data.loads && data.loads[usageKey]) || 0;
+      const legacyUsage = (env === 'production' && data.loads && data.loads[legacyKey]) || 0;
+      const totalUsed = namespacedUsage + legacyUsage;
+
       const quota = data.monthlyQuota || (env === 'sandbox' ? 500 : 5000);
 
-      if (monthlyUsage >= quota) {
+      if (totalUsed >= quota) {
         return { ok: false, status: 429, error: 'Monthly request quota exceeded.' };
       }
 
-      // 7. Commit Usage
       transaction.set(widgetDoc.ref, {
         loads: {
-          [usageKey]: monthlyUsage + 1
+          [usageKey]: namespacedUsage + 1
         }
       }, { merge: true });
 

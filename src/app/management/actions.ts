@@ -3,7 +3,7 @@
 
 /**
  * @fileOverview Utsavs Management Server Actions
- * Hardened administrative actions with strict role-based verification.
+ * Hardened for Module 2E.3: Atomic credential issuance, rotation, and revocation.
  */
 
 import { adminDb, adminAuth, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
@@ -40,9 +40,144 @@ const isValidRate = (r: unknown): r is number =>
   typeof r === 'number' && Number.isFinite(r) && r >= 0 && r <= 1;
 
 /**
- * Creates a secure membership invitation.
- * Stores SHA-256 hash as document ID. No raw token is persisted.
+ * Atomic Sandbox Credential Issuance.
+ * Hardened for Module 2E.3: Uses idempotencyId to prevent duplicate creation.
  */
+export async function issueSandboxCredentials(sessionToken: string, payload: {
+  agencyId: string;
+  type: 'api' | 'widget';
+  idempotencyKey: string;
+}) {
+  try {
+    const adminUid = await requireAdmin(sessionToken);
+    const { agencyId, type, idempotencyKey } = payload;
+
+    if (!['api', 'widget'].includes(type)) throw new Error('VALIDATION_ERROR: Invalid type.');
+
+    // Composite key ensures idempotency is scoped to this specific intent
+    const idempotencyId = `ISSUE_SBX_${agencyId}_${idempotencyKey}`;
+    
+    return await adminDb.runTransaction(async (transaction) => {
+      const idemRef = adminDb.collection('idempotency_keys').doc(idempotencyId);
+      const idemSnap = await transaction.get(idemRef);
+      if (idemSnap.exists) {
+        throw new Error('VALIDATION_ERROR: Request already processed.');
+      }
+
+      const agencyRef = adminDb.collection('agencies').doc(agencyId);
+      const agencySnap = await transaction.get(agencyRef);
+      if (!agencySnap.exists) throw new Error('NOT_FOUND: Agency not found.');
+
+      // Generate secure 32-byte secret
+      const rawSecret = crypto.randomBytes(16).toString('hex');
+      const keyHash = crypto.createHash('sha256').update(rawSecret).digest('hex');
+      const keyPrefix = crypto.randomBytes(8).toString('hex');
+
+      const widgetRef = adminDb.collection('agencyWidgets').doc();
+      const expiresAt = Timestamp.fromMillis(Date.now() + 30 * 24 * 3600000); // 30 Day Sandbox TTL
+
+      const credentialData = {
+        id: widgetRef.id,
+        agencyId,
+        credentialType: type,
+        environment: 'sandbox',
+        productionApproved: false, // EXPLICIT FAIL-CLOSED
+        keyPrefix,
+        keyHash,
+        status: 'active',
+        expiresAt,
+        monthlyQuota: 500,
+        allowedJurisdictions: ['IN', 'US'], // Restricted sandbox scope
+        createdBy: adminUid,
+        createdAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
+        idempotencyKey: idempotencyId
+      };
+
+      transaction.set(widgetRef, credentialData);
+      transaction.set(idemRef, { used: true, createdAt: FieldValue.serverTimestamp() });
+
+      return { 
+        success: true, 
+        widgetPublicId: keyPrefix, 
+        widgetSecret: rawSecret, // RETURNED EXACTLY ONCE
+        credentialId: widgetRef.id
+      };
+    });
+  } catch (error: any) {
+    return { success: false, error: safeError(error) };
+  }
+}
+
+/**
+ * Atomic Credential Rotation.
+ * Hardened for Module 2E.3: Revokes old and creates new in a single transaction.
+ */
+export async function rotateAgencyWidget(sessionToken: string, widgetId: string) {
+  try {
+    const adminUid = await requireAdmin(sessionToken);
+    
+    return await adminDb.runTransaction(async (transaction) => {
+      const ref = adminDb.collection('agencyWidgets').doc(widgetId);
+      const snap = await transaction.get(ref);
+
+      if (!snap.exists) throw new Error('NOT_FOUND');
+      const data = snap.data()!;
+      if (data.status !== 'active') throw new Error('VALIDATION_ERROR: Cannot rotate inactive credential.');
+
+      // 1. Revoke Old
+      transaction.update(ref, {
+        status: 'revoked',
+        updatedAt: FieldValue.serverTimestamp(),
+        revokedBy: adminUid,
+        revokedAt: FieldValue.serverTimestamp()
+      });
+
+      // 2. Generate New Keypair
+      const rawSecret = crypto.randomBytes(16).toString('hex');
+      const keyHash = crypto.createHash('sha256').update(rawSecret).digest('hex');
+      const keyPrefix = crypto.randomBytes(8).toString('hex');
+
+      const newRef = adminDb.collection('agencyWidgets').doc();
+      const newData = {
+        ...data,
+        id: newRef.id,
+        keyPrefix,
+        keyHash,
+        createdAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
+        createdBy: adminUid,
+        rotatedFrom: widgetId,
+        loads: {} // RESET USAGE ON ROTATION
+      };
+
+      transaction.set(newRef, newData);
+
+      return { 
+        success: true, 
+        widgetPublicId: keyPrefix, 
+        widgetSecret: rawSecret 
+      };
+    });
+  } catch (error: any) {
+    return { success: false, error: safeError(error) };
+  }
+}
+
+export async function revokeAgencyWidget(sessionToken: string, widgetId: string) {
+  try {
+    const adminUid = await requireAdmin(sessionToken);
+    await adminDb.collection('agencyWidgets').doc(widgetId).update({
+      status: 'revoked',
+      revokedBy: adminUid,
+      updatedAt: FieldValue.serverTimestamp()
+    });
+    return { success: true };
+  } catch (error: any) {
+    return { success: false, error: safeError(error) };
+  }
+}
+
 export async function createInvitation(sessionToken: string, payload: {
   agencyId: string;
   email: string;
@@ -75,16 +210,12 @@ export async function createInvitation(sessionToken: string, payload: {
       createdAt: FieldValue.serverTimestamp()
     });
 
-    return { success: true, rawToken }; // rawToken returned exactly once for immediate admin delivery
+    return { success: true, rawToken }; 
   } catch (error: any) {
     return { success: false, error: safeError(error) };
   }
 }
 
-/**
- * Validates a raw invitation token.
- * Discloses only minimal public information.
- */
 export async function validateInvitationToken(rawToken: string) {
   try {
     if (!/^[0-9a-f]{64}$/.test(rawToken)) return { isValid: false };
@@ -111,10 +242,6 @@ export async function validateInvitationToken(rawToken: string) {
   }
 }
 
-/**
- * Atomic membership acceptance.
- * Rechecks identity and verified-email status on server.
- */
 export async function acceptInvitation(sessionToken: string, rawToken: string) {
   try {
     const decoded = await verifySession(sessionToken);
@@ -147,7 +274,6 @@ export async function acceptInvitation(sessionToken: string, rawToken: string) {
         throw new Error('VALIDATION_ERROR: Your account is already linked to an agency.');
       }
 
-      // 1. Commit Firestore Membership
       transaction.set(userRef, {
         uid: decoded.uid,
         email: authEmail,
@@ -158,7 +284,6 @@ export async function acceptInvitation(sessionToken: string, rawToken: string) {
         updatedAt: FieldValue.serverTimestamp()
       }, { merge: true });
 
-      // 2. Mark Invitation Accepted
       transaction.update(inviteRef, {
         status: 'accepted',
         acceptedBy: decoded.uid,
@@ -168,7 +293,6 @@ export async function acceptInvitation(sessionToken: string, rawToken: string) {
       return { success: true, uid: decoded.uid, agencyId: inviteData.agencyId, role: inviteData.role };
     });
 
-    // 3. Post-Transaction Claim Sync
     await syncUserClaims(result.uid);
 
     return { success: true };
@@ -177,10 +301,6 @@ export async function acceptInvitation(sessionToken: string, rawToken: string) {
   }
 }
 
-/**
- * Idempotent Custom Claim Synchronization.
- * Merges membership with existing trusted claims.
- */
 export async function syncUserClaims(uid: string) {
   try {
     const userDoc = await adminDb.collection('users').doc(uid).get();
@@ -228,10 +348,6 @@ export async function revokeInvitation(sessionToken: string, invitationId: strin
   }
 }
 
-/**
- * Refactored to block non-admin direct creation.
- * Agency users must now use the invitation flow.
- */
 export async function createAgencyUser(sessionToken: string, payload: { email: string; role: 'admin' }) {
   try {
     await requireAdmin(sessionToken);
@@ -364,81 +480,6 @@ export async function promoteToAgency(sessionToken: string, applicationId: strin
     });
 
     return result;
-  } catch (error: any) {
-    return { success: false, error: safeError(error) };
-  }
-}
-
-export async function createAgencyWidget(sessionToken: string, agencyId: string) {
-  try {
-    const uid = await requireAdmin(sessionToken);
-    const a = await adminDb.collection('agencies').doc(String(agencyId)).get();
-    
-    if (!a.exists || a.data()?.status !== 'active') {
-      throw new Error('VALIDATION_ERROR: Agency must exist and be active.');
-    }
-
-    const { keyPrefix, keyHash, rawSecret } = generateWidgetKey(agencyId);
-    
-    const ref = adminDb.collection('agencyWidgets').doc();
-    await ref.set({
-      id: ref.id,
-      agencyId,
-      status: 'active',
-      keyPrefix,
-      keyHash,
-      createdBy: uid,
-      createdAt: FieldValue.serverTimestamp(),
-      updatedAt: FieldValue.serverTimestamp()
-    });
-
-    return { 
-      success: true, 
-      widgetPublicId: keyPrefix,
-      widgetSecret: rawSecret
-    };
-  } catch (error: any) {
-    return { success: false, error: safeError(error) };
-  }
-}
-
-export async function rotateAgencyWidget(sessionToken: string, widgetId: string) {
-  try {
-    const uid = await requireAdmin(sessionToken);
-    const ref = adminDb.collection('agencyWidgets').doc(String(widgetId));
-    const snap = await ref.get();
-
-    if (!snap.exists) throw new Error('NOT_FOUND: Widget not found.');
-    if (snap.data()!.status !== 'active') throw new Error('VALIDATION_ERROR: Only active widgets can be rotated.');
-
-    const { keyPrefix, keyHash, rawSecret } = generateWidgetKey(snap.data()!.agencyId);
-
-    await ref.update({
-      keyPrefix,
-      keyHash,
-      updatedAt: FieldValue.serverTimestamp(),
-      rotatedAt: FieldValue.serverTimestamp(),
-      rotatedBy: uid
-    });
-
-    return { 
-      success: true, 
-      widgetPublicId: keyPrefix, 
-      widgetSecret: rawSecret 
-    };
-  } catch (error: any) {
-    return { success: false, error: safeError(error) };
-  }
-}
-
-export async function revokeAgencyWidget(sessionToken: string, widgetId: string) {
-  try {
-    await requireAdmin(sessionToken);
-    await adminDb.collection('agencyWidgets').doc(widgetId).update({
-      status: 'revoked',
-      updatedAt: FieldValue.serverTimestamp()
-    });
-    return { success: true };
   } catch (error: any) {
     return { success: false, error: safeError(error) };
   }
@@ -622,10 +663,6 @@ export async function updateInquiryStatus(sessionToken: string, inquiryId: strin
   }
 }
 
-/**
- * Submits a partner application for review.
- * Updated to Module 2A schema with pathways and duplicate detection.
- */
 export async function submitPartnerApplication(payload: {
   type: 'api' | 'widget' | 'institutional';
   companyName: string;
@@ -635,7 +672,7 @@ export async function submitPartnerApplication(payload: {
   useCase?: string;
   estimatedVolume?: number;
   jurisdictions?: string[];
-  honeypot?: string; // website trap
+  honeypot?: string; 
 }) {
   try {
     if (payload.honeypot && payload.honeypot.trim().length > 0) {

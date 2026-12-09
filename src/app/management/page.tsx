@@ -64,7 +64,6 @@ import {
   createSupportRequest,
   updateSupportRequestStatus,
   updateAgencyDomains,
-  createAgencyWidget,
   createAgencyUser,
   createInstitutionalInquiry,
   updateInquiryStatus,
@@ -72,7 +71,8 @@ import {
   promoteToAgency,
   createInvitation,
   syncUserClaims,
-  revokeInvitation
+  revokeInvitation,
+  issueSandboxCredentials
 } from "./actions";
 import { issuePolicyAuthenticated, getQuotesAuthenticated } from "@/app/international-insurance/orchestrator";
 import { verifiedCountryCount } from "@/lib/operational/visibility";
@@ -487,6 +487,14 @@ export default function ManagementPortalPage() {
     }
   };
 
+  const handleIssueSandbox = async (agencyId: string, type: 'api' | 'widget') => {
+    if (!user) return;
+    const key = crypto.randomUUID().replace(/-/g, '');
+    await runAdmin(`Issue Sandbox ${type.toUpperCase()} Key`, (token) => 
+      issueSandboxCredentials(token, { agencyId, type, idempotencyKey: key })
+    );
+  };
+
   const widgetQuery = useMemo(() => {
     if (!db || portalRole !== 'admin') return null;
     return query(collection(db, "agencyWidgets"), orderBy("createdAt", "desc"));
@@ -763,24 +771,6 @@ export default function ManagementPortalPage() {
                          ))}
                       </div>
                    </div>
-
-                   <div className="space-y-6 pt-10 border-t border-white/5">
-                      <h3 className="text-xl font-bold font-serif">Pending Invitations</h3>
-                      <div className="grid gap-4">
-                         {invitations?.filter((i: any) => i.status === 'pending').map((inv: any) => (
-                           <Card key={inv.id} className="bg-[#171D3A]/40 border-white/5 p-6 flex flex-col md:flex-row justify-between items-center gap-6">
-                              <div className="space-y-1 text-left flex-1">
-                                 <div className="flex items-center gap-3">
-                                    <h4 className="font-bold text-white/70">{inv.email}</h4>
-                                    <Badge variant="secondary" className="bg-white/5 text-[#9AA1C0] text-[9px] uppercase">{inv.role}</Badge>
-                                 </div>
-                                 <p className="text-xs text-[#6E7495]">Expires: {format(inv.expiresAt.toDate(), 'dd MMM, HH:mm')}</p>
-                              </div>
-                              <Button onClick={() => handleRevokeInvite(inv.id)} variant="ghost" className="text-red-400 hover:text-red-300 text-[10px] uppercase font-bold">Revoke</Button>
-                           </Card>
-                         ))}
-                      </div>
-                   </div>
                 </div>
               )}
 
@@ -804,20 +794,12 @@ export default function ManagementPortalPage() {
                                  </div>
                                  
                                  <div className="flex flex-wrap gap-3">
-                                    <div className="flex flex-col gap-2">
-                                       <Input 
-                                         placeholder="Invite staff email"
-                                         value={inviteAgencyId === agency.id ? inviteEmail : ""}
-                                         onChange={e => { setInviteAgencyId(agency.id); setInviteEmail(e.target.value); }}
-                                         className="h-10 bg-[#0F1428] border-white/5 text-xs w-48 rounded-lg"
-                                       />
-                                       <div className="flex gap-2">
-                                          <Button onClick={handleCreateInvite} disabled={isInviting || !inviteEmail || inviteAgencyId !== agency.id} className="h-9 flex-1 bg-blue-500 text-white font-bold text-[9px] uppercase rounded-lg">
-                                             {isInviting && inviteAgencyId === agency.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Send className="w-3 h-3 mr-2" />}
-                                             Invite Staff
-                                          </Button>
-                                       </div>
-                                    </div>
+                                    <Button onClick={() => handleIssueSandbox(agency.id, 'api')} className="h-9 bg-[#E8A33D]/10 text-[#E8A33D] border border-[#E8A33D]/20 font-bold text-[9px] uppercase rounded-lg">
+                                       <Terminal className="w-3 h-3 mr-2" /> Issue Sandbox API
+                                    </Button>
+                                    <Button onClick={() => handleIssueSandbox(agency.id, 'widget')} className="h-9 bg-[#4FD1C5]/10 text-[#4FD1C5] border border-[#4FD1C5]/20 font-bold text-[9px] uppercase rounded-lg">
+                                       <Palette className="w-3 h-3 mr-2" /> Issue Sandbox Widget
+                                    </Button>
                                  </div>
                               </div>
 
@@ -850,28 +832,6 @@ export default function ManagementPortalPage() {
 
               {activeTab === 'radar' && (
                 <div className="space-y-10 animate-in fade-in slide-in-from-right-4 duration-500">
-                   {!portalRole?.includes('admin') && (
-                     <Card className="bg-[#1E2650] border-gold/20 border p-8 space-y-6">
-                        <div className="flex items-center gap-3 text-gold">
-                           <Zap className="w-5 h-5 fill-current" />
-                           <h3 className="text-xl font-bold font-headline">Partner Readiness Guide</h3>
-                        </div>
-                        <div className="grid md:grid-cols-3 gap-6">
-                           {[
-                             { step: "01", t: "Authorize Domains", d: "Ensure your website URLs are listed in the 'Agencies' settings to prevent CORS blocks." },
-                             { step: "02", t: "Issue API Keys", d: "Generate your Public ID and Secret in the 'Widgets' tab for authentication." },
-                             { step: "03", t: "Deploy Snippet", d: "Copy the embed code from our documentation to go live instantly." }
-                           ].map(item => (
-                             <div key={item.step} className="space-y-2 border-l border-white/10 pl-4">
-                                <span className="text-[10px] font-mono font-bold text-[#6E7495]">{item.step}</span>
-                                <h4 className="font-bold text-sm text-white">{item.t}</h4>
-                                <p className="text-xs text-[#9AA1C0] leading-relaxed">{item.d}</p>
-                             </div>
-                           ))}
-                        </div>
-                     </Card>
-                   )}
-
                    <div className="space-y-2">
                       <h2 className="text-3xl font-serif font-bold">Operational Radar</h2>
                       <p className="text-[#9AA1C0]">Verified planning signals for {vCount} jurisdictions in the next 30 days.</p>
@@ -890,144 +850,6 @@ export default function ManagementPortalPage() {
                         <div className="col-span-2 py-20 text-center opacity-40">
                            <Clock className="w-10 h-10 mx-auto mb-4" />
                            <p className="text-sm">No high-impact signals detected.</p>
-                        </div>
-                      )}
-                   </div>
-                </div>
-              )}
-
-              {activeTab === 'applications' && portalRole === 'admin' && (
-                <div className="space-y-10 animate-in fade-in slide-in-from-right-4">
-                   <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
-                      <div className="space-y-2">
-                        <h2 className="text-3xl font-serif font-bold">Partnership Inbox</h2>
-                        <p className="text-[#9AA1C0]">Review and qualify incoming partner applications.</p>
-                      </div>
-                      <div className="flex flex-wrap gap-4 bg-[#171D3A] p-4 rounded-2xl border border-white/5">
-                         <div className="relative">
-                            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#6E7495]" />
-                            <select value={appFilterPathway} onChange={e => setAppFilterPathway(e.target.value)} className="bg-[#0F1428] border-white/10 text-white pl-9 pr-8 h-10 rounded-xl text-xs font-bold uppercase tracking-widest">
-                               <option value="all">All Pathways</option>
-                               <option value="api">API Developer</option>
-                               <option value="widget">Widget Partner</option>
-                               <option value="institutional">Institutional</option>
-                            </select>
-                         </div>
-                         <div className="relative">
-                            <select value={appFilterStatus} onChange={e => setAppFilterStatus(e.target.value)} className="bg-[#0F1428] border-white/10 text-white px-4 h-10 rounded-xl text-xs font-bold uppercase tracking-widest">
-                               <option value="all">All Statuses</option>
-                               <option value="pending_verification">Verification Pending</option>
-                               <option value="pending_review">Review Pending</option>
-                               <option value="qualified">Qualified</option>
-                               <option value="promoted">Promoted</option>
-                               <option value="rejected">Rejected</option>
-                            </select>
-                         </div>
-                      </div>
-                   </div>
-
-                   <div className="space-y-4">
-                      {filteredApps.length > 0 ? filteredApps.map((app) => (
-                        <Card key={app.id} className={cn("bg-[#171D3A] border-white/5 transition-all overflow-hidden", expandedAppId === app.id ? "ring-1 ring-gold/40 border-gold/20" : "hover:border-white/20")}>
-                           <div className="p-6">
-                              <div className="flex flex-col md:flex-row justify-between items-start gap-6">
-                                 <div className="flex-1 space-y-3">
-                                    <div className="flex items-center gap-3">
-                                       <Badge variant="outline" className={cn("text-[9px] uppercase tracking-widest", 
-                                          app.type === 'api' ? "text-[#4FD1C5] border-[#4FD1C5]/20" : 
-                                          app.type === 'institutional' ? "text-purple-400 border-purple-400/20" : 
-                                          "text-gold border-gold/20"
-                                       )}>{app.type.toUpperCase()}</Badge>
-                                       <span className={cn("text-[8px] font-mono font-bold px-2 py-0.5 rounded uppercase tracking-widest", 
-                                          app.status === 'qualified' ? "bg-green-500/10 text-green-500" :
-                                          app.status === 'promoted' ? "bg-[#4FD1C5]/10 text-[#4FD1C5]" :
-                                          app.status === 'rejected' ? "bg-red-500/10 text-red-500" :
-                                          "bg-white/5 text-[#9AA1C0]"
-                                       )}>{app.status.replace('_', ' ')}</span>
-                                       {app.duplicateOfId && <Badge variant="destructive" className="text-[8px] uppercase h-5"><AlertTriangle className="w-2.5 h-2.5 mr-1" /> Duplicate</Badge>}
-                                    </div>
-                                    <h3 className="text-2xl font-bold text-white">{app.companyName}</h3>
-                                    <div className="flex flex-wrap items-center gap-6 text-[11px] text-[#9AA1C0] font-bold uppercase tracking-widest">
-                                       <span className="flex items-center gap-2"><Users className="w-3.5 h-3.5" /> {app.contactName}</span>
-                                       <span className="flex items-center gap-2"><Mail className="w-3.5 h-3.5" /> {app.businessEmail}</span>
-                                       <span className="flex items-center gap-2 text-[#4FD1C5]"><div className={cn("w-1.5 h-1.5 rounded-full", app.emailVerified ? "bg-green-500" : "bg-red-500")} /> {app.emailVerified ? "Verified" : "Unverified"}</span>
-                                    </div>
-                                 </div>
-                                 <div className="flex items-center gap-3 pt-2">
-                                    <Button variant="ghost" onClick={() => setExpandedAppId(expandedAppId === app.id ? null : app.id)} className="text-[10px] font-bold uppercase tracking-widest h-10 px-4">
-                                       {expandedAppId === app.id ? "Hide Details" : "Review App"}
-                                    </Button>
-                                    {app.status === 'qualified' && app.emailVerified ? (
-                                      <Button 
-                                        onClick={() => handlePromoteApp(app)} 
-                                        disabled={isPromotingApp === app.id}
-                                        className="bg-[#4FD1C5] text-[#0F1428] font-bold text-[10px] h-10 px-6 rounded-xl uppercase tracking-widest"
-                                      >
-                                         {isPromotingApp === app.id ? <Loader2 className="animate-spin w-3 h-3 mr-2" /> : <TrendingUp className="w-3 h-3 mr-2" />}
-                                         Promote to Agency
-                                      </Button>
-                                    ) : app.status === 'promoted' ? (
-                                      <div className="flex flex-col items-end">
-                                         <span className="text-[9px] font-bold text-[#4FD1C5] uppercase mb-1">PROMOTED</span>
-                                         <span className="text-[8px] font-mono text-[#6E7495]">{app.promotedAgencyId}</span>
-                                      </div>
-                                    ) : (
-                                      <Button onClick={() => handleUpdateAppStatus(app.id, 'qualified')} disabled={app.status === 'qualified' || !app.emailVerified} className="bg-white/5 text-white border border-white/10 font-bold text-[10px] h-10 px-6 rounded-xl uppercase tracking-widest">Mark Qualified</Button>
-                                    )}
-                                 </div>
-                              </div>
-
-                              {expandedAppId === app.id && (
-                                <div className="mt-8 pt-8 border-t border-white/5 space-y-10 animate-in fade-in slide-in-from-top-4">
-                                   <div className="grid md:grid-cols-2 gap-12">
-                                      <div className="space-y-6">
-                                         <div className="space-y-2">
-                                            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#6E7495]">Intended Use Case</p>
-                                            <p className="text-sm text-white/90 leading-relaxed italic">"{app.useCase || 'No details provided'}"</p>
-                                         </div>
-                                         <div className="grid grid-cols-2 gap-6">
-                                            <div className="space-y-1">
-                                               <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#6E7495]">Est. Volume</p>
-                                               <p className="text-xl font-bold">{app.estimatedVolume ? app.estimatedVolume.toLocaleString() : '—'}</p>
-                                            </div>
-                                            <div className="space-y-1">
-                                               <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#6E7495]">Website</p>
-                                               <a href={app.website} target="_blank" rel="noopener noreferrer" className="text-sm text-[#4FD1C5] hover:underline flex items-center gap-2">{app.website} <ExternalLink className="w-3 h-3" /></a>
-                                            </div>
-                                         </div>
-                                      </div>
-                                      <div className="space-y-6">
-                                         <div className="space-y-2">
-                                            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#6E7495]">Audit History</p>
-                                            <div className="space-y-3">
-                                               {app.statusHistory?.map((h: any, idx: number) => (
-                                                 <div key={idx} className="flex gap-4 items-start">
-                                                    <div className="w-1.5 h-1.5 rounded-full bg-white/10 mt-1.5" />
-                                                    <div>
-                                                       <p className="text-[10px] font-bold text-white/70 uppercase tracking-widest">{h.status.replace('_', ' ')}</p>
-                                                       <p className="text-[9px] text-[#6E7495]">{format(h.timestamp?.toDate() || new Date(), 'dd MMM yyyy, HH:mm')}</p>
-                                                       {h.reason && <p className="text-[10px] text-[#9AA1C0] mt-1 leading-relaxed italic">"{h.reason}"</p>}
-                                                    </div>
-                                                 </div>
-                                               ))}
-                                            </div>
-                                         </div>
-                                      </div>
-                                   </div>
-                                   
-                                   <div className="pt-8 border-t border-white/5 flex flex-wrap gap-4">
-                                      <Button variant="outline" size="sm" onClick={() => handleUpdateAppStatus(app.id, 'contacted')} className="text-[9px] uppercase font-bold h-9">Contacted</Button>
-                                      <Button variant="outline" size="sm" onClick={() => handleUpdateAppStatus(app.id, 'more_information_required')} className="text-[9px] uppercase font-bold h-9">Request Info</Button>
-                                      <Button variant="ghost" size="sm" onClick={() => handleUpdateAppStatus(app.id, 'rejected')} className="text-[9px] uppercase font-bold h-9 text-red-400">Reject App</Button>
-                                   </div>
-                                </div>
-                              )}
-                           </div>
-                        </Card>
-                      )) : (
-                        <div className="py-32 text-center border-2 border-dashed border-white/10 rounded-[40px] opacity-40">
-                           <Mail className="w-12 h-12 mx-auto mb-4" />
-                           <p className="text-sm font-medium">Your application inbox is empty.</p>
                         </div>
                       )}
                    </div>
