@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -19,7 +18,8 @@ import {
   Palette,
   ShieldCheck,
   Code,
-  ArrowRight
+  ArrowRight,
+  Terminal
 } from "lucide-react";
 import { DateIntelWidget } from "@/components/widgets/DateIntelWidget";
 import { InsuranceExpressWidget } from "@/components/widgets/InsuranceExpressWidget";
@@ -122,8 +122,19 @@ export default function PartnersPage() {
                    One engine. <br />Many ways to distribute.
                  </h1>
                  <p className="text-xl text-[#9AA1C0] leading-relaxed max-w-2xl font-medium">
-                   Join the Utsavs partner network. Add verified holiday intelligence and travel insurance to your website to capture intent and drive revenue.
+                   Join the Utsavs partner network. Add verified holiday intelligence to your website to capture intent and drive revenue.
                  </p>
+                 
+                 <div className="flex flex-wrap gap-4">
+                    <div className="flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-full">
+                       <Palette className="w-4 h-4 text-[#4FD1C5]" />
+                       <span className="text-[10px] font-bold uppercase tracking-widest text-[#9AA1C0]">No-Code Widgets</span>
+                    </div>
+                    <div className="flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-full">
+                       <Terminal className="w-4 h-4 text-[#E8A33D]" />
+                       <span className="text-[10px] font-bold uppercase tracking-widest text-[#9AA1C0]">Developer API</span>
+                    </div>
+                 </div>
               </div>
 
               <Card className="bg-[#171D3A]/80 backdrop-blur-2xl border-white/10 rounded-[40px] shadow-3xl overflow-hidden">
@@ -142,7 +153,7 @@ export default function PartnersPage() {
                       </div>
                       <form onSubmit={handleApply} className="space-y-6">
                         <div className="space-y-2">
-                          <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Agency Name</Label>
+                          <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Agency or Company Name</Label>
                           <Input 
                             placeholder="Global Travels Ltd" 
                             required 
@@ -152,15 +163,23 @@ export default function PartnersPage() {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Lead Professional Email</Label>
+                          <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Work Email</Label>
                           <Input 
                             type="email" 
-                            placeholder="admin@agency.com" 
+                            placeholder="name@company.com" 
                             required 
                             value={formData.email}
                             onChange={e => setFormData({...formData, email: e.target.value})}
                             className="h-14 bg-[#0F1428] border-white/10 rounded-2xl" 
                           />
+                        </div>
+                        <div className="space-y-2">
+                           <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Primary Interest</Label>
+                           <select className="w-full h-14 bg-[#0F1428] border border-white/10 rounded-2xl px-4 text-sm text-[#9AA1C0] focus:outline-none">
+                              <option value="widget">No-Code Widgets</option>
+                              <option value="api">Developer API Access</option>
+                              <option value="institutional">Institutional / Bulk Insurance</option>
+                           </select>
                         </div>
                         <Input 
                             name="website"

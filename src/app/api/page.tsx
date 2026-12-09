@@ -14,7 +14,8 @@ import {
   Lock,
   Layers,
   Palette,
-  ShieldCheck
+  ShieldCheck,
+  AlertTriangle
 } from "lucide-react";
 import { Card, CardContent } from '@/components/ui/card';
 import Link from 'next/link';
@@ -29,11 +30,11 @@ export default function ApiPage() {
   },
   "records": [
     {
-      "id": "RULE_IN_Diwali_dated_2026__2026-11-08",
-      "name": "Diwali",
+      "id": "RULE_IN_HOLIDAYS_DIWALI_DATED_2026__IN__2026-11-08",
+      "name": "Diwali (Lakshmi Puja)",
       "category": "public",
-      "guide_url": "https://www.utsavs.com/festivals/diwali",
-      "confidence_score": "high",
+      "link": "/festivals/diwali",
+      "confidence": "high",
       "jurisdiction": {
         "country_code": "IN",
         "country_name": "India",
@@ -41,18 +42,25 @@ export default function ApiPage() {
       },
       "evidence": {
         "source_name": "DoPT OM F.No.12/2/2023-JCA",
-        "last_checked": "2026-09-05"
+        "source_url": "https://fnpo.org/files/Holiday_2026.pdf"
       },
       "consequences": {
-        "implication": "National Holiday. Mandatory commercial shutdown in most states.",
-        "affected_operations": ["banking", "government"]
+        "implication": "Total commercial and financial shutdown. National transport networks at peak capacity.",
+        "advice": {
+          "traveler": "Maximum national impact. Almost all shops and restaurants close early for evening prayers.",
+          "study": "All universities closed for break; administration offline for 3-5 days.",
+          "corporate": "Complete national commercial shutdown. Financial markets closed."
+        },
+        "affected_operations": ["banking", "government"],
+        "severity": "high"
       }
     }
   ],
   "metadata": {
     "timestamp": "2026-10-01T00:00:00.000Z",
-    "version": "4.2.2-stable",
-    "source_connected": true
+    "version": "v4.2.9",
+    "source_connected": true,
+    "coverage": "verified_pilot"
   }
 }`;
 
@@ -62,6 +70,7 @@ export default function ApiPage() {
 
   const openChat = () => {
     if (typeof window !== 'undefined' && (window as any).$crisp) {
+      (window as any).$crisp.push(['set', 'session:data', [[["inquiry_type", "api_access"]]]]);
       (window as any).$crisp.push(['do', 'chat:open']);
     }
   };
@@ -120,7 +129,7 @@ export default function ApiPage() {
                     <div className="space-y-4">
                       <div className="flex items-center gap-3 text-[#4FD1C5] font-bold">
                         <span className="bg-[#4FD1C5]/10 px-2 py-0.5 rounded text-[10px]">GET</span>
-                        <span>/api/v1/intelligence?cc=IN&date=2026-11-08</span>
+                        <span>/api/v1/intelligence?jurisdiction=IN&date=2026-11-08</span>
                       </div>
                       <pre className="whitespace-pre-wrap leading-relaxed overflow-x-auto text-left border-l border-white/5 pl-4 py-2">
                         <code className="text-[#F4F1E8]">{jsonCode}</code>
@@ -177,8 +186,30 @@ export default function ApiPage() {
                              <CheckCircle className="w-6 h-6 text-[#4FD1C5]" /> 01. Authentication
                           </h3>
                           <p className="text-[#9AA1C0] font-medium leading-relaxed">
-                            Every request must include an <code className="text-[#F4F1E8] bg-white/10 px-1.5 rounded">X-API-KEY</code> header. Access is restricted to authorized partners and can be managed in the <Link href="/management" className="text-white underline">Command Center</Link>.
+                            Every request must include two security headers. Access is restricted to authorized partners and can be managed in the <Link href="/management" className="text-white underline">Command Center</Link>.
                           </p>
+                          <ul className="space-y-4">
+                             <li className="flex gap-4 items-start">
+                                <code className="text-[#4FD1C5] font-bold min-w-[120px]">X-API-KEY</code>
+                                <p className="text-sm text-[#9AA1C0]">Required. Your public partner ID.</p>
+                             </li>
+                             <li className="flex gap-4 items-start">
+                                <code className="text-[#4FD1C5] font-bold min-w-[120px]">X-API-SECRET</code>
+                                <p className="text-sm text-[#9AA1C0]">Required. Your private access secret.</p>
+                             </li>
+                          </ul>
+
+                          <Card className="bg-red-500/5 border-red-500/20 p-6 rounded-2xl">
+                             <div className="flex gap-4">
+                                <AlertTriangle className="w-5 h-5 text-red-400 shrink-0" />
+                                <div className="space-y-2">
+                                   <p className="text-xs font-bold uppercase tracking-widest text-red-400">Security Warning</p>
+                                   <p className="text-xs text-[#9AA1C0] leading-relaxed">
+                                      Never expose your <code className="text-white">X-API-SECRET</code> in browser-side JavaScript, public repositories, or client-side bundles. Requests must originate from a trusted server-side environment.
+                                   </p>
+                                </div>
+                             </div>
+                          </Card>
                        </div>
 
                        <div className="space-y-6">
@@ -213,7 +244,8 @@ export default function ApiPage() {
                           <div className="p-6 md:p-8 font-mono text-[13px] text-zinc-300 bg-[#0F1428]/50 text-left overflow-x-auto">
                              <code className="block leading-relaxed whitespace-pre-wrap break-all">
                                 <span className="text-teal">curl</span> -X GET <span className="text-white">"https://utsavs.com/api/v1/intelligence"</span> \<br/>
-                                &nbsp;&nbsp;-H <span className="text-white">"X-API-KEY: YOUR_KEY"</span> \<br/>
+                                &nbsp;&nbsp;-H <span className="text-white">"X-API-KEY: YOUR_PUBLIC_ID"</span> \<br/>
+                                &nbsp;&nbsp;-H <span className="text-white">"X-API-SECRET: YOUR_SECRET"</span> \<br/>
                                 &nbsp;&nbsp;-G \<br/>
                                 &nbsp;&nbsp;--data-urlencode <span className="text-white">"jurisdiction=IN"</span> \<br/>
                                 &nbsp;&nbsp;--data-urlencode <span className="text-white">"date=2026-11-08"</span>
@@ -276,7 +308,7 @@ export default function ApiPage() {
 {`<div id="utsavs-date-widget"></div>
 <script 
   src="https://utsavs.com/api/v1/loader" 
-  data-key="YOUR_WIDGET_KEY"
+  data-widget="YOUR_WIDGET_PUBLIC_ID"
   data-country="IN"
   data-theme="dark"
   data-color="#E8A33D"
