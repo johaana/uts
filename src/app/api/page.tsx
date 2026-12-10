@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -254,8 +255,11 @@ export default function ApiPage() {
                        </Card>
                        
                        <div className="p-8 border border-white/10 rounded-3xl bg-white/[0.01] space-y-4 text-left">
-                          <h4 className="text-xs font-bold uppercase tracking-widest text-[#E8A33D]">Rate Limiting</h4>
-                          <p className="text-sm text-[#9AA1C0] leading-relaxed">Standard Partner Tier: 5,000 requests per month. Enterprise tiers available for high-volume platforms.</p>
+                          <h4 className="text-xs font-bold uppercase tracking-widest text-[#E8A33D]">Quotas & Tiers</h4>
+                          <p className="text-sm text-[#9AA1C0] leading-relaxed">
+                            <span className="font-bold text-white">Sandbox:</span> 500 requests per month. <br />
+                            <span className="font-bold text-white">Standard Partner:</span> 5,000 requests per month. Enterprise tiers available for high-volume platforms.
+                          </p>
                        </div>
                     </div>
                  </div>

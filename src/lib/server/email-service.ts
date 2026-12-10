@@ -1,9 +1,9 @@
 
 import 'server-only';
 /**
- * @fileOverview Utsavs Central Email Service
+ * @fileOverview Utsavs Central Email Service (Resend Implementation)
  * Handles transactional acknowledgements and owner notifications.
- * Currently supports a Fail-Soft mode for use when no provider is configured.
+ * Implements Phase 2G.3: Independent idempotency and Resend API transport.
  */
 
 import { BUSINESS_EMAIL, BUSINESS_NAME, SITE_URL } from '../constants';
@@ -14,35 +14,53 @@ interface EmailPayload {
   to: string;
   subject: string;
   text: string;
-  html?: string;
   replyTo?: string;
 }
 
 /**
- * Attempts to send a transactional email.
- * This function is an abstraction that can be connected to Resend, Postmark, etc.
+ * Sends a transactional email using the Resend API.
+ * Fail-soft: Returns 'not_configured' if keys are missing.
  */
-async function sendEmail(payload: EmailPayload): Promise<{ success: boolean; status: EmailStatus; error?: string }> {
-  // Check for environment variables for a supported provider (e.g., RESEND_API_KEY)
-  const providerKey = process.env.RESEND_API_KEY || process.env.POSTMARK_API_KEY;
+async function sendEmail(payload: EmailPayload): Promise<{ success: boolean; status: EmailStatus; messageId?: string; error?: string }> {
+  const apiKey = process.env.RESEND_API_KEY;
+  const fromEmail = process.env.EMAIL_FROM;
 
-  if (!providerKey) {
-    console.warn(`EMAIL_SERVICE: No transport configured. Skipping delivery to ${payload.to}`);
+  if (!apiKey || !fromEmail) {
     return { success: false, status: 'not_configured' };
   }
 
   try {
-    // Placeholder for actual provider API call
-    // const res = await fetch('...', { method: 'POST', body: JSON.stringify(payload) });
-    return { success: true, status: 'sent' };
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: fromEmail,
+        to: [payload.to],
+        subject: payload.subject,
+        text: payload.text,
+        reply_to: payload.replyTo || BUSINESS_EMAIL,
+      }),
+    });
+
+    const data = await res.json();
+
+    if (res.ok && data.id) {
+      return { success: true, status: 'sent', messageId: data.id };
+    } else {
+      console.error('RESEND_API_ERROR:', data);
+      return { success: false, status: 'failed', error: data.message || 'Unknown provider error' };
+    }
   } catch (err: any) {
-    console.error(`EMAIL_SERVICE_FAILURE: ${err.message}`);
+    console.error('EMAIL_TRANSPORT_EXCEPTION:', err.message);
     return { success: false, status: 'failed', error: err.message };
   }
 }
 
 /**
- * Sends a standard acknowledgement to a visitor.
+ * Standard Customer Acknowledgement
  */
 export async function sendCustomerAcknowledgement(email: string, name: string) {
   const subject = `We have received your enquiry | Utsavs`;
@@ -71,7 +89,7 @@ This is an acknowledgement of receipt, not a confirmation of a booking, insuranc
 }
 
 /**
- * Sends a notification to the business owner.
+ * Standard Owner Notification
  */
 export async function sendOwnerNotification(category: string, company: string, summary: string, leadId: string) {
   const subject = `[New Lead] ${category}: ${company}`;

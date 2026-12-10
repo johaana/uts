@@ -156,9 +156,9 @@ export default function ManagementPortalPage() {
       const token = await user.getIdToken();
       const res = await retryLeadEmail(token, selectedLead.id, type);
       if (res.success) {
-        toast({ title: "Email Sent", description: `Status: ${res.status}` });
+        toast({ title: "Email Initiated", description: `Status: ${res.status}` });
       } else {
-        toast({ title: "Email Failed", description: res.error || "Check transport config", variant: "destructive" });
+        toast({ title: "Retry Failed", description: res.error, variant: "destructive" });
       }
     } catch (err) {
       toast({ title: "Error", variant: "destructive" });
@@ -237,7 +237,7 @@ export default function ManagementPortalPage() {
                  { id: 'radar', label: 'Operational Radar', icon: Activity },
                  { id: 'applications', label: 'Onboarding', icon: FileText, hidden: portalRole !== 'admin' },
                  { id: 'agencies', label: 'Network', icon: Globe, hidden: portalRole !== 'admin' },
-                 { id: 'portfolio', label: 'Ledger', icon: DollarSign },
+                 { id: 'portfolio', label: 'Ledger', icon: Clock },
                ].filter(i => !i.hidden).map((item) => (
                  <button key={item.id} onClick={() => setActiveTab(item.id as any)} className={cn("w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left", activeTab === item.id ? "bg-white/10 text-white font-bold" : "text-[#9AA1C0] hover:text-white")}>
                    <item.icon className={cn("w-4 h-4", activeTab === item.id ? "text-[#E8A33D]" : "text-[#6E7495]")} />
@@ -339,7 +339,7 @@ export default function ManagementPortalPage() {
                                           onChange={e => setSelectedLead({...selectedLead, status: e.target.value})}
                                           className="w-full bg-[#0F1428] border-white/10 rounded-lg h-10 px-3 text-xs text-white"
                                         >
-                                           {STATUS_OPTIONS.map(o => <option key={m} value={o}>{o.toUpperCase()}</option>)}
+                                           {STATUS_OPTIONS.map(o => <option key={o} value={o}>{o.toUpperCase()}</option>)}
                                         </select>
                                      </div>
                                      <div className="space-y-2">

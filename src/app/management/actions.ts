@@ -3,7 +3,8 @@
 
 /**
  * @fileOverview Utsavs Management Server Actions
- * Hardened commercial engine (Phase 2G.2).
+ * Hardened commercial engine (Phase 2G.3).
+ * Implements independent idempotency for acknowledgements and notifications.
  */
 
 import { adminDb, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
@@ -30,7 +31,7 @@ const URL_RE = /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$/;
 
 /**
  * Internal utility to create a lead in the Sales Desk.
- * Extended for Phase 2G.2: Triggers automated notifications.
+ * Extended for Phase 2G.3: Non-blocking independent notification flow.
  */
 async function logLeadInternal(payload: {
   category: 'api' | 'technology' | 'widget' | 'agency' | 'tour_operator' | 'corporate' | 'institutional' | 'insurance' | 'other';
@@ -64,24 +65,90 @@ async function logLeadInternal(payload: {
 
     await ref.set(leadData);
 
-    // Non-blocking notifications
-    Promise.all([
-      sendCustomerAcknowledgement(payload.email, payload.contactName),
-      sendOwnerNotification(payload.category, payload.companyName, payload.description.slice(0, 100), leadId)
-    ]).then(async ([custRes, ownerRes]) => {
-      await ref.update({
-        'emailStatus.customerAcknowledged': custRes.status,
-        'emailStatus.ownerNotified': ownerRes.status,
-        updatedAt: FieldValue.serverTimestamp()
-      });
-    }).catch(err => {
-      console.error('NOTIFICATION_PROMISE_FAILURE:', err);
-    });
+    // Independent attempts - failure of one does not block the other
+    const triggerNotifications = async () => {
+      const results = await Promise.allSettled([
+        sendCustomerAcknowledgement(payload.email, payload.contactName),
+        sendOwnerNotification(payload.category, payload.companyName, payload.description.slice(0, 100), leadId)
+      ]);
+
+      const updates: any = { updatedAt: FieldValue.serverTimestamp() };
+      
+      if (results[0].status === 'fulfilled') {
+        updates['emailStatus.customerAcknowledged'] = results[0].value.status;
+        if (results[0].value.messageId) updates['emailStatus.customerMessageId'] = results[0].value.messageId;
+      } else {
+        updates['emailStatus.customerAcknowledged'] = 'failed';
+      }
+
+      if (results[1].status === 'fulfilled') {
+        updates['emailStatus.ownerNotified'] = results[1].value.status;
+        if (results[1].value.messageId) updates['emailStatus.ownerMessageId'] = results[1].value.messageId;
+      } else {
+        updates['emailStatus.ownerNotified'] = 'failed';
+      }
+
+      await ref.update(updates);
+    };
+
+    triggerNotifications().catch(err => console.error('BACKGROUND_EMAIL_FAILURE:', err));
 
     return leadId;
   } catch (err) {
     console.error('LEAD_LOGGING_FAILED:', err);
     return null;
+  }
+}
+
+/**
+ * Administrative Email Retry Action (Secure)
+ * Only allows retrying specific lead notifications. No arbitrary recipient support.
+ */
+export async function retryLeadEmail(sessionToken: string, leadId: string, type: 'customer' | 'owner') {
+  try {
+    await requireAdmin(sessionToken);
+    
+    return await adminDb.runTransaction(async (transaction) => {
+      const ref = adminDb.collection('leads').doc(leadId);
+      const snap = await transaction.get(ref);
+      
+      if (!snap.exists) throw new Error('NOT_FOUND');
+      const data = snap.data()!;
+      
+      const statusField = type === 'customer' ? 'customerAcknowledged' : 'ownerNotified';
+      const currentStatus = data.emailStatus?.[statusField];
+
+      // Idempotency: Do not resend if already sent
+      if (currentStatus === 'sent') {
+        return { success: true, status: 'already_sent' };
+      }
+
+      transaction.update(ref, { 
+        [`emailStatus.${statusField}`]: 'pending',
+        updatedAt: FieldValue.serverTimestamp() 
+      });
+
+      // Perform send after transaction success (non-blocking)
+      const sendPromise = type === 'customer' 
+        ? sendCustomerAcknowledgement(data.email, data.contactName)
+        : sendOwnerNotification(data.category, data.companyName, data.description.slice(0, 100), leadId);
+
+      sendPromise.then(async (res) => {
+        const finalUpdates: any = { 
+          [`emailStatus.${statusField}`]: res.status,
+          updatedAt: FieldValue.serverTimestamp()
+        };
+        if (res.messageId) finalUpdates[`emailStatus.${type}MessageId`] = res.messageId;
+        await ref.update(finalUpdates);
+      }).catch(err => {
+        console.error('RETRY_SEND_EXCEPTION:', err);
+        ref.update({ [`emailStatus.${statusField}`]: 'failed' }).catch(() => {});
+      });
+
+      return { success: true, status: 'retry_initiated' };
+    });
+  } catch (error: any) {
+    return { success: false, error: safeError(error) };
   }
 }
 
@@ -238,28 +305,6 @@ export async function updateLeadDetails(sessionToken: string, leadId: string, up
 
     await ref.update(docUpdates);
     return { success: true };
-  } catch (error: any) {
-    return { success: false, error: safeError(error) };
-  }
-}
-
-export async function retryLeadEmail(sessionToken: string, leadId: string, type: 'customer' | 'owner') {
-  try {
-    await requireAdmin(sessionToken);
-    const snap = await adminDb.collection('leads').doc(leadId).get();
-    if (!snap.exists) throw new Error('NOT_FOUND');
-    const data = snap.data()!;
-
-    let res;
-    if (type === 'customer') {
-      res = await sendCustomerAcknowledgement(data.email, data.contactName);
-      await snap.ref.update({ 'emailStatus.customerAcknowledged': res.status, updatedAt: FieldValue.serverTimestamp() });
-    } else {
-      res = await sendOwnerNotification(data.category, data.companyName, data.description.slice(0, 100), leadId);
-      await snap.ref.update({ 'emailStatus.ownerNotified': res.status, updatedAt: FieldValue.serverTimestamp() });
-    }
-
-    return { success: res.success, status: res.status };
   } catch (error: any) {
     return { success: false, error: safeError(error) };
   }
