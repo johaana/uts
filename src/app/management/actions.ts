@@ -2,8 +2,8 @@
 
 /**
  * @fileOverview Utsavs Management Server Actions
- * Hardened commercial engine (Phase 2G.3).
- * Implements independent idempotency for acknowledgements and notifications.
+ * Hardened commercial engine (Phase 2G.3.3).
+ * Implements deterministic idempotency for acknowledgements and notifications.
  */
 
 import { adminDb, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
@@ -30,7 +30,7 @@ const URL_RE = /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$/;
 
 /**
  * Internal utility to create a lead in the Sales Desk.
- * Hardened for Phase 2G.3.2: Reliably awaits notifications and updates status before returning.
+ * Hardened for Phase 2G.3.3: Uses deterministic idempotency keys for Resend.
  */
 async function logLeadInternal(payload: {
   category: 'api' | 'technology' | 'widget' | 'agency' | 'tour_operator' | 'corporate' | 'institutional' | 'insurance' | 'other';
@@ -65,10 +65,10 @@ async function logLeadInternal(payload: {
     // 1. Initial persistence of the lead
     await ref.set(leadData);
 
-    // 2. Await both notifications independently to ensure they finish in serverless env
+    // 2. Await both notifications independently with deterministic idempotency keys
     const results = await Promise.allSettled([
-      sendCustomerAcknowledgement(payload.email, payload.contactName),
-      sendOwnerNotification(payload.category, payload.companyName, payload.description.slice(0, 100), leadId)
+      sendCustomerAcknowledgement(payload.email, payload.contactName, `customer-ack/${leadId}`),
+      sendOwnerNotification(payload.category, payload.companyName, payload.description.slice(0, 100), leadId, `owner-notification/${leadId}`)
     ]);
 
     const updates: any = { updatedAt: FieldValue.serverTimestamp() };
@@ -101,7 +101,7 @@ async function logLeadInternal(payload: {
 
 /**
  * Administrative Email Retry Action (Secure)
- * Only allows retrying specific lead notifications. No arbitrary recipient support.
+ * Uses deterministic idempotency keys to prevent duplicate delivery on retries.
  */
 export async function retryLeadEmail(sessionToken: string, leadId: string, type: 'customer' | 'owner') {
   try {
@@ -117,7 +117,7 @@ export async function retryLeadEmail(sessionToken: string, leadId: string, type:
       const statusField = type === 'customer' ? 'customerAcknowledged' : 'ownerNotified';
       const currentStatus = data.emailStatus?.[statusField];
 
-      // Idempotency: Do not resend if already sent
+      // Local idempotency: Do not resend if already marked as sent in our DB
       if (currentStatus === 'sent') {
         return { success: true, status: 'already_sent' };
       }
@@ -127,10 +127,15 @@ export async function retryLeadEmail(sessionToken: string, leadId: string, type:
         updatedAt: FieldValue.serverTimestamp() 
       });
 
+      // Prepare deterministic key
+      const idempotencyKey = type === 'customer' 
+        ? `customer-ack/${leadId}`
+        : `owner-notification/${leadId}`;
+
       // Perform send after transaction success (non-blocking)
       const sendPromise = type === 'customer' 
-        ? sendCustomerAcknowledgement(data.email, data.contactName)
-        : sendOwnerNotification(data.category, data.companyName, data.description.slice(0, 100), leadId);
+        ? sendCustomerAcknowledgement(data.email, data.contactName, idempotencyKey)
+        : sendOwnerNotification(data.category, data.companyName, data.description.slice(0, 100), leadId, idempotencyKey);
 
       sendPromise.then(async (res) => {
         const finalUpdates: any = { 

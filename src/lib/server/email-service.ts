@@ -2,7 +2,7 @@ import 'server-only';
 /**
  * @fileOverview Utsavs Central Email Service (Resend Implementation)
  * Handles transactional acknowledgements and owner notifications.
- * Implements Phase 2G.3.2: Reliable execution with bounded timeouts.
+ * Implements Phase 2G.3.3: Resend Idempotency protection.
  */
 
 import { BUSINESS_EMAIL, BUSINESS_NAME, SITE_URL } from '../constants';
@@ -14,12 +14,12 @@ interface EmailPayload {
   subject: string;
   text: string;
   replyTo?: string;
+  idempotencyKey?: string;
 }
 
 /**
  * Sends a transactional email using the Resend API.
- * Fail-soft: Returns 'not_configured' if keys are missing.
- * Robustness: Implements a bounded 10-second timeout for serverless reliability.
+ * Implements deterministic Idempotency-Key for exactly-once delivery attempts.
  */
 async function sendEmail(payload: EmailPayload): Promise<{ success: boolean; status: EmailStatus; messageId?: string; error?: string }> {
   const apiKey = process.env.RESEND_API_KEY;
@@ -30,15 +30,22 @@ async function sendEmail(payload: EmailPayload): Promise<{ success: boolean; sta
   }
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 10000); // 10s execution bound
+  const timeoutId = setTimeout(() => controller.abort(), 10000);
 
   try {
+    const headers: Record<string, string> = {
+      'Authorization': `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    };
+
+    // Add Resend Idempotency-Key if provided
+    if (payload.idempotencyKey) {
+      headers['Idempotency-Key'] = payload.idempotencyKey;
+    }
+
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
+      headers,
       body: JSON.stringify({
         from: fromEmail,
         to: [payload.to],
@@ -72,7 +79,7 @@ async function sendEmail(payload: EmailPayload): Promise<{ success: boolean; sta
 /**
  * Standard Customer Acknowledgement
  */
-export async function sendCustomerAcknowledgement(email: string, name: string) {
+export async function sendCustomerAcknowledgement(email: string, name: string, idempotencyKey: string) {
   const subject = `We have received your enquiry | Utsavs`;
   const text = `Hello ${name},
 
@@ -94,14 +101,15 @@ This is an acknowledgement of receipt, not a confirmation of a booking, insuranc
     to: email,
     subject,
     text,
-    replyTo: BUSINESS_EMAIL
+    replyTo: BUSINESS_EMAIL,
+    idempotencyKey
   });
 }
 
 /**
  * Standard Owner Notification
  */
-export async function sendOwnerNotification(category: string, company: string, summary: string, leadId: string) {
+export async function sendOwnerNotification(category: string, company: string, summary: string, leadId: string, idempotencyKey: string) {
   const subject = `[New Lead] ${category}: ${company}`;
   const text = `New Commercial Enquiry Received
 
@@ -117,6 +125,7 @@ Utsavs Operations Engine`;
   return sendEmail({
     to: BUSINESS_EMAIL,
     subject,
-    text
+    text,
+    idempotencyKey
   });
 }
