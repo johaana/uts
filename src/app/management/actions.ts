@@ -3,25 +3,19 @@
 
 /**
  * @fileOverview Utsavs Management Server Actions
- * Hardened commercial engine (Phase C).
+ * Hardened commercial engine (Phase 2G.2).
  */
 
-import { adminDb, adminAuth, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
+import { adminDb, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import * as crypto from 'crypto';
+import { sendCustomerAcknowledgement, sendOwnerNotification, EmailStatus } from '@/lib/server/email-service';
 
 async function requireAdmin(sessionToken: string) {
   const decoded = await verifySession(sessionToken);
   const u = await getAuthoritativeUser(decoded.uid);
   if (u.role !== 'admin' || u.status !== 'active') throw new Error('UNAUTHORIZED');
   return decoded.uid;
-}
-
-async function requireActiveUser(sessionToken: string) {
-  const decoded = await verifySession(sessionToken);
-  const user = await getAuthoritativeUser(decoded.uid);
-  if (user.status !== 'active') throw new Error('UNAUTHORIZED');
-  return { uid: decoded.uid, user };
 }
 
 function safeError(error: any): string {
@@ -34,12 +28,9 @@ function safeError(error: any): string {
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/;
 const URL_RE = /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$/;
 
-const isValidRate = (r: unknown): r is number =>
-  typeof r === 'number' && Number.isFinite(r) && r >= 0 && r <= 1;
-
 /**
  * Internal utility to create a lead in the Sales Desk.
- * Additive model: creates a commerical tracking record for any intake.
+ * Extended for Phase 2G.2: Triggers automated notifications.
  */
 async function logLeadInternal(payload: {
   category: 'api' | 'technology' | 'widget' | 'agency' | 'tour_operator' | 'corporate' | 'institutional' | 'insurance' | 'other';
@@ -54,17 +45,40 @@ async function logLeadInternal(payload: {
 }) {
   try {
     const ref = adminDb.collection('leads').doc();
-    await ref.set({
-      id: ref.id,
+    const leadId = ref.id;
+
+    const leadData = {
+      id: leadId,
       ...payload,
       status: 'new',
       priority: 'medium',
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
-      internalNotes: '',
-      nextFollowUp: null
+      internalNotes: [],
+      nextFollowUp: null,
+      emailStatus: {
+        customerAcknowledged: 'pending' as EmailStatus,
+        ownerNotified: 'pending' as EmailStatus
+      }
+    };
+
+    await ref.set(leadData);
+
+    // Non-blocking notifications
+    Promise.all([
+      sendCustomerAcknowledgement(payload.email, payload.contactName),
+      sendOwnerNotification(payload.category, payload.companyName, payload.description.slice(0, 100), leadId)
+    ]).then(async ([custRes, ownerRes]) => {
+      await ref.update({
+        'emailStatus.customerAcknowledged': custRes.status,
+        'emailStatus.ownerNotified': ownerRes.status,
+        updatedAt: FieldValue.serverTimestamp()
+      });
+    }).catch(err => {
+      console.error('NOTIFICATION_PROMISE_FAILURE:', err);
     });
-    return ref.id;
+
+    return leadId;
   } catch (err) {
     console.error('LEAD_LOGGING_FAILED:', err);
     return null;
@@ -73,7 +87,6 @@ async function logLeadInternal(payload: {
 
 /**
  * Public-facing lead submission for Insurance enquiries.
- * Pure lead generation - no provider commitment.
  */
 export async function submitInsuranceEnquiry(payload: {
   groupType: string;
@@ -193,15 +206,60 @@ export async function submitPartnerApplication(payload: {
   }
 }
 
-export async function updateLeadStatus(sessionToken: string, leadId: string, status: string, notes?: string) {
+/**
+ * Lead Management Actions
+ */
+
+export async function updateLeadDetails(sessionToken: string, leadId: string, updates: { 
+  status?: string; 
+  priority?: string; 
+  nextFollowUp?: string | null;
+  note?: string;
+}) {
+  try {
+    const adminUid = await requireAdmin(sessionToken);
+    const ref = adminDb.collection('leads').doc(leadId);
+    
+    const docUpdates: any = {
+      updatedAt: FieldValue.serverTimestamp()
+    };
+
+    if (updates.status) docUpdates.status = updates.status;
+    if (updates.priority) docUpdates.priority = updates.priority;
+    if (updates.nextFollowUp !== undefined) docUpdates.nextFollowUp = updates.nextFollowUp;
+    
+    if (updates.note) {
+      docUpdates.internalNotes = FieldValue.arrayUnion({
+        note: updates.note,
+        timestamp: new Date().toISOString(),
+        actor: adminUid
+      });
+    }
+
+    await ref.update(docUpdates);
+    return { success: true };
+  } catch (error: any) {
+    return { success: false, error: safeError(error) };
+  }
+}
+
+export async function retryLeadEmail(sessionToken: string, leadId: string, type: 'customer' | 'owner') {
   try {
     await requireAdmin(sessionToken);
-    await adminDb.collection('leads').doc(leadId).update({
-      status,
-      updatedAt: FieldValue.serverTimestamp(),
-      internalNotes: notes ? FieldValue.arrayUnion({ note: notes, timestamp: new Date().toISOString() }) : FieldValue.serverTimestamp()
-    });
-    return { success: true };
+    const snap = await adminDb.collection('leads').doc(leadId).get();
+    if (!snap.exists) throw new Error('NOT_FOUND');
+    const data = snap.data()!;
+
+    let res;
+    if (type === 'customer') {
+      res = await sendCustomerAcknowledgement(data.email, data.contactName);
+      await snap.ref.update({ 'emailStatus.customerAcknowledged': res.status, updatedAt: FieldValue.serverTimestamp() });
+    } else {
+      res = await sendOwnerNotification(data.category, data.companyName, data.description.slice(0, 100), leadId);
+      await snap.ref.update({ 'emailStatus.ownerNotified': res.status, updatedAt: FieldValue.serverTimestamp() });
+    }
+
+    return { success: res.success, status: res.status };
   } catch (error: any) {
     return { success: false, error: safeError(error) };
   }

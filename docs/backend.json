@@ -70,7 +70,24 @@
         "status": { "type": "string", "enum": ["new", "contacted", "qualified", "demo", "proposal", "negotiation", "won", "lost"] },
         "priority": { "type": "string", "enum": ["low", "medium", "high"] },
         "nextFollowUp": { "type": "string", "format": "date-time", "nullable": true },
-        "internalNotes": { "type": "string", "nullable": true },
+        "internalNotes": { 
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "note": { "type": "string" },
+              "timestamp": { "type": "string", "format": "date-time" },
+              "actor": { "type": "string" }
+            }
+          }
+        },
+        "emailStatus": {
+          "type": "object",
+          "properties": {
+            "customerAcknowledged": { "type": "string", "enum": ["none", "pending", "sent", "failed", "not_configured"] },
+            "ownerNotified": { "type": "string", "enum": ["none", "pending", "sent", "failed", "not_configured"] }
+          }
+        },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       }
