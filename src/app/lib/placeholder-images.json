@@ -1,3 +1,4 @@
+
 {
   "defaultOG": {
     "url": "https://i.postimg.cc/bwJWCywk/Accessories-for-Airport-Travel.jpg",
@@ -190,6 +191,12 @@
     "width": 1200,
     "height": 800,
     "hint": "fireworks"
+  },
+  "airportGroup": {
+    "url": "https://i.postimg.cc/W1HKxBdS/woman-leather-jacket-airport.jpg",
+    "width": 1200,
+    "height": 800,
+    "hint": "airport group"
   },
   "regionNorth": {
     "url": "https://picsum.photos/seed/region-north/1200/800",

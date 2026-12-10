@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -17,22 +18,13 @@ import {
 } from "lucide-react";
 import Image from 'next/image';
 import placeholderImages from '@/app/lib/placeholder-images.json';
+import Link from "next/link";
 
 /**
- * @fileOverview Insurance Dashboard - Lead Generation Mode
- * 
- * Hides the transactional Asego engine (Search/Select/Buy) while 
- * maintaining the professional product presence for the public launch.
+ * @fileOverview Insurance Dashboard - Intake Router
  */
 
 export function InsuranceDashboard({ isDebug }: { isDebug: boolean }) {
-  const openChat = () => {
-    if (typeof window !== 'undefined' && (window as any).$crisp) {
-      (window as any).$crisp.push(['do', 'chat:open']);
-      (window as any).$crisp.push(['set', 'session:data', [[["inquiry_type", "international_insurance"]]]]);
-    }
-  };
-
   return (
     <div className="space-y-12 animate-in fade-in duration-1000">
       <div className="relative min-h-[600px] flex items-center justify-center">
@@ -82,9 +74,11 @@ export function InsuranceDashboard({ isDebug }: { isDebug: boolean }) {
               </div>
 
               <div className="pt-6">
-                <Button onClick={openChat} className="h-16 px-12 bg-[#E8A33D] text-[#0F1428] font-bold text-lg rounded-2xl shadow-xl hover:scale-[1.02] transition-all group">
-                  Enquire Now <MessageSquare className="ml-3 w-5 h-5 group-hover:rotate-12 transition-transform" />
-                </Button>
+                <Link href="/enquire/group-insurance">
+                  <Button className="h-16 px-12 bg-[#E8A33D] text-[#0F1428] font-bold text-lg rounded-2xl shadow-xl hover:scale-[1.02] transition-all group">
+                    Enquire Now <MessageSquare className="ml-3 w-5 h-5 group-hover:rotate-12 transition-transform" />
+                  </Button>
+                </Link>
               </div>
             </div>
 
@@ -121,9 +115,11 @@ export function InsuranceDashboard({ isDebug }: { isDebug: boolean }) {
               We specialize in custom quotes for large travel cohorts, corporate off-sites, and 
               university exchange programs.
             </p>
-            <Button onClick={openChat} variant="link" className="p-0 h-auto text-[#E8A33D] font-bold uppercase text-[10px] tracking-widest">
-               Request Quote <ArrowRight className="ml-1 w-3 h-3" />
-            </Button>
+            <Link href="/enquire/group-insurance">
+              <Button variant="link" className="p-0 h-auto text-[#E8A33D] font-bold uppercase text-[10px] tracking-widest">
+                 Request Quote <ArrowRight className="ml-1 w-3 h-3" />
+              </Button>
+            </Link>
          </Card>
       </div>
     </div>

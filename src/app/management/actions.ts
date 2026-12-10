@@ -3,7 +3,7 @@
 
 /**
  * @fileOverview Utsavs Management Server Actions
- * Refactored for Phase A Lead Foundation. Unified Sales Desk logic.
+ * Hardened commercial engine (Phase C).
  */
 
 import { adminDb, adminAuth, verifySession, getAuthoritativeUser } from '@/lib/server/admin';
@@ -39,10 +39,10 @@ const isValidRate = (r: unknown): r is number =>
 
 /**
  * Internal utility to create a lead in the Sales Desk.
- * Never throws publicly to ensure primary workflows (like application submission) aren't blocked.
+ * Additive model: creates a commerical tracking record for any intake.
  */
 async function logLeadInternal(payload: {
-  category: string;
+  category: 'api' | 'technology' | 'widget' | 'agency' | 'tour_operator' | 'corporate' | 'institutional' | 'insurance' | 'other';
   companyName: string;
   contactName: string;
   email: string;
@@ -72,37 +72,49 @@ async function logLeadInternal(payload: {
 }
 
 /**
- * Public-facing lead submission (e.g., from Contact Us or Crisp)
+ * Public-facing lead submission for Insurance enquiries.
+ * Pure lead generation - no provider commitment.
  */
-export async function submitLeadPublic(payload: any) {
+export async function submitInsuranceEnquiry(payload: {
+  groupType: string;
+  destination: string;
+  startDate: string;
+  endDate: string;
+  groupSize: string;
+  name: string;
+  email: string;
+  phone?: string;
+  message?: string;
+  honeypot?: string;
+}) {
   try {
-    const email = String(payload?.email || '').trim().toLowerCase();
-    if (!EMAIL_RE.test(email)) throw new Error('VALIDATION_ERROR: Invalid email.');
+    if (payload.honeypot && payload.honeypot.trim().length > 0) return { success: true };
 
-    return await logLeadInternal({
-      category: payload.category || 'other',
-      companyName: payload.companyName || 'Individual',
-      contactName: payload.contactName || 'Enquirer',
+    const email = String(payload.email || '').trim().toLowerCase();
+    if (!EMAIL_RE.test(email)) throw new Error('VALIDATION_ERROR: Valid business email required.');
+
+    const name = String(payload.name || '').trim();
+    if (name.length < 2) throw new Error('VALIDATION_ERROR: Contact name required.');
+
+    const summary = [
+      `Type: ${payload.groupType}`,
+      `Destination: ${payload.destination}`,
+      `Window: ${payload.startDate} to ${payload.endDate}`,
+      `Size: ${payload.groupSize}`,
+      `Message: ${payload.message || 'No additional details'}`
+    ].join('\n');
+
+    const leadId = await logLeadInternal({
+      category: 'insurance',
+      companyName: payload.groupType === 'corporate' ? 'Corporate Group' : 'Private Group',
+      contactName: name,
       email,
       phone: payload.phone,
-      website: payload.website,
-      description: payload.description || 'General enquiry',
-      source: payload.source || 'website'
+      description: summary,
+      source: 'insurance_form'
     });
-  } catch (error: any) {
-    return { success: false, error: safeError(error) };
-  }
-}
 
-export async function updateLeadStatus(sessionToken: string, leadId: string, status: string, notes?: string) {
-  try {
-    await requireAdmin(sessionToken);
-    await adminDb.collection('leads').doc(leadId).update({
-      status,
-      updatedAt: FieldValue.serverTimestamp(),
-      internalNotes: notes ? FieldValue.arrayUnion({ note: notes, timestamp: new Date().toISOString() }) : FieldValue.serverTimestamp()
-    });
-    return { success: true };
+    return { success: true, leadId };
   } catch (error: any) {
     return { success: false, error: safeError(error) };
   }
@@ -120,9 +132,7 @@ export async function submitPartnerApplication(payload: {
   honeypot?: string; 
 }) {
   try {
-    if (payload.honeypot && payload.honeypot.trim().length > 0) {
-      return { success: true }; 
-    }
+    if (payload.honeypot && payload.honeypot.trim().length > 0) return { success: true };
 
     const type = payload.type;
     if (!['api', 'widget', 'institutional'].includes(type)) {
@@ -165,7 +175,7 @@ export async function submitPartnerApplication(payload: {
 
     await ref.set(applicationData);
 
-    // Phase A Integration: Log a corresponding lead for the Sales Desk
+    // Additive Lead Model: Mirror application into the Sales Desk
     await logLeadInternal({
       category: type === 'institutional' ? 'institutional' : (type === 'api' ? 'api' : 'widget'),
       companyName,
@@ -183,9 +193,20 @@ export async function submitPartnerApplication(payload: {
   }
 }
 
-/**
- * Atomic Sandbox Credential Issuance.
- */
+export async function updateLeadStatus(sessionToken: string, leadId: string, status: string, notes?: string) {
+  try {
+    await requireAdmin(sessionToken);
+    await adminDb.collection('leads').doc(leadId).update({
+      status,
+      updatedAt: FieldValue.serverTimestamp(),
+      internalNotes: notes ? FieldValue.arrayUnion({ note: notes, timestamp: new Date().toISOString() }) : FieldValue.serverTimestamp()
+    });
+    return { success: true };
+  } catch (error: any) {
+    return { success: false, error: safeError(error) };
+  }
+}
+
 export async function issueSandboxCredentials(sessionToken: string, payload: {
   agencyId: string;
   type: 'api' | 'widget';
@@ -264,83 +285,6 @@ export async function revokeAgencyWidget(sessionToken: string, widgetId: string)
   } catch (error: any) { return { success: false, error: safeError(error) }; }
 }
 
-export async function createInvitation(sessionToken: string, payload: { agencyId: string; email: string; role: 'agency_owner' | 'agency_staff'; }) {
-  try {
-    const adminUid = await requireAdmin(sessionToken);
-    const email = String(payload?.email ?? '').trim().toLowerCase();
-    const rawToken = crypto.randomBytes(32).toString('hex');
-    const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
-    await adminDb.collection('invitations').doc(tokenHash).set({
-      id: tokenHash, agencyId: payload.agencyId, email, role: payload.role, status: 'pending',
-      expiresAt: Timestamp.fromMillis(Date.now() + 24 * 3600000), invitedBy: adminUid, createdAt: FieldValue.serverTimestamp()
-    });
-    return { success: true, rawToken }; 
-  } catch (error: any) { return { success: false, error: safeError(error) }; }
-}
-
-export async function validateInvitationToken(rawToken: string) {
-  try {
-    const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
-    const inviteSnap = await adminDb.collection('invitations').doc(tokenHash).get();
-    if (!inviteSnap.exists || inviteSnap.data()?.status !== 'pending') return { isValid: false };
-    const data = inviteSnap.data()!;
-    const agencySnap = await adminDb.collection('agencies').doc(data.agencyId).get();
-    return { isValid: true, email: data.email, role: data.role, agencyName: agencySnap.data()?.name || 'Partner' };
-  } catch { return { isValid: false }; }
-}
-
-export async function acceptInvitation(sessionToken: string, rawToken: string) {
-  try {
-    const decoded = await verifySession(sessionToken);
-    const authUser = await adminAuth.getUser(decoded.uid);
-    if (!authUser.emailVerified) throw new Error('UNAUTHORIZED');
-    const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
-    const result = await adminDb.runTransaction(async (transaction) => {
-      const inviteRef = adminDb.collection('invitations').doc(tokenHash);
-      const inviteSnap = await transaction.get(inviteRef);
-      if (!inviteSnap.exists || inviteSnap.data()?.status !== 'pending') throw new Error('VALIDATION_ERROR');
-      if (inviteSnap.data()!.email !== authUser.email?.toLowerCase()) throw new Error('UNAUTHORIZED');
-      
-      const userRef = adminDb.collection('users').doc(decoded.uid);
-      transaction.set(userRef, { uid: decoded.uid, email: authUser.email, role: inviteSnap.data()!.role, agencyId: inviteSnap.data()!.agencyId, status: 'active', claimsSynced: false, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
-      transaction.update(inviteRef, { status: 'accepted', acceptedBy: decoded.uid, acceptedAt: FieldValue.serverTimestamp() });
-      return { uid: decoded.uid };
-    });
-    await syncUserClaims(result.uid);
-    return { success: true };
-  } catch (error: any) { return { success: false, error: safeError(error) }; }
-}
-
-export async function syncUserClaims(uid: string) {
-  try {
-    const userDoc = await adminDb.collection('users').doc(uid).get();
-    const data = userDoc.data()!;
-    const authUser = await adminAuth.getUser(uid);
-    await adminAuth.setCustomUserClaims(uid, { ...authUser.customClaims, agencyId: data.agencyId, role: data.role });
-    await adminDb.collection('users').doc(uid).update({ claimsSynced: true, updatedAt: FieldValue.serverTimestamp() });
-    return { success: true };
-  } catch (error: any) { return { success: false, error: 'SYNC_FAILED' }; }
-}
-
-export async function revokeInvitation(sessionToken: string, invitationId: string) {
-  try {
-    await requireAdmin(sessionToken);
-    await adminDb.collection('invitations').doc(invitationId).update({ status: 'revoked', updatedAt: FieldValue.serverTimestamp() });
-    return { success: true };
-  } catch (error: any) { return { success: false, error: safeError(error) }; }
-}
-
-export async function createAgencyUser(sessionToken: string, payload: { email: string; role: 'admin' }) {
-  try {
-    await requireAdmin(sessionToken);
-    const email = String(payload?.email ?? '').trim().toLowerCase();
-    const uid = (await adminAuth.createUser({ email })).uid;
-    await adminAuth.setCustomUserClaims(uid, { role: 'admin' });
-    await adminDb.collection('users').doc(uid).set({ uid, email, role: 'admin', agencyId: null, status: 'active', claimsSynced: true, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
-    return { success: true, uid };
-  } catch (error: any) { return { success: false, error: safeError(error) }; }
-}
-
 export async function updateApplicationStatus(sessionToken: string, applicationId: string, newStatus: string, reason: string) {
   try {
     const adminUid = await requireAdmin(sessionToken);
@@ -359,61 +303,29 @@ export async function promoteToAgency(sessionToken: string, applicationId: strin
     return await adminDb.runTransaction(async (transaction) => {
       const appRef = adminDb.collection('partner_applications').doc(applicationId);
       const appSnap = await transaction.get(appRef);
-      if (!appSnap.exists || appSnap.data()?.status !== 'qualified') throw new Error('VALIDATION_ERROR');
+      if (!appSnap.exists || appSnap.data()?.status !== 'qualified') throw new Error('VALIDATION_ERROR: Application must be qualified.');
+      
       const agencyId = `AG_${applicationId}`;
-      transaction.set(adminDb.collection('agencies').doc(agencyId), { id: agencyId, applicationId, name: appSnap.data()!.companyName, contactEmail: appSnap.data()!.businessEmail, commissionRate: 0.1, status: 'pending_review', allowedDomains: [], createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(), promotedBy: adminUid });
-      transaction.update(appRef, { status: 'promoted', promotedAgencyId: agencyId, updatedAt: FieldValue.serverTimestamp(), statusHistory: FieldValue.arrayUnion({ status: 'promoted', timestamp: Timestamp.now(), actor: adminUid, reason }) });
+      transaction.set(adminDb.collection('agencies').doc(agencyId), { 
+        id: agencyId, 
+        applicationId, 
+        name: appSnap.data()!.companyName, 
+        contactEmail: appSnap.data()!.businessEmail, 
+        commissionRate: 0.1, 
+        status: 'pending_review', 
+        allowedDomains: [], 
+        createdAt: FieldValue.serverTimestamp(), 
+        updatedAt: FieldValue.serverTimestamp(), 
+        promotedBy: adminUid 
+      });
+      
+      transaction.update(appRef, { 
+        status: 'promoted', 
+        promotedAgencyId: agencyId, 
+        updatedAt: FieldValue.serverTimestamp(), 
+        statusHistory: FieldValue.arrayUnion({ status: 'promoted', timestamp: Timestamp.now(), actor: adminUid, reason }) 
+      });
       return { success: true, agencyId };
     });
-  } catch (error: any) { return { success: false, error: safeError(error) }; }
-}
-
-export async function updateAgencyDomains(sessionToken: string, agencyId: string, domains: string[]) {
-  try {
-    await requireAdmin(sessionToken);
-    await adminDb.collection('agencies').doc(agencyId).update({ allowedDomains: domains, updatedAt: FieldValue.serverTimestamp() });
-    return { success: true };
-  } catch (error: any) { return { success: false, error: safeError(error) }; }
-}
-
-export async function approveAgency(sessionToken: string, agencyId: string, commissionRate: number) {
-  try {
-    await requireAdmin(sessionToken);
-    await adminDb.collection('agencies').doc(agencyId).update({ status: 'active', commissionRate, updatedAt: FieldValue.serverTimestamp() });
-    return { success: true };
-  } catch (error: any) { return { success: false, error: safeError(error) }; }
-}
-
-export async function suspendAgency(sessionToken: string, agencyId: string) {
-  try {
-    await requireAdmin(sessionToken);
-    await adminDb.collection('agencies').doc(agencyId).update({ status: 'suspended', updatedAt: FieldValue.serverTimestamp() });
-    return { success: true };
-  } catch (error: any) { return { success: false, error: safeError(error) }; }
-}
-
-export async function createSupportRequest(sessionToken: string, payload: any) {
-  try {
-    const { user } = await requireActiveUser(sessionToken);
-    const ref = adminDb.collection('support_requests').doc();
-    await ref.set({ id: ref.id, ...payload, agencyId: user.agencyId, status: 'open', createdAt: FieldValue.serverTimestamp() });
-    return { success: true, requestId: ref.id };
-  } catch (error: any) { return { success: false, error: safeError(error) }; }
-}
-
-export async function updateSupportRequestStatus(sessionToken: string, requestId: string, status: string, notes: string) {
-  try {
-    const adminUid = await requireAdmin(sessionToken);
-    await adminDb.collection('support_requests').doc(requestId).update({ status, resolutionNotes: notes, resolvedBy: adminUid, updatedAt: FieldValue.serverTimestamp() });
-    return { success: true };
-  } catch (error: any) { return { success: false, error: safeError(error) }; }
-}
-
-export async function createInstitutionalInquiry(sessionToken: string, payload: any) {
-  try {
-    const { user } = await requireActiveUser(sessionToken);
-    const ref = adminDb.collection('institutional_inquiries').doc();
-    await ref.set({ id: ref.id, ...payload, agencyId: user.agencyId, status: 'pending', createdAt: FieldValue.serverTimestamp() });
-    return { success: true, inquiryId: ref.id };
   } catch (error: any) { return { success: false, error: safeError(error) }; }
 }
