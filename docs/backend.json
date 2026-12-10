@@ -52,6 +52,29 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       }
     },
+    "Lead": {
+      "title": "Lead",
+      "description": "Commercial opportunity record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "category": { "type": "string", "enum": ["api", "technology", "widget", "agency", "tour_operator", "corporate", "institutional", "insurance", "other"] },
+        "companyName": { "type": "string" },
+        "contactName": { "type": "string" },
+        "businessEmail": { "type": "string", "format": "email" },
+        "phone": { "type": "string", "nullable": true },
+        "website": { "type": "string", "nullable": true },
+        "description": { "type": "string" },
+        "source": { "type": "string", "description": "e.g., website_application, crisp, insurance_form" },
+        "sourceReference": { "type": "string", "nullable": true, "description": "Linked document or conversation ID." },
+        "status": { "type": "string", "enum": ["new", "contacted", "qualified", "demo", "proposal", "negotiation", "won", "lost"] },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "nextFollowUp": { "type": "string", "format": "date-time", "nullable": true },
+        "internalNotes": { "type": "string", "nullable": true },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
     "Invitation": {
       "title": "Agency Invitation",
       "description": "Secure membership token.",
@@ -153,6 +176,7 @@
     "/users/{uid}": { "schema": { "$ref": "#/backend/entities/PortalUser" }, "description": "Identity vault." },
     "/invitations/{id}": { "schema": { "$ref": "#/backend/entities/Invitation" }, "description": "Membership tokens." },
     "/partner_applications/{id}": { "schema": { "$ref": "#/backend/entities/PartnerApplication" }, "description": "Onboarding intake." },
+    "/leads/{id}": { "schema": { "$ref": "#/backend/entities/Lead" }, "description": "Commercial pipeline." },
     "/agencies/{agencyId}": { "schema": { "$ref": "#/backend/entities/Agency" }, "description": "Partner registry." },
     "/policy_ledger/{txId}": { "schema": { "$ref": "#/backend/entities/PolicyRecord" }, "description": "Financial ledger." },
     "/support_requests/{id}": { "schema": { "$ref": "#/backend/entities/SupportRequest" }, "description": "Claims tracking." },
