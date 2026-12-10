@@ -1,4 +1,3 @@
-
 'use server';
 
 /**
@@ -31,7 +30,7 @@ const URL_RE = /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$/;
 
 /**
  * Internal utility to create a lead in the Sales Desk.
- * Extended for Phase 2G.3: Non-blocking independent notification flow.
+ * Hardened for Phase 2G.3.2: Reliably awaits notifications and updates status before returning.
  */
 async function logLeadInternal(payload: {
   category: 'api' | 'technology' | 'widget' | 'agency' | 'tour_operator' | 'corporate' | 'institutional' | 'insurance' | 'other';
@@ -63,35 +62,35 @@ async function logLeadInternal(payload: {
       }
     };
 
+    // 1. Initial persistence of the lead
     await ref.set(leadData);
 
-    // Independent attempts - failure of one does not block the other
-    const triggerNotifications = async () => {
-      const results = await Promise.allSettled([
-        sendCustomerAcknowledgement(payload.email, payload.contactName),
-        sendOwnerNotification(payload.category, payload.companyName, payload.description.slice(0, 100), leadId)
-      ]);
+    // 2. Await both notifications independently to ensure they finish in serverless env
+    const results = await Promise.allSettled([
+      sendCustomerAcknowledgement(payload.email, payload.contactName),
+      sendOwnerNotification(payload.category, payload.companyName, payload.description.slice(0, 100), leadId)
+    ]);
 
-      const updates: any = { updatedAt: FieldValue.serverTimestamp() };
-      
-      if (results[0].status === 'fulfilled') {
-        updates['emailStatus.customerAcknowledged'] = results[0].value.status;
-        if (results[0].value.messageId) updates['emailStatus.customerMessageId'] = results[0].value.messageId;
-      } else {
-        updates['emailStatus.customerAcknowledged'] = 'failed';
-      }
+    const updates: any = { updatedAt: FieldValue.serverTimestamp() };
+    
+    // Process Customer Acknowledgement result
+    if (results[0].status === 'fulfilled') {
+      updates['emailStatus.customerAcknowledged'] = results[0].value.status;
+      if (results[0].value.messageId) updates['emailStatus.customerMessageId'] = results[0].value.messageId;
+    } else {
+      updates['emailStatus.customerAcknowledged'] = 'failed';
+    }
 
-      if (results[1].status === 'fulfilled') {
-        updates['emailStatus.ownerNotified'] = results[1].value.status;
-        if (results[1].value.messageId) updates['emailStatus.ownerMessageId'] = results[1].value.messageId;
-      } else {
-        updates['emailStatus.ownerNotified'] = 'failed';
-      }
+    // Process Owner Notification result
+    if (results[1].status === 'fulfilled') {
+      updates['emailStatus.ownerNotified'] = results[1].value.status;
+      if (results[1].value.messageId) updates['emailStatus.ownerMessageId'] = results[1].value.messageId;
+    } else {
+      updates['emailStatus.ownerNotified'] = 'failed';
+    }
 
-      await ref.update(updates);
-    };
-
-    triggerNotifications().catch(err => console.error('BACKGROUND_EMAIL_FAILURE:', err));
+    // 3. Persist final email statuses
+    await ref.update(updates);
 
     return leadId;
   } catch (err) {

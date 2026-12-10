@@ -1,9 +1,8 @@
-
 import 'server-only';
 /**
  * @fileOverview Utsavs Central Email Service (Resend Implementation)
  * Handles transactional acknowledgements and owner notifications.
- * Implements Phase 2G.3: Independent idempotency and Resend API transport.
+ * Implements Phase 2G.3.2: Reliable execution with bounded timeouts.
  */
 
 import { BUSINESS_EMAIL, BUSINESS_NAME, SITE_URL } from '../constants';
@@ -20,6 +19,7 @@ interface EmailPayload {
 /**
  * Sends a transactional email using the Resend API.
  * Fail-soft: Returns 'not_configured' if keys are missing.
+ * Robustness: Implements a bounded 10-second timeout for serverless reliability.
  */
 async function sendEmail(payload: EmailPayload): Promise<{ success: boolean; status: EmailStatus; messageId?: string; error?: string }> {
   const apiKey = process.env.RESEND_API_KEY;
@@ -28,6 +28,9 @@ async function sendEmail(payload: EmailPayload): Promise<{ success: boolean; sta
   if (!apiKey || !fromEmail) {
     return { success: false, status: 'not_configured' };
   }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 10000); // 10s execution bound
 
   try {
     const res = await fetch('https://api.resend.com/emails', {
@@ -43,6 +46,7 @@ async function sendEmail(payload: EmailPayload): Promise<{ success: boolean; sta
         text: payload.text,
         reply_to: payload.replyTo || BUSINESS_EMAIL,
       }),
+      signal: controller.signal,
     });
 
     const data = await res.json();
@@ -54,8 +58,14 @@ async function sendEmail(payload: EmailPayload): Promise<{ success: boolean; sta
       return { success: false, status: 'failed', error: data.message || 'Unknown provider error' };
     }
   } catch (err: any) {
+    if (err.name === 'AbortError') {
+      console.error('EMAIL_TIMEOUT:', payload.subject);
+      return { success: false, status: 'failed', error: 'Request timed out' };
+    }
     console.error('EMAIL_TRANSPORT_EXCEPTION:', err.message);
     return { success: false, status: 'failed', error: err.message };
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
