@@ -4,7 +4,8 @@ import Link from "next/link";
 import React, { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { Button } from "./ui/button";
-import { ArrowRight, ShieldCheck, Activity, Users, BookOpen, Utensils, Globe } from "lucide-react";
+import { ArrowRight, ShieldCheck, Activity, Users, BookOpen, Utensils, Globe, Mail } from "lucide-react";
+import { BUSINESS_EMAIL } from "@/lib/constants";
 
 export function Footer() {
   const [currentYear, setCurrentYear] = useState("2026");
@@ -35,6 +36,10 @@ export function Footer() {
                 The world's structured, verified holiday and observance intelligence engine. 
                 Built for technical systems and professional planning.
               </p>
+              <div className="flex items-center gap-3 pt-2">
+                <Mail className="w-4 h-4 text-gold" />
+                <a href={`mailto:${BUSINESS_EMAIL}`} className="text-sm font-medium text-white hover:text-gold transition-colors">{BUSINESS_EMAIL}</a>
+              </div>
            </div>
            <div className="flex flex-col md:items-end gap-8 text-left">
               <Button onClick={openChat} className="bg-[#E8A33D] text-[#0F1428] font-bold h-12 px-8 rounded-full shadow-lg group active:scale-95 transition-all">

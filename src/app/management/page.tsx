@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
@@ -82,6 +81,7 @@ import { verifiedCountryCount } from "@/lib/operational/visibility";
 import type { NormalizedPlan } from "@/app/international-insurance/actions";
 import { COUNTRY_LABELS } from "@/lib/calendar-intelligence";
 import { format, startOfToday, addDays, isAfter } from "date-fns";
+import { BUSINESS_EMAIL } from "@/lib/constants";
 
 type Tab = 'sales' | 'radar' | 'portfolio' | 'performance' | 'manual_sales' | 'service' | 'widgets' | 'agencies' | 'institutional' | 'applications' | 'users';
 
@@ -187,22 +187,40 @@ export default function ManagementPortalPage() {
         <main className="flex-1 flex items-center justify-center p-6">
            <Card className="w-full max-w-md bg-[#171D3A] border-white/10 shadow-2xl rounded-[32px] overflow-hidden text-left">
               <div className="p-10 space-y-8">
-                 <div className="text-center space-y-3">
-                    <div className="w-16 h-16 bg-white/5 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-white/10">
-                       <Lock className="w-8 h-8 text-[#E8A33D]" />
+                 {linkSent ? (
+                    <div className="text-center space-y-6 animate-in zoom-in-95 duration-500">
+                       <div className="w-16 h-16 bg-blue-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-blue-500/20">
+                          <Send className="w-8 h-8 text-blue-400" />
+                       </div>
+                       <div className="space-y-3">
+                          <h2 className="text-3xl font-serif font-bold">Check your email</h2>
+                          <p className="text-sm text-[#9AA1C0] leading-relaxed">
+                            We've sent an access link to <b>{loginEmail}</b>. Click the link to securely sign in to your dashboard.
+                          </p>
+                       </div>
+                       <Button onClick={() => setIsLinkSent(false)} variant="ghost" className="text-[#6E7495] uppercase font-bold text-[10px] tracking-widest">Use a different email</Button>
                     </div>
-                    <h2 className="text-3xl font-serif font-bold">Partner Access</h2>
-                    <p className="text-sm text-[#9AA1C0]">Secure login for Utsavs distribution partners.</p>
-                 </div>
-                 <form onSubmit={(e) => { e.preventDefault(); setIsSendingLink(true); sendSignInLinkToEmail(auth, loginEmail, { url: window.location.href, handleCodeInApp: true }).then(() => { window.localStorage.setItem('emailForSignIn', loginEmail); setIsLinkSent(true); }).catch(err => toast({ title: "Error", description: err.message, variant: "destructive" })).finally(() => setIsSendingLink(false)); }} className="space-y-6">
-                    <div className="space-y-2">
-                       <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Professional Email</Label>
-                       <Input type="email" placeholder="name@agency.com" required value={loginEmail} onChange={e => setLoginEmail(e.currentTarget.value)} className="h-14 bg-[#0F1428] border-white/10 focus:ring-0 rounded-xl" />
-                    </div>
-                    <Button type="submit" disabled={isSendingLink} className="w-full h-14 bg-[#E8A33D] text-black font-bold rounded-xl transition-all">
-                       {isSendingLink ? <Loader2 className="animate-spin" /> : "Send Access Link"}
-                    </Button>
-                 </form>
+                 ) : (
+                    <>
+                      <div className="text-center space-y-3">
+                         <div className="w-16 h-16 bg-white/5 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-white/10">
+                            <Lock className="w-8 h-8 text-[#E8A33D]" />
+                         </div>
+                         <h2 className="text-3xl font-serif font-bold">Partner Access</h2>
+                         <p className="text-sm text-[#9AA1C0]">Secure login for Utsavs administrators and partners.</p>
+                      </div>
+                      <form onSubmit={(e) => { e.preventDefault(); setIsSendingLink(true); sendSignInLinkToEmail(auth, loginEmail, { url: window.location.href, handleCodeInApp: true }).then(() => { window.localStorage.setItem('emailForSignIn', loginEmail); setIsLinkSent(true); }).catch(err => toast({ title: "Error", description: err.message, variant: "destructive" })).finally(() => setIsSendingLink(false)); }} className="space-y-6">
+                         <div className="space-y-2">
+                            <Label className="text-[10px] uppercase font-bold text-[#6E7495]">Professional Email</Label>
+                            <Input type="email" placeholder="name@agency.com" required value={loginEmail} onChange={e => setLoginEmail(e.currentTarget.value)} className="h-14 bg-[#0F1428] border-white/10 focus:ring-0 rounded-xl" />
+                            <p className="text-[10px] text-[#6E7495] italic">Note: Only pre-authorized accounts can access internal data.</p>
+                         </div>
+                         <Button type="submit" disabled={isSendingLink} className="w-full h-14 bg-[#E8A33D] text-black font-bold rounded-xl transition-all">
+                            {isSendingLink ? <Loader2 className="animate-spin" /> : "Send Access Link"}
+                         </Button>
+                      </form>
+                    </>
+                 )}
               </div>
            </Card>
         </main>

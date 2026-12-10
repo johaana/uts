@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BUSINESS_EMAIL } from '@/lib/constants';
 
 export function B2BFooter() {
   return (
@@ -34,7 +35,7 @@ export function B2BFooter() {
 
             <div className="lg:col-span-4 space-y-6 lg:text-right">
                 <p className="text-[11px] font-bold text-[#6D6870] uppercase tracking-[0.2em] font-ui">Contact</p>
-                <p className="text-lg font-display font-bold">joy@utsavs.com</p>
+                <p className="text-lg font-display font-bold">{BUSINESS_EMAIL}</p>
             </div>
         </div>
         
